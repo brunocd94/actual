@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
+import { radius, spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 type SettingsGroupProps = {
@@ -40,7 +40,7 @@ export function SettingsGroup({
           color: theme.settingsCardText,
           backgroundColor: theme.settingsCardBackground,
           border: `1px solid ${theme.settingsCardBorder}`,
-          borderRadius: 6,
+          borderRadius: radius.sheet,
           '&& > * + *': {
             borderTop: `1px solid ${theme.settingsCardBorder}`,
           },

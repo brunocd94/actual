@@ -34,7 +34,6 @@
     "start:browser-frontend": "yarn workspace @actual-app/web start:browser",
     "start:storybook": "yarn workspace @actual-app/components start:storybook",
     "build": "lage build",
-    "start:ios": "yarn build:browser --mobile && yarn workspace mobile-client start:ios",
     "start:android": "yarn build:browser --mobile && yarn workspace mobile-client start:android",
     "prepare:android": "yarn workspace @actual-app/web build:mobile && yarn workspace mobile-client sync:android",
     "build:server": "yarn build:browser && yarn workspace @actual-app/sync-server build",

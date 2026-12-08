@@ -1,6 +1,6 @@
 import { useSyncedPref } from './useSyncedPref';
 
 export function useDateFormat() {
-  const [dateFormat] = useSyncedPref('dateFormat');
-  return dateFormat;
+  useSyncedPref('dateFormat');
+  return 'dd/MM/yyyy HH:mm';
 }

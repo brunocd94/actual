@@ -42,14 +42,14 @@ describe('MobileCreditCardsPage', () => {
     await act(() => Promise.resolve());
 
     const addButtons = screen.getAllByRole('button', {
-      name: 'Adicionar cartão',
+      name: 'Add credit card',
     });
     await user.click(addButtons[0]);
 
     expect(
-      screen.getByRole('dialog', { name: 'Adicionar cartão' }),
+      screen.getByRole('dialog', { name: 'Add credit card' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: 'Nome do cartão' })).toHaveValue(
+    expect(screen.getByRole('textbox', { name: 'Card name' })).toHaveValue(
       '',
     );
   });
@@ -110,7 +110,7 @@ describe('MobileCreditCardsPage', () => {
       </TestProviders>,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Pagar fatura' }));
+    await user.click(screen.getByRole('button', { name: 'Pay invoice' }));
 
     expect(screen.getByTestId('current-location')).toHaveTextContent(
       '/transactions/new?type=transfer&account=Banco&card=card-1&amount=50',

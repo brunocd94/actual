@@ -834,31 +834,6 @@ describe('SharedWorker coordinator', () => {
       expect(group.followers.size).toBe(0);
     });
 
-    it('create-demo-budget evicts existing _demo-budget group', () => {
-      const demoLeader = setupBudgetGroup(coordinator, '_demo-budget');
-
-      const tab2 = connectTab(coordinator);
-      sendInit(tab2);
-      tab2.postMessage.mockClear();
-
-      sendMsg(tab2, { id: 'cdb-1', name: 'create-demo-budget' });
-
-      // Old demo leader should have been evicted
-      expect(demoLeader.postMessage).toHaveBeenCalledWith(
-        expect.objectContaining({
-          type: '__close-and-transfer',
-          requestId: null,
-        }),
-      );
-      expect(demoLeader.postMessage).toHaveBeenCalledWith(
-        expect.objectContaining({ type: 'push', name: 'show-budgets' }),
-      );
-
-      expect(coordinator.getState().budgetGroups.has('_demo-budget')).toBe(
-        false,
-      );
-    });
-
     it('create-budget with testMode evicts existing _test-budget group', () => {
       const testLeader = setupBudgetGroup(coordinator, '_test-budget');
 
@@ -921,22 +896,26 @@ describe('SharedWorker coordinator', () => {
       simulateWorkerConnect(leader);
       leader.postMessage.mockClear();
 
-      // The lobby leader creates the demo budget in its own Worker, so no
+      // The lobby leader creates the test budget in its own Worker, so no
       // temp group is created for it
-      sendMsg(leader, { id: 'cdb-1', name: 'create-demo-budget' });
+      sendMsg(leader, {
+        id: 'ctb-1',
+        name: 'create-budget',
+        args: { testMode: true },
+      });
       sendMsg(leader, {
         type: '__from-worker',
-        msg: { type: 'reply', id: 'cdb-1', result: {} },
+        msg: { type: 'reply', id: 'ctb-1', result: {} },
       });
       sendMsg(leader, { id: 'lp-1', name: 'load-prefs' });
       sendMsg(leader, {
         type: '__from-worker',
-        msg: { type: 'reply', id: 'lp-1', result: { id: '_demo-budget' } },
+        msg: { type: 'reply', id: 'lp-1', result: { id: '_test-budget' } },
       });
 
       const state = coordinator.getState();
       expect(state.budgetGroups.has('__lobby')).toBe(false);
-      expect(state.portToBudget.get(leader)).toBe('_demo-budget');
+      expect(state.portToBudget.get(leader)).toBe('_test-budget');
 
       // A second tab on that budget joins as a follower instead of
       // starting a second Worker on the same database
@@ -946,13 +925,13 @@ describe('SharedWorker coordinator', () => {
       sendMsg(follower, {
         id: 'lb-2',
         name: 'load-budget',
-        args: { id: '_demo-budget' },
+        args: { id: '_test-budget' },
       });
       expect(follower.postMessage).toHaveBeenCalledWith(
         expect.objectContaining({
           type: '__role-change',
           role: 'FOLLOWER',
-          budgetId: '_demo-budget',
+          budgetId: '_test-budget',
         }),
       );
     });
@@ -961,34 +940,38 @@ describe('SharedWorker coordinator', () => {
       const leader = connectTab(coordinator);
       sendInit(leader);
       simulateWorkerConnect(leader);
-      sendMsg(leader, { id: 'cdb-1', name: 'create-demo-budget' });
+      sendMsg(leader, {
+        id: 'ctb-1',
+        name: 'create-budget',
+        args: { testMode: true },
+      });
       sendMsg(leader, {
         type: '__from-worker',
-        msg: { type: 'reply', id: 'cdb-1', result: {} },
+        msg: { type: 'reply', id: 'ctb-1', result: {} },
       });
       leader.postMessage.mockClear();
       sendMsg(leader, { id: 'lp-1', name: 'load-prefs' });
       sendMsg(leader, {
         type: '__from-worker',
-        msg: { type: 'reply', id: 'lp-1', result: { id: '_demo-budget' } },
+        msg: { type: 'reply', id: 'lp-1', result: { id: '_test-budget' } },
       });
       expect(leader.postMessage).toHaveBeenCalledWith(
         expect.objectContaining({
           type: '__role-change',
           role: 'LEADER',
-          budgetId: '_demo-budget',
+          budgetId: '_test-budget',
         }),
       );
 
       // The tab was hidden and comes back, reporting the budget it was told
       leader.postMessage.mockClear();
-      sendMsg(leader, { type: '__resume-tab', budgetId: '_demo-budget' });
+      sendMsg(leader, { type: '__resume-tab', budgetId: '_test-budget' });
       expect(leader.postMessage).not.toHaveBeenCalledWith(
         expect.objectContaining({ type: '__role-change', role: 'UNASSIGNED' }),
       );
       const state = coordinator.getState();
-      expect(state.budgetGroups.get('_demo-budget').leaderPort).toBe(leader);
-      expect(state.portToBudget.get(leader)).toBe('_demo-budget');
+      expect(state.budgetGroups.get('_test-budget').leaderPort).toBe(leader);
+      expect(state.portToBudget.get(leader)).toBe('_test-budget');
     });
 
     it('keeps a leader that resumes without a budget id and re-announces its role', () => {
@@ -1042,15 +1025,19 @@ describe('SharedWorker coordinator', () => {
       const leader = connectTab(coordinator);
       sendInit(leader);
       simulateWorkerConnect(leader);
-      sendMsg(leader, { id: 'cdb-1', name: 'create-demo-budget' });
+      sendMsg(leader, {
+        id: 'ctb-1',
+        name: 'create-budget',
+        args: { testMode: true },
+      });
       sendMsg(leader, {
         type: '__from-worker',
-        msg: { type: 'reply', id: 'cdb-1', result: {} },
+        msg: { type: 'reply', id: 'ctb-1', result: {} },
       });
       sendMsg(leader, { id: 'lp-1', name: 'load-prefs' });
       sendMsg(leader, {
         type: '__from-worker',
-        msg: { type: 'reply', id: 'lp-1', result: { id: '_demo-budget' } },
+        msg: { type: 'reply', id: 'lp-1', result: { id: '_test-budget' } },
       });
       sendMsg(leader, { type: '__resume-tab', budgetId: null });
 

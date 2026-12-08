@@ -71,9 +71,9 @@ describe('MobileNavTabs', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: 'Adicionar lançamento' }),
+      screen.getByRole('button', { name: 'Add transaction' }),
     );
-    await user.click(screen.getByRole('button', { name: 'Receita' }));
+    await user.click(screen.getByRole('button', { name: 'Income' }));
 
     expect(screen.getByTestId('location')).toHaveTextContent(
       '/transactions/new?type=income',

@@ -14,6 +14,7 @@ export type SaveCreditCardPayload = {
   limitAmount: number;
   closingDay: number;
   dueDay: number;
+  brand?: string | null;
   color?: string | null;
 };
 

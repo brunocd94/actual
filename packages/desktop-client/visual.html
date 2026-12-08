@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Minhas Finanças — Catálogo Visual</title>
+    <link
+      rel="stylesheet"
+      href="../../node_modules/@flaticon/flaticon-uicons/css/regular/rounded.css"
+    />
+    <style>
+      :root {
+        --bg: #0d1017;
+        --surface: #171c26;
+        --surface-2: #202735;
+        --surface-3: #293244;
+        --text: #f7f8fb;
+        --muted: #abb3c2;
+        --accent: #6c63ff;
+        --cyan: #12bfe8;
+        --success: #22c55e;
+        --danger: #ff6b6b;
+        --warning: #fbbf24;
+        --border: #30394a;
+        --radius-sm: 10px;
+        --radius-md: 14px;
+        --radius-lg: 18px;
+        --pill: 999px;
+      }
+
+      * { box-sizing: border-box; }
+
+      html { scroll-behavior: smooth; }
+      html, body { max-width: 100%; overflow-x: hidden; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Roboto, "Roboto Variable", system-ui, sans-serif;
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .layout {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      .phone-catalog {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, 390px);
+        gap: 24px;
+        align-items: start;
+        justify-content: center;
+        width: 100%;
+        margin: 24px auto 0;
+        overflow-x: hidden;
+        padding: 24px 0;
+        overflow-y: visible;
+        overflow-y: visible;
+      }
+
+      .phone-catalog .screen-card {
+        width: 390px;
+        min-height: 844px;
+      }
+
+      .device {
+        width: 390px;
+        height: 844px;
+        min-height: 844px;
+        overflow: hidden;
+        border: 8px solid #05070b;
+        border-radius: 36px;
+        background: #111827;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, .42);
+      }
+
+      .device-status {
+        height: 24px;
+        padding: 4px 16px 0;
+        display: flex;
+        justify-content: space-between;
+        color: #d7dbea;
+        font-size: 11px;
+        font-weight: 700;
+        background: #111827;
+      }
+
+      .device-header {
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        background: #1f2937;
+        border-bottom: 1px solid #30394a;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .device-back {
+        width: 32px;
+        color: #dfe4ef;
+        font-size: 24px;
+      }
+
+      .device-content {
+        min-height: 700px;
+        padding: 18px 16px;
+        background: #111827;
+      }
+
+      .device-row {
+        min-height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid #30394a;
+        color: #eef2f8;
+      }
+
+      .device-row:last-child {
+        border-bottom: 0;
+      }
+
+      .device-field {
+        min-height: 54px;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        margin: 8px 0;
+        border: 1px solid #30394a;
+        border-radius: 10px;
+        background: #1f2937;
+        color: #cbd2df;
+      }
+
+      .device-bottom {
+        height: 62px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: end;
+        padding: 8px 4px 6px;
+        border-top: 1px solid #30394a;
+        background: #1f2937;
+        text-align: center;
+        color: #aeb6c6;
+        font-size: 10px;
+      }
+
+      .device-bottom .active {
+        color: #12bfe8;
+        font-weight: 800;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        padding: 24px 16px;
+        border-right: 1px solid var(--border);
+        background: #11151d;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        margin-bottom: 24px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: var(--pill);
+        display: grid;
+        place-items: center;
+        background: var(--accent);
+      }
+
+      .nav-group {
+        margin: 18px 0 8px;
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .12em;
+      }
+
+      .nav-link {
+        display: block;
+        padding: 9px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .nav-link:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      main {
+        max-width: 1260px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 44px 32px 80px;
+      }
+
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { font-size: 42px; letter-spacing: -.03em; margin-bottom: 8px; }
+      h2 { font-size: 26px; margin: 52px 0 18px; }
+      h3 { font-size: 18px; margin-bottom: 8px; }
+      p { color: var(--muted); line-height: 1.65; }
+
+      .eyebrow {
+        color: var(--cyan);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+
+      .intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 16px;
+        align-items: start;
+      }
+
+      .panel,
+      .screen-card,
+      .phone {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .16);
+      }
+
+      .panel { padding: 20px; }
+
+      .tokens {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .token {
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface-2);
+      }
+
+      .token code {
+        display: block;
+        margin-top: 8px;
+        color: var(--cyan);
+      }
+
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+
+      .swatch {
+        min-height: 82px;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        display: flex;
+        align-items: flex-end;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .screens {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .screen-card {
+        overflow: hidden;
+        scroll-margin-top: 24px;
+      }
+
+      .screen-card header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .screen-card header strong { font-size: 14px; }
+
+      .route {
+        color: var(--cyan);
+        font-size: 11px;
+      }
+
+      .screen-body {
+        width: 390px;
+        height: 844px;
+        overflow: hidden;
+        padding: 0;
+        margin: 0;
+      }
+
+      .phone {
+        position: relative;
+        width: 390px;
+        height: 844px;
+        border: 8px solid #05070b;
+        border-radius: 36px;
+        overflow: hidden;
+        background: #111827;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, .42);
+      }
+
+      .phone::before {
+        content: "09:41                                      Wi-Fi   100%";
+        height: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        background: #111827;
+        color: #d7dbea;
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .phone-header {
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 7px;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border);
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .phone-section {
+        margin: 12px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--surface);
+      }
+
+      .phone-row {
+        min-height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+
+      .phone-row:last-child { border-bottom: 0; }
+
+      .field {
+        height: 48px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface-2);
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        color: var(--muted);
+      }
+
+      .icon {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--pill);
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        background: var(--accent);
+        font-weight: 800;
+        font-size: 18px;
+        line-height: 1;
+        text-align: center;
+      }
+
+      .icon.delete { background: var(--danger); }
+      .icon.success { background: var(--success); }
+      .icon.small {
+        width: 34px;
+        height: 34px;
+        font-size: 18px;
+      }
+
+      .icon i,
+      .toast-icon i,
+      .brand-mark i {
+        font-size: inherit;
+        line-height: 1;
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 4px;
+        border-radius: var(--pill);
+        background: var(--surface-2);
+      }
+
+      .segment {
+        min-height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--pill);
+        color: var(--muted);
+      }
+
+      .segment.active {
+        background: var(--accent);
+        color: white;
+        font-weight: 700;
+      }
+
+      .bottom-nav {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 68px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: center;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        text-align: center;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .bottom-nav .active { color: var(--cyan); font-weight: 800; }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        border-radius: var(--pill);
+        padding: 0 9px;
+        background: var(--surface-3);
+        color: var(--text);
+        font-size: 11px;
+      }
+
+      .toast-preview {
+        position: relative;
+        height: 82px;
+      }
+
+      .toast {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(420px, calc(100% - 24px));
+        min-height: 48px;
+        border: 1px solid rgba(34, 197, 94, .55);
+        border-radius: var(--radius-md);
+        background: rgba(23, 28, 38, .96);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      .toast.error {
+        border-color: rgba(255, 107, 107, .65);
+      }
+
+      .toast-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--pill);
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        background: var(--success);
+        color: white;
+      }
+
+      .toast.error .toast-icon {
+        background: var(--danger);
+      }
+
+      .progress {
+        height: 12px;
+        border-radius: var(--pill);
+        overflow: hidden;
+        background: var(--surface-3);
+      }
+
+      .progress div {
+        width: 38%;
+        height: 100%;
+        border-radius: var(--pill);
+        background: var(--cyan);
+      }
+
+      .mapping {
+        display: grid;
+        grid-template-columns: 170px minmax(0, 1fr);
+        gap: 10px;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 0;
+      }
+
+      .mapping strong { color: var(--text); }
+      .mapping span { color: var(--muted); }
+
+      @media (max-width: 1300px) {
+        .layout { grid-template-columns: 1fr; }
+        .sidebar {
+          position: sticky;
+          top: 0;
+          z-index: 20;
+          height: 64px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          overflow-x: auto;
+          overflow-y: hidden;
+          white-space: nowrap;
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+        }
+        .sidebar .brand,
+        .sidebar .nav-group {
+          display: none;
+        }
+        .sidebar .nav-link {
+          flex: 0 0 auto;
+        }
+        main {
+          max-width: 1180px;
+        }
+        .phone-catalog {
+          grid-template-columns: repeat(auto-fit, 390px);
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .layout { grid-template-columns: 1fr; }
+        .sidebar { position: static; height: auto; }
+        .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .phone-catalog {
+            grid-template-columns: repeat(auto-fit, 390px);
+          justify-content: center;
+          width: 100%;
+          overflow-x: hidden;
+        }
+        .intro { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 680px) {
+        main { padding: 28px 16px 60px; }
+        .screens, .swatches, .tokens { grid-template-columns: 1fr; }
+        .phone-catalog {
+            grid-template-columns: 390px;
+          justify-content: center;
+          width: 100%;
+          overflow-x: hidden;
+        }
+        .mapping { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-mark"><i class="fi fi-rr-wallet"></i></span><span>Minhas Finanças</span></div>
+        <div class="nav-group">Fundamentos</div>
+        <a class="nav-link" href="#fundamentos">Cores e tipos</a>
+        <a class="nav-link" href="#componentes">Componentes</a>
+        <div class="nav-group">Fluxo principal</div>
+        <a class="nav-link" href="#home">Home</a>
+        <a class="nav-link" href="#contas">Accounts</a>
+        <a class="nav-link" href="#transacoes">Transactions</a>
+        <a class="nav-link" href="#cartoes">Credit Card</a>
+        <a class="nav-link" href="#categorias">Categories</a>
+        <div class="nav-group">Completo</div>
+        <a class="nav-link" href="#configuracoes">More / Settings</a>
+        <a class="nav-link" href="#demais-telas">Todas as telas</a>
+      </aside>
+
+      <main>
+        <div class="eyebrow">Documento mestre de interface</div>
+        <h1>Catálogo visual do app</h1>
+        <div class="intro">
+          <p>Este arquivo deve ser usado antes de implementar ou alterar qualquer tela. Toda tela, campo, ação e transição deve seguir este catálogo.</p>
+          <div class="panel">
+            <h3>Princípios</h3>
+            <p>Roboto, superfícies escurecidas, cantos arredondados, campos altos, transições suaves e ações visíveis por ícones universais.</p>
+          </div>
+        </div>
+
+        <section id="fundamentos">
+          <h2>Fundamentos visuais</h2>
+          <div class="swatches">
+            <div class="swatch" style="background:#0d1017">Página #0D1017</div>
+            <div class="swatch" style="background:#171c26">Superfície #171C26</div>
+            <div class="swatch" style="background:#6c63ff">Acento #6C63FF</div>
+            <div class="swatch" style="background:#12bfe8">Ciano #12BFE8</div>
+            <div class="swatch" style="background:#22c55e">Sucesso #22C55E</div>
+            <div class="swatch" style="background:#ff6b6b">Erro #FF6B6B</div>
+            <div class="swatch" style="background:#fbbf24">Aviso #FBBF24</div>
+            <div class="swatch" style="background:#30394a">Borda #30394A</div>
+          </div>
+        </section>
+
+        <section id="componentes">
+          <h2>Componentes</h2>
+          <div class="tokens">
+            <div class="token"><strong>Campo</strong><div class="field" style="margin-top:10px">Nome da conta</div><code>48px de altura</code></div>
+            <div class="token"><strong>Seletor segmentado</strong><div class="segmented" style="margin-top:10px"><span class="segment active">Receitas</span><span class="segment">Despesas</span><span class="segment">Tags</span></div><code>sem fundo branco</code></div>
+            <div class="token"><strong>Ações universais</strong><div style="display:flex;gap:10px;margin-top:10px"><span class="icon"><i class="fi fi-rr-add"></i></span><span class="icon delete"><i class="fi fi-rr-trash"></i></span><span class="icon success"><i class="fi fi-rr-check"></i></span></div><code>todos 34 × 34 px</code></div>
+          </div>
+
+          <h3 style="margin-top:24px">Confirmações rápidas no topo</h3>
+          <div class="panel toast-preview">
+            <div class="toast"><span class="toast-icon"><i class="fi fi-rr-check"></i></span><span>Conta criada com sucesso</span></div>
+          </div>
+          <div class="panel toast-preview" style="margin-top:12px">
+            <div class="toast error"><span class="toast-icon"><i class="fi fi-rr-cross"></i></span><span>Não foi possível sincronizar o Google Drive</span></div>
+          </div>
+          <p>Modelo único: popup fixo no topo da tela, com entrada suave, desaparece automaticamente após 1 segundo e usa verde para sucesso ou vermelho para erro.</p>
+
+          <div class="mapping"><strong>Conta criada</strong><span>Conta criada com sucesso.</span></div>
+          <div class="mapping"><strong>Transação criada</strong><span>Transação criada com sucesso.</span></div>
+          <div class="mapping"><strong>Categoria criada/excluída</strong><span>Categoria criada com sucesso / Categoria excluída com sucesso.</span></div>
+          <div class="mapping"><strong>Tag criada/excluída</strong><span>Tag criada com sucesso / Tag excluída com sucesso.</span></div>
+          <div class="mapping"><strong>Google conectado</strong><span>Conta Google conectada com sucesso.</span></div>
+          <div class="mapping"><strong>Sincronização manual</strong><span>Google Drive sincronizado com sucesso / Não foi possível sincronizar.</span></div>
+        </section>
+
+        <section id="home">
+          <h2>Home</h2>
+          <div class="phone-catalog">
+            <article class="screen-card">
+              <header><strong>Home / Orçamento</strong><span class="route">/home</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>Orçamento</span><span>•••</span></div>
+                  <div class="phone-section"><strong>Dezembro</strong><div class="progress" style="margin-top:12px"><div></div></div></div>
+                  <div class="phone-section"><div class="phone-row"><span>Disponível</span><strong>R$ 2.400,00</strong></div><div class="phone-row"><span>Gasto</span><strong>R$ 1.100,00</strong></div></div>
+                  <div class="bottom-nav"><span class="active">Home</span><span>Accounts</span><span>Transactions</span><span>Credit Card</span><span>More</span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="contas">
+          <h2>Accounts</h2>
+          <div class="phone-catalog">
+            <article class="screen-card">
+              <header><strong>Lista de contas</strong><span class="route">/accounts</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>Accounts</span><span class="icon small"><i class="fi fi-rr-add"></i></span></div>
+                  <div class="phone-section"><div class="phone-row"><span>All accounts</span><strong>R$ 8.000</strong></div><div class="phone-row"><span>Conta principal</span><strong>R$ 5.000</strong></div><div class="phone-row"><span>Poupança</span><strong>R$ 3.000</strong></div></div>
+                  <div class="bottom-nav"><span>Home</span><span class="active">Accounts</span><span>Transactions</span><span>Credit Card</span><span>More</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="screen-card">
+              <header><strong>Nova conta</strong><span class="route">add-local-account</span></header>
+              <div class="screen-body">
+                <div class="device">
+                  <div class="device-status"><span>09:41</span><span>Wi-Fi &nbsp; 100%</span></div>
+                  <div class="device-header"><span class="device-back"><i class="fi fi-rr-angle-small-left"></i></span><span>Nova Conta</span><span style="width:32px"></span></div>
+                  <div class="device-content">
+                    <div style="color:#aeb6c6;margin-bottom:8px">Saldo atual da conta</div>
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
+                      <strong style="font-size:36px">R$</strong>
+                      <strong style="font-size:36px">0,00</strong>
+                    </div>
+                    <div class="device-row"><span style="display:flex;align-items:center;gap:12px"><span style="font-size:20px">▭</span><span>Instituição</span></span></div>
+                    <div class="device-row"><span style="display:flex;align-items:center;gap:12px"><span style="font-size:20px">▣</span><span>Descrição</span></span></div>
+                    <div class="device-row"><span style="display:flex;align-items:center;gap:12px"><span style="font-size:20px">▰</span><span>Conta corrente</span></span><span>›</span></div>
+                    <div class="device-row"><span style="display:flex;align-items:center;gap:12px"><span style="font-size:20px">◉</span><span>Cor da conta</span></span><span style="display:flex;gap:8px"><span style="width:34px;height:34px;border-radius:50%;background:#55ff00"></span><span style="width:34px;height:34px;border-radius:50%;background:#12bfe8"></span><span style="width:34px;height:34px;border-radius:50%;background:#5865f2"></span><span style="width:34px;height:34px;border-radius:50%;background:#8b5cf6"></span></span></div>
+                    <div class="device-row"><span style="display:flex;align-items:center;gap:12px"><span style="font-size:20px">◉</span><span>Aparecer no total</span></span><span style="width:48px;height:26px;border-radius:999px;background:#5865f2;padding:3px;display:flex;justify-content:flex-end"><span style="width:20px;height:20px;border-radius:50%;background:#fff"></span></span></div>
+                    <div style="display:grid;place-items:center;margin-top:36px"><span style="width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#5865f2;font-size:34px;font-weight:800">✓</span></div>
+                  </div>
+                  <div class="device-bottom"><span>Home</span><span class="active">Accounts</span><span>Transactions</span><span>Credit Card</span><span>More</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="screen-card">
+              <header><strong>Editar conta</strong><span class="route">account-menu</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>Conta</span><strong>Opções</strong><span></span></div>
+                  <div class="phone-section"><div class="phone-row"><span>Editar conta</span><i class="fi fi-rr-angle-small-right"></i></div><div class="phone-row"><span>Aparecer no total</span><strong>Ligado</strong></div><div class="phone-row" style="color:var(--danger)"><span>Excluir conta</span><span class="icon delete small"><i class="fi fi-rr-trash"></i></span></div></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="transacoes">
+          <h2>Transactions</h2>
+          <div class="phone-catalog">
+            <article class="screen-card">
+              <header><strong>Lista de lançamentos</strong><span class="route">/accounts/all</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>Transactions</span><span>Busca</span></div>
+                  <div class="phone-section"><div class="phone-row"><span>Supermercado</span><strong>- R$ 180,00</strong></div><div class="phone-row"><span>Salário</span><strong style="color:var(--success)">+ R$ 5.000,00</strong></div><div class="phone-row"><span>Combustível</span><strong>- R$ 220,00</strong></div></div>
+                  <div class="bottom-nav"><span>Home</span><span>Accounts</span><span class="active">Transactions</span><span>Credit Card</span><span>More</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="screen-card">
+              <header><strong>Novo lançamento</strong><span class="route">/transactions/new</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>←</span><strong>New Transaction</strong><span></span></div>
+                  <div class="phone-section"><span>Valor</span><div class="field" style="margin-top:8px">R$ 0,00</div></div>
+                  <div class="phone-section"><div class="phone-row"><span>Account</span><strong>Conta principal</strong></div><div class="phone-row"><span>Credit Card</span><strong>—</strong></div><div class="phone-row"><span>Category</span><strong>Alimentação</strong></div><div class="phone-row"><span>Parcelado</span><strong>À vista</strong></div></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="screen-card">
+              <header><strong>Despesa no cartão</strong><span class="route">type=card</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>←</span><strong>Despesa</strong><span></span></div>
+                  <div class="phone-section"><div class="phone-row"><span>Account</span><strong>Desativado</strong></div><div class="phone-row"><span>Credit Card</span><strong>Mastercard</strong></div><div class="phone-row"><span>Parcelas</span><strong>12x</strong></div></div>
+                  <div class="phone-section"><strong>Distribuição</strong><div class="phone-row"><span>Parcela 1</span><strong>Janeiro</strong></div><div class="phone-row"><span>Parcela 12</span><strong>Dezembro</strong></div></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="cartoes">
+          <h2>Credit Card</h2>
+          <div class="phone-catalog">
+            <article class="screen-card">
+              <header><strong>Visão mensal de cartões</strong><span class="route">/cards</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>‹</span><strong>Dezembro 2026</strong><span>›</span></div>
+                  <div class="phone-section"><span>Sua próxima fatura vence em</span><h3>20 de dezembro de 2026</h3><div class="phone-row"><span>Limite disponível</span><strong>R$ 27.769</strong></div><div class="phone-row"><span>Valor total</span><strong style="color:var(--danger)">R$ 88,61</strong></div></div>
+                  <div class="phone-section"><div class="phone-row"><strong>Cartão principal</strong><span>•••</span></div><div class="phone-row"><span>Fatura aberta</span><strong style="color:var(--danger)">R$ 88,61</strong></div><div class="progress"><div></div></div></div>
+                  <div style="position:relative;height:36px"><span class="icon" style="position:absolute;right:12px;bottom:-8px"><i class="fi fi-rr-add"></i></span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="screen-card">
+              <header><strong>Cadastro de cartão</strong><span class="route">credit-card-editor</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>←</span><strong>Cartão de crédito</strong><span></span></div>
+                  <div class="phone-section"><div class="field">Nome do cartão</div><div class="field" style="margin-top:8px">Instituição</div><div class="field" style="margin-top:8px">Bandeira: Mastercard</div></div>
+                  <div class="phone-section"><div class="phone-row"><span>Limite</span><strong>R$ 20.000</strong></div><div class="phone-row"><span>Fechamento</span><strong>Dia 10</strong></div><div class="phone-row"><span>Vencimento</span><strong>Dia 20</strong></div></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="categorias">
+          <h2>Categories</h2>
+          <div class="phone-catalog">
+            <article class="screen-card">
+              <header><strong>Receitas, Despesas e Tags</strong><span class="route">/settings/categories</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><i class="fi fi-rr-angle-small-left"></i><strong>Categories</strong><span class="icon small"><i class="fi fi-rr-add"></i></span></div>
+                  <div class="phone-section"><div class="segmented"><span class="segment active">Despesas</span><span class="segment">Receitas</span><span class="segment">Tags</span></div></div>
+                  <div class="phone-section">                  <div class="phone-row"><span>Moradia</span><span style="color:#fff;font-size:14px">⌫</span></div>                  <div class="phone-row"><span>Aluguel</span><span style="color:#fff;font-size:14px">⌫</span></div>                  <div class="phone-row"><span>Mercado</span><span style="color:#fff;font-size:14px">⌫</span></div></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="screen-card">
+              <header><strong>Nova categoria</strong><span class="route">category-editor</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>←</span><strong>Categoria</strong><span></span></div>
+                  <div class="phone-section"><div class="field">Nome da categoria</div></div>
+                  <div class="phone-section"><div class="phone-row"><span>Cor</span><span class="tag">Ciano</span></div><div class="phone-row"><span>Ícone</span><span class="icon small"><i class="fi fi-rr-category"></i></span></div></div>
+                  <div style="display:grid;place-items:center;padding:12px"><span class="icon"><i class="fi fi-rr-add"></i></span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="configuracoes">
+          <h2>More / Settings</h2>
+          <div class="phone-catalog">
+            <article class="screen-card">
+              <header><strong>Menu More</strong><span class="route">/settings</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><strong>More</strong><span></span></div>
+                  <div class="phone-section"><div class="phone-row"><span>General</span><strong>›</strong></div><div class="phone-row"><span>Categories</span><strong>›</strong></div><div class="phone-row"><span>Google Drive</span><strong>›</strong></div><div class="phone-row"><span>Rules</span><strong>›</strong></div></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="screen-card">
+              <header><strong>General</strong><span class="route">/settings/general</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>←</span><strong>General</strong><span></span></div>
+                  <div class="phone-section"><div class="phone-row"><span>Client version</span><strong>26.12.0</strong></div><div class="phone-row"><span>In-app notifications</span><strong>Ligado</strong></div></div>
+                  <div class="phone-section"><div class="phone-row"><span>Theme</span><strong>Dark / Midnight</strong></div><div class="phone-row"><span>Language</span><strong>Português / English</strong></div></div>
+                  <div class="phone-section"><div class="phone-row"><span>Export</span><strong>Export data</strong></div></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="screen-card">
+              <header><strong>Google Drive</strong><span class="route">/settings/google-drive</span></header>
+              <div class="screen-body">
+                <div class="phone">
+                  <div class="phone-header"><span>←</span><strong>Google Drive</strong><span></span></div>
+                  <div class="phone-section"><div class="phone-row"><span>Conta Google</span><strong>Change account</strong></div><div class="phone-row"><span>Última sincronização</span><strong>Sync now</strong></div></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="demais-telas">
+          <h2>Todas as telas mapeadas</h2>
+          <div class="panel">
+            <div class="mapping"><strong>Boas-vindas / Onboarding</strong><span>Primeira abertura — escolher criar orçamento ou importar arquivo.</span></div>
+            <div class="mapping"><strong>Selecionar orçamento</strong><span>Tela de arquivos — abrir, criar, importar ou alterar orçamento.</span></div>
+            <div class="mapping"><strong>Budget mensal</strong><span>/budget — tabela mensal, grupos, categorias e valores planejados.</span></div>
+            <div class="mapping"><strong>Detalhes da categoria</strong><span>/categories/:id — gastos, orçamento e transações da categoria.</span></div>
+            <div class="mapping"><strong>Transactions com filtros</strong><span>/accounts/all — busca, filtros e seleção em lote.</span></div>
+            <div class="mapping"><strong>Conta individual</strong><span>/accounts/:id — transações, saldo e menu de edição da conta.</span></div>
+            <div class="mapping"><strong>Nova/editar conta</strong><span>Modal add-local-account — instituição, descrição, tipo, cor e total.</span></div>
+            <div class="mapping"><strong>Cartão individual</strong><span>/cards — faturas mensais por vencimento, limite e porcentagem usada.</span></div>
+            <div class="mapping"><strong>Novo cartão</strong><span>Editor de cartão — nome, instituição, bandeira, limite, fechamento e vencimento.</span></div>
+            <div class="mapping"><strong>Regras</strong><span>/rules e /rules/:id — lista e edição de regras.</span></div>
+            <div class="mapping"><strong>Agendamentos</strong><span>/schedules e /schedules/:id — recorrências e parcelas futuras.</span></div>
+            <div class="mapping"><strong>Notificações</strong><span>/notifications — novidades e avisos do app.</span></div>
+            <div class="mapping"><strong>Tags</strong><span>Dentro de Categories, mais edição em /tags/:id.</span></div>
+            <div class="mapping"><strong>Bank Sync</strong><span>/bank-sync e /bank-sync/account/:accountId/edit — provedores e contas vinculadas.</span></div>
+            <div class="mapping"><strong>Relatórios</strong><span>/reports/* — dashboard e relatórios disponíveis.</span></div>
+            <div class="mapping"><strong>Import/export</strong><span>Settings/Modais — importar arquivo, exportar ZIP e backup.</span></div>
+            <div class="mapping"><strong>Reconciliação de conta</strong><span>Modal de reconciliação — saldo atual, data e ajuste.</span></div>
+            <div class="mapping"><strong>Editar campo da transação</strong><span>Amount, Account, Card, Category, Date, Notes e Installments.</span></div>
+            <div class="mapping"><strong>Dividir transação</strong><span>Parent + subtransações com categorias e valores proporcionais.</span></div>
+            <div class="mapping"><strong>Editar tag</strong><span>/tags/:id — nome, cor e descrição da tag.</span></div>
+            <div class="mapping"><strong>Editar regra</strong><span>/rules/:id — condição, ação, categoria e reconhecimento automático.</span></div>
+            <div class="mapping"><strong>Editar agendamento</strong><span>/schedules/:id — frequência, data, conta e valor.</span></div>
+            <div class="mapping"><strong>Google Sign-In</strong><span>Conectar ou trocar conta Google para backup no Drive.</span></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

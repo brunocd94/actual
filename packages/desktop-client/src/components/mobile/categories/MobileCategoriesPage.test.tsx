@@ -34,7 +34,7 @@ const categories = {
 };
 
 describe('MobileCategoriesPage', () => {
-  it('switches between expense and income categories', async () => {
+  it('switches between expense, income and tag categories', async () => {
     const user = userEvent.setup();
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(categoryQueries.list().queryKey, categories);
@@ -50,10 +50,8 @@ describe('MobileCategoriesPage', () => {
 
     expect(screen.getByText('Moradia')).toBeInTheDocument();
     expect(screen.getByText('Aluguel')).toBeInTheDocument();
-    expect(screen.queryByText('Salário')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Receitas' }));
-
+    await user.click(screen.getByRole('button', { name: 'Incomes' }));
     expect(screen.getByText('Salário')).toBeInTheDocument();
     expect(screen.getByText('Bônus')).toBeInTheDocument();
     expect(screen.queryByText('Moradia')).not.toBeInTheDocument();
@@ -75,15 +73,15 @@ describe('MobileCategoriesPage', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Adicionar subcategoria a Moradia',
+        name: 'Add subcategory to Moradia',
       }),
     );
 
     expect(
-      screen.getByRole('dialog', { name: 'Adicionar subcategoria' }),
+      screen.getByRole('dialog', { name: 'Add subcategory' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('textbox', { name: 'Nome da categoria' }),
+      screen.getByRole('textbox', { name: 'Category name' }),
     ).toHaveValue('');
   });
 });

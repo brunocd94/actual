@@ -2,6 +2,7 @@ import type { GridListItemProps } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
+import { SvgTrash } from '@actual-app/components/icons/v1';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
@@ -54,15 +55,17 @@ export function TagsListItem({
           </Button>
           <Button
             variant="bare"
+            aria-label={t('Delete')}
             onPress={onDelete}
             style={{
-              color: theme.errorText,
+              color: '#ffffff',
               flex: 1,
               padding: 0,
               borderRadius: 0,
+              backgroundColor: 'transparent',
             }}
           >
-            <Trans>Delete</Trans>
+            <SvgTrash width={14} height={14} />
           </Button>
         </View>
       }

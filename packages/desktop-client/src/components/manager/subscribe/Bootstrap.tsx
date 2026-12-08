@@ -2,24 +2,20 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
 import { Paragraph } from '@actual-app/components/paragraph';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { send } from '@actual-app/core/platform/client/connection';
 
-import { createBudget } from '#budgetfiles/budgetfilesSlice';
 import { useRefreshLoginMethods } from '#components/ServerContext';
 import { useNavigate } from '#hooks/useNavigate';
-import { useDispatch } from '#redux';
 
 import { Title, useBootstrapped } from './common';
 import { ConfirmPasswordForm } from './ConfirmPasswordForm';
 
 export function Bootstrap() {
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const [error, setError] = useState(null);
   const refreshLoginMethods = useRefreshLoginMethods();
 
@@ -57,10 +53,6 @@ export function Bootstrap() {
     }
   }
 
-  async function onDemo() {
-    await dispatch(createBudget({ demoMode: true }));
-  }
-
   if (!checked) {
     return null;
   }
@@ -89,19 +81,6 @@ export function Bootstrap() {
       )}
 
       <ConfirmPasswordForm
-        buttons={
-          <Button
-            variant="bare"
-            style={{
-              fontSize: 15,
-              color: theme.pageTextLink,
-              marginRight: 15,
-            }}
-            onPress={onDemo}
-          >
-            {t('Try Demo')}
-          </Button>
-        }
         onSetPassword={onSetPassword}
         onError={setError}
       />

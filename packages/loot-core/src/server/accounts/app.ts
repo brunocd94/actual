@@ -97,15 +97,20 @@ async function updateAccount({
   name,
   last_reconciled,
   account_group_id,
+  include_in_total,
 }: Pick<AccountEntity, 'id'> &
   Partial<
-    Pick<AccountEntity, 'name' | 'last_reconciled' | 'account_group_id'>
+    Pick<
+      AccountEntity,
+      'name' | 'last_reconciled' | 'account_group_id' | 'include_in_total'
+    >
   >) {
   await db.update('accounts', {
     id,
     ...(name !== undefined && { name }),
     ...(last_reconciled && { last_reconciled }),
     ...(account_group_id !== undefined && { account_group_id }),
+    ...(include_in_total !== undefined && { include_in_total }),
   });
   return {};
 }
@@ -135,6 +140,7 @@ async function getAccounts(): Promise<AccountEntity[]> {
         last_sync: dbAccount.last_sync ?? null,
         bank_sync_status: dbAccount.bank_sync_status ?? null,
         account_group_id: dbAccount.account_group_id ?? null,
+        include_in_total: dbAccount.include_in_total ?? 1,
       }) satisfies AccountEntity,
   );
 }
@@ -561,6 +567,7 @@ async function createAccount({
   closed = false,
   accountGroupId,
   newAccountGroupName,
+  includeInTotal = true,
 }: {
   name: string;
   balance?: number | undefined;
@@ -568,6 +575,7 @@ async function createAccount({
   closed?: boolean | undefined;
   accountGroupId?: AccountGroupEntity['id'] | null | undefined;
   newAccountGroupName?: AccountGroupEntity['name'] | undefined;
+  includeInTotal?: boolean | undefined;
 }) {
   let id: AccountEntity['id'] | undefined;
 
@@ -582,6 +590,7 @@ async function createAccount({
       name,
       offbudget: offBudget ? 1 : 0,
       closed: closed ? 1 : 0,
+      include_in_total: includeInTotal ? 1 : 0,
       ...(groupId != null && { account_group_id: groupId }),
     });
     id = accountId;

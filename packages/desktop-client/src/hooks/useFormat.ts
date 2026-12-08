@@ -103,8 +103,6 @@ function format(
 }
 
 export function useFormat(): UseFormatResult {
-  const [numberFormatPref] = useSyncedPref('numberFormat');
-  const [hideFractionPref] = useSyncedPref('hideFraction');
   const [defaultCurrencyCodePref] = useSyncedPref('defaultCurrencyCode');
   const [symbolPositionPref] = useSyncedPref('currencySymbolPosition');
   const [spaceEnabledPref] = useSyncedPref(
@@ -118,10 +116,10 @@ export function useFormat(): UseFormatResult {
   const numberFormatConfig = useMemo(
     () =>
       parseNumberFormat({
-        format: numberFormatPref,
-        hideFraction: hideFractionPref === 'true',
+        format: 'dot-comma',
+        hideFraction: false,
       }),
-    [numberFormatPref, hideFractionPref],
+    [],
   );
 
   // Hack: keep the global number format in sync - update the settings when
@@ -168,11 +166,7 @@ export function useFormat(): UseFormatResult {
       let displayDecimalPlaces: number | undefined;
 
       if (isFinancialType) {
-        if (type === 'financial-no-decimals' || hideFractionPref === 'true') {
-          displayDecimalPlaces = 0;
-        } else {
-          displayDecimalPlaces = activeCurrency.decimalPlaces;
-        }
+        displayDecimalPlaces = 2;
       }
 
       const intlFormatter = getNumberFormat({
@@ -207,28 +201,19 @@ export function useFormat(): UseFormatResult {
       activeCurrency,
       numberFormatConfig,
       applyCurrencyStyling,
-      hideFractionPref,
     ],
   );
 
   const forEdit = useCallback(
     (value: IntegerAmount) => {
       const amount = integerToAmount(value);
-      // Show a stored fraction (¥1,500.50) so saving the text unedited
-      // doesn't round it away, unless fractions are hidden
-      const decimalPlaces =
-        hideFractionPref === 'true'
-          ? 0
-          : value % 100 !== 0
-            ? 2
-            : activeCurrency.decimalPlaces;
       const editFormatter = getNumberFormat({
         format: numberFormatConfig.format,
-        decimalPlaces,
+        decimalPlaces: 2,
       }).formatter;
       return editFormatter.format(amount);
     },
-    [hideFractionPref, activeCurrency.decimalPlaces, numberFormatConfig.format],
+    [numberFormatConfig.format],
   );
 
   const fromEdit = useCallback(

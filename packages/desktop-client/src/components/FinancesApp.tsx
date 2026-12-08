@@ -318,19 +318,6 @@ export function FinancesApp() {
                   />
 
                   <Route
-                    path="/payees/:id"
-                    element={
-                      <ErrorBoundary
-                        FallbackComponent={FeatureErrorFallback}
-                        resetKeys={[location.pathname]}
-                      >
-                        <WideNotSupported redirectTo="/settings/payees">
-                          <NarrowAlternate name="PayeeEdit" />
-                        </WideNotSupported>
-                      </ErrorBoundary>
-                    }
-                  />
-                  <Route
                     path="/rules/:id"
                     element={
                       <ErrorBoundary
@@ -354,19 +341,6 @@ export function FinancesApp() {
                           <MobileBankSyncAccountEditPage />
                         </WideNotSupported>
                       </ErrorBoundary>
-                    }
-                  />
-                  <Route
-                    path="/payees"
-                    element={
-                      <SidebarMenuRoute id="payees">
-                        <ErrorBoundary
-                          FallbackComponent={FeatureErrorFallback}
-                          resetKeys={[location.pathname]}
-                        >
-                          <NarrowAlternate name="Payees" />
-                        </ErrorBoundary>
-                      </SidebarMenuRoute>
                     }
                   />
                   <Route
@@ -438,19 +412,6 @@ export function FinancesApp() {
                             resetKeys={[location.pathname]}
                           >
                             <NarrowAlternate name="Schedules" />
-                          </ErrorBoundary>
-                        </SidebarMenuRoute>
-                      }
-                    />
-                    <Route
-                      path="payees"
-                      element={
-                        <SidebarMenuRoute id="payees" isInSettings>
-                          <ErrorBoundary
-                            FallbackComponent={FeatureErrorFallback}
-                            resetKeys={[location.pathname]}
-                          >
-                            <NarrowAlternate name="Payees" />
                           </ErrorBoundary>
                         </SidebarMenuRoute>
                       }

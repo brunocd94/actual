@@ -1,7 +1,7 @@
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
-// The iOS and Android web views ignore `<a download>` links, so the browser
+// The Android web view ignores `<a download>` links, so the browser
 // way of saving a file does nothing inside the native apps. Instead the file
 // is written to the app's cache and handed to the system share sheet, where
 // the user can save it to Files, AirDrop it, send it to another app, etc.

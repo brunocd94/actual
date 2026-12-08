@@ -16,7 +16,7 @@ export class ConfigurationPage {
   async createTestFile() {
     await this.page
       .getByRole('button', {
-        name: 'Explore a sample budget',
+        name: 'Set up my finances',
         exact: true,
       })
       .click();

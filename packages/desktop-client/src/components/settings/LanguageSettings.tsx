@@ -1,7 +1,6 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Menu } from '@actual-app/components/menu';
 import { Select } from '@actual-app/components/select';
 import type { SelectOption } from '@actual-app/components/select';
 import type { TFunction } from 'i18next';
@@ -18,19 +17,14 @@ const languageDisplayNameOverride: { [key: string]: string } = {
 };
 
 const languageOptions = (t: TFunction): SelectOption[] =>
-  [
-    ['', t('System default')] as [string, string],
-    Menu.line as typeof Menu.line,
-  ].concat(
-    availableLanguages.map(lang => [
+  availableLanguages.map(lang => [
       lang,
       lang in languageDisplayNameOverride
         ? languageDisplayNameOverride[lang]
         : new Intl.DisplayNames([lang], {
             type: 'language',
           }).of(lang) || lang,
-    ]),
-  );
+    ]) as SelectOption[];
 
 export function LanguageSettings() {
   const { t } = useTranslation();

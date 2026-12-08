@@ -538,9 +538,6 @@ function SelectedTransactionsFloatingActionBar({
                             case 'category':
                               void navigate(`/categories/${String(value)}`);
                               break;
-                            case 'payee':
-                              void navigate('/settings/payees');
-                              break;
                             default:
                               break;
                           }

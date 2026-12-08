@@ -13,7 +13,6 @@ describe('parseSidebarMenuItems', () => {
       { id: 'budget', hidden: false },
       { id: 'reports', hidden: false },
       { id: 'schedules', hidden: false },
-      { id: 'payees', hidden: true },
       { id: 'rules', hidden: true },
       { id: 'bank-sync', hidden: true },
     ]);
@@ -27,7 +26,6 @@ describe('parseSidebarMenuItems', () => {
 
   it('keeps the saved order and visibility', () => {
     const saved = [
-      { id: 'payees', hidden: false },
       { id: 'budget', hidden: false },
       { id: 'reports', hidden: false },
       { id: 'schedules', hidden: true },
@@ -51,7 +49,7 @@ describe('parseSidebarMenuItems', () => {
     expect(items.filter(item => item.id === 'reports')).toEqual([
       { id: 'reports', hidden: false },
     ]);
-    expect(items).toHaveLength(6);
+    expect(items).toHaveLength(5);
   });
 
   it('inserts missing pages at their default position', () => {
@@ -66,12 +64,10 @@ describe('parseSidebarMenuItems', () => {
       'reports',
       'schedules',
       'budget',
-      'payees',
       'rules',
       'bank-sync',
     ]);
     expect(items.find(item => item.id === 'reports')?.hidden).toBe(false);
-    expect(items.find(item => item.id === 'payees')?.hidden).toBe(true);
   });
 
   it('always keeps budget in the sidebar', () => {
@@ -137,19 +133,16 @@ describe('moveSidebarMenuItem', () => {
 describe('isSettingsSectionOnMobile', () => {
   it('leaves schedules out of the mobile settings menu', () => {
     expect(isSettingsSectionOnMobile('schedules')).toBe(false);
-    expect(isSettingsSectionOnMobile('payees')).toBe(true);
     expect(isSettingsSectionOnMobile('bank-sync')).toBe(true);
   });
 });
 
 describe('getSidebarMenuItemPath', () => {
   it('uses a top-level path for pages in the sidebar', () => {
-    expect(getSidebarMenuItemPath('payees', true)).toBe('/payees');
     expect(getSidebarMenuItemPath('budget', true)).toBe('/home');
   });
 
   it('keeps settings sections under /settings when they are not in the sidebar', () => {
-    expect(getSidebarMenuItemPath('payees', false)).toBe('/settings/payees');
     expect(getSidebarMenuItemPath('schedules', false)).toBe(
       '/settings/schedules',
     );

@@ -25,6 +25,7 @@ import { useNavigate } from '#hooks/useNavigate';
 import { useTagCSS } from '#hooks/useTagCSS';
 import { useTags } from '#hooks/useTags';
 import { useUndo } from '#hooks/useUndo';
+import { useQuickStatus } from '#hooks/useQuickStatus';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
 import {
@@ -103,6 +104,7 @@ function TagEditForm({ tag }: TagEditFormProps) {
   const dispatch = useDispatch();
   const location = useLocation();
   const { showUndoNotification } = useUndo();
+  const { showSuccess, showError } = useQuickStatus();
   const getTagCSS = useTagCSS({ ellipsis: true });
   const errorId = useId();
   const { mutateAsync: createTag, isPending: isCreating } =
@@ -199,6 +201,11 @@ function TagEditForm({ tag }: TagEditFormProps) {
           });
         },
       );
+      if (isCreated) {
+        showSuccess(t('Tag criada com sucesso'));
+      } else {
+        showError(t('Não foi possível criar a tag'));
+      }
       if (!isCreated) {
         return;
       }
@@ -235,6 +242,11 @@ function TagEditForm({ tag }: TagEditFormProps) {
     });
     if (isMountedRef.current) {
       setIsSaving(false);
+      if (isSaved) {
+        showSuccess(t('Tag atualizada com sucesso'));
+      } else {
+        showError(t('Não foi possível atualizar a tag'));
+      }
     }
 
     if (savedCount > 0) {

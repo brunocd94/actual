@@ -1,0 +1,42 @@
+import { useCallback } from 'react';
+
+import { addNotification } from '#notifications/notificationsSlice';
+import { useDispatch } from '#redux';
+
+export function useQuickStatus() {
+  const dispatch = useDispatch();
+
+  const showSuccess = useCallback(
+    (message: string) => {
+      dispatch(
+        addNotification({
+          notification: {
+            type: 'message',
+            timeout: 1000,
+            internal: 'quick-status-success',
+            message,
+          },
+        }),
+      );
+    },
+    [dispatch],
+  );
+
+  const showError = useCallback(
+    (message: string) => {
+      dispatch(
+        addNotification({
+          notification: {
+            type: 'error',
+            timeout: 1000,
+            internal: 'quick-status-error',
+            message,
+          },
+        }),
+      );
+    },
+    [dispatch],
+  );
+
+  return { showSuccess, showError };
+}

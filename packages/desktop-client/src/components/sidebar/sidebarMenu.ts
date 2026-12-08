@@ -2,7 +2,6 @@ export const SIDEBAR_MENU_ITEM_IDS = [
   'budget',
   'reports',
   'schedules',
-  'payees',
   'rules',
   'bank-sync',
 ] as const;
@@ -16,7 +15,6 @@ export type SidebarMenuItem = {
 
 const SETTINGS_SECTION_IDS = [
   'schedules',
-  'payees',
   'rules',
   'bank-sync',
 ] as const;

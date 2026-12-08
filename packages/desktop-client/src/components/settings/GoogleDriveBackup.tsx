@@ -7,6 +7,7 @@ import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 
 import { useMetadataPref } from '#hooks/useMetadataPref';
+import { useQuickStatus } from '#hooks/useQuickStatus';
 import {
   backupBudgetToGoogleDrive,
   googleDriveBackupUpdatedEvent,
@@ -29,6 +30,7 @@ export function GoogleDriveBackupSettings() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { showSuccess, showError: showQuickError } = useQuickStatus();
 
   useEffect(() => {
     const refresh = () => {
@@ -46,9 +48,11 @@ export function GoogleDriveBackupSettings() {
     try {
       const connectedAccount = await signInWithGoogle();
       setAccount(connectedAccount);
+      showSuccess(t('Conta Google conectada com sucesso'));
     } catch (signInError) {
       console.error('Google sign-in failed:', signInError);
       setError(t('Could not connect to Google.'));
+      showQuickError(t('Não foi possível conectar ao Google'));
     } finally {
       setIsSigningIn(false);
     }
@@ -69,9 +73,11 @@ export function GoogleDriveBackupSettings() {
         true,
       );
       setLastBackupAt(getLastGoogleDriveBackupAt(budgetId));
+      showSuccess(t('Google Drive sincronizado com sucesso'));
     } catch (syncError) {
       console.error('Manual Google Drive sync failed:', syncError);
       setError(t('Could not synchronize with Google Drive.'));
+      showQuickError(t('Não foi possível sincronizar o Google Drive'));
     } finally {
       setIsSyncing(false);
     }

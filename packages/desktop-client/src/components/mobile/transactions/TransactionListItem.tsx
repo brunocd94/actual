@@ -7,8 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@actual-app/components/button';
 import { SvgSplit } from '@actual-app/components/icons/v0';
 import {
-  SvgArrowsSynchronize,
-  SvgCalendar3,
   SvgCheckCircle1,
   SvgLockClosed,
 } from '@actual-app/components/icons/v2';
@@ -20,10 +18,7 @@ import { View } from '@actual-app/components/view';
 import { isPreviewId } from '@actual-app/core/shared/transactions';
 import { integerToCurrency } from '@actual-app/core/shared/util';
 import type { IntegerAmount } from '@actual-app/core/shared/util';
-import type {
-  AccountEntity,
-  TransactionEntity,
-} from '@actual-app/core/types/models';
+import type { TransactionEntity } from '@actual-app/core/types/models';
 import {
   PressResponder,
   useLongPress,
@@ -31,12 +26,9 @@ import {
 } from '@react-aria/interactions';
 
 import { makeAmountFullStyle } from '#components/budget/util';
-import { TransferDirectionIcon } from '#components/common/TransferDirectionIcon';
 import { useAccount } from '#hooks/useAccount';
 import { useCachedSchedules } from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
-import { useDisplayPayee } from '#hooks/useDisplayPayee';
-import { usePayee } from '#hooks/usePayee';
 import { NotesTagFormatter } from '#notes/NotesTagFormatter';
 import { useSelector } from '#redux';
 
@@ -88,12 +80,10 @@ export function TransactionListItem({
 }: TransactionListItemProps) {
   const { t } = useTranslation();
   const { data: { list: categories } = { list: [] } } = useCategories();
-
-  const { data: payee } = usePayee(transaction?.payee);
-  const displayPayee = useDisplayPayee({ transaction });
+  const displayPayee = transaction?.notes || '';
 
   const account = useAccount(transaction?.account || '');
-  const transferAccount = useAccount(payee?.transfer_acct || '');
+  const transferAccount = null;
   const isPreview = isPreviewId(transaction?.id || '');
   const { schedules = [] } = useCachedSchedules();
 
@@ -213,10 +203,6 @@ export function TransactionListItem({
           >
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <PayeeIcons
-                  transaction={transaction}
-                  transferAccount={transferAccount}
-                />
                 <TextOneLine
                   style={{
                     ...textStyle,
@@ -229,7 +215,7 @@ export function TransactionListItem({
                       : {}),
                   }}
                 >
-                  {displayPayee || t('(No payee)')}
+                  {displayPayee || prettyCategory || t('Transaction')}
                 </TextOneLine>
               </View>
               {isPreview ? (
@@ -413,41 +399,3 @@ function ClearedStatusIcon({
   );
 }
 
-type PayeeIconsProps = {
-  transaction: TransactionEntity;
-  transferAccount?: AccountEntity;
-};
-
-function PayeeIcons({ transaction, transferAccount }: PayeeIconsProps) {
-  const { id, schedule: scheduleId } = transaction;
-  const { isLoading: isSchedulesLoading, schedules = [] } =
-    useCachedSchedules();
-  const isPreview = isPreviewId(id);
-  const schedule = schedules.find(s => s.id === scheduleId);
-  const isScheduleRecurring =
-    schedule &&
-    schedule._date &&
-    typeof schedule._date === 'object' &&
-    !!schedule._date.frequency;
-
-  if (isSchedulesLoading) {
-    return null;
-  }
-
-  return (
-    <>
-      {schedule &&
-        (isScheduleRecurring ? (
-          <SvgArrowsSynchronize style={getScheduleIconStyle({ isPreview })} />
-        ) : (
-          <SvgCalendar3 style={getScheduleIconStyle({ isPreview })} />
-        ))}
-      {transferAccount && (
-        <TransferDirectionIcon
-          isDeposit={transaction.amount > 0}
-          style={{ width: 12, height: 12, marginRight: 5 }}
-        />
-      )}
-    </>
-  );
-}

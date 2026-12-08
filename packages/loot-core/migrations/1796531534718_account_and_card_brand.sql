@@ -1,0 +1,6 @@
+BEGIN TRANSACTION;
+
+ALTER TABLE accounts ADD COLUMN include_in_total INTEGER DEFAULT 1;
+ALTER TABLE credit_cards ADD COLUMN brand TEXT;
+
+COMMIT;

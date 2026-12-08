@@ -79,6 +79,7 @@ export const schema = {
     last_sync: f('string'),
     bank_sync_status: f('string'),
     account_group_id: f('id', { ref: 'account_groups' }),
+    include_in_total: f('boolean'),
   },
   account_groups: {
     id: f('id'),
@@ -95,6 +96,7 @@ export const schema = {
     limit_amount: f('integer'),
     closing_day: f('integer'),
     due_day: f('integer'),
+    brand: f('string'),
     color: f('string'),
     tombstone: f('boolean'),
   },

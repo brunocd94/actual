@@ -1,10 +1,12 @@
-export { SvgAdd } from './Add';
-export { SvgDelete } from './Delete';
-export { SvgExpandArrow } from './ExpandArrow';
-export { SvgLeftArrow2 } from './LeftArrow2';
-export { SvgMath } from './Math';
-export { SvgRightArrow2 } from './RightArrow2';
-export { SvgSubtract } from './Subtract';
-export { SvgHash } from './Hash';
-export { SvgMerge } from './Merge';
-export { SvgSplit } from './Split';
+import { createFlaticonIcon } from "../FlaticonIcon";
+
+export const SvgAdd = createFlaticonIcon("SvgAdd");
+export const SvgDelete = createFlaticonIcon("SvgDelete");
+export const SvgExpandArrow = createFlaticonIcon("SvgExpandArrow");
+export const SvgLeftArrow2 = createFlaticonIcon("SvgLeftArrow2");
+export const SvgMath = createFlaticonIcon("SvgMath");
+export const SvgRightArrow2 = createFlaticonIcon("SvgRightArrow2");
+export const SvgSubtract = createFlaticonIcon("SvgSubtract");
+export const SvgHash = createFlaticonIcon("SvgHash");
+export const SvgMerge = createFlaticonIcon("SvgMerge");
+export const SvgSplit = createFlaticonIcon("SvgSplit");

@@ -235,7 +235,12 @@ describe('MobileTagsPage', () => {
     await waitFor(() =>
       expect(
         store.getState().notifications.notifications.map(n => n.message),
-      ).toEqual(['Tag "#holiday" deleted', 'Tag "#work" deleted']),
+      ).toEqual([
+        'Tag excluída com sucesso',
+        'Tag "#holiday" deleted',
+        'Tag excluída com sucesso',
+        'Tag "#work" deleted',
+      ]),
     );
   });
 });

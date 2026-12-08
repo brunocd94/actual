@@ -230,12 +230,12 @@ test.describe('Refreshing a tab', () => {
     await creator.goto('/');
     // The second tab opens once the first has booted, as a user would
     await creator
-      .getByRole('button', { name: 'Explore a sample budget', exact: true })
+      .getByRole('button', { name: 'Set up my finances', exact: true })
       .waitFor({ timeout: 60_000 });
     const other = await context.newPage();
     await other.goto('/');
     await other
-      .getByRole('button', { name: 'Explore a sample budget', exact: true })
+      .getByRole('button', { name: 'Set up my finances', exact: true })
       .waitFor({ timeout: 60_000 });
 
     // The budget is created in the first tab, which is then switched away

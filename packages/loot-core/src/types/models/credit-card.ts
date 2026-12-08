@@ -9,6 +9,7 @@ export type CreditCardEntity = {
   limit_amount: number;
   closing_day: number;
   due_day: number;
+  brand?: string | null;
   color: string | null;
   tombstone: boolean;
 };

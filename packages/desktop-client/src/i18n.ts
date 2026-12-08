@@ -10,7 +10,7 @@ export const DEFAULT_LANGUAGE = Platform.isPlaywright ? 'en' : 'pt-BR';
 
 export const availableLanguages = Platform.isPlaywright
   ? []
-  : Object.keys(languages).map(path => path.split('/')[2].split('.')[0]);
+  : ['pt-BR', 'en'];
 
 const isLanguageAvailable = (language: string) =>
   Object.hasOwn(languages, `/locale/${language}.json`);

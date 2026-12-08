@@ -10,6 +10,8 @@ import { useAccounts } from '#hooks/useAccounts';
 import { useNotes } from '#hooks/useNotes';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import type { Modal as ModalType } from '#modals/modalsSlice';
+import { pushModal } from '#modals/modalsSlice';
+import { useDispatch } from '#redux';
 
 type AccountMenuModalProps = Extract<
   ModalType,
@@ -26,6 +28,7 @@ export function AccountMenuModal({
   onReconcile,
 }: AccountMenuModalProps) {
   const { t } = useTranslation();
+  const dispatch = useDispatch();
   const account = useAccount(accountId);
   const { data: accounts = [] } = useAccounts();
   const notes = useNotes(`account-${accountId}`);
@@ -63,6 +66,19 @@ export function AccountMenuModal({
             {!isEditingTitle && (
               <MobileSheetRow label={t('Rename')} onPress={editTitle} />
             )}
+            <MobileSheetRow
+              label={t('Edit account')}
+              onPress={() => {
+                dispatch(
+                  pushModal({
+                    modal: {
+                      name: 'add-local-account',
+                      options: { accountId },
+                    },
+                  }),
+                );
+              }}
+            />
             <MobileSheetRow
               label={t('Edit notes')}
               onPress={() => onEditNotes?.(account.id)}

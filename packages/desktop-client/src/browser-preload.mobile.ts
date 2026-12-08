@@ -1,4 +1,4 @@
-// Preload for the native iOS and Android (Capacitor) apps. The mobile build
+// Preload for the Android (Capacitor) app. The mobile build
 // (`vite build --mode=mobile`) resolves `#browser-preload` to this file, so
 // native-only code stays out of the bundle that web users download.
 //

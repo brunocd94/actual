@@ -23,7 +23,7 @@ export function SettingsRow({
   isNested = false,
   children,
 }: SettingsRowProps) {
-  const titleStyle = { ...styles.smallText, fontWeight: 500 };
+  const titleStyle = { ...styles.mediumText, fontWeight: 500 };
 
   return (
     <View
@@ -54,7 +54,7 @@ export function SettingsRow({
           {description && (
             <Text
               style={{
-                ...styles.smallText,
+                ...styles.mediumText,
                 lineHeight: 1.5,
                 color: theme.settingsCardTextSubdued,
               }}

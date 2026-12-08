@@ -38,6 +38,7 @@ export type DbAccount = {
     | 'not-configured'
     | null;
   account_group_id?: DbAccountGroup['id'] | null;
+  include_in_total?: 1 | 0;
 };
 
 export type DbAccountGroup = {
@@ -56,6 +57,7 @@ export type DbCreditCard = {
   limit_amount: number;
   closing_day: number;
   due_day: number;
+  brand?: string | null;
   color?: string | null;
   tombstone: 1 | 0;
 };

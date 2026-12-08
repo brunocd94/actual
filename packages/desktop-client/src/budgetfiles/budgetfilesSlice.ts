@@ -96,7 +96,6 @@ export const loadBudget = createAppAsyncThunk(
       } else if (error === 'out-of-sync-migrations') {
         dispatch(pushModal({ modal: { name: 'out-of-sync-migrations' } }));
       } else if (error === 'out-of-sync-data') {
-        // confirm is not available on iOS
         if (typeof window.confirm !== 'undefined') {
           const showBackups = window.confirm(
             message +
@@ -179,27 +178,21 @@ export const deleteBudget = createAppAsyncThunk(
 
 type CreateBudgetPayload = {
   testMode?: boolean;
-  demoMode?: boolean;
 };
 
 export const createBudget = createAppAsyncThunk(
   `${sliceName}/createBudget`,
   async (
-    { testMode = false, demoMode = false }: CreateBudgetPayload,
+    { testMode = false }: CreateBudgetPayload,
     { dispatch },
   ) => {
     dispatch(
       setAppState({
         loadingText:
-          testMode || demoMode ? t('Making demo...') : t('Creating budget...'),
+          testMode ? t('Making test budget...') : t('Creating budget...'),
       }),
     );
-
-    if (demoMode) {
-      await send('create-demo-budget');
-    } else {
-      await send('create-budget', { testMode });
-    }
+    await send('create-budget', { testMode });
 
     dispatch(closeModal());
 

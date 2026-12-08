@@ -5,7 +5,6 @@ import {
   SvgLibrary,
   SvgReports,
   SvgTuning,
-  SvgUserGroup,
   SvgWallet,
 } from '@actual-app/components/icons/v1';
 import { SvgCalendar3 } from '@actual-app/components/icons/v2';
@@ -29,7 +28,6 @@ export function useSidebarMenuItemDetails(): Record<
     budget: { title: t('Home'), Icon: SvgWallet },
     reports: { title: t('Reports'), Icon: SvgReports },
     schedules: { title: t('Schedules'), Icon: SvgCalendar3 },
-    payees: { title: t('Payees'), Icon: SvgUserGroup },
     rules: { title: t('Rules'), Icon: SvgTuning },
     'bank-sync': { title: t('Bank Sync'), Icon: SvgLibrary },
   };

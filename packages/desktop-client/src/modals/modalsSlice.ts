@@ -69,6 +69,7 @@ export type Modal =
       options?: {
         accountGroupId?: AccountGroupEntity['id'];
         offBudget?: boolean;
+        accountId?: AccountEntity['id'];
       };
     }
   | {

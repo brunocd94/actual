@@ -11,18 +11,17 @@ import {
   ColorPicker,
   DEFAULT_COLOR_SET,
 } from '@actual-app/components/color-picker';
-import { SvgDelete } from '@actual-app/components/icons/v0';
 import {
   SvgAdd,
   SvgBolt,
   SvgCheveronLeft,
   SvgCoffee,
-  SvgDotsHorizontalTriple,
   SvgGift,
   SvgHeart,
   SvgHome,
   SvgPiggyBank,
   SvgShoppingCart,
+  SvgTrash,
   SvgWallet,
 } from '@actual-app/components/icons/v1';
 import { Input } from '@actual-app/components/input';
@@ -52,6 +51,7 @@ import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useCategories } from '#hooks/useCategories';
 import { useNavigate } from '#hooks/useNavigate';
+import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useTags } from '#hooks/useTags';
 import { useUndo } from '#hooks/useUndo';
 import { useDeleteTagMutation } from '#tags';
@@ -86,12 +86,10 @@ export function MobileCategoriesPage() {
   const { data: tags = [], isPlaceholderData, isPending } = useTags();
   const { mutateAsync: deleteTag } = useDeleteTagMutation();
   const { showUndoNotification } = useUndo();
+  const { showSuccess, showError } = useQuickStatus();
   const [selectedTab, setSelectedTab] = useState<CategoryTabId>('expenses');
   const isIncome = selectedTab === 'incomes';
   const [editor, setEditor] = useState<CategoryEditor | null>(null);
-  const [actionsGroup, setActionsGroup] = useState<CategoryGroupEntity | null>(
-    null,
-  );
   const [errorMessage, setErrorMessage] = useState('');
   const queryClient = useQueryClient();
   const { mutateAsync: createCategory } = useCreateCategoryMutation();
@@ -99,7 +97,10 @@ export function MobileCategoriesPage() {
   const { mutateAsync: deleteCategoryGroup } = useDeleteCategoryGroupMutation();
   const { mutateAsync: deleteCategory } = useDeleteCategoryMutation();
 
-  const groups = grouped.filter(group => Boolean(group.is_income) === isIncome);
+  const groups =
+    selectedTab === 'tags'
+      ? []
+      : grouped.filter(group => Boolean(group.is_income) === isIncome);
 
   async function saveCategory(values: {
     name: string;
@@ -135,23 +136,31 @@ export function MobileCategoriesPage() {
 
       setErrorMessage('');
       setEditor(null);
+      showSuccess(t('Categoria criada ou atualizada com sucesso'));
     } catch (error) {
       console.error('Unable to save category:', error);
       setErrorMessage(t('Could not save category changes. Please try again.'));
+      showError(t('Não foi possível salvar a categoria'));
     }
   }
 
   async function removeCategory(group: CategoryGroupEntity) {
     try {
       await deleteCategoryGroup({ id: group.id });
-      setActionsGroup(null);
+      showSuccess(t('Categoria excluída com sucesso'));
     } catch (error) {
       console.error('Unable to delete category group:', error);
+      showError(t('Não foi possível excluir a categoria'));
     }
   }
 
   async function removeSubcategory(category: CategoryEntity) {
-    await deleteCategory({ id: category.id });
+    try {
+      await deleteCategory({ id: category.id });
+      showSuccess(t('Subcategoria excluída com sucesso'));
+    } catch {
+      showError(t('Não foi possível excluir a subcategoria'));
+    }
   }
 
   function closeEditor() {
@@ -220,6 +229,7 @@ export function MobileCategoriesPage() {
           aria-label={t('Category type')}
           style={{
             alignSelf: 'center',
+            width: '100%',
             flexDirection: 'row',
             padding: 4,
             marginBottom: spacing.md,
@@ -230,19 +240,16 @@ export function MobileCategoriesPage() {
           <CategoryTab
             isSelected={selectedTab === 'expenses'}
             label={t('Expenses')}
-            color={theme.numberNegative}
             onPress={() => setSelectedTab('expenses')}
           />
           <CategoryTab
             isSelected={selectedTab === 'incomes'}
             label={t('Incomes')}
-            color={theme.numberPositive}
             onPress={() => setSelectedTab('incomes')}
           />
           <CategoryTab
             isSelected={selectedTab === 'tags'}
             label={t('Tags')}
-            color={theme.pageTextPositive}
             onPress={() => setSelectedTab('tags')}
           />
         </View>
@@ -273,7 +280,7 @@ export function MobileCategoriesPage() {
               color: theme.pageTextLight,
             }}
           >
-            <Text>
+            <Text style={{ color: '#ffffff' }}>
               <Trans>No categories yet</Trans>
             </Text>
           </View>
@@ -313,7 +320,13 @@ export function MobileCategoriesPage() {
                       color={getCategoryColor(group.color)}
                       icon={group.icon}
                     />
-                    <Text style={{ ...styles.mediumText, fontWeight: 600 }}>
+                    <Text
+                      style={{
+                        ...styles.mediumText,
+                        fontWeight: 600,
+                        color: '#ffffff',
+                      }}
+                    >
                       {group.name}
                     </Text>
                   </Button>
@@ -324,16 +337,23 @@ export function MobileCategoriesPage() {
                     })}
                     onPress={() => setEditor({ type: 'subcategory', group })}
                   >
-                    <SvgAdd width={18} height={18} />
+                    <SvgAdd width={20} height={20} />
                   </Button>
                   <Button
                     variant="bare"
-                    aria-label={t('Category options for {{name}}', {
+                    aria-label={t('Delete category {{name}}', {
                       name: group.name,
                     })}
-                    onPress={() => setActionsGroup(group)}
+                    onPress={() => void removeCategory(group)}
+                    style={{
+                      width: 32,
+                      height: 32,
+                      padding: 0,
+                      backgroundColor: 'transparent',
+                      color: '#ffffff',
+                    }}
                   >
-                    <SvgDotsHorizontalTriple width={18} height={18} />
+                    <SvgTrash width={16} height={16} />
                   </Button>
                 </View>
                 {group.categories?.map(category => (
@@ -357,15 +377,24 @@ export function MobileCategoriesPage() {
                         backgroundColor: getCategoryColor(group.color),
                       }}
                     />
-                    <Text style={{ flex: 1 }}>{category.name}</Text>
+                    <Text style={{ flex: 1, color: '#ffffff' }}>
+                      {category.name}
+                    </Text>
                     <Button
                       variant="bare"
                       aria-label={t('Delete subcategory {{name}}', {
                         name: category.name,
                       })}
                       onPress={() => void removeSubcategory(category)}
+                      style={{
+                        width: 32,
+                        height: 32,
+                        padding: 0,
+                        backgroundColor: 'transparent',
+                        color: '#ffffff',
+                      }}
                     >
-                      <SvgDelete width={16} height={16} />
+                      <SvgTrash width={16} height={16} />
                     </Button>
                   </View>
                 ))}
@@ -382,17 +411,6 @@ export function MobileCategoriesPage() {
           onSave={saveCategory}
         />
       )}
-      {actionsGroup && (
-        <CategoryActionsSheet
-          group={actionsGroup}
-          onClose={() => setActionsGroup(null)}
-          onDelete={() => void removeCategory(actionsGroup)}
-          onEdit={() => {
-            setActionsGroup(null);
-            setEditor({ type: 'group', group: actionsGroup });
-          }}
-        />
-      )}
     </Page>
   );
 }
@@ -400,12 +418,10 @@ export function MobileCategoriesPage() {
 function CategoryTab({
   isSelected,
   label,
-  color,
   onPress,
 }: {
   isSelected: boolean;
   label: string;
-  color: string;
   onPress: () => void;
 }) {
   return (
@@ -416,12 +432,14 @@ function CategoryTab({
       style={{
         flex: 1,
         minWidth: 0,
-        padding: `${spacing.sm}px ${spacing.lg}px`,
+        minHeight: 40,
         borderRadius: radius.pill,
-        color: isSelected ? color : theme.pageTextLight,
-        backgroundColor: isSelected ? theme.mobileNavBackground : 'transparent',
+        color: isSelected ? '#ffffff' : theme.pageTextLight,
+        backgroundColor: isSelected
+          ? theme.buttonPrimaryBackground
+          : 'transparent',
         fontWeight: isSelected ? 700 : 500,
-        textTransform: 'uppercase',
+        transition: 'all 180ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
       {label}
@@ -528,6 +546,7 @@ function CategoryEditorSheet({
               ...styles.largeText,
               display: 'block',
               marginBottom: spacing.lg,
+              color: '#ffffff',
             }}
           >
             {title}
@@ -550,7 +569,7 @@ function CategoryEditorSheet({
                   borderBottom: `1px solid ${theme.tableBorder}`,
                 }}
               >
-                <Text>
+                <Text style={{ color: '#ffffff' }}>
                   <Trans>Color</Trans>
                 </Text>
                 <ColorPicker
@@ -586,8 +605,14 @@ function CategoryEditorSheet({
                 <Text>
                   <Trans>Icon</Trans>
                 </Text>
-                <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-                  {categoryIcons.slice(0, 4).map(option => {
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    gap: spacing.sm,
+                  }}
+                >
+                  {categoryIcons.map(option => {
                     const Icon = option.Icon;
                     const selected = icon === option.id;
                     return (
@@ -606,27 +631,13 @@ function CategoryEditorSheet({
                             : theme.settingsCardBackground,
                           color: selected
                             ? theme.buttonPrimaryText
-                            : theme.pageTextLight,
+                              : '#ffffff',
                         }}
                       >
                         <Icon width={20} height={20} />
                       </Button>
                     );
                   })}
-                  <select
-                    aria-label={t('More icons')}
-                    value={icon}
-                    onChange={event => setIcon(event.currentTarget.value)}
-                  >
-                    <option value="" disabled>
-                      <Trans>More</Trans>
-                    </option>
-                    {categoryIcons.slice(4).map(option => (
-                      <option key={option.id} value={option.id}>
-                        {t(option.label)}
-                      </option>
-                    ))}
-                  </select>
                 </View>
               </View>
             </>
@@ -647,20 +658,20 @@ function CategoryEditorSheet({
           <View
             style={{
               flexDirection: 'row',
-              gap: spacing.sm,
+              justifyContent: 'center',
               marginTop: spacing.xl,
             }}
           >
             <Button
-              variant="normal"
-              style={{ flex: 1, height: styles.mobileMinHeight }}
-              onPress={onClose}
-            >
-              <Trans>Cancel</Trans>
-            </Button>
-            <Button
               variant="primary"
-              style={{ flex: 1, height: styles.mobileMinHeight }}
+              aria-label={t('Save')}
+              style={{
+                width: 64,
+                height: 64,
+                borderRadius: radius.pill,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
               isDisabled={!name.trim()}
               onPress={() =>
                 onSave({
@@ -670,7 +681,7 @@ function CategoryEditorSheet({
                 })
               }
             >
-              <Trans>Done</Trans>
+              <SvgAdd width={26} height={26} />
             </Button>
           </View>
         </Dialog>
@@ -726,7 +737,7 @@ function CategoryActionsSheet({
               <Trans>Edit category</Trans>
             </Button>
             <Button variant="normal" onPress={onDelete}>
-              <SvgDelete width={16} height={16} />
+              <SvgTrash width={14} height={14} />
               <Text>{t('Delete category {{name}}', { name: group.name })}</Text>
             </Button>
             <Button variant="bare" onPress={onClose}>

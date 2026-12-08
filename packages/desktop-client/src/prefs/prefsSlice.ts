@@ -59,14 +59,24 @@ export const loadPrefs = createAppAsyncThunk(
     } while (savesBeforeLoad !== globalPrefsSaveCount);
 
     dispatch(
-      setPrefs({ local: prefs, global: globalPrefs, synced: syncedPrefs }),
+      setPrefs({
+        local: prefs,
+        global: globalPrefs,
+        synced: {
+          ...syncedPrefs,
+          numberFormat: 'dot-comma',
+          hideFraction: 'false',
+          dateFormat: 'dd/MM/yyyy HH:mm',
+          firstDayOfWeekIdx: '0',
+        },
+      }),
     );
 
     // Certain loot-core utils depend on state outside of the React tree, update them
     setNumberFormat(
       parseNumberFormat({
-        format: syncedPrefs.numberFormat,
-        hideFraction: syncedPrefs.hideFraction,
+        format: 'dot-comma',
+        hideFraction: false,
       }),
     );
 

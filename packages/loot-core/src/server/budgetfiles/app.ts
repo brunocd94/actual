@@ -58,7 +58,6 @@ import {
   stopBackupService,
 } from './backups';
 
-const DEMO_BUDGET_ID = '_demo-budget';
 const TEST_BUDGET_ID = '_test-budget';
 
 export type BudgetFileHandlers = {
@@ -71,7 +70,6 @@ export type BudgetFileHandlers = {
   'download-budget': typeof downloadBudget;
   'sync-budget': typeof syncBudget;
   'load-budget': typeof loadBudget;
-  'create-demo-budget': typeof createDemoBudget;
   'close-budget': typeof closeBudget;
   'delete-budget': typeof deleteBudget;
   'duplicate-budget': typeof duplicateBudget;
@@ -95,7 +93,6 @@ app.method('upload-budget', uploadBudget);
 app.method('download-budget', downloadBudget);
 app.method('sync-budget', syncBudget);
 app.method('load-budget', loadBudget);
-app.method('create-demo-budget', createDemoBudget);
 app.method('close-budget', closeBudget);
 app.method('delete-budget', deleteBudget);
 app.method('duplicate-budget', duplicateBudget);
@@ -134,16 +131,14 @@ async function getBudgets() {
         // the user moves it around/renames/etc, nothing breaks. The
         // id is stored in prefs just for convenience (and the prefs
         // will always update to the latest given id)
-        if (name !== DEMO_BUDGET_ID) {
-          return {
-            id: name,
-            ...(prefs.cloudFileId ? { cloudFileId: prefs.cloudFileId } : {}),
-            ...(prefs.encryptKeyId ? { encryptKeyId: prefs.encryptKeyId } : {}),
-            ...(prefs.groupId ? { groupId: prefs.groupId } : {}),
-            ...(prefs.owner ? { owner: prefs.owner } : {}),
-            name: prefs.budgetName || '(no name)',
-          } satisfies Budget;
-        }
+        return {
+          id: name,
+          ...(prefs.cloudFileId ? { cloudFileId: prefs.cloudFileId } : {}),
+          ...(prefs.encryptKeyId ? { encryptKeyId: prefs.encryptKeyId } : {}),
+          ...(prefs.groupId ? { groupId: prefs.groupId } : {}),
+          ...(prefs.owner ? { owner: prefs.owner } : {}),
+          name: prefs.budgetName || '(no name)',
+        } satisfies Budget;
       }
 
       return null;
@@ -314,19 +309,6 @@ async function loadBudgetOnce(id: Budget['id']) {
   }
 
   return _loadBudget(id);
-}
-
-async function createDemoBudget() {
-  // Make sure the read only flag isn't leftover (normally it's
-  // reset when signing in, but you don't have to sign in for the
-  // demo budget)
-  await asyncStorage.setItem('readOnly', '');
-
-  return createBudget({
-    budgetName: 'Demo Budget',
-    testMode: true,
-    testBudgetId: DEMO_BUDGET_ID,
-  });
 }
 
 async function closeBudget() {
@@ -838,14 +820,10 @@ async function _loadBudget(id: Budget['id']): Promise<{
 
   // Ensure that syncing is enabled
   if (process.env.NODE_ENV !== 'test') {
-    if (id === DEMO_BUDGET_ID) {
-      setSyncingMode('disabled');
+    if (getServer()) {
+      setSyncingMode('enabled');
     } else {
-      if (getServer()) {
-        setSyncingMode('enabled');
-      } else {
-        setSyncingMode('disabled');
-      }
+      setSyncingMode('disabled');
 
       await asyncStorage.setItem('lastBudget', id);
 

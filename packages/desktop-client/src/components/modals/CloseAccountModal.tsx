@@ -26,6 +26,7 @@ import { MobileSheetCategoryPicker } from '#components/mobile/MobileSheetCategor
 import { MobileSheetPickerField } from '#components/mobile/MobileSheetPickerField';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
+import { useQuickStatus } from '#hooks/useQuickStatus';
 import { pushModal } from '#modals/modalsSlice';
 import type { Modal as ModalType } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
@@ -68,6 +69,7 @@ export function CloseAccountModal({
   const dispatch = useDispatch();
   const { isNarrowWidth } = useResponsive();
   const closeAccount = useCloseAccountMutation();
+  const { showSuccess, showError } = useQuickStatus();
 
   const onSelectAccount = (accountId: string | null) => {
     setTransferAccountId(accountId ?? '');
@@ -93,17 +95,29 @@ export function CloseAccountModal({
       return false;
     }
     setIsClosing(true);
-    closeAccount.mutate({
-      id: account.id,
-      transferAccountId: transferAccountId || undefined,
-      categoryId: categoryId || undefined,
-    });
+    closeAccount.mutate(
+      {
+        id: account.id,
+        transferAccountId: transferAccountId || undefined,
+        categoryId: categoryId || undefined,
+      },
+      {
+        onSuccess: () => showSuccess(t('Conta excluída com sucesso')),
+        onError: () => showError(t('Não foi possível excluir a conta')),
+      },
+    );
     return true;
   };
 
   const forceClose = (close: () => void) => {
     setIsClosing(true);
-    closeAccount.mutate({ id: account.id, forced: true });
+    closeAccount.mutate(
+      { id: account.id, forced: true },
+      {
+        onSuccess: () => showSuccess(t('Conta excluída com sucesso')),
+        onError: () => showError(t('Não foi possível excluir a conta')),
+      },
+    );
     close();
   };
 

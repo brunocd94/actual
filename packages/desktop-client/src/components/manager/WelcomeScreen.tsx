@@ -124,12 +124,6 @@ export function WelcomeScreen() {
         >
           <Trans>Set up my finances</Trans>
         </Button>
-        <Button
-          style={buttonStyle}
-          onPress={() => dispatch(createBudget({ testMode: true }))}
-        >
-          <Trans>Explore a sample budget</Trans>
-        </Button>
       </View>
 
       <View

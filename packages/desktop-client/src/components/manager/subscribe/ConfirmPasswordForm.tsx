@@ -10,7 +10,7 @@ import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
 
 type ConfirmPasswordFormProps = {
-  buttons: ReactNode;
+  buttons?: ReactNode;
   onSetPassword: (password: string) => Promise<void>;
   onError: (error: string) => void;
 };

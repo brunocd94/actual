@@ -376,41 +376,92 @@ export function Notifications({ style }: { style?: CSSProperties }) {
 
   // Only show the last N notifications (newest first) for z-axis stacking
   // Reverse so newest notification (last in array) becomes index 0 (front)
+  const quickStatus = [...notifications]
+    .reverse()
+    .find(note => note.internal?.startsWith('quick-status-'));
+  useEffect(() => {
+    if (!quickStatus) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      dispatch(removeNotification({ id: quickStatus.id }));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [dispatch, quickStatus?.id]);
   const visibleNotifications = notifications
+    .filter(note => !note.internal?.startsWith('quick-status-'))
     .slice(-MAX_VISIBLE_NOTIFICATIONS)
     .reverse();
 
   const bottomInset = notificationInset?.bottom || 20;
 
   return (
-    <View
-      style={{
-        position: 'fixed',
-        bottom: `calc(${bottomInset}px + env(safe-area-inset-bottom))`,
-        top: notificationInset?.top,
-        right: notificationInset?.right || 13,
-        left: notificationInset?.left || (isNarrowWidth ? 13 : undefined),
-        zIndex: MODAL_Z_INDEX - 1,
-        width: isNarrowWidth ? undefined : 400,
-        ...style,
-      }}
-    >
-      <View style={{ position: 'relative' }}>
-        {visibleNotifications.map((note, index) => (
-          <Notification
-            key={note.id}
-            notification={note}
-            index={index}
-            isInteractive={index === 0}
-            onRemove={() => {
-              if (note.onClose) {
-                note.onClose();
-              }
-              dispatch(removeNotification({ id: note.id }));
-            }}
-          />
-        ))}
+    <>
+      {quickStatus && (
+        <View
+          role="alert"
+          style={{
+            position: 'fixed',
+            top: `calc(10px + env(safe-area-inset-top))`,
+            left: 12,
+            right: 12,
+            zIndex: MODAL_Z_INDEX,
+            minHeight: 48,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 14,
+            border: `1px solid ${
+              quickStatus.internal === 'quick-status-error'
+                ? theme.errorBorder
+                : theme.noticeBorder
+            }`,
+            backgroundColor:
+              quickStatus.internal === 'quick-status-error'
+                ? theme.errorBackground
+                : theme.noticeBackground,
+            color:
+              quickStatus.internal === 'quick-status-error'
+                ? theme.errorText
+                : theme.noticeText,
+            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.28)',
+            padding: '10px 14px',
+            fontWeight: 700,
+            textAlign: 'center',
+            animation: 'quick-status-enter 220ms ease-out',
+          }}
+        >
+          {quickStatus.message}
+        </View>
+      )}
+      <View
+        style={{
+          position: 'fixed',
+          bottom: `calc(${bottomInset}px + env(safe-area-inset-bottom))`,
+          top: notificationInset?.top,
+          right: notificationInset?.right || 13,
+          left: notificationInset?.left || (isNarrowWidth ? 13 : undefined),
+          zIndex: MODAL_Z_INDEX - 1,
+          width: isNarrowWidth ? undefined : 400,
+          ...style,
+        }}
+      >
+        <View style={{ position: 'relative' }}>
+          {visibleNotifications.map((note, index) => (
+            <Notification
+              key={note.id}
+              notification={note}
+              index={index}
+              isInteractive={index === 0}
+              onRemove={() => {
+                if (note.onClose) {
+                  note.onClose();
+                }
+                dispatch(removeNotification({ id: note.id }));
+              }}
+            />
+          ))}
+        </View>
       </View>
-    </View>
+    </>
   );
 }

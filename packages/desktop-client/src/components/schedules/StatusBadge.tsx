@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ComponentType, SVGProps } from 'react';
 
 import {
   SvgAlertTriangle,
@@ -25,13 +26,21 @@ export type StatusTypes =
   | 'pending'
   | 'reconciled';
 
-export const defaultStatusProps = {
+type StatusProps = {
+  color: string;
+  backgroundColor: string;
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+};
+
+export const defaultStatusProps: StatusProps = {
   color: theme.buttonNormalDisabledText,
   backgroundColor: theme.tableRowHeaderBackground,
   Icon: SvgCheckCircleHollow,
 };
 
-export function getStatusProps(status: StatusTypes | null | undefined) {
+export function getStatusProps(
+  status: StatusTypes | null | undefined,
+): StatusProps {
   switch (status) {
     case 'missed':
       return {

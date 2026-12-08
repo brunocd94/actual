@@ -24,7 +24,7 @@ type AppLockPlugin = {
   }): Promise<AppLockStatus>;
 };
 
-// Implemented natively in the iOS and Android apps (packages/mobile-client),
+// Implemented natively in the Android app (packages/mobile-client),
 // which are also what enforce the lock. Nothing else registers the plugin.
 const AppLock = registerPlugin<AppLockPlugin>('AppLock');
 

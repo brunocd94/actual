@@ -7,6 +7,7 @@ import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import {
   SvgAdd,
   SvgCog,
+  SvgCreditCard,
   SvgPiggyBank,
   SvgReports,
   SvgWallet,
@@ -26,6 +27,8 @@ const ACTION_GAP = 12;
 const NOTIFICATION_GAP = 15;
 
 export const MOBILE_NAV_HEIGHT =
+  NAV_BAR_HEIGHT;
+export const MOBILE_ACTION_INSET =
   NAV_BAR_HEIGHT + ACTION_BUTTON_SIZE + ACTION_GAP;
 
 export function MobileNavTabs() {
@@ -47,7 +50,7 @@ export function MobileNavTabs() {
 
     dispatch(
       setNotificationInset({
-        inset: { bottom: MOBILE_NAV_HEIGHT + NOTIFICATION_GAP },
+        inset: { bottom: MOBILE_ACTION_INSET + NOTIFICATION_GAP },
       }),
     );
 
@@ -58,8 +61,9 @@ export function MobileNavTabs() {
 
   const navTabs = [
     { name: t('Home'), path: '/home', Icon: SvgWallet },
-    { name: t('Transactions'), path: '/accounts/all', Icon: SvgReports },
     { name: t('Accounts'), path: '/accounts', Icon: SvgPiggyBank },
+    { name: t('Transactions'), path: '/accounts/all', Icon: SvgReports },
+    { name: t('Credit Card'), path: '/cards', Icon: SvgCreditCard },
     { name: t('More'), path: '/settings', Icon: SvgCog },
   ];
 
@@ -67,10 +71,6 @@ export function MobileNavTabs() {
     {
       label: t('Income'),
       path: '/transactions/new?type=income',
-    },
-    {
-      label: t('Expense on credit card'),
-      path: '/transactions/new?type=card',
     },
     {
       label: t('Transfer'),
@@ -120,13 +120,13 @@ export function MobileNavTabs() {
               color: isActive
                 ? theme.mobileNavItemSelected
                 : theme.mobileNavItem,
-              fontSize: 11,
+              fontSize: 12,
               textDecoration: 'none',
               textAlign: 'center',
               userSelect: 'none',
             })}
           >
-            <Icon width={22} height={22} />
+            <Icon width={24} height={24} />
             {name}
           </NavLink>
         ))}
@@ -153,7 +153,7 @@ export function MobileNavTabs() {
             style={{
               position: 'fixed',
               right: spacing.md,
-              bottom: `calc(${MOBILE_NAV_HEIGHT}px + env(safe-area-inset-bottom))`,
+              bottom: `calc(${MOBILE_ACTION_INSET}px + env(safe-area-inset-bottom))`,
               zIndex: 102,
               minWidth: 210,
               padding: spacing.xs,

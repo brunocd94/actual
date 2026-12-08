@@ -11,6 +11,11 @@ import * as monthUtils from '#shared/months';
 
 import * as encryption from './encryption';
 import {
+  APP_CONFIG_ENTRY,
+  exportAppConfig,
+  importAppConfig,
+} from './app-config';
+import {
   FileDownloadError,
   FileUploadError,
   HTTPError,
@@ -188,6 +193,7 @@ export async function exportBuffer() {
     const entries = {
       'db.sqlite': Buffer.from(dbContent),
       'metadata.json': metaContent,
+      [APP_CONFIG_ENTRY]: await exportAppConfig(),
     };
 
     return { zipped: safeZip(entries), entries };
@@ -291,6 +297,11 @@ export async function importBuffer(fileData, buffer, localId?: string) {
 
   await fs.writeFile(fs.join(budgetDir, 'db.sqlite'), dbContent);
   await fs.writeFile(fs.join(budgetDir, 'metadata.json'), JSON.stringify(meta));
+
+  const appConfigEntry = dir + APP_CONFIG_ENTRY;
+  if (entries[appConfigEntry]) {
+    await importAppConfig(entries[appConfigEntry]);
+  }
 
   return { id: meta.id };
 }

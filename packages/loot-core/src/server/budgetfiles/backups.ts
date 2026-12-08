@@ -7,6 +7,11 @@ import { logger } from '#platform/server/log';
 import * as sqlite from '#platform/server/sqlite';
 import type { Database } from '#platform/server/sqlite';
 import * as cloudStorage from '#server/cloud-storage';
+import {
+  APP_CONFIG_ENTRY,
+  exportAppConfig,
+  importAppConfig,
+} from '#server/app-config';
 import * as prefs from '#server/prefs';
 import { safeUnzip, safeZip } from '#server/util/zip';
 import * as monthUtils from '#shared/months';
@@ -14,6 +19,7 @@ import * as monthUtils from '#shared/months';
 // A special backup that represents the latest version of the db that
 // can be reverted to after loading a backup
 const LATEST_BACKUP_FILENAME = 'db.latest.sqlite';
+const LATEST_APP_CONFIG_FILENAME = 'app-config.latest.json';
 let serviceInterval = null;
 
 export type Backup = { id: string; date: string } | LatestBackup;
@@ -145,6 +151,7 @@ export async function makeBackup(id: string) {
     const zipped = safeZip({
       'db.sqlite': dbContent,
       'metadata.json': metaContent,
+      [APP_CONFIG_ENTRY]: await exportAppConfig(),
     });
     await fs.writeFile(backupPath, zipped);
   } finally {
@@ -179,6 +186,10 @@ export async function loadBackup(id: string, backupId: string) {
       fs.join(budgetDir, 'metadata.json'),
       fs.join(budgetDir, 'metadata.latest.json'),
     );
+    await fs.writeFile(
+      fs.join(budgetDir, LATEST_APP_CONFIG_FILENAME),
+      await exportAppConfig(),
+    );
 
     // Restart the backup service to make sure the user has the full
     // amount of time to figure out which one they want
@@ -201,6 +212,15 @@ export async function loadBackup(id: string, backupId: string) {
       fs.join(budgetDir, 'metadata.latest.json'),
       fs.join(budgetDir, 'metadata.json'),
     );
+    if (await fs.exists(fs.join(budgetDir, LATEST_APP_CONFIG_FILENAME))) {
+      await importAppConfig(
+        await fs.readFile(
+          fs.join(budgetDir, LATEST_APP_CONFIG_FILENAME),
+          'binary',
+        ),
+      );
+      await fs.removeFile(fs.join(budgetDir, LATEST_APP_CONFIG_FILENAME));
+    }
     await fs.removeFile(fs.join(budgetDir, LATEST_BACKUP_FILENAME));
     await fs.removeFile(fs.join(budgetDir, 'metadata.latest.json'));
 
@@ -251,6 +271,9 @@ export async function loadBackup(id: string, backupId: string) {
       fs.join(budgetDir, 'metadata.json'),
       entries['metadata.json'],
     );
+    if (entries[APP_CONFIG_ENTRY]) {
+      await importAppConfig(entries[APP_CONFIG_ENTRY]);
+    }
   }
 }
 

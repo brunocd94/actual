@@ -45,8 +45,8 @@ const mobileSheetContainerStyle: CSSProperties = {
   ...styles.shadowSheet,
 };
 
-const SHEET_EXIT_MS = 180;
-const KEYBOARD_FOLLOW_TRANSITION = '300ms cubic-bezier(0.22, 1, 0.36, 1)';
+const SHEET_EXIT_MS = 360;
+const KEYBOARD_FOLLOW_TRANSITION = '560ms cubic-bezier(0.22, 1, 0.36, 1)';
 
 // A registered length can be transitioned; unregistered variables cannot.
 const canTransitionViewportHeightVariable = registerViewportHeightVariable();
@@ -69,8 +69,8 @@ function registerViewportHeightVariable() {
 }
 
 const sheetSlideIn = keyframes({
-  from: { transform: 'translateY(100%)' },
-  to: { transform: 'translateY(0)' },
+  from: { transform: 'translateY(100%)', opacity: 0.85 },
+  to: { transform: 'translateY(0)', opacity: 1 },
 });
 
 const sheetSlideOut = keyframes({
@@ -82,7 +82,7 @@ const overlayFadeOut = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } });
 
 const mobileSheetModalClassName = css({
   '&[data-entering]': {
-    animation: `${sheetSlideIn} 240ms cubic-bezier(0.22, 1, 0.36, 1)`,
+    animation: `${sheetSlideIn} 560ms cubic-bezier(0.22, 1, 0.36, 1)`,
   },
   '&[data-exiting]': {
     animation: `${sheetSlideOut} ${SHEET_EXIT_MS}ms ease-in forwards`,
@@ -90,7 +90,7 @@ const mobileSheetModalClassName = css({
 });
 
 const mobileSheetOverlayClassName = css({
-  '&[data-entering]': { animation: `${overlayFadeIn} 180ms ease-out` },
+  '&[data-entering]': { animation: `${overlayFadeIn} 360ms ease-out` },
   '&[data-exiting]': {
     animation: `${overlayFadeOut} ${SHEET_EXIT_MS}ms ease-in forwards`,
   },

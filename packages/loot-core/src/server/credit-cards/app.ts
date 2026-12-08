@@ -22,6 +22,7 @@ type CreditCardInput = {
   limitAmount: number;
   closingDay: number;
   dueDay: number;
+  brand?: string | null;
   color?: string | null;
 };
 
@@ -130,6 +131,7 @@ async function createCreditCard(input: CreditCardInput) {
       limit_amount: input.limitAmount,
       closing_day: input.closingDay,
       due_day: input.dueDay,
+      brand: input.brand?.trim() || null,
       color: input.color ?? null,
       tombstone: false,
     });
@@ -165,6 +167,7 @@ async function updateCreditCard(
       limit_amount: input.limitAmount,
       closing_day: input.closingDay,
       due_day: input.dueDay,
+      brand: input.brand?.trim() || null,
       color: input.color ?? null,
     });
     if (currentCard.card_account_id) {

@@ -1,5 +1,13 @@
 # AGENTS.md - Guide for AI Agents Working with Actual Budget
 
+## Visual master documentation
+
+Before creating or changing an app screen, use and update
+[visual.html](./packages/desktop-client/visual.html). It is the source of truth
+for screens, routes, colors, typography, fields, menus, icons, spacing and
+interaction patterns. After documenting a screen in that HTML, apply the same
+change in the React implementation.
+
 This guide provides comprehensive information for AI agents (like Cursor) working with the Actual Budget codebase.
 
 ## Project Overview

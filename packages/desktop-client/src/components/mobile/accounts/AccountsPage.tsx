@@ -310,12 +310,7 @@ function AllAccountList({
   onSync,
 }: AllAccountListProps) {
   const { t } = useTranslation();
-  const onBudgetAccounts = accounts.filter(
-    account => account.offbudget === 0 && account.closed === 0,
-  );
-  const offBudgetAccounts = accounts.filter(
-    account => account.offbudget === 1 && account.closed === 0,
-  );
+  const activeAccounts = accounts.filter(account => account.closed === 0);
   const closedAccounts = accounts.filter(account => account.closed === 1);
 
   const closedAccountsRef = useRef<HTMLDivElement | null>(null);
@@ -379,29 +374,9 @@ function AllAccountList({
               name={t('All accounts')}
               amount={getAllAccountsBalance()}
             />
-            {onBudgetAccounts.length > 0 && (
-              <AccountHeader
-                id="onbudget"
-                name={t('On budget')}
-                amount={getOnBudgetBalance()}
-              />
-            )}
             <AccountList
-              aria-label={t('On budget accounts')}
-              accounts={onBudgetAccounts}
-              getAccountBalance={getAccountBalance}
-              onOpenAccount={onOpenAccount}
-            />
-            {offBudgetAccounts.length > 0 && (
-              <AccountHeader
-                id="offbudget"
-                name={t('Off budget')}
-                amount={getOffBudgetBalance()}
-              />
-            )}
-            <AccountList
-              aria-label={t('Off budget accounts')}
-              accounts={offBudgetAccounts}
+              aria-label={t('Accounts')}
+              accounts={activeAccounts}
               getAccountBalance={getAccountBalance}
               onOpenAccount={onOpenAccount}
             />

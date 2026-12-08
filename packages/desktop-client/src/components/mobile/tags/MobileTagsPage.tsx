@@ -13,6 +13,7 @@ import { withFilterParam } from '#components/mobile/utils';
 import { MobilePageHeader, Page } from '#components/Page';
 import { SettingsBackButton } from '#components/settings/SettingsBackButton';
 import { useNavigate } from '#hooks/useNavigate';
+import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useTags } from '#hooks/useTags';
 import { useUndo } from '#hooks/useUndo';
 import { useUrlParam } from '#hooks/useUrlParam';
@@ -29,6 +30,7 @@ export function MobileTagsPage() {
   const { showUndoNotification } = useUndo();
   const { data: tags = [], isPlaceholderData, isPending } = useTags();
   const { mutateAsync: deleteTag } = useDeleteTagMutation();
+  const { showSuccess, showError } = useQuickStatus();
   const [filterParam, setFilterParam] = useUrlParam('filter');
   const [filter, setFilter] = useState(filterParam ?? '');
 
@@ -66,7 +68,9 @@ export function MobileTagsPage() {
   const onTagDelete = async (tag: TagEntity) => {
     try {
       await deleteTag({ id: tag.id });
+      showSuccess(t('Tag excluída com sucesso'));
     } catch {
+      showError(t('Não foi possível excluir a tag'));
       return;
     }
     showUndoNotification({

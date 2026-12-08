@@ -36,39 +36,33 @@ import type {
 } from '@actual-app/core/types/models';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { getLatestAppVersion } from '#app/appSlice';
 import {
   categoryQueries,
   useDeleteCategoryGroupMutation,
   useDeleteCategoryMutation,
   useUpdateCategoryGroupMutation,
 } from '#budget';
-import { closeBudget } from '#budgetfiles/budgetfilesSlice';
 import { EmptyMessage } from '#components/common/EmptyMessage';
-import { Link } from '#components/common/Link';
 import { ManagePage } from '#components/common/ManagePage';
 import { Search } from '#components/common/Search';
 import { Checkbox, FormField, FormLabel } from '#components/forms';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
-import { useServerURL, useServerVersion } from '#components/ServerContext';
+import { useServerURL } from '#components/ServerContext';
 import { Cell, Row, TableHeader } from '#components/table';
 import { useAppLockStatus } from '#hooks/useAppLockStatus';
 import { useCategories } from '#hooks/useCategories';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import { useMetadataPref } from '#hooks/useMetadataPref';
-import { useSyncedPref } from '#hooks/useSyncedPref';
-import { loadPrefs, saveSyncedPrefs } from '#prefs/prefsSlice';
-import { useDispatch, useSelector } from '#redux';
+import { loadPrefs } from '#prefs/prefsSlice';
+import { useDispatch } from '#redux';
 
 import { ApiKeys } from './ApiKeys';
 import { AppLockSettings } from './AppLockSettings';
 import { AuthSettings } from './AuthSettings';
 import { Backups } from './Backups';
-import { BudgetTypeSettings } from './BudgetTypeSettings';
 import { EncryptionSettings } from './Encryption';
 import { ExportBudget } from './Export';
-import { FormatSettings } from './Format';
 import { GoogleDriveBackupSettings } from './GoogleDriveBackup';
 import { LanguageSettings } from './LanguageSettings';
 import { SettingsBackButton } from './SettingsBackButton';
@@ -81,26 +75,11 @@ import { ThemeSettings } from './Themes';
 
 function About() {
   const { t } = useTranslation();
-  const serverURL = useServerURL();
-  const version = useServerVersion();
-  const versionInfo = useSelector(state => state.app.versionInfo);
-  const dispatch = useDispatch();
-  const [notifyWhenUpdateIsAvailable, setNotifyWhenUpdateIsAvailablePref] =
-    useGlobalPref('notifyWhenUpdateIsAvailable', () => {
-      void dispatch(getLatestAppVersion());
-    });
   const [showNewsFeed, setShowNewsFeedPref] = useGlobalPref('showNewsFeed');
-  const isNewsFeedEnabled = Boolean(showNewsFeed);
 
   return (
     <SettingsGroup
       title={t('About')}
-      description={
-        <Trans>
-          <span>Actual</span> is a super fast privacy-focused app for managing
-          your finances.
-        </Trans>
-      }
     >
       <SettingsRow
         title={t('Client version')}
@@ -108,58 +87,6 @@ function About() {
           <Text data-vrt-mask style={styles.tnum}>
             {`v${window.Actual?.ACTUAL_VERSION}`}
           </Text>
-        }
-      />
-      {serverURL && (
-        <SettingsRow
-          title={t('Server version')}
-          control={
-            <Text data-vrt-mask style={styles.tnum}>
-              {version}
-            </Text>
-          }
-        />
-      )}
-      <SettingsRow
-        title={t('Updates')}
-        description={
-          notifyWhenUpdateIsAvailable &&
-          (versionInfo?.isOutdated ? (
-            <Trans>
-              New version available:{' '}
-              {{
-                latestVersion: versionInfo.latestVersion,
-              }}
-            </Trans>
-          ) : (
-            <Text style={{ color: theme.noticeText, fontWeight: 600 }}>
-              <Trans>You're up to date!</Trans>
-            </Text>
-          ))
-        }
-        control={
-          <View style={{ flexDirection: 'row', gap: spacing.md }}>
-            {isNewsFeedEnabled && (
-              <Link variant="internal" to="/notifications">
-                <Trans>Notifications</Trans>
-              </Link>
-            )}
-          </View>
-        }
-      />
-      <SettingsRow
-        htmlFor="settings-notifyWhenUpdateIsAvailable"
-        title={t('Update notifications')}
-        description={t('Display a notification when updates are available.')}
-        control={
-          <Checkbox
-            id="settings-notifyWhenUpdateIsAvailable"
-            checked={notifyWhenUpdateIsAvailable}
-            onChange={e =>
-              setNotifyWhenUpdateIsAvailablePref(e.currentTarget.checked)
-            }
-            style={{ marginRight: 0 }}
-          />
         }
       />
       <SettingsRow
@@ -859,9 +786,6 @@ export function CategorySettings() {
 export function SettingsIndex() {
   const { t } = useTranslation();
   const { isNarrowWidth } = useResponsive();
-  const [budgetName] = useMetadataPref('budgetName');
-  const dispatch = useDispatch();
-
   if (!isNarrowWidth) {
     return <Navigate to="/settings/general" replace />;
   }
@@ -877,30 +801,6 @@ export function SettingsIndex() {
           paddingBottom: MOBILE_NAV_HEIGHT,
         }}
       >
-        <View
-          style={{
-            gap: 10,
-            flexDirection: 'row',
-            alignItems: 'flex-end',
-            width: '100%',
-          }}
-        >
-          {/* The only spot to close a budget on mobile */}
-          <FormField style={{ flex: 1 }}>
-            <FormLabel title={t('Budget name')} />
-            <Input
-              value={budgetName}
-              disabled
-              style={{ color: theme.buttonNormalDisabledText }}
-            />
-          </FormField>
-          <Button
-            onPress={() => void dispatch(closeBudget())}
-            style={{ flexShrink: 0 }}
-          >
-            <Trans>Switch file</Trans>
-          </Button>
-        </View>
         <SettingsNav />
       </View>
     </Page>
@@ -919,11 +819,7 @@ export function GeneralSettings() {
       <About />
       <ThemeSettings />
       {!isNarrowWidth && <SidebarSettings />}
-      <FormatSettings />
       <LanguageSettings />
-      <SettingsGroup title={t('Budget')}>
-        <BudgetTypeSettings />
-      </SettingsGroup>
       {(serverURL || appLockStatus) && (
         <SettingsGroup title={t('Security')}>
           {appLockStatus && (
@@ -961,9 +857,6 @@ export function Settings() {
   const { t } = useTranslation();
   const { isNarrowWidth } = useResponsive();
   const dispatch = useDispatch();
-  const [defaultCurrencyCode] = useSyncedPref('defaultCurrencyCode');
-  const hasDefaultCurrencyCode =
-    defaultCurrencyCode != null && defaultCurrencyCode !== '';
 
   useEffect(() => {
     const unlisten = listen('prefs-updated', () => {
@@ -973,12 +866,6 @@ export function Settings() {
     void dispatch(loadPrefs());
     return () => unlisten();
   }, [dispatch]);
-
-  useEffect(() => {
-    if (hasDefaultCurrencyCode) {
-      void dispatch(saveSyncedPrefs({ prefs: { defaultCurrencyCode: '' } }));
-    }
-  }, [dispatch, hasDefaultCurrencyCode]);
 
   if (isNarrowWidth) {
     return <Outlet />;

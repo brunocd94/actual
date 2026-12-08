@@ -2,8 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 
 // Inside the Capacitor apps the native haptics engine is used. Elsewhere the
-// Vibration API is used when the browser has it: iOS Safari does not, so the
-// web app stays silent there.
+// Vibration API is used when the browser has it.
 const isNativeApp = Capacitor.isNativePlatform();
 
 function vibrateUsingBrowserAPI(durationMs: number) {

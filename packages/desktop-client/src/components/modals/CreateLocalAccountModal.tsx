@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Form } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
@@ -10,9 +10,18 @@ import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { InitialFocus } from '@actual-app/components/initial-focus';
 import { InlineField } from '@actual-app/components/inline-field';
 import { Input } from '@actual-app/components/input';
+import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { radius, spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
+import {
+  SvgChart,
+  SvgCheveronLeft,
+  SvgCreditCard,
+  SvgPiggyBank,
+  SvgWallet,
+} from '@actual-app/components/icons/v1';
 import {
   amountToInteger,
   integerToAmount,
@@ -22,6 +31,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { accountGroupQueries } from '#account-groups';
 import { useCreateAccountMutation } from '#accounts';
+import { useUpdateAccountMutation } from '#accounts';
 import {
   AccountGroupAutocomplete,
   NEW_ACCOUNT_GROUP_ID,
@@ -45,6 +55,7 @@ import { useSyncServerStatus } from '#hooks/useSyncServerStatus';
 import { closeModal } from '#modals/modalsSlice';
 import type { Modal as ModalType } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
+import { useQuickStatus } from '#hooks/useQuickStatus';
 
 const PENDING_GROUP_ID = 'pending-new-group';
 
@@ -55,6 +66,7 @@ type CreateLocalAccountModalProps = NonNullable<
 export function CreateLocalAccountModal({
   accountGroupId: initialAccountGroupId,
   offBudget: initialOffBudget = false,
+  accountId,
 }: CreateLocalAccountModalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -66,6 +78,7 @@ export function CreateLocalAccountModal({
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [offbudget, setOffbudget] = useState(initialOffBudget);
+  const [includeInTotal, setIncludeInTotal] = useState(true);
   const [balance, setBalance] = useState('0');
   const { isNarrowWidth } = useResponsive();
   const isCalculatorEnabled =
@@ -74,6 +87,14 @@ export function CreateLocalAccountModal({
     initialAccountGroupId ?? null,
   );
   const [newGroupName, setNewGroupName] = useState<string | null>(null);
+  useEffect(() => {
+    if (!accountId) return;
+    const account = accounts.find(item => item.id === accountId);
+    if (!account) return;
+    setName(account.name);
+    setOffbudget(account.offbudget === 1);
+    setIncludeInTotal(account.include_in_total !== 0);
+  }, [accountId, accounts]);
   const groupOptions =
     newGroupName == null
       ? groups
@@ -81,6 +102,12 @@ export function CreateLocalAccountModal({
 
   const [nameError, setNameError] = useState(null);
   const [balanceError, setBalanceError] = useState(false);
+  const [institution, setInstitution] = useState('');
+  const [description, setDescription] = useState('');
+  const [accountType, setAccountType] = useState('checking');
+  const [accountColor, setAccountColor] = useState('#7c3aed');
+  const [includeInHome, setIncludeInHome] = useState(true);
+  const [showAccountTypes, setShowAccountTypes] = useState(false);
 
   const validateBalance = balance => !isNaN(parseFloat(balance));
 
@@ -95,21 +122,54 @@ export function CreateLocalAccountModal({
   };
 
   const createAccount = useCreateAccountMutation();
+  const updateAccount = useUpdateAccountMutation();
+  const { showSuccess, showError } = useQuickStatus();
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const nameError = validateAccountName(name, '', accounts);
+    const accountName =
+      description.trim() && institution.trim()
+        ? `${institution.trim()} - ${description.trim()}`
+        : description.trim() || institution.trim() || name.trim();
+    const nameError = validateAccountName(accountName, '', accounts);
 
     const balanceError = !validateBalance(balance);
     setBalanceError(balanceError);
 
     if (!nameError && !balanceError) {
+      if (accountId) {
+        updateAccount.mutate(
+          {
+            account: {
+              id: accountId,
+              name: accountName,
+              include_in_total: includeInTotal ? 1 : 0,
+              offbudget: offbudget ? 1 : 0,
+            },
+          },
+          {
+            onSuccess: () => {
+              showSuccess(t('Conta atualizada com sucesso'));
+              dispatch(closeModal());
+            },
+            onError: () => {
+              showError(t('Não foi possível atualizar a conta'));
+            },
+          },
+        );
+        return;
+      }
       createAccount.mutate(
         {
-          name,
-          balance: toRelaxedNumber(balance),
-          offBudget: offbudget,
+          name: accountName,
+          balance: includeInHome ? toRelaxedNumber(balance) : 0,
+          offBudget:
+            accountType === 'investments' ||
+            accountType === 'benefits'
+              ? true
+              : offbudget,
+          includeInTotal,
           accountGroupId:
             isAccountGroupsEnabled && accountGroupId !== PENDING_GROUP_ID
               ? accountGroupId
@@ -128,11 +188,327 @@ export function CreateLocalAccountModal({
             }
             dispatch(closeModal());
             void navigate('/accounts/' + id);
+            showSuccess(t('Conta criada com sucesso'));
+          },
+          onError: () => {
+            showError(t('Não foi possível criar a conta'));
           },
         },
       );
     }
   };
+
+  if (isNarrowWidth) {
+    const accountTypes = [
+      { id: 'checking', label: t('Conta corrente'), Icon: SvgWallet },
+      { id: 'card', label: t('Carteira'), Icon: SvgCreditCard },
+      { id: 'savings', label: t('Poupança'), Icon: SvgPiggyBank },
+      { id: 'investments', label: t('Investimentos'), Icon: SvgChart },
+      { id: 'benefits', label: t('VR/VA'), Icon: SvgCreditCard },
+    ];
+    const selectedAccountType =
+      accountTypes.find(type => type.id === accountType) ?? accountTypes[0];
+    const SelectedAccountIcon = selectedAccountType.Icon;
+
+    return (
+      <Modal
+        name="add-local-account"
+        presentation="sheet"
+        wrapperProps={{
+          style: isCalculatorEnabled
+            ? { paddingBottom: CALCULATOR_KEYBOARD_HEIGHT }
+            : undefined,
+        }}
+      >
+        {({ state }) => (
+          <Form onSubmit={onSubmit}>
+            <View
+              style={{
+                height: 50,
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingHorizontal: spacing.sm,
+                borderBottom: `1px solid ${theme.tableBorder}`,
+              }}
+            >
+              <Button
+                variant="bare"
+                aria-label={t('Back')}
+                onPress={() => state.close()}
+                style={{ width: 44, height: 44 }}
+              >
+                <SvgCheveronLeft width={24} height={24} />
+              </Button>
+              <Text
+                style={{
+                  flex: 1,
+                  textAlign: 'center',
+                  marginRight: 44,
+                  fontSize: 18,
+                  fontWeight: 700,
+                }}
+              >
+                <Trans>Nova Conta</Trans>
+              </Text>
+            </View>
+
+            <View style={{ padding: spacing.lg, gap: spacing.md }}>
+              <View>
+                <Text
+                  style={{
+                    color: theme.pageTextSubdued,
+                    marginBottom: spacing.xs,
+                  }}
+                >
+                  <Trans>Saldo atual da conta</Trans>
+                </Text>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'baseline',
+                    gap: spacing.sm,
+                  }}
+                >
+                  <Text style={{ fontSize: 36, fontWeight: 700 }}>R$</Text>
+                  <Input
+                    name="balance"
+                    aria-label={t('Saldo atual da conta')}
+                    inputMode="decimal"
+                    value={balance}
+                    onChangeValue={setBalance}
+                    onUpdate={value => {
+                      const nextBalance = value.trim();
+                      setBalance(nextBalance);
+                      if (validateBalance(nextBalance) && balanceError) {
+                        setBalanceError(false);
+                      }
+                    }}
+                    style={{
+                      flex: 1,
+                      fontSize: 36,
+                      fontWeight: 700,
+                      borderWidth: 0,
+                      backgroundColor: 'transparent',
+                      padding: 0,
+                    }}
+                  />
+                </View>
+              </View>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  minHeight: 62,
+                  gap: spacing.md,
+                }}
+              >
+                <SvgWallet width={24} height={24} />
+                <Input
+                  name="institution"
+                  aria-label={t('Instituição')}
+                  value={institution}
+                  onChangeValue={setInstitution}
+                  placeholder={t('Instituição')}
+                  style={{ flex: 1, borderWidth: 0, backgroundColor: 'transparent' }}
+                />
+              </View>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  minHeight: 62,
+                  gap: spacing.md,
+                }}
+              >
+                <SvgWallet width={24} height={24} />
+                <Input
+                  name="description"
+                  aria-label={t('Descrição')}
+                  value={description}
+                  onChangeValue={setDescription}
+                  placeholder={t('Descrição')}
+                  style={{ flex: 1, borderWidth: 0, backgroundColor: 'transparent' }}
+                />
+              </View>
+
+              <Button
+                variant="bare"
+                onPress={() => setShowAccountTypes(true)}
+                style={{
+                  minHeight: 62,
+                  justifyContent: 'flex-start',
+                  gap: spacing.md,
+                  padding: 0,
+                }}
+              >
+                <SelectedAccountIcon width={24} height={24} />
+                <Text style={{ flex: 1, textAlign: 'left' }}>
+                  {selectedAccountType.label}
+                </Text>
+                <Text style={{ color: theme.pageTextSubdued }}>›</Text>
+              </Button>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  minHeight: 62,
+                  gap: spacing.md,
+                }}
+              >
+                <SvgPiggyBank width={24} height={24} />
+                <Text style={{ flex: 1 }}>
+                  <Trans>Cor da conta</Trans>
+                </Text>
+                {[
+                  '#55ff00',
+                  '#12bfe8',
+                  '#5865f2',
+                  '#8b5cf6',
+                ].map(color => (
+                  <Button
+                    key={color}
+                    variant="bare"
+                    aria-label={color}
+                    onPress={() => setAccountColor(color)}
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: radius.pill,
+                      backgroundColor: color,
+                    }}
+                  >
+                    {accountColor === color ? (
+                      <Text
+                        style={{ color: '#000000', fontSize: 20, fontWeight: 800 }}
+                      >
+                        ✓
+                      </Text>
+                    ) : null}
+                  </Button>
+                ))}
+              </View>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  minHeight: 62,
+                  gap: spacing.md,
+                }}
+              >
+                <SvgPiggyBank width={24} height={24} />
+                <Text style={{ flex: 1 }}>
+                  <Trans>Aparecer no total</Trans>
+                </Text>
+                <Checkbox
+                  id="include-in-total"
+                  checked={includeInTotal}
+                  onChange={() => setIncludeInTotal(!includeInTotal)}
+                />
+              </View>
+            </View>
+
+            {showAccountTypes && (
+              <View
+                role="dialog"
+                aria-label={t('Tipo de conta')}
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  zIndex: 10,
+                  padding: spacing.lg,
+                  paddingBottom: `calc(${spacing.lg}px + env(safe-area-inset-bottom))`,
+                  borderTopLeftRadius: radius.sheet,
+                  borderTopRightRadius: radius.sheet,
+                  backgroundColor: theme.modalBackground,
+                  ...styles.shadowLarge,
+                }}
+              >
+                <Text
+                  style={{ fontSize: 20, fontWeight: 700, marginBottom: spacing.sm }}
+                >
+                  <Trans>Tipo de conta</Trans>
+                </Text>
+                {accountTypes.map(({ id, label, Icon }) => (
+                  <Button
+                    key={id}
+                    variant="bare"
+                    onPress={() => {
+                      setAccountType(id);
+                      setShowAccountTypes(false);
+                    }}
+                    style={{
+                      minHeight: 64,
+                      justifyContent: 'flex-start',
+                      gap: spacing.md,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: radius.pill,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: '#12bfe8',
+                      }}
+                    >
+                      <Icon width={22} height={22} />
+                    </View>
+                    <Text style={{ flex: 1, textAlign: 'left', fontWeight: 600 }}>
+                      {label}
+                    </Text>
+                    {accountType === id && (
+                      <View
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: radius.pill,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: '#5865f2',
+                        }}
+                      >
+                        <Text style={{ color: '#ffffff', fontWeight: 800 }}>✓</Text>
+                      </View>
+                    )}
+                  </Button>
+                ))}
+              </View>
+            )}
+
+            <View
+              style={{
+                alignItems: 'center',
+                paddingBottom: `calc(${spacing.lg}px + env(safe-area-inset-bottom))`,
+              }}
+            >
+              <Button
+                type="submit"
+                variant="primary"
+                aria-label={t('Create account')}
+                style={{
+                  width: 72,
+                  height: 72,
+                  borderRadius: radius.pill,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text style={{ color: '#ffffff', fontSize: 34, fontWeight: 700 }}>✓</Text>
+              </Button>
+            </View>
+          </Form>
+        )}
+      </Modal>
+    );
+  }
+
   return (
     <Modal
       name="add-local-account"
@@ -208,19 +584,19 @@ export function CreateLocalAccountModal({
                     }}
                   >
                     <Checkbox
-                      id="offbudget"
-                      name="offbudget"
-                      checked={offbudget}
-                      onChange={() => setOffbudget(!offbudget)}
+                      id="include-in-total"
+                      name="include-in-total"
+                      checked={includeInTotal}
+                      onChange={() => setIncludeInTotal(!includeInTotal)}
                     />
                     <label
-                      htmlFor="offbudget"
+                      htmlFor="include-in-total"
                       style={{
                         userSelect: 'none',
                         verticalAlign: 'center',
                       }}
                     >
-                      <Trans>Off budget</Trans>
+                      <Trans>Aparecer no total</Trans>
                     </label>
                   </View>
                   <div
@@ -233,12 +609,8 @@ export function CreateLocalAccountModal({
                   >
                     <Text style={{ display: 'block' }}>
                       <Trans>
-                        Off-budget accounts (like investments, loans, or your
-                        house) are tracked but not part of your spending budget.
+                        Define se esta conta entra no saldo total da tela inicial.
                       </Trans>
-                    </Text>
-                    <Text style={{ display: 'block' }}>
-                      <Trans>This cannot be changed later.</Trans>
                     </Text>
                   </div>
                 </View>

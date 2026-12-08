@@ -45,7 +45,7 @@ function clearCssVar(name: string) {
 
 beforeEach(() => {
   resetTestProviders();
-  vi.mocked(useTheme).mockReturnValue(['light', vi.fn()]);
+  vi.mocked(useTheme).mockReturnValue(['dark', vi.fn()]);
   vi.mocked(usePreferredDarkTheme).mockReturnValue(['dark', vi.fn()]);
   document.body.style.backgroundColor = '';
   document.documentElement.style.backgroundColor = '';
@@ -115,6 +115,7 @@ describe('useMetaThemeColor', () => {
   describe('theme reactivity', () => {
     it('re-runs effect when activeTheme changes', () => {
       setCssVar('--color-mobileViewTheme', '#111');
+      vi.mocked(useTheme).mockReturnValue(['midnight', vi.fn()]);
       const { rerender } = renderThemeColor('var(--color-mobileViewTheme)');
       expect(document.body.style.backgroundColor).toBe('rgb(17, 17, 17)');
 

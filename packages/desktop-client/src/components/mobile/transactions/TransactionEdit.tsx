@@ -100,6 +100,7 @@ import { useDateFormat } from '#hooks/useDateFormat';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useLocationPermission } from '#hooks/useLocationPermission';
 import { useNavigate } from '#hooks/useNavigate';
+import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useNearbyPayees } from '#hooks/useNearbyPayees';
 import { usePayees } from '#hooks/usePayees';
 import {
@@ -673,6 +674,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     nearestPayee,
   }) {
     const { t } = useTranslation();
+    const { showSuccess } = useQuickStatus();
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const [showHiddenCategories] = useLocalPref('budget.showHiddenCategories');
@@ -689,6 +691,10 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const { data: { grouped: categoryGroups } = { grouped: [] } } =
       useCategories();
     const noteRef = useRef<HTMLInputElement | null>(null);
+    const [selectedDestination, setSelectedDestination] = useState<
+      { type: 'account' | 'card'; id: string } | null
+    >(null);
+    const [installments, setInstallments] = useState(1);
 
     useEffect(() => {
       if (window.history.length === 1) {
@@ -765,6 +771,102 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
           transactionsToSave = realizeTempTransactions(
             unserializedTransactions,
           );
+        }
+
+        if (selectedDestination) {
+          if (selectedDestination.type === 'account') {
+            transactionsToSave = transactionsToSave.map(transaction => ({
+              ...transaction,
+              account: selectedDestination.id,
+              payee: null,
+            }));
+          } else {
+            const card = creditCards.find(
+              item => item.id === selectedDestination.id,
+            );
+            if (card?.card_account_id) {
+              const baseTransactions = transactionsToSave.map(transaction => ({
+                ...transaction,
+                account: card.card_account_id,
+                payee: null,
+              }));
+
+              if (installments > 1) {
+                const base =
+                  baseTransactions.find(transaction => !transaction.is_child) ??
+                  baseTransactions[0];
+                if (base) {
+                  const totalCents = Math.abs(base.amount);
+                  const baseCents = Math.floor(totalCents / installments);
+                  const remainder = totalCents % installments;
+                  const purchaseDate = parseISO(base.date);
+                  const purchaseDay = Number.isNaN(purchaseDate.getTime())
+                    ? new Date()
+                    : purchaseDate;
+
+                  const closingDateForPurchase = (() => {
+                    const firstClosing = new Date(
+                      purchaseDay.getFullYear(),
+                      purchaseDay.getMonth(),
+                      card.closing_day,
+                    );
+                    if (purchaseDay <= firstClosing) {
+                      return firstClosing;
+                    }
+                    return new Date(
+                      purchaseDay.getFullYear(),
+                      purchaseDay.getMonth() + 1,
+                      card.closing_day,
+                    );
+                  })();
+
+                  transactionsToSave = Array.from(
+                    { length: installments },
+                    (_, index) => {
+                      const closingInvoiceDate = new Date(
+                        closingDateForPurchase.getFullYear(),
+                        closingDateForPurchase.getMonth() + index,
+                        card.closing_day,
+                      );
+                      const sameMonthDue = new Date(
+                        closingInvoiceDate.getFullYear(),
+                        closingInvoiceDate.getMonth(),
+                        card.due_day,
+                      );
+                      const invoiceDate =
+                        sameMonthDue > closingInvoiceDate
+                          ? sameMonthDue
+                          : new Date(
+                              closingInvoiceDate.getFullYear(),
+                              closingInvoiceDate.getMonth() + 1,
+                              card.due_day,
+                            );
+                      const cents =
+                        baseCents + (index < remainder ? 1 : 0);
+                      const installment = {
+                        ...base,
+                        id: `temp-${index}-${base.id}`,
+                        amount: -cents,
+                        date: formatDate(invoiceDate, 'yyyy-MM-dd'),
+                        notes: [
+                          base.notes?.trim(),
+                          t('{{current}}/{{total}} installments', {
+                            current: index + 1,
+                            total: installments,
+                          }),
+                        ]
+                          .filter(Boolean)
+                          .join(' · '),
+                      };
+                      return realizeTempTransactions([installment])[0];
+                    },
+                  );
+                }
+              } else {
+                transactionsToSave = baseTransactions;
+              }
+            }
+          }
         }
 
         onSave(transactionsToSave);
@@ -1129,6 +1231,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                   ),
                   onConfirm: () => {
                     onDelete(id);
+                    showSuccess(t('Transação excluída com sucesso'));
 
                     if (parentTransaction.id !== id) {
                       // Only a child transaction was deleted.
@@ -1291,105 +1394,106 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             />
           </View>
 
-          <View>
-            <FieldLabel title={t('Payee')} />
-            <TapField
-              icon={<SvgUser width={17} height={17} />}
-              placeholder={
-                transaction.amount > 0
-                  ? t('Who paid you?')
-                  : t('Who did you pay?')
+          <View style={{ padding: '0 20px', gap: 10, marginTop: 12 }}>
+            <FieldLabel title={t('Account')} />
+            <select
+              aria-label={t('Account')}
+              value={
+                selectedDestination?.type === 'account'
+                  ? selectedDestination.id
+                  : ''
               }
-              textStyle={{
-                ...(transaction.is_parent && {
-                  fontStyle: 'italic',
-                  fontWeight: 300,
-                }),
-              }}
-              value={title}
-              isDisabled={
-                !!editingField &&
-                editingField !== getFieldName(transaction.id, 'payee')
-              }
-              onPress={() => onEditFieldInner(transaction.id, 'payee')}
-              data-testid="payee-field"
-              alwaysShowRightContent={
-                (!!nearestPayee || !!onRequestLocation) &&
-                !transaction.payee &&
-                !shouldShowSaveLocation
-              }
-              rightContent={
-                shouldShowSaveLocation ? (
-                  <Button
-                    variant="bare"
-                    onPress={onSaveLocation}
-                    style={{
-                      backgroundColor: theme.buttonNormalBackground,
-                      border: `1px solid ${theme.buttonNormalBorder}`,
-                      color: theme.buttonNormalText,
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      borderRadius: 3,
-                      height: 'auto',
-                      minHeight: 'auto',
-                    }}
-                  >
-                    <Trans>Save</Trans>
-                    <SvgLocation
-                      width={10}
-                      height={10}
-                      style={{ marginLeft: 4 }}
-                    />
-                  </Button>
-                ) : nearestPayee && !transaction.payee ? (
-                  <Button
-                    variant="bare"
-                    onPress={onSelectNearestPayee}
-                    style={{
-                      backgroundColor: theme.buttonNormalBackground,
-                      border: `1px solid ${theme.buttonNormalBorder}`,
-                      color: theme.buttonNormalText,
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      borderRadius: 3,
-                      height: 'auto',
-                      minHeight: 'auto',
-                    }}
-                  >
-                    <Trans>Nearby</Trans>
-                    <SvgLocation
-                      width={10}
-                      height={10}
-                      style={{ marginLeft: 4 }}
-                    />
-                  </Button>
-                ) : onRequestLocation && !transaction.payee ? (
-                  <Button
-                    variant="bare"
-                    onPress={onRequestLocation}
-                    style={{
-                      backgroundColor: theme.buttonNormalBackground,
-                      border: `1px solid ${theme.buttonNormalBorder}`,
-                      color: theme.buttonNormalText,
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      borderRadius: 3,
-                      height: 'auto',
-                      minHeight: 'auto',
-                    }}
-                  >
-                    <Trans>Request Location</Trans>
-                    <SvgLocation
-                      width={10}
-                      height={10}
-                      style={{ marginLeft: 4 }}
-                    />
-                  </Button>
-                ) : (
-                  dropdownChevron
+              onChange={event =>
+                setSelectedDestination(
+                  event.currentTarget.value
+                    ? { type: 'account', id: event.currentTarget.value }
+                    : null,
                 )
               }
-            />
+              style={{
+                width: '100%',
+                minHeight: styles.mobileMinHeight,
+                padding: 10,
+                borderRadius: 6,
+                border: `1px solid ${theme.formInputBorder}`,
+                backgroundColor: theme.formInputBackground,
+                color: theme.formInputText,
+              }}
+            >
+              <option value=""><Trans>Select account</Trans></option>
+              {accounts
+                .filter(account =>
+                  !creditCards.some(card => card.card_account_id === account.id),
+                )
+                .map(account => (
+                  <option key={account.id} value={account.id}>
+                    {account.name}
+                  </option>
+                ))}
+            </select>
+
+            <FieldLabel title={t('Credit Card')} />
+            <select
+              aria-label={t('Credit Card')}
+              value={
+                selectedDestination?.type === 'card'
+                  ? selectedDestination.id
+                  : ''
+              }
+              onChange={event =>
+                setSelectedDestination(
+                  event.currentTarget.value
+                    ? { type: 'card', id: event.currentTarget.value }
+                    : null,
+                )
+              }
+              style={{
+                width: '100%',
+                minHeight: styles.mobileMinHeight,
+                padding: 10,
+                borderRadius: 6,
+                border: `1px solid ${theme.formInputBorder}`,
+                backgroundColor: theme.formInputBackground,
+                color: theme.formInputText,
+              }}
+            >
+              <option value=""><Trans>Select credit card</Trans></option>
+              {creditCards
+                .filter(card => !card.tombstone)
+                .map(card => (
+                  <option key={card.id} value={card.id}>
+                    {card.brand ? `${card.brand} · ` : ''}{card.name}
+                  </option>
+                ))}
+            </select>
+
+            {selectedDestination?.type === 'card' && (
+              <>
+                <FieldLabel title={t('Parcelado')} />
+                <select
+                  aria-label={t('Parcelas')}
+                  value={installments}
+                  onChange={event =>
+                    setInstallments(Number.parseInt(event.currentTarget.value, 10))
+                  }
+                  style={{
+                    width: '100%',
+                    minHeight: styles.mobileMinHeight,
+                    padding: 10,
+                    borderRadius: 6,
+                    border: `1px solid ${theme.formInputBorder}`,
+                    backgroundColor: theme.formInputBackground,
+                    color: theme.formInputText,
+                  }}
+                >
+                  {Array.from({ length: 24 }, (_, index) => index + 1).map(count => (
+                    <option key={count} value={count}>
+                      {count === 1 ? t('À vista') : t('{{count}} parcelas', { count })}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
           </View>
 
           {!transaction.is_parent && (
@@ -1690,6 +1794,7 @@ function TransactionEditUnconnected({
   dateFormat,
 }: TransactionEditUnconnectedProps) {
   const { t } = useTranslation();
+  const { showSuccess, showError } = useQuickStatus();
   const { transactionId } = useParams();
   const { state: locationState } = useLocation();
   const [searchParams] = useSearchParams();
@@ -2012,12 +2117,21 @@ function TransactionEditUnconnected({
         changes.updated.length > 0 ||
         changes.deleted.length
       ) {
-        const _remoteUpdates = await send('transactions-batch-update', {
-          added: changes.added,
-          deleted: changes.deleted,
-          updated: changes.updated,
-          learnCategories: isLearnCategoriesEnabled,
-        });
+        try {
+          await send('transactions-batch-update', {
+            added: changes.added,
+            deleted: changes.deleted,
+            updated: changes.updated,
+            learnCategories: isLearnCategoriesEnabled,
+          });
+          showSuccess(
+            changes.added.length > 0
+              ? t('Transação criada com sucesso')
+              : t('Transação atualizada com sucesso'),
+          );
+        } catch {
+          showError(t('Não foi possível salvar a transação'));
+        }
 
         // if (onTransactionsChange) {
         //   onTransactionsChange({

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { css, keyframes } from '@emotion/css';
 
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { styles } from '@actual-app/components/styles';
@@ -8,7 +9,19 @@ import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
-const HEADER_HEIGHT = 50;
+const HEADER_HEIGHT = 58;
+
+const mobilePageEnter = keyframes({
+  '0%': { opacity: 0, transform: 'translateX(18px)' },
+  '100%': { opacity: 1, transform: 'translateX(0)' },
+});
+
+const mobilePageEnterClassName = css({
+  animation: `${mobilePageEnter} 560ms cubic-bezier(0.22, 1, 0.36, 1)`,
+  '@media (prefers-reduced-motion: reduce)': {
+    animation: 'none',
+  },
+});
 
 type PageHeaderProps = {
   title: ReactNode;
@@ -172,7 +185,7 @@ type PageProps = {
 export function Page({ header, style, padding, children, footer }: PageProps) {
   const { isNarrowWidth } = useResponsive();
   const mobileHeaderSlot = useContext(MobilePageHeaderSlotContext);
-  const childrenPadding = padding != null ? padding : isNarrowWidth ? 10 : 20;
+  const childrenPadding = padding != null ? padding : isNarrowWidth ? 16 : 20;
 
   const headerToRender =
     typeof header === 'string' ? (
@@ -187,6 +200,7 @@ export function Page({ header, style, padding, children, footer }: PageProps) {
 
   const main = (
     <View
+      className={isNarrowWidth ? mobilePageEnterClassName : undefined}
       role="main"
       style={{
         flex: 1,

@@ -920,14 +920,11 @@ export function createCoordinator({
         // Budget-replacing operations
         if (
           msg.name === 'create-budget' ||
-          msg.name === 'create-demo-budget' ||
           msg.name === 'import-budget' ||
           msg.name === 'duplicate-budget' ||
           msg.name === 'delete-budget'
         ) {
-          if (msg.name === 'create-demo-budget') {
-            evictGroup('_demo-budget', port);
-          } else if (
+          if (
             msg.name === 'create-budget' &&
             msg.args &&
             (msg.args as Record<string, unknown>).testMode
