@@ -22,15 +22,32 @@ test.describe('Mobile Reports', () => {
     await page?.close();
   });
 
+  test('organizes dashboard views from a narrow viewport', async () => {
+    await page.setViewportSize({ width: 350, height: 700 });
+    await page.goto('/home');
+
+    const dashboard = page.getByTestId('reports-overview');
+    await page.getByRole('button', { name: 'Organize views' }).click();
+
+    const moveDownButtons = page.getByRole('button', {
+      name: 'Move view down',
+    });
+    await expect(moveDownButtons).toHaveCount(3);
+    await moveDownButtons.first().click();
+
+    await expect(dashboard.getByRole('button').first()).toContainText(
+      'Expenses by category',
+    );
+    await expect(page).toMatchThemeScreenshots();
+  });
+
   // The narrow-width branch of the calendar report renders the mobile
   // `TransactionList`, whose rows call `useDisplayPayee`. That hook throws when
   // it renders outside a `DisplayPayeeProvider`, which took the whole report
   // down to `FeatureErrorFallback`. The wide-width branch never hit it because
   // it renders `TransactionTable`, which mounts its own provider internally.
   //
-  // This starts at desktop width on purpose, mirroring the original report: the
-  // calendar widget is not on the default dashboard and "Add new widget" is
-  // desktop-only, so the widget is added wide and then viewed narrow.
+  // Add the calendar view first, then verify its narrow-width transaction list.
   test('transaction calendar renders its transaction list on a narrow viewport', async () => {
     const reportsPage = await navigation.goToReportsPage();
     await reportsPage.waitToLoad();

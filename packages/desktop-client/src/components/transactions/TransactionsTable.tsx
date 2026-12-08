@@ -19,7 +19,6 @@ import type {
 } from 'react';
 import { DragPreview } from 'react-aria';
 import type { DragPreviewRenderer } from 'react-aria';
-import { useHotkeys } from 'react-hotkeys-hook';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
@@ -246,16 +245,6 @@ const TransactionHeader = memo(
     const dispatchSelected = useSelectedDispatch();
     const { t } = useTranslation();
     const columnLabels = useTransactionTableColumnLabels();
-
-    useHotkeys(
-      'ctrl+a, cmd+a, meta+a',
-      () => dispatchSelected({ type: 'select-all' }),
-      {
-        preventDefault: true,
-        scopes: ['app'],
-      },
-      [dispatchSelected],
-    );
 
     // Per-column header cell config. `sortDirection` is the direction used
     // when the column is first clicked; columns without one aren't sortable.
@@ -2451,7 +2440,6 @@ type NewTransactionProps = {
   hideFraction: boolean;
   onSchedule: () => void;
   onAdd: () => void;
-  onAddAndClose: () => void;
   onAddSplit: (id: TransactionEntity['id']) => void;
   onToggleSplit: (id: TransactionEntity['id']) => void;
   onClose: () => void;
@@ -2499,7 +2487,6 @@ function NewTransaction({
   onSave,
   onSchedule,
   onAdd,
-  onAddAndClose,
   onAddSplit,
   onDistributeRemainder,
   onManagePayees,
@@ -2524,14 +2511,6 @@ function NewTransaction({
   useProperFocus(scheduleButtonRef, focusedField === 'schedule');
   const cancelButtonRef = useRef(null);
   useProperFocus(cancelButtonRef, focusedField === 'cancel');
-
-  const handleAddClick = (e: { ctrlKey?: boolean; metaKey?: boolean }) => {
-    if (e.ctrlKey || e.metaKey) {
-      onAddAndClose();
-    } else {
-      onAdd();
-    }
-  };
 
   return (
     <View
@@ -2624,7 +2603,7 @@ function NewTransaction({
           <Button
             variant="primary"
             style={{ padding: '4px 10px' }}
-            onPress={handleAddClick}
+            onPress={onAdd}
             data-testid="add-button"
             ref={addButtonRef}
           >
@@ -2705,7 +2684,6 @@ type TransactionTableInnerProps = {
   onCheckEnter: (e: KeyboardEvent) => void;
   onScheduleTemporary: (id?: TransactionEntity['id']) => void;
   onAddTemporary: (id?: TransactionEntity['id']) => void;
-  onAddAndCloseTemporary: () => void;
   onDistributeRemainder: (id: TransactionEntity['id']) => void;
   onToggleSplit: (id: TransactionEntity['id']) => void;
   onManagePayees: (id?: PayeeEntity['id']) => void;
@@ -2995,7 +2973,6 @@ function TransactionTableInner({
               onClose={props.onCloseAddTransaction}
               onSchedule={props.onScheduleTemporary}
               onAdd={props.onAddTemporary}
-              onAddAndClose={props.onAddAndCloseTemporary}
               onAddSplit={props.onAddSplit}
               onToggleSplit={props.onToggleSplit}
               onSplit={props.onSplit}
@@ -3378,7 +3355,6 @@ export const TransactionTable = forwardRef(
     );
     const shouldSchedule = useRef(false);
     const shouldAdd = useRef(false);
-    const shouldAddAndClose = useRef(false);
     const pendingConvertToSchedule = useRef<null | {
       daysUntilTransaction: number;
       upcomingDays: number;
@@ -3424,7 +3400,7 @@ export const TransactionTable = forwardRef(
       setPrevIsAdding(props.isAdding);
     }
 
-    if (shouldAdd.current || shouldAddAndClose.current) {
+    if (shouldAdd.current) {
       if (newTransactions?.[0] && newTransactions[0].account == null) {
         dispatch(
           addNotification({
@@ -3438,26 +3414,19 @@ export const TransactionTable = forwardRef(
       } else {
         const transactions = latestState.current.newTransactions;
 
-        if (shouldAddAndClose.current) {
-          props.onAdd(transactions);
-          props.onCloseAddTransaction();
-        } else {
-          const lastDate =
-            transactions.length > 0 ? transactions[0].date : null;
-          clearedFields.current.clear();
-          setNewTransactions(
-            makeTemporaryTransactions(
-              props.currentAccountId,
-              props.currentCategoryId,
-              lastDate,
-            ),
-          );
-          newNavigator.onEdit('temp', 'date');
-          props.onAdd(transactions);
-        }
+        const lastDate = transactions.length > 0 ? transactions[0].date : null;
+        clearedFields.current.clear();
+        setNewTransactions(
+          makeTemporaryTransactions(
+            props.currentAccountId,
+            props.currentCategoryId,
+            lastDate,
+          ),
+        );
+        newNavigator.onEdit('temp', 'date');
+        props.onAdd(transactions);
       }
       shouldAdd.current = false;
-      shouldAddAndClose.current = false;
     }
 
     if (shouldSchedule.current) {
@@ -3647,62 +3616,38 @@ export const TransactionTable = forwardRef(
     }
 
     function onCheckNewEnter(e: KeyboardEvent) {
-      if (e.key === 'Enter') {
-        if ((e.metaKey || e.ctrlKey) && e.shiftKey) {
-          const current = latestState.current.newTransactions[0];
-          if (!current || !isFutureTransaction(current)) {
-            return;
-          }
-          e.preventDefault();
-          e.stopPropagation();
-          afterSave(() => {
-            const transaction = latestState.current.newTransactions[0];
-            if (transaction && isFutureTransaction(transaction)) {
-              shouldSchedule.current = true;
-              forceRerender({});
-            }
-          });
-        } else if (e.metaKey || e.ctrlKey) {
-          e.preventDefault();
-          e.stopPropagation();
-          afterSave(() => {
-            shouldAddAndClose.current = true;
-            forceRerender({});
-          });
-        } else if (!e.shiftKey) {
-          function getLastTransaction(state: RefObject<TableState>) {
-            const { newTransactions } = state.current;
-            return newTransactions[newTransactions.length - 1];
-          }
-
-          // Right now, the table navigator does some funky stuff with
-          // focus, so we want to stop it from handling this event. We
-          // still want enter to move up/down normally, so we only stop
-          // it if we are on the last transaction (where we are about to
-          // do some logic). I don't like this.
-          if (newNavigator.editingId === getLastTransaction(latestState).id) {
-            e.stopPropagation();
-          }
-
-          afterSave(() => {
-            const lastTransaction = getLastTransaction(latestState);
-            const isSplit =
-              lastTransaction.parent_id || lastTransaction.is_parent;
-
-            if (
-              latestState.current.newTransactions[0].error &&
-              newNavigator.editingId === lastTransaction.id
-            ) {
-              // add split
-              onAddSplit(lastTransaction.id);
-            } else if (
-              newNavigator.editingId === lastTransaction.id &&
-              (!isSplit || !lastTransaction.error)
-            ) {
-              onAddTemporary();
-            }
-          });
+      if (e.key === 'Enter' && !e.shiftKey) {
+        function getLastTransaction(state: RefObject<TableState>) {
+          const { newTransactions } = state.current;
+          return newTransactions[newTransactions.length - 1];
         }
+
+        // Right now, the table navigator does some funky stuff with
+        // focus, so we want to stop it from handling this event. We
+        // still want enter to move up/down normally, so we only stop
+        // it if we are on the last transaction (where we are about to
+        // do some logic). I don't like this.
+        if (newNavigator.editingId === getLastTransaction(latestState).id) {
+          e.stopPropagation();
+        }
+
+        afterSave(() => {
+          const lastTransaction = getLastTransaction(latestState);
+          const isSplit =
+            lastTransaction.parent_id || lastTransaction.is_parent;
+
+          if (
+            latestState.current.newTransactions[0].error &&
+            newNavigator.editingId === lastTransaction.id
+          ) {
+            onAddSplit(lastTransaction.id);
+          } else if (
+            newNavigator.editingId === lastTransaction.id &&
+            (!isSplit || !lastTransaction.error)
+          ) {
+            onAddTemporary();
+          }
+        });
       }
     }
 
@@ -3743,13 +3688,6 @@ export const TransactionTable = forwardRef(
         // A little hacky - this forces a rerender which will cause the
         // effect we want to run. We have to wait for all updates to be
         // committed (the input could still be saving a value).
-        forceRerender({});
-      });
-    };
-
-    const onAddAndCloseTemporary = () => {
-      afterSave(() => {
-        shouldAddAndClose.current = true;
         forceRerender({});
       });
     };
@@ -4140,7 +4078,6 @@ export const TransactionTable = forwardRef(
             onCheckEnter={onCheckEnter}
             onScheduleTemporary={onScheduleTemporary}
             onAddTemporary={onAddTemporary}
-            onAddAndCloseTemporary={onAddAndCloseTemporary}
             onAddSplit={onAddSplit}
             onDistributeRemainder={onDistributeRemainder}
             onCloseAddTransaction={onCloseAddTransaction}

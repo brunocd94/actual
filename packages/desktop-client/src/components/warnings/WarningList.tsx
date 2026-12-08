@@ -25,7 +25,7 @@ export function WarningList({ warnings, onAction }: WarningListProps) {
             {title}
           </Text>
           <Text>{description}</Text>
-          {onAction && (
+          {onAction && action && (
             <View style={{ alignItems: 'flex-start', marginTop: 4 }}>
               {'href' in action ? (
                 <Link variant="external" to={action.href} onClick={onAction}>

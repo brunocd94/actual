@@ -1,6 +1,7 @@
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 
-import { act, render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createTestAppStore, TestProviders } from '#mocks';
@@ -8,36 +9,18 @@ import { createTestAppStore, TestProviders } from '#mocks';
 import { MOBILE_NAV_HEIGHT, MobileNavTabs } from './MobileNavTabs';
 
 let mockIsNarrowWidth = true;
-let scrollCallback:
-  | ((args: {
-      isScrolling: (dir: 'up' | 'down') => boolean;
-      hasScrolledToEnd: (dir: 'up' | 'down') => boolean;
-    }) => void)
-  | undefined;
-
 vi.mock('@actual-app/components/hooks/useResponsive', () => ({
   useResponsive: () => ({ isNarrowWidth: mockIsNarrowWidth }),
 }));
 
-vi.mock('@use-gesture/react', () => ({
-  useDrag: vi.fn().mockReturnValue(() => ({})),
-}));
-
-vi.mock('#hooks/useScrollListener', () => ({
-  useScrollListener: (
-    cb: (args: {
-      isScrolling: (dir: 'up' | 'down') => boolean;
-      hasScrolledToEnd: (dir: 'up' | 'down') => boolean;
-    }) => void,
-  ) => {
-    scrollCallback = cb;
-  },
-}));
+function CurrentLocation() {
+  const { pathname, search } = useLocation();
+  return <div data-testid="location">{`${pathname}${search}`}</div>;
+}
 
 describe('MobileNavTabs', () => {
   beforeEach(() => {
     mockIsNarrowWidth = true;
-    scrollCallback = undefined;
   });
 
   it('sets notification bottom inset above the navbar on narrow screens and clears on unmount', () => {
@@ -75,38 +58,25 @@ describe('MobileNavTabs', () => {
     expect(store.getState().notifications.inset).toEqual({});
   });
 
-  it('adjusts notification bottom inset when navbar hides and reappears on scroll', () => {
-    const store = createTestAppStore();
+  it('routes to the selected transaction action', async () => {
+    const user = userEvent.setup();
 
     render(
-      <TestProviders store={store}>
+      <TestProviders>
         <MemoryRouter initialEntries={['/budget']}>
           <MobileNavTabs />
+          <CurrentLocation />
         </MemoryRouter>
       </TestProviders>,
     );
 
-    const defaultBottom = store.getState().notifications.inset?.bottom;
-    expect(defaultBottom).toBeGreaterThan(MOBILE_NAV_HEIGHT);
+    await user.click(
+      screen.getByRole('button', { name: 'Adicionar lançamento' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Receita' }));
 
-    act(() => {
-      scrollCallback?.({
-        isScrolling: dir => dir === 'down',
-        hasScrolledToEnd: () => false,
-      });
-    });
-
-    const hiddenBottom = store.getState().notifications.inset?.bottom;
-    expect(hiddenBottom).toBeDefined();
-    expect(hiddenBottom).toBeLessThan(defaultBottom!);
-
-    act(() => {
-      scrollCallback?.({
-        isScrolling: dir => dir === 'up',
-        hasScrolledToEnd: () => false,
-      });
-    });
-
-    expect(store.getState().notifications.inset?.bottom).toBe(defaultBottom);
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/transactions/new?type=income',
+    );
   });
 });

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import {
   SvgLibrary,
   SvgReports,
-  SvgTag,
   SvgTuning,
   SvgUserGroup,
   SvgWallet,
@@ -27,11 +26,10 @@ export function useSidebarMenuItemDetails(): Record<
   const { t } = useTranslation();
 
   return {
-    budget: { title: t('Budget'), Icon: SvgWallet },
+    budget: { title: t('Home'), Icon: SvgWallet },
     reports: { title: t('Reports'), Icon: SvgReports },
     schedules: { title: t('Schedules'), Icon: SvgCalendar3 },
     payees: { title: t('Payees'), Icon: SvgUserGroup },
-    tags: { title: t('Tags'), Icon: SvgTag },
     rules: { title: t('Rules'), Icon: SvgTuning },
     'bank-sync': { title: t('Bank Sync'), Icon: SvgLibrary },
   };

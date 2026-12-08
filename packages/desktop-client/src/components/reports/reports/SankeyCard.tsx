@@ -221,7 +221,7 @@ export function SankeyCard({
         <View style={{ flexDirection: 'row', padding: 20 }}>
           <View style={{ flex: 1 }}>
             <ReportCardName
-              name={meta?.name || t('Sankey')}
+              name={meta?.name || t('Expenses by category')}
               isEditing={nameMenuOpen}
               onChange={newName => {
                 onMetaChange({

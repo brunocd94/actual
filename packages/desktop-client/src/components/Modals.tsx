@@ -56,7 +56,6 @@ import { GoCardlessExternalMsgModal } from './modals/GoCardlessExternalMsgModal'
 import { GoCardlessInitialiseModal } from './modals/GoCardlessInitialiseModal';
 import { HoldBufferModal } from './modals/HoldBufferModal';
 import { ImportTransactionsModal } from './modals/ImportTransactionsModal';
-import { KeyboardShortcutModal } from './modals/KeyboardShortcutModal';
 import { LoadBackupModal } from './modals/LoadBackupModal';
 import { ConfirmChangeDocumentDirModal } from './modals/manager/ConfirmChangeDocumentDir';
 import { DeleteFileModal } from './modals/manager/DeleteFileModal';
@@ -135,10 +134,6 @@ export function Modals() {
           return budgetId ? (
             <UnmigrateBudgetAutomationsModal key={name} {...modal.options} />
           ) : null;
-
-        case 'keyboard-shortcuts':
-          // don't show the hotkey help modal when a budget is not open
-          return budgetId ? <KeyboardShortcutModal key={key} /> : null;
 
         case 'import-transactions':
           return <ImportTransactionsModal key={key} {...modal.options} />;

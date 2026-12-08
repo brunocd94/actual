@@ -1,12 +1,36 @@
+import type { Components } from 'react-markdown';
+
 import type { CSSProperties } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 
+import { Link } from '#components/common/Link';
 import { Markdown } from '#components/common/Markdown';
 import { admonitionsToBlockquotes } from '#news/admonitions';
 
 import { MarkdownBlockquote } from './MarkdownBlockquote';
 
-const markdownComponents = { blockquote: MarkdownBlockquote };
+const markdownComponents: Components = {
+  blockquote: MarkdownBlockquote,
+  a: ({ href, children, ...props }) =>
+    isDocumentationLink(href) ? (
+      <span>{children}</span>
+    ) : (
+      <Link
+        variant="external"
+        to={href}
+        onClick={props.onClick}
+        className={props.className}
+      >
+        {children}
+      </Link>
+    ),
+};
+
+function isDocumentationLink(href: string | undefined) {
+  return /^https?:\/\/(?:www\.)?actualbudget\.org\/docs(?:\/|$)/i.test(
+    href ?? '',
+  );
+}
 
 // Overrides to the shared markdown style, which is tuned for short notes.
 // Notifications are long-form reading, so they need calmer, roomier text.

@@ -7,7 +7,6 @@ import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 
-import { Link } from '#components/common/Link';
 import { Setting } from '#components/settings/UI';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useLocale } from '#hooks/useLocale';
@@ -93,16 +92,6 @@ export function NewsEntryCard({ entry, isUnread }: NewsEntryCardProps) {
       <NewsMarkdown>{entry.body}</NewsMarkdown>
 
       {entry.details && <AllChanges details={entry.details} />}
-
-      <Text style={{ fontSize: 13 }}>
-        <Link variant="external" to={entry.url} linkColor="purple">
-          {isRelease ? (
-            <Trans>View on actualbudget.org</Trans>
-          ) : (
-            <Trans>Read the full post</Trans>
-          )}
-        </Link>
-      </Text>
     </Setting>
   );
 }

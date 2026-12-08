@@ -34,20 +34,28 @@ test.describe('Reports', () => {
     await page?.close();
   });
 
-  test('loads net worth and cash flow reports', async () => {
+  test('does not show help, privacy, or tour controls', async () => {
+    await expect(page.getByRole('button', { name: 'Help' })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: /privacy mode/i }),
+    ).toHaveCount(0);
+    await expect(page.getByText('Take a tour')).toHaveCount(0);
+    await expect(page.getByText('Keyboard shortcuts')).toHaveCount(0);
+  });
+
+  test('shows the main financial views and dashboard actions', async () => {
     const reports = await reportsPage.getAvailableReportList();
 
-    expect(reports).toEqual([
-      'Total Income (YTD)',
-      'Total Expenses (YTD)',
-      'Avg Per Month',
-      'Avg Per Transaction',
-      'Net Worth',
-      'Cash Flow',
-      'This Month',
-      'Budget Overview',
-      '3-Month Average',
-    ]);
+    expect(reports).toEqual(['Monthly balance', 'Expenses by category']);
+    await expect(
+      page.getByRole('heading', { name: 'Credit card invoices' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Organize views' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Add a view' }),
+    ).toBeVisible();
     await expect(page).toMatchThemeScreenshots();
   });
 
@@ -73,6 +81,7 @@ test.describe('Reports', () => {
   });
 
   test('right clicking a report card opens context menu', async () => {
+    await reportsPage.addWidget('Net worth graph');
     await reportsPage.rightClickReportCard('Net Worth');
     const menu = page.getByRole('menu');
     await expect(menu).toBeVisible();
@@ -80,6 +89,7 @@ test.describe('Reports', () => {
   });
 
   test('loads net worth graph and checks visuals', async () => {
+    await reportsPage.addWidget('Net worth graph');
     await reportsPage.goToNetWorthPage();
     await expect(page).toMatchThemeScreenshots();
   });
@@ -90,6 +100,7 @@ test.describe('Reports', () => {
   });
 
   test('opens the date range picker and checks visuals', async () => {
+    await reportsPage.addWidget('Net worth graph');
     await reportsPage.goToNetWorthPage();
 
     await page.getByTestId('date-range-picker-trigger').click();

@@ -2,7 +2,6 @@
 import type { ComponentProps } from 'react';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import { useHotkeys } from 'react-hotkeys-hook';
 
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
@@ -99,61 +98,6 @@ const DynamicBudgetTable = ({
   function _onMonthSelect(month) {
     onMonthSelect(getValidMonth(month), numMonths);
   }
-
-  useHotkeys(
-    'left',
-    () => {
-      _onMonthSelect(monthUtils.prevMonth(startMonth));
-    },
-    {
-      preventDefault: true,
-      scopes: ['app'],
-    },
-    [_onMonthSelect, startMonth],
-  );
-  useHotkeys(
-    'right',
-    () => {
-      _onMonthSelect(monthUtils.nextMonth(startMonth));
-    },
-    {
-      preventDefault: true,
-      scopes: ['app'],
-    },
-    [_onMonthSelect, startMonth],
-  );
-  useHotkeys(
-    '0',
-    () => {
-      _onMonthSelect(
-        monthUtils.subMonths(
-          monthUtils.currentMonth(),
-          type === 'envelope'
-            ? Math.floor((numMonths - 1) / 2)
-            : numMonths === 2
-              ? 1
-              : Math.max(numMonths - 2, 0),
-        ),
-      );
-    },
-    {
-      preventDefault: true,
-      scopes: ['app'],
-    },
-    [_onMonthSelect, startMonth, numMonths],
-  );
-  useHotkeys(
-    'shift+t',
-    () => {
-      onBudgetAction(startMonth, 'overwrite-goal-template', null);
-    },
-    {
-      preventDefault: true,
-      scopes: ['app'],
-      enabled: isGoalTemplatesEnabled,
-    },
-    [onBudgetAction, startMonth, isGoalTemplatesEnabled],
-  );
 
   return (
     <View

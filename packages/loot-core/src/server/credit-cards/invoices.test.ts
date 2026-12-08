@@ -1,0 +1,82 @@
+import { calculateCreditCardInvoices } from './invoices';
+
+const card = { id: 'card-1', closing_day: 10, due_day: 20 };
+
+describe('calculateCreditCardInvoices', () => {
+  it('calculates cycle dates and allocates payments to the oldest invoice', () => {
+    const invoices = calculateCreditCardInvoices(
+      card,
+      [
+        { date: '2026-01-05', amount: -10000, isPayment: false },
+        { date: '2026-01-12', amount: -20000, isPayment: false },
+        { date: '2026-01-15', amount: 15000, isPayment: true },
+      ],
+      '2026-02-15',
+    );
+
+    expect(invoices).toEqual([
+      {
+        id: 'card-1:2026-01-10',
+        card_id: 'card-1',
+        period_start: '2025-12-11',
+        closing_date: '2026-01-10',
+        due_date: '2026-01-20',
+        total_amount: 10000,
+        paid_amount: 10000,
+        remaining_amount: 0,
+      },
+      {
+        id: 'card-1:2026-02-10',
+        card_id: 'card-1',
+        period_start: '2026-01-11',
+        closing_date: '2026-02-10',
+        due_date: '2026-02-20',
+        total_amount: 20000,
+        paid_amount: 5000,
+        remaining_amount: 15000,
+      },
+      {
+        id: 'card-1:2026-03-10',
+        card_id: 'card-1',
+        period_start: '2026-02-11',
+        closing_date: '2026-03-10',
+        due_date: '2026-03-20',
+        total_amount: 0,
+        paid_amount: 0,
+        remaining_amount: 0,
+      },
+    ]);
+  });
+
+  it('carries payment credit forward to later purchases', () => {
+    const invoices = calculateCreditCardInvoices(
+      card,
+      [
+        { date: '2026-01-05', amount: -10000, isPayment: false },
+        { date: '2026-01-15', amount: 15000, isPayment: true },
+        { date: '2026-01-20', amount: -4000, isPayment: false },
+      ],
+      '2026-02-15',
+    );
+
+    expect(invoices[1]).toMatchObject({
+      total_amount: 4000,
+      paid_amount: 4000,
+      remaining_amount: 0,
+    });
+  });
+
+  it('clamps closing and due days to the days in their months', () => {
+    const invoices = calculateCreditCardInvoices(
+      { ...card, closing_day: 31, due_day: 5 },
+      [{ date: '2026-02-14', amount: -1000, isPayment: false }],
+      '2026-02-25',
+    );
+
+    expect(invoices[0]).toMatchObject({
+      closing_date: '2026-02-28',
+      due_date: '2026-03-05',
+      remaining_amount: 1000,
+    });
+  });
+});

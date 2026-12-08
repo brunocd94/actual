@@ -41,7 +41,7 @@ export function MobileTagEditPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
-  const tagsListPath = `/settings/tags${location.search}`;
+  const tagsListPath = `/settings/categories${location.search}`;
   const { data: tags = [], isPending, isPlaceholderData } = useTags();
 
   const isNew = id === 'new';
@@ -114,8 +114,8 @@ function TagEditForm({ tag }: TagEditFormProps) {
 
   const filter = new URLSearchParams(location.search).get('filter') ?? '';
   const editPath = `${location.pathname}${location.search}`;
-  const tagsListPath = `/settings/tags${location.search}`;
-  const unfilteredTagsListPath = `/settings/tags${withFilterParam(location.search, '')}`;
+  const tagsListPath = `/settings/categories${location.search}`;
+  const unfilteredTagsListPath = `/settings/categories${withFilterParam(location.search, '')}`;
 
   const { data: allTags = [] } = useQuery(tagQueries.list());
   const isMountedRef = useRef(true);

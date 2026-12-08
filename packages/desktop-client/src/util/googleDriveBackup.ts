@@ -1,0 +1,365 @@
+import { send } from '@actual-app/core/platform/client/connection';
+import { registerPlugin } from '@capacitor/core';
+
+type GoogleAuthPlugin = {
+  signIn(): Promise<{ accessToken: string }>;
+  authorizeDrive(options: { email: string }): Promise<{ accessToken: string }>;
+};
+
+type GoogleAccount = {
+  id: string;
+  email: string;
+  name: string;
+};
+
+type GoogleUserInfo = {
+  sub: string;
+  email: string;
+  email_verified: boolean;
+  name?: string;
+};
+
+type DriveFile = {
+  id: string;
+  name: string;
+  modifiedTime?: string;
+};
+
+const GoogleAuth = registerPlugin<GoogleAuthPlugin>('GoogleAuth');
+const googleAccountStorageKey = 'actual-google-account';
+const driveApiUrl = 'https://www.googleapis.com/drive/v3/files';
+const driveUploadUrl = 'https://www.googleapis.com/upload/drive/v3/files';
+const backupsFolderName = 'My Finances Backups';
+export const googleDriveBackupUpdatedEvent = 'google-drive-backup-updated';
+
+export async function signInWithGoogle(): Promise<GoogleAccount> {
+  const { accessToken } = await GoogleAuth.signIn();
+  const response = await fetch(
+    'https://openidconnect.googleapis.com/v1/userinfo',
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`Google profile request failed (${response.status}).`);
+  }
+
+  const userInfo: unknown = await response.json();
+  if (!isGoogleUserInfo(userInfo)) {
+    throw new Error('Google did not return a verified email address.');
+  }
+
+  const account = {
+    id: userInfo.sub,
+    email: userInfo.email,
+    name: userInfo.name || userInfo.email,
+  };
+  localStorage.setItem(googleAccountStorageKey, JSON.stringify(account));
+  dispatchGoogleDriveBackupUpdated();
+  return account;
+}
+
+export function getGoogleAccount(): GoogleAccount | null {
+  const savedAccount = localStorage.getItem(googleAccountStorageKey);
+  if (!savedAccount) {
+    return null;
+  }
+
+  try {
+    const account: unknown = JSON.parse(savedAccount);
+    if (isGoogleAccount(account)) {
+      return account;
+    }
+  } catch (error) {
+    console.error('Failed to read the saved Google account:', error);
+  }
+
+  localStorage.removeItem(googleAccountStorageKey);
+  return null;
+}
+
+export function getLastGoogleDriveBackupAt(budgetId: string): number | null {
+  const account = getGoogleAccount();
+  if (!account) {
+    return null;
+  }
+
+  const value = Number(
+    localStorage.getItem(`actual-google-backup:last:${account.id}:${budgetId}`),
+  );
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+export async function backupBudgetToGoogleDrive(
+  budgetId: string,
+  budgetName: string,
+  force = false,
+): Promise<boolean> {
+  const account = getGoogleAccount();
+  if (!account) {
+    throw new Error('A Google account is required for Drive backups.');
+  }
+
+  const exported = await send('export-budget');
+  if ('error' in exported && exported.error) {
+    throw new Error(`Could not export the budget: ${exported.error}`);
+  }
+  if (!exported.data) {
+    return false;
+  }
+  if (exported.warnings?.includes('exceeds-import-size-limit')) {
+    throw new Error('backup-too-large');
+  }
+
+  const data = new Uint8Array(exported.data);
+  const hash = await getSha256(data);
+  const hashKey = `actual-google-backup:${account.id}:${budgetId}`;
+  const timestampKey = `actual-google-backup:last:${account.id}:${budgetId}`;
+  let accessToken: string | null = null;
+  let folderId: string | null = null;
+  let backupFile: DriveFile | null = null;
+
+  if (!force && localStorage.getItem(hashKey) === hash) {
+    const savedTimestamp = Number(localStorage.getItem(timestampKey));
+    if (Number.isFinite(savedTimestamp) && savedTimestamp > 0) {
+      return false;
+    }
+
+    accessToken = (await GoogleAuth.authorizeDrive({ email: account.email }))
+      .accessToken;
+    folderId = await getOrCreateBackupsFolder(accessToken);
+    backupFile = await findBackupFile(accessToken, folderId, budgetId);
+
+    if (backupFile?.modifiedTime) {
+      const timestamp = Date.parse(backupFile.modifiedTime);
+      if (Number.isFinite(timestamp)) {
+        saveGoogleDriveBackupTimestamp(account.id, budgetId, timestamp);
+        return false;
+      }
+    }
+
+    if (backupFile) {
+      throw new Error(
+        'Google Drive did not return the backup modification time.',
+      );
+    }
+  }
+
+  if (!accessToken) {
+    accessToken = (await GoogleAuth.authorizeDrive({ email: account.email }))
+      .accessToken;
+  }
+  if (!folderId) {
+    folderId = await getOrCreateBackupsFolder(accessToken);
+  }
+  if (!backupFile) {
+    backupFile = await findBackupFile(accessToken, folderId, budgetId);
+  }
+  const fileId =
+    backupFile?.id ??
+    (await createBackupFile(accessToken, folderId, budgetId, budgetName));
+
+  const sessionResponse = await fetch(
+    `${driveUploadUrl}/${encodeURIComponent(fileId)}?uploadType=resumable`,
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+        'X-Upload-Content-Type': 'application/zip',
+        'X-Upload-Content-Length': String(data.byteLength),
+      },
+    },
+  );
+  if (!sessionResponse.ok) {
+    throw new Error(`Google Drive upload failed (${sessionResponse.status}).`);
+  }
+  const uploadUrl = sessionResponse.headers.get('Location');
+  if (!uploadUrl) {
+    throw new Error('Google Drive did not return an upload URL.');
+  }
+
+  const uploadResponse = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/zip' },
+    body: new Blob([data], { type: 'application/zip' }),
+  });
+  if (!uploadResponse.ok) {
+    throw new Error(`Google Drive upload failed (${uploadResponse.status}).`);
+  }
+
+  localStorage.setItem(hashKey, hash);
+  saveGoogleDriveBackupTimestamp(account.id, budgetId, Date.now());
+  return true;
+}
+
+function saveGoogleDriveBackupTimestamp(
+  accountId: string,
+  budgetId: string,
+  timestamp: number,
+) {
+  localStorage.setItem(
+    `actual-google-backup:last:${accountId}:${budgetId}`,
+    String(timestamp),
+  );
+  dispatchGoogleDriveBackupUpdated();
+}
+
+function dispatchGoogleDriveBackupUpdated() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(googleDriveBackupUpdatedEvent));
+  }
+}
+
+function isGoogleUserInfo(value: unknown): value is GoogleUserInfo {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'sub' in value &&
+    typeof value.sub === 'string' &&
+    'email' in value &&
+    typeof value.email === 'string' &&
+    'email_verified' in value &&
+    value.email_verified === true
+  );
+}
+
+function isGoogleAccount(value: unknown): value is GoogleAccount {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    'email' in value &&
+    typeof value.email === 'string' &&
+    'name' in value &&
+    typeof value.name === 'string'
+  );
+}
+
+async function getSha256(data: Uint8Array): Promise<string> {
+  const buffer = new ArrayBuffer(data.byteLength);
+  new Uint8Array(buffer).set(data);
+  const digest = await crypto.subtle.digest('SHA-256', buffer);
+  return Array.from(new Uint8Array(digest))
+    .map(byte => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function getOrCreateBackupsFolder(accessToken: string): Promise<string> {
+  const query = `name = '${escapeDriveQuery(backupsFolderName)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+  const folders = await listDriveFiles(accessToken, query);
+  if (folders[0]) {
+    return folders[0].id;
+  }
+
+  const response = await fetch(`${driveApiUrl}?fields=id,name`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: backupsFolderName,
+      mimeType: 'application/vnd.google-apps.folder',
+    }),
+  });
+  const folder = await readDriveFile(response);
+  return folder.id;
+}
+
+async function findBackupFile(
+  accessToken: string,
+  folderId: string,
+  budgetId: string,
+): Promise<DriveFile | null> {
+  const query = `'${escapeDriveQuery(folderId)}' in parents and appProperties has { key = 'actualBudgetId' and value = '${escapeDriveQuery(budgetId)}' } and trashed = false`;
+  const files = await listDriveFiles(accessToken, query);
+  return files[0] ?? null;
+}
+
+async function createBackupFile(
+  accessToken: string,
+  folderId: string,
+  budgetId: string,
+  budgetName: string,
+): Promise<string> {
+  const safeBudgetName =
+    budgetName.replace(/[\\/:*?"<>|]/g, '-').trim() || 'Budget';
+  const response = await fetch(`${driveApiUrl}?fields=id,name`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: `Actual - ${safeBudgetName}.zip`,
+      mimeType: 'application/zip',
+      parents: [folderId],
+      appProperties: { actualBudgetId: budgetId },
+    }),
+  });
+  const file = await readDriveFile(response);
+  return file.id;
+}
+
+async function listDriveFiles(
+  accessToken: string,
+  query: string,
+): Promise<DriveFile[]> {
+  const url = new URL(driveApiUrl);
+  url.searchParams.set('q', query);
+  url.searchParams.set('spaces', 'drive');
+  url.searchParams.set('fields', 'files(id,name,modifiedTime)');
+
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok) {
+    throw new Error(`Google Drive request failed (${response.status}).`);
+  }
+
+  const result: unknown = await response.json();
+  if (!isDriveFileList(result)) {
+    throw new Error('Google Drive returned an invalid file list.');
+  }
+  return result.files;
+}
+
+async function readDriveFile(response: Response): Promise<DriveFile> {
+  if (!response.ok) {
+    throw new Error(`Google Drive request failed (${response.status}).`);
+  }
+
+  const file: unknown = await response.json();
+  if (!isDriveFile(file)) {
+    throw new Error('Google Drive did not return a file ID.');
+  }
+  return file;
+}
+
+function isDriveFile(value: unknown): value is DriveFile {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    'name' in value &&
+    typeof value.name === 'string' &&
+    (!('modifiedTime' in value) || typeof value.modifiedTime === 'string')
+  );
+}
+
+function isDriveFileList(value: unknown): value is { files: DriveFile[] } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'files' in value &&
+    Array.isArray(value.files) &&
+    value.files.every(isDriveFile)
+  );
+}
+
+function escapeDriveQuery(value: string): string {
+  return value.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
+}

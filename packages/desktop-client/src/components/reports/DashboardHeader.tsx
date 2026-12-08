@@ -70,7 +70,7 @@ export function DashboardHeader({ dashboard }: DashboardHeaderProps) {
           flexBasis: 'auto',
         }}
       >
-        <Trans>Reports</Trans>:
+        <Trans>My Finances</Trans>:
       </View>
       {editingName ? (
         <InitialFocus>

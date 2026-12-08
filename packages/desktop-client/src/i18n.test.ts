@@ -38,6 +38,14 @@ describe('setI18NextLanguage', () => {
     expect(vi.mocked(i18n).changeLanguage).toHaveBeenCalledWith('uk');
   });
 
+  test('should default to Brazilian Portuguese before preferences are loaded', () => {
+    vi.stubGlobal('navigator', { language: 'en' });
+
+    setI18NextLanguage(null);
+
+    expect(vi.mocked(i18n).changeLanguage).toHaveBeenCalledWith('pt-BR');
+  });
+
   test('should set the provided language if it is available', () => {
     const language = availableLanguages[0];
 

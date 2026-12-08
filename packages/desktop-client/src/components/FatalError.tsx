@@ -19,9 +19,6 @@ import { Link } from './common/Link';
 import { Modal, ModalHeader } from './common/Modal';
 import { Checkbox } from './forms';
 
-const DATA_FOLDER_DOCS_URL =
-  'https://actualbudget.org/docs/troubleshooting/data-folder-access';
-
 // Filesystem error codes that mean "the OS refused access" rather than "the
 // location is missing or invalid".
 const ACCESS_DENIED_CODES = ['EPERM', 'EACCES'];
@@ -70,15 +67,8 @@ function RenderSimple({ error }: RenderSimpleProps) {
           Actual requires access to <code>SharedArrayBuffer</code> in order to
           function properly. If you're seeing this error, either your browser
           does not support <code>SharedArrayBuffer</code>, or your server is not
-          sending the appropriate headers, or you are not using HTTPS. See{' '}
-          <Link
-            variant="external"
-            linkColor="muted"
-            to="https://actualbudget.org/docs/troubleshooting/shared-array-buffer"
-          >
-            our troubleshooting documentation
-          </Link>{' '}
-          to learn more. <SharedArrayBufferOverride />
+          sending the appropriate headers, or you are not using HTTPS.{' '}
+          <SharedArrayBufferOverride />
         </Trans>
       </Text>
     );
@@ -170,15 +160,6 @@ function RenderDocumentDirError({ path, code }: RenderDocumentDirErrorProps) {
           </Trans>
         </Text>
       )}
-      <Text>
-        <Trans>
-          See{' '}
-          <Link variant="external" linkColor="muted" to={DATA_FOLDER_DOCS_URL}>
-            our troubleshooting documentation
-          </Link>{' '}
-          for step-by-step instructions.
-        </Trans>
-      </Text>
     </SpaceBetween>
   );
 }

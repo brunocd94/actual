@@ -24,6 +24,7 @@ type LoginMethod = {
 
 type ServerContextValue = {
   url: string | null;
+  hasLoadedServerURL: boolean;
   version: string;
   multiuserEnabled: boolean;
   availableLoginMethods: LoginMethod[];
@@ -38,6 +39,7 @@ type ServerContextValue = {
 
 const ServerContext = createContext<ServerContextValue>({
   url: null,
+  hasLoadedServerURL: false,
   version: '',
   multiuserEnabled: false,
   availableLoginMethods: [],
@@ -53,6 +55,8 @@ const ServerContext = createContext<ServerContextValue>({
 });
 
 export const useServerURL = () => useContext(ServerContext).url;
+export const useHasLoadedServerURL = () =>
+  useContext(ServerContext).hasLoadedServerURL;
 export const useServerVersion = () => useContext(ServerContext).version;
 export const useSetServerURL = () => useContext(ServerContext).setURL;
 export const useMultiuserEnabled = () => {
@@ -96,6 +100,7 @@ export const useSetLoginMethods = () =>
 export function ServerProvider({ children }: { children: ReactNode }) {
   const dispatch = useDispatch();
   const [serverURL, setServerURL] = useState('');
+  const [hasLoadedServerURL, setHasLoadedServerURL] = useState(false);
   const [version, setVersion] = useState('');
   const [multiuserEnabled, setMultiuserEnabled] = useState(false);
   const [availableLoginMethods, setAvailableLoginMethods] = useState<
@@ -105,10 +110,11 @@ export function ServerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function run() {
       const serverURL = await send('get-server-url');
+      setServerURL(serverURL || '');
+      setHasLoadedServerURL(true);
       if (!serverURL) {
         return;
       }
-      setServerURL(serverURL);
       setVersion(await getServerVersion());
     }
     void run();
@@ -177,6 +183,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     <ServerContext.Provider
       value={{
         url: serverURL,
+        hasLoadedServerURL,
         multiuserEnabled,
         availableLoginMethods,
         setURL,

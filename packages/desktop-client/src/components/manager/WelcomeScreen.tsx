@@ -3,18 +3,16 @@ import { Trans } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgLogo } from '@actual-app/components/icons/logo';
+import { SvgWallet } from '@actual-app/components/icons/v1';
 import { Paragraph } from '@actual-app/components/paragraph';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import * as Platform from '@actual-app/core/shared/platform';
 import { css, keyframes } from '@emotion/css';
 
 import { createBudget } from '#budgetfiles/budgetfilesSlice';
-import { Link } from '#components/common/Link';
-import { useServerURL } from '#components/ServerContext';
-import { useNavigate } from '#hooks/useNavigate';
 import { useReducedMotion } from '#hooks/useReducedMotion';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
@@ -36,8 +34,6 @@ function entrance(delay: number) {
 
 export function WelcomeScreen() {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const serverURL = useServerURL();
   const { isNarrowWidth } = useResponsive();
   const isReducedMotion = useReducedMotion();
 
@@ -62,22 +58,20 @@ export function WelcomeScreen() {
         maxHeight: '100%',
         overflowY: 'auto',
         paddingTop: 20,
-        // Keep the last line clear of the absolutely-positioned
-        // server bar at the bottom of the screen.
-        paddingBottom: 'calc(45px + env(safe-area-inset-bottom))',
+        paddingBottom: 'calc(20px + env(safe-area-inset-bottom))',
       }}
     >
       <View
         className={entranceClass(0)}
         style={{ alignItems: 'center', gap: 10, flexShrink: 0 }}
       >
-        <SvgLogo
+        <SvgWallet
           width={45}
           height={45}
           style={{ color: theme.pageTextPositive }}
         />
         <Text style={{ ...styles.veryLargeText, textAlign: 'center' }}>
-          <Trans>Welcome to Actual</Trans>
+          <Trans>Welcome to My Finances</Trans>
         </Text>
         <Text
           style={{
@@ -86,7 +80,7 @@ export function WelcomeScreen() {
             fontStyle: 'italic',
           }}
         >
-          <Trans>Your finances - made simple</Trans>
+          <Trans>A clearer view of your money</Trans>
         </Text>
       </View>
 
@@ -97,11 +91,18 @@ export function WelcomeScreen() {
         <Paragraph
           style={{ textAlign: 'center', maxWidth: 400, marginBottom: 0 }}
         >
-          <Trans>
-            Actual is a super fast, privacy-focused app for managing your
-            finances. It is 100% free and open source: everything stays on your
-            device, no data is collected, and there is nothing to sign up for.
-          </Trans>
+          {Platform.isNativeMobileApp && Platform.isAndroid ? (
+            <Trans>
+              My Finances helps you understand where your money goes. Your
+              budget stays on this device, and a backup is saved to Google Drive
+              when you open the app.
+            </Trans>
+          ) : (
+            <Trans>
+              Plan your spending, track bills, and understand where your money
+              goes. Your information stays on this device.
+            </Trans>
+          )}
         </Paragraph>
       </View>
 
@@ -121,22 +122,14 @@ export function WelcomeScreen() {
           style={buttonStyle}
           onPress={() => dispatch(createBudget({}))}
         >
-          <Trans>Start budgeting</Trans>
+          <Trans>Set up my finances</Trans>
         </Button>
         <Button
           style={buttonStyle}
           onPress={() => dispatch(createBudget({ testMode: true }))}
         >
-          <Trans>Try the demo</Trans>
+          <Trans>Explore a sample budget</Trans>
         </Button>
-        {!serverURL && (
-          <Button
-            style={buttonStyle}
-            onPress={() => navigate('/config-server')}
-          >
-            <Trans>Connect to a sync server</Trans>
-          </Button>
-        )}
       </View>
 
       <View
@@ -149,7 +142,7 @@ export function WelcomeScreen() {
         }}
       >
         <Text style={{ color: theme.pageTextLight }}>
-          <Trans>Coming from another budgeting app?</Trans>
+          <Trans>Already have a budget file?</Trans>
         </Text>
         <Button
           variant="bare"
@@ -169,15 +162,7 @@ export function WelcomeScreen() {
           }}
         >
           <Trans>
-            New to budgeting? Take the{' '}
-            <Link
-              variant="external"
-              to="https://actualbudget.org/docs/tour/"
-              linkColor="purple"
-            >
-              guided tour
-            </Link>{' '}
-            to learn how Actual works.
+            Start simple. You can adjust your budget whenever you need.
           </Trans>
         </Paragraph>
       </View>

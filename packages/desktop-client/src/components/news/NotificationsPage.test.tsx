@@ -43,7 +43,7 @@ const releaseEntry: NewsEntry = {
   title: 'Release 26.8.1',
   date: '2026-08-07',
   version: '26.8.1',
-  url: 'https://actualbudget.org/docs/releases#2681',
+  url: 'https://example.com/release',
   body: 'A hotfix.\n\n- Fixes **freezes**\n\n:::warning Deprecation\n\nTemplating is deprecated.\n\n:::\n\n> Plain quote.',
   details: '#### Bugfixes\n\n- [#8628](https://example.com/8628) Fix freezes',
 };
@@ -54,7 +54,7 @@ const postEntry: NewsEntry = {
   title: 'Hello world',
   date: '2026-07-01',
   url: 'https://actualbudget.org/blog/hello',
-  body: 'An announcement.',
+  body: 'An announcement with [documentation](https://actualbudget.org/docs/help).',
 };
 
 function renderPage() {
@@ -76,7 +76,7 @@ describe('NotificationsPage', () => {
     mockLastSeenNewsDate = undefined;
   });
 
-  it('renders entries with markdown, dates and links, and marks them seen', async () => {
+  it('renders entries with markdown and dates, and marks them seen', async () => {
     mockEntries = [releaseEntry, postEntry];
     mockLastSeenNewsDate = '2026-07-15';
     renderPage();
@@ -93,11 +93,15 @@ describe('NotificationsPage', () => {
     );
     expect(screen.getByText('freezes')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'View on actualbudget.org' }),
-    ).toHaveAttribute('href', 'https://actualbudget.org/docs/releases#2681');
+      screen.queryByRole('link', { name: 'View on actualbudget.org' }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Read the full post' }),
-    ).toHaveAttribute('href', 'https://actualbudget.org/blog/hello');
+      screen.queryByRole('link', { name: 'Read the full post' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('documentation')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'documentation' }),
+    ).not.toBeInTheDocument();
 
     // Only the release is newer than the last seen date.
     expect(screen.getAllByText('Unread')).toHaveLength(1);
@@ -149,9 +153,6 @@ describe('NotificationsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(mockRetry).toHaveBeenCalled();
 
-    expect(
-      screen.getByRole('link', { name: 'All release notes' }),
-    ).toHaveAttribute('href', 'https://actualbudget.org/docs/releases');
     expect(
       screen.getByRole('link', { name: 'Community (Discord)' }),
     ).toHaveAttribute('href', 'https://discord.gg/pRYNYr4W5A');

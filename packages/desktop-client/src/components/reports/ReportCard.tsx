@@ -73,8 +73,9 @@ export function ReportCard({
       ref={setCardElement}
       style={{
         backgroundColor: theme.tableBackground,
-        borderBottomLeftRadius: 2,
-        borderBottomRightRadius: 2,
+        border: `1px solid ${theme.pillBorder}`,
+        borderRadius: 16,
+        overflow: 'hidden',
         width: '100%',
         height: '100%',
         // oxlint-disable-next-line actual/no-color-literals

@@ -41,7 +41,7 @@ type OpenIdProviderOption = {
   clientSecretRequired: boolean;
   clientSecretDisabled: boolean;
   submitButtonDisabled?: boolean;
-  tip: ReactNode;
+  tip?: ReactNode;
 };
 
 export function OpenIdForm({
@@ -241,14 +241,6 @@ const openIdProviders: (OpenIdProviderOption | typeof Menu.line)[] = [
       clientIdRequired: true,
       clientSecretRequired: true,
       clientSecretDisabled: false,
-      tip: (
-        <Link
-          variant="external"
-          to="https://developers.google.com/identity/sign-in/web/sign-in"
-        >
-          <Trans>Integrating Google Sign-In into your web app</Trans>
-        </Link>
-      ),
     },
     {
       label: 'Passwordless.id',
@@ -274,14 +266,6 @@ const openIdProviders: (OpenIdProviderOption | typeof Menu.line)[] = [
       clientIdRequired: true,
       clientSecretRequired: true,
       clientSecretDisabled: false,
-      tip: (
-        <Link
-          variant="external"
-          to="https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols-oidc"
-        >
-          <Trans>OpenID Connect on the Microsoft identity platform</Trans>
-        </Link>
-      ),
     },
     {
       label: 'Auth0',
@@ -294,13 +278,7 @@ const openIdProviders: (OpenIdProviderOption | typeof Menu.line)[] = [
         <Text style={{ color: theme.warningText }}>
           <Trans>
             Note that the URL depends on your application domain and region.
-          </Trans>{' '}
-          <Link
-            variant="external"
-            to="https://auth0.com/docs/get-started/applications/application-settings"
-          >
-            <Trans>Auth0 application settings</Trans>
-          </Link>
+          </Trans>
         </Text>
       ),
     },
@@ -315,13 +293,7 @@ const openIdProviders: (OpenIdProviderOption | typeof Menu.line)[] = [
         <Text style={{ color: theme.warningText }}>
           <Trans>
             Note that the URL depends on your Keycloak domain and realm.
-          </Trans>{' '}
-          <Link
-            variant="external"
-            to="https://www.keycloak.org/docs/22.0.0/securing_apps/"
-          >
-            <Trans>Securing Applications with Keycloak</Trans>
-          </Link>
+          </Trans>
         </Text>
       ),
     },
@@ -334,21 +306,12 @@ const openIdProviders: (OpenIdProviderOption | typeof Menu.line)[] = [
       clientIdDisabled: true,
       submitButtonDisabled: true,
       tip: (
-        <>
-          <Text style={{ color: theme.errorText }}>
-            <Trans>
-              GitHub does not support discovery. You need to configure it in the
-              server.
-            </Trans>
-          </Text>{' '}
-          <Link
-            variant="external"
-            to="https://actualbudget.org/docs/"
-            linkColor="muted"
-          >
-            <Trans>Learn more</Trans>
-          </Link>
-        </>
+        <Text style={{ color: theme.errorText }}>
+          <Trans>
+            GitHub does not support discovery. You need to configure it in the
+            server.
+          </Trans>
+        </Text>
       ),
     },
     {
@@ -364,12 +327,6 @@ const openIdProviders: (OpenIdProviderOption | typeof Menu.line)[] = [
             Note that the URL depends on your authentik domain and provider slug
             name.
           </Trans>{' '}
-          <Link
-            variant="external"
-            to="https://integrations.goauthentik.io/miscellaneous/actual-budget/"
-          >
-            <Trans>Configure OAuth2 provider</Trans>
-          </Link>
         </Text>
       ),
     },
@@ -391,13 +348,6 @@ const openIdProviders: (OpenIdProviderOption | typeof Menu.line)[] = [
             from server
           </Text>
         </Trans>{' '}
-        <Link
-          variant="external"
-          to="https://actualbudget.org/docs/"
-          linkColor="muted"
-        >
-          <Trans>Learn more</Trans>
-        </Link>
       </Text>
     ),
   },

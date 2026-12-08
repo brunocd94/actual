@@ -259,6 +259,8 @@ export function startBackupService(id: string) {
     clearInterval(serviceInterval);
   }
 
+  void makeBackup(id);
+
   // Make a backup every 15 minutes
   serviceInterval = setInterval(
     async () => {

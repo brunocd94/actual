@@ -32,7 +32,6 @@ import { describeSchedule } from '#util/schedule';
 
 import { EmptyMessage } from './common/EmptyMessage';
 import { InfiniteScrollWrapper } from './common/InfiniteScrollWrapper';
-import { Link } from './common/Link';
 import { ManagePage } from './common/ManagePage';
 import { Search } from './common/Search';
 import { RulesHeader } from './rules/RulesHeader';
@@ -310,16 +309,7 @@ export function ManageRules({
       <ManagePage
         style={isModal ? { paddingInline: spacing.md } : undefined}
         description={
-          <>
-            <Trans>Rules are always run in the order that you see them.</Trans>{' '}
-            <Link
-              variant="external"
-              to="https://actualbudget.org/docs/budgeting/rules/"
-              linkColor="muted"
-            >
-              <Trans>Learn more</Trans>
-            </Link>
-          </>
+          <Trans>Rules are always run in the order that you see them.</Trans>
         }
         actions={
           <Button variant="primary" onPress={onCreateRule}>

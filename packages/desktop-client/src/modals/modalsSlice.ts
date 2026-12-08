@@ -722,9 +722,6 @@ export type Modal =
       };
     }
   | {
-      name: 'keyboard-shortcuts';
-    }
-  | {
       name: 'goal-templates';
     }
   | {
@@ -816,16 +813,6 @@ const modalsSlice = createSlice({
   reducers: {
     pushModal(state, action: PayloadAction<PushModalPayload>) {
       const modal = action.payload.modal;
-      // special case: don't show the keyboard shortcuts modal if there's already a modal open
-      if (
-        modal.name.endsWith('keyboard-shortcuts') &&
-        (state.modalStack.length > 0 ||
-          window.document.querySelector(
-            'div[data-testid="filters-menu-tooltip"]',
-          ) !== null)
-      ) {
-        return state;
-      }
       state.modalStack = [...state.modalStack, modal];
     },
     replaceModal(state, action: PayloadAction<ReplaceModalPayload>) {

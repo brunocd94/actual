@@ -347,6 +347,27 @@ describe('Database', () => {
   });
 
   describe('updateCategoryGroup', () => {
+    test('persists a category group color and icon', async () => {
+      const id = await db.insertCategoryGroup({
+        name: 'Groceries',
+        color: 'chartQual2',
+        icon: 'shopping-cart',
+      });
+
+      await db.updateCategoryGroup({
+        id,
+        is_income: 0,
+        color: 'chartQual4',
+        icon: 'home',
+      });
+
+      const group = await db.first<{ color: string; icon: string }>(
+        'SELECT color, icon FROM category_groups WHERE id = ?',
+        [id],
+      );
+      expect(group).toEqual({ color: 'chartQual4', icon: 'home' });
+    });
+
     test('updates a group without a name', async () => {
       // api/category-group-update forwards the caller's Partial, so hiding a
       // group sends no name at all. The duplicate-name guard used to call

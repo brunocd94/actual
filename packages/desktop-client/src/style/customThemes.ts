@@ -726,9 +726,15 @@ export function buildCustomThemeCss({
         ),
       );
   } else {
-    themeCss = validate(lightTheme?.cssContent, 'Invalid custom theme CSS');
+    themeCss = validate(darkTheme?.cssContent, 'Invalid custom theme CSS');
+    const safeDarkThemePreference =
+      darkThemePreference === 'dark' || darkThemePreference === 'midnight'
+        ? darkThemePreference
+        : 'dark';
     const baseTheme =
-      toBaseTheme(lightTheme?.baseTheme) ?? toBaseTheme(activeTheme);
+      toBaseTheme(darkTheme?.baseTheme) ??
+      toBaseTheme(safeDarkThemePreference) ??
+      toBaseTheme(activeTheme);
     if (baseTheme != null) {
       derivedCss =
         deriveAccentCss(baseTheme, `${themeCss}\n${overrideCss}`) ?? '';

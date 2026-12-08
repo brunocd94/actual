@@ -19,7 +19,6 @@ import type {
 } from '@actual-app/core/types/models';
 
 import { InfiniteScrollWrapper } from '#components/common/InfiniteScrollWrapper';
-import { Link } from '#components/common/Link';
 import { Search } from '#components/common/Search';
 import { useMetadataPref } from '#hooks/useMetadataPref';
 import { pushModal } from '#modals/modalsSlice';
@@ -146,14 +145,7 @@ function UserAccessContent({ isModal }: ManageUserAccessContentProps) {
           <Text>
             <Trans>
               Determine which users can view and manage your budgets
-            </Trans>{' '}
-            <Link
-              variant="external"
-              to="https://actualbudget.org/docs/config/multi-user#user-access-management"
-              linkColor="muted"
-            >
-              <Trans>Learn more</Trans>
-            </Link>
+            </Trans>
           </Text>
         </View>
         <View style={{ flex: 1 }} />

@@ -15,6 +15,7 @@ import {
   SvgAdd,
   SvgCheveronDown,
   SvgCheveronRight,
+  SvgCreditCard,
   SvgPiggyBank,
 } from '@actual-app/components/icons/v1';
 import { styles } from '@actual-app/components/styles';
@@ -33,6 +34,7 @@ import { PullToRefresh } from '#components/mobile/PullToRefresh';
 import { MobilePageHeader, Page } from '#components/Page';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
 import { useAccounts } from '#hooks/useAccounts';
+import { useCreditCards } from '#credit-cards';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSyncedPref } from '#hooks/useSyncedPref';
@@ -290,6 +292,7 @@ type AllAccountListProps = {
   getOffBudgetBalance: () => Binding<'account', 'offbudget-accounts-balance'>;
   getClosedAccountsBalance: () => Binding<'account', 'closed-accounts-balance'>;
   onAddAccount: () => void;
+  onOpenCards: () => void;
   onOpenAccount: (account: AccountEntity) => void;
   onSync: () => Promise<void>;
 };
@@ -302,6 +305,7 @@ function AllAccountList({
   getOffBudgetBalance,
   getClosedAccountsBalance,
   onAddAccount,
+  onOpenCards,
   onOpenAccount,
   onSync,
 }: AllAccountListProps) {
@@ -339,14 +343,24 @@ function AllAccountList({
         <MobilePageHeader
           title={t('Accounts')}
           rightContent={
-            <Button
-              variant="bare"
-              aria-label={t('Add account')}
-              style={{ margin: 10 }}
-              onPress={onAddAccount}
-            >
-              <SvgAdd width={20} height={20} />
-            </Button>
+            <View style={{ flexDirection: 'row' }}>
+              <Button
+                variant="bare"
+                aria-label={t('Credit cards')}
+                style={{ margin: 10 }}
+                onPress={onOpenCards}
+              >
+                <SvgCreditCard width={20} height={20} />
+              </Button>
+              <Button
+                variant="bare"
+                aria-label={t('Add account')}
+                style={{ margin: 10 }}
+                onPress={onAddAccount}
+              >
+                <SvgAdd width={20} height={20} />
+              </Button>
+            </View>
           }
         />
       }
@@ -542,6 +556,7 @@ export function AccountsPage() {
   const location = useLocation();
   const dispatch = useDispatch();
   const { data: accounts = [] } = useAccounts();
+  const { data: creditCards = [] } = useCreditCards();
   const [_numberFormat] = useSyncedPref('numberFormat');
   const numberFormat = _numberFormat || 'comma-dot';
   const [hideFraction] = useSyncedPref('hideFraction');
@@ -558,6 +573,10 @@ export function AccountsPage() {
   const onAddAccount = useCallback(() => {
     dispatch(replaceModal({ modal: { name: 'add-account', options: {} } }));
   }, [dispatch]);
+
+  const onOpenCards = useCallback(() => {
+    void navigate('/cards');
+  }, [navigate]);
 
   const syncAndDownload = useSyncAndDownloadMutation();
   const onSync = useCallback(async () => {
@@ -583,13 +602,17 @@ export function AccountsPage() {
         // This key forces the whole table rerender when the number
         // format changes
         key={numberFormat + hideFraction}
-        accounts={accounts}
+        accounts={accounts.filter(
+          account =>
+            !creditCards.some(card => card.card_account_id === account.id),
+        )}
         getAccountBalance={bindings.accountBalance}
         getAllAccountsBalance={bindings.allAccountBalance}
         getOnBudgetBalance={bindings.onBudgetAccountBalance}
         getOffBudgetBalance={bindings.offBudgetAccountBalance}
         getClosedAccountsBalance={bindings.closedAccountBalance}
         onAddAccount={onAddAccount}
+        onOpenCards={onOpenCards}
         onOpenAccount={onOpenAccount}
         onSync={onSync}
       />

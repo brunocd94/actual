@@ -11,6 +11,7 @@ import {
   closeAndDownloadBudget,
   uploadBudget,
 } from './budgetfiles/budgetfilesSlice';
+import { creditCardInvoiceQueries } from './credit-cards';
 import { pushModal } from './modals/modalsSlice';
 import { addNotification } from './notifications/notificationsSlice';
 import type { Notification } from './notifications/notificationsSlice';
@@ -167,6 +168,17 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
         });
       }
 
+      if (
+        tables.includes('transactions') ||
+        tables.includes('credit_cards') ||
+        tables.includes('accounts') ||
+        tables.includes('payees')
+      ) {
+        void queryClient.invalidateQueries({
+          queryKey: creditCardInvoiceQueries.all(),
+        });
+      }
+
       if (tables.includes('account_groups')) {
         void queryClient.invalidateQueries({
           queryKey: accountGroupQueries.lists(),
@@ -186,7 +198,6 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
       }
     } else if (event.type === 'error') {
       let notif: Notification | null = null;
-      const learnMore = `[${t('Learn more')}](https://actualbudget.org/docs/getting-started/sync/#debugging-sync-issues)`;
       const githubIssueLink =
         'https://github.com/actualbudget/actual/issues/new?assignees=&labels=bug&template=bug-report.yml&title=%5BBug%5D%3A+';
 
@@ -195,12 +206,9 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
           if (attemptedSyncRepair) {
             notif = {
               title: t('Your data is still out of sync'),
-              message:
-                t(
-                  'We were unable to repair your sync state, sorry! You need to reset your sync state.',
-                ) +
-                ' ' +
-                learnMore,
+              message: t(
+                'We were unable to repair your sync state, sorry! You need to reset your sync state.',
+              ),
               sticky: true,
               id: 'reset-sync',
               button: {
@@ -215,12 +223,9 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
             // to be reset.
             notif = {
               title: t('Your data is out of sync'),
-              message:
-                t(
-                  'There was a problem syncing your data. We can try to repair your sync state to fix it.',
-                ) +
-                ' ' +
-                learnMore,
+              message: t(
+                'There was a problem syncing your data. We can try to repair your sync state to fix it.',
+              ),
               type: 'warning',
               sticky: true,
               id: 'repair-sync',
@@ -245,7 +250,6 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
               'This happens rarely (if ever again). The internal syncing format ' +
                 'has changed and you need to reset sync. This will upload data from ' +
                 'this device and revert all other devices. ' +
-                '[Learn more about what this means](https://actualbudget.org/docs/getting-started/sync/#what-does-resetting-sync-mean).' +
                 '\n\n' +
                 'Old encryption keys are not migrated. If using encryption, [reset encryption here](#makeKey).',
             ),
@@ -273,11 +277,10 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
           // the server and the key needs to be recreated
           notif = {
             title: t('Your encryption key need to be reset'),
-            message:
-              t(
-                'Something went wrong when registering your encryption key id. ' +
-                  'You need to recreate your key. ',
-              ) + learnMore,
+            message: t(
+              'Something went wrong when registering your encryption key id. ' +
+                'You need to recreate your key. ',
+            ),
             sticky: true,
             id: 'invalid-key-state',
             button: {
@@ -297,14 +300,11 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
         case 'file-not-found':
           notif = {
             title: t('This file is not a cloud file'),
-            message:
-              t(
-                'You need to register it to take advantage ' +
-                  'of syncing which allows you to use it across devices and never worry ' +
-                  'about losing your data.',
-              ) +
-              ' ' +
-              learnMore,
+            message: t(
+              'You need to register it to take advantage ' +
+                'of syncing which allows you to use it across devices and never worry ' +
+                'about losing your data.',
+            ),
             type: 'warning',
             sticky: true,
             id: 'register-file',
@@ -322,13 +322,10 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
         case 'file-needs-upload':
           notif = {
             title: t('File needs upload'),
-            message:
-              t(
-                'Something went wrong when creating this cloud file. You need ' +
-                  'to upload this file to fix it.',
-              ) +
-              ' ' +
-              learnMore,
+            message: t(
+              'Something went wrong when creating this cloud file. You need ' +
+                'to upload this file to fix it.',
+            ),
             sticky: true,
             id: 'upload-file',
             button: {
@@ -356,14 +353,11 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
 
           notif = {
             title: t('Syncing has been reset on this cloud file'),
-            message:
-              t(
-                'You need to revert it to continue syncing. Any unsynced ' +
-                  'data will be lost. If you like, you can instead ' +
-                  '[upload this file](#upload) to be the latest version.',
-              ) +
-              ' ' +
-              learnMore,
+            message: t(
+              'You need to revert it to continue syncing. Any unsynced ' +
+                'data will be lost. If you like, you can instead ' +
+                '[upload this file](#upload) to be the latest version.',
+            ),
             messageActions: { upload: () => store.dispatch(resetSync()) },
             sticky: true,
             id: 'needs-revert',

@@ -13,7 +13,6 @@ import type {
   CleanupConfig,
   GroupCleanup,
 } from '#components/budget/goals/cleanupModel';
-import { Link } from '#components/common/Link';
 import { FormLabel } from '#components/forms';
 import { LabeledCheckbox } from '#components/forms/LabeledCheckbox';
 import type { CleanupGroup } from '#hooks/useCleanupGroups';
@@ -79,13 +78,7 @@ export function CleanupAutomation({
           pool; categories you mark to <strong>receive leftover</strong> receive
           part or all of that pool back. By default, the pool is To Budget. You
           can also create named pools so the surplus only moves between
-          categories set to use that pool.{' '}
-          <Link
-            variant="external"
-            to="https://actualbudget.org/docs/experimental/monthly-cleanup#local-group-source-and-sinks"
-          >
-            Learn more
-          </Link>
+          categories set to use that pool.
         </Trans>
       </Text>
 

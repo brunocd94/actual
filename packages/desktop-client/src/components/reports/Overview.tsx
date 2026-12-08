@@ -3,7 +3,6 @@ import { Dialog, DialogTrigger } from 'react-aria-components';
 import { ErrorBoundary } from 'react-error-boundary';
 import ReactGridLayout from 'react-grid-layout';
 import type { Layout } from 'react-grid-layout';
-import { useHotkeys } from 'react-hotkeys-hook';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
@@ -14,6 +13,7 @@ import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import * as monthUtils from '@actual-app/core/shared/months';
 import type {
   CustomReportWidget,
   DashboardPageEntity,
@@ -55,10 +55,9 @@ import './overview.scss';
 import { DashboardSelector } from './DashboardSelector';
 import { LoadingIndicator } from './LoadingIndicator';
 import { AgeOfMoneyCard } from './reports/AgeOfMoneyCard';
-import { BalanceForecastCard } from './reports/BalanceForecastCard';
-import { BudgetAnalysisCard } from './reports/BudgetAnalysisCard';
 import { CalendarCard } from './reports/CalendarCard';
 import { CashFlowCard } from './reports/CashFlowCard';
+import { CreditCardSummaryCard } from './reports/CreditCardSummaryCard';
 import { CrossoverCard } from './reports/CrossoverCard';
 import { CustomReportListCards } from './reports/CustomReportListCards';
 import { FormulaCard } from './reports/FormulaCard';
@@ -106,8 +105,6 @@ export function Overview({ dashboard }: OverviewProps) {
   const dispatch = useDispatch();
   const [_firstDayOfWeekIdx] = useSyncedPref('firstDayOfWeekIdx');
   const firstDayOfWeekIdx = _firstDayOfWeekIdx || '0';
-  const budgetAnalysisReportEnabled = useFeatureFlag('budgetAnalysisReport');
-  const balanceForecastReportEnabled = useFeatureFlag('balanceForecastReport');
   const monteCarloReportEnabled = useFeatureFlag('monteCarloReport');
 
   const formulaMode = useFeatureFlag('formulaMode');
@@ -131,8 +128,13 @@ export function Overview({ dashboard }: OverviewProps) {
   const { data: dashboardPages = [], isPending: isDashboardPageLoading } =
     useDashboardPages();
 
-  const { data: widgets = [], isPending: isWidgetsLoading } =
+  const { data: dashboardWidgets = [], isPending: isWidgetsLoading } =
     useDashboardPageWidgets(dashboard.id);
+  const widgets = dashboardWidgets.filter(
+    widget =>
+      widget.type !== 'balance-forecast-card' &&
+      widget.type !== 'budget-analysis-card',
+  );
 
   const isLoading =
     isCustomReportsLoading || isWidgetsLoading || isDashboardPageLoading;
@@ -233,16 +235,6 @@ export function Overview({ dashboard }: OverviewProps) {
     dispatch(removeNotification({ id: 'import' }));
   };
 
-  // Close import notifications when doing "undo" operation
-  useHotkeys(
-    'ctrl+z, cmd+z, meta+z',
-    closeNotifications,
-    {
-      scopes: ['app'],
-    },
-    [closeNotifications],
-  );
-
   const { undo } = useUndo();
 
   const onDispatchSucessNotification = (message: string) => {
@@ -281,7 +273,7 @@ export function Overview({ dashboard }: OverviewProps) {
         onSuccess: () => {
           onDispatchSucessNotification(
             t(
-              "Dashboard has been successfully reset to default state. Don't like what you see? You can always press [ctrl+z](#undo) to undo.",
+              'Dashboard has been reset to the default view. [Undo](#undo) to restore the previous dashboard.',
             ),
           );
         },
@@ -316,12 +308,68 @@ export function Overview({ dashboard }: OverviewProps) {
     addDashboardWidgetMutation.mutate({
       widget: {
         type,
-        width: 4,
+        width: 6,
         height: type === 'sankey-card' ? 3 : 2,
         meta,
         dashboard_page_id: dashboard.id,
       },
     });
+  };
+
+  const onMoveMobileWidget = (widgetId: string, direction: -1 | 1) => {
+    const orderedWidgets = [...widgets].sort((a, b) => {
+      if (a.y !== b.y) return a.y - b.y;
+      return a.x - b.x;
+    });
+    const currentIndex = orderedWidgets.findIndex(
+      widget => widget.id === widgetId,
+    );
+    const targetIndex = currentIndex + direction;
+    if (
+      currentIndex === -1 ||
+      targetIndex < 0 ||
+      targetIndex >= orderedWidgets.length
+    ) {
+      return;
+    }
+
+    orderedWidgets.splice(
+      targetIndex,
+      0,
+      orderedWidgets.splice(currentIndex, 1)[0],
+    );
+
+    let x = 0;
+    let y = 0;
+    let rowHeight = 0;
+    const positions = orderedWidgets.map(widget => {
+      const width = Math.min(widget.width, 6);
+      if (x + width > 12) {
+        x = 0;
+        y += rowHeight;
+        rowHeight = 0;
+      }
+
+      const position = {
+        id: widget.id,
+        x,
+        y,
+        width,
+        height: widget.height,
+      };
+      x += width;
+      rowHeight = Math.max(rowHeight, widget.height);
+
+      if (x >= 12) {
+        x = 0;
+        y += rowHeight;
+        rowHeight = 0;
+      }
+
+      return position;
+    });
+
+    updateDashboardWidgetsMutation.mutate({ widgets: positions });
   };
 
   const onExport = async () => {
@@ -415,7 +463,7 @@ export function Overview({ dashboard }: OverviewProps) {
         onSuccess: () => {
           onDispatchSucessNotification(
             t(
-              "Dashboard has been successfully imported. Don't like what you see? You can always press [ctrl+z](#undo) to undo.",
+              'Dashboard has been imported. [Undo](#undo) to restore the previous dashboard.',
             ),
           );
         },
@@ -516,7 +564,7 @@ export function Overview({ dashboard }: OverviewProps) {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  <Trans>Reports</Trans>: {dashboard.name}
+                  <Trans>My Finances</Trans>
                 </View>
               }
             />
@@ -569,150 +617,6 @@ export function Overview({ dashboard }: OverviewProps) {
                       marginRight: 7,
                     }}
                   />
-
-                  <DialogTrigger>
-                    <Button variant="primary" isDisabled={isImporting}>
-                      <Trans>Add new widget</Trans>
-                    </Button>
-
-                    <Popover>
-                      <Dialog>
-                        <Menu
-                          slot="close"
-                          onMenuSelect={item => {
-                            if (item === 'custom-report') {
-                              void navigate('/reports/custom');
-                              return;
-                            }
-
-                            function isExistingCustomReport(
-                              name: string,
-                            ): name is `custom-report-${string}` {
-                              return name.startsWith('custom-report-');
-                            }
-                            if (isExistingCustomReport(item)) {
-                              const [, reportId] = item.split('custom-report-');
-                              onAddWidget<CustomReportWidget>('custom-report', {
-                                id: reportId,
-                              });
-                              return;
-                            }
-
-                            if (item === 'markdown-card') {
-                              onAddWidget<MarkdownWidget>(item, {
-                                content: `### ${t('Text Widget')}\n\n${t('Edit this widget to change the **markdown** content.')}`,
-                              });
-                              return;
-                            }
-
-                            onAddWidget(item);
-                          }}
-                          items={[
-                            {
-                              name: 'cash-flow-card' as const,
-                              text: t('Cash flow graph'),
-                            },
-                            {
-                              name: 'net-worth-card' as const,
-                              text: t('Net worth graph'),
-                            },
-                            {
-                              name: 'crossover-card' as const,
-                              text: t('Crossover point'),
-                            },
-                            {
-                              name: 'age-of-money-card' as const,
-                              text: t('Age of Money'),
-                            },
-                            {
-                              name: 'spending-card' as const,
-                              text: t('Spending analysis'),
-                            },
-                            ...(budgetAnalysisReportEnabled
-                              ? [
-                                  {
-                                    name: 'budget-analysis-card' as const,
-                                    text: t('Budget analysis'),
-                                  },
-                                ]
-                              : []),
-                            ...(balanceForecastReportEnabled
-                              ? [
-                                  {
-                                    name: 'balance-forecast-card' as const,
-                                    text: t('Balance forecast'),
-                                  },
-                                ]
-                              : []),
-                            ...(monteCarloReportEnabled
-                              ? [
-                                  {
-                                    name: 'monte-carlo-card' as const,
-                                    text: t('Monte Carlo analysis'),
-                                  },
-                                ]
-                              : []),
-                            {
-                              name: 'markdown-card' as const,
-                              text: t('Text widget'),
-                            },
-                            {
-                              name: 'summary-card' as const,
-                              text: t('Summary card'),
-                            },
-                            {
-                              name: 'calendar-card' as const,
-                              text: t('Calendar card'),
-                            },
-                            ...(formulaMode
-                              ? [
-                                  {
-                                    name: 'formula-card' as const,
-                                    text: t('Formula card'),
-                                  },
-                                ]
-                              : []),
-                            ...(sankeyFeatureFlag
-                              ? [
-                                  {
-                                    name: 'sankey-card' as const,
-                                    text: t('Sankey card'),
-                                  },
-                                ]
-                              : []),
-                            {
-                              name: 'custom-report' as const,
-                              text: t('New custom report'),
-                            },
-                            ...(customReports.length
-                              ? ([Menu.line] satisfies Array<typeof Menu.line>)
-                              : []),
-                            ...customReports.map(report => ({
-                              name: `custom-report-${report.id}` as const,
-                              text: report.name,
-                            })),
-                          ]}
-                        />
-                      </Dialog>
-                    </Popover>
-                  </DialogTrigger>
-
-                  {/* The Editing Button */}
-                  {isEditing ? (
-                    <Button
-                      isDisabled={isImporting}
-                      onPress={() => setIsEditing(false)}
-                    >
-                      <Trans>Finish editing dashboard</Trans>
-                    </Button>
-                  ) : (
-                    <Button
-                      isDisabled={isImporting}
-                      onPress={() => setIsEditing(true)}
-                    >
-                      <Trans>Edit dashboard</Trans>
-                    </Button>
-                  )}
 
                   {/* The Menu */}
                   <DialogTrigger>
@@ -833,7 +737,46 @@ export function Overview({ dashboard }: OverviewProps) {
                   }
 
                   return (
-                    <div key={item.i}>
+                    <div key={item.i} style={{ position: 'relative' }}>
+                      {isEditing && isNarrowWidth && (
+                        <View
+                          className={NON_DRAGGABLE_AREA_CLASS_NAME}
+                          style={{
+                            position: 'absolute',
+                            right: 12,
+                            bottom: 12,
+                            zIndex: 2,
+                            flexDirection: 'row',
+                            gap: 4,
+                          }}
+                        >
+                          <Button
+                            variant="bare"
+                            aria-label={t('Move view up')}
+                            isDisabled={
+                              currentLayout.findIndex(
+                                layoutItem => layoutItem.i === item.i,
+                              ) === 0
+                            }
+                            onPress={() => onMoveMobileWidget(item.i, -1)}
+                          >
+                            ↑
+                          </Button>
+                          <Button
+                            variant="bare"
+                            aria-label={t('Move view down')}
+                            isDisabled={
+                              currentLayout.findIndex(
+                                layoutItem => layoutItem.i === item.i,
+                              ) ===
+                              currentLayout.length - 1
+                            }
+                            onPress={() => onMoveMobileWidget(item.i, 1)}
+                          >
+                            ↓
+                          </Button>
+                        </View>
+                      )}
                       <ErrorBoundary
                         fallbackRender={() => (
                           <MissingReportCard
@@ -882,31 +825,15 @@ export function Overview({ dashboard }: OverviewProps) {
                               onMetaChange(item, newMeta)
                             }
                           />
+                        ) : widget.type === 'credit-card-summary-card' ? (
+                          <CreditCardSummaryCard
+                            widgetId={item.i}
+                            isEditing={isEditing}
+                          />
                         ) : widget.type === 'spending-card' ? (
                           <SpendingCard
                             widgetId={item.i}
                             isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'budget-analysis-card' &&
-                          budgetAnalysisReportEnabled ? (
-                          <BudgetAnalysisCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'balance-forecast-card' &&
-                          balanceForecastReportEnabled ? (
-                          <BalanceForecastCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            accounts={accounts}
                             meta={widget.meta}
                             onMetaChange={newMeta =>
                               onMetaChange(item, newMeta)
@@ -982,6 +909,160 @@ export function Overview({ dashboard }: OverviewProps) {
                 })}
               </ReactGridLayout>
             )}
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 10,
+              padding: 16,
+              paddingBottom: isNarrowWidth ? MOBILE_NAV_HEIGHT + 16 : 24,
+              borderTop: `1px solid ${theme.pillBorder}`,
+              marginTop: 16,
+            }}
+          >
+            <Button
+              isDisabled={isImporting}
+              onPress={() => setIsEditing(!isEditing)}
+            >
+              {isEditing ? (
+                <Trans>Finish organizing views</Trans>
+              ) : (
+                <Trans>Organize views</Trans>
+              )}
+            </Button>
+            <DialogTrigger>
+              <Button variant="primary" isDisabled={isImporting}>
+                <Trans>Add a view</Trans>
+              </Button>
+              <Popover>
+                <Dialog>
+                  <Menu
+                    slot="close"
+                    onMenuSelect={item => {
+                      if (item === 'custom-report') {
+                        void navigate('/reports/custom');
+                        return;
+                      }
+
+                      function isExistingCustomReport(
+                        name: string,
+                      ): name is `custom-report-${string}` {
+                        return name.startsWith('custom-report-');
+                      }
+                      if (isExistingCustomReport(item)) {
+                        const [, reportId] = item.split('custom-report-');
+                        onAddWidget<CustomReportWidget>('custom-report', {
+                          id: reportId,
+                        });
+                        return;
+                      }
+
+                      if (item === 'markdown-card') {
+                        onAddWidget<MarkdownWidget>(item, {
+                          content: `### ${t('Text Widget')}\n\n${t('Edit this widget to change the **markdown** content.')}`,
+                        });
+                        return;
+                      }
+
+                      if (item === 'sankey-card') {
+                        const month = monthUtils.currentMonth();
+                        onAddWidget(item, {
+                          mode: 'spent',
+                          timeFrame: {
+                            start: month,
+                            end: month,
+                            mode: 'sliding-window',
+                          },
+                        });
+                        return;
+                      }
+
+                      onAddWidget(item);
+                    }}
+                    items={[
+                      {
+                        name: 'cash-flow-card' as const,
+                        text: t('Monthly balance'),
+                      },
+                      {
+                        name: 'sankey-card' as const,
+                        text: t('Expenses by category'),
+                      },
+                      {
+                        name: 'credit-card-summary-card' as const,
+                        text: t('Credit card invoices'),
+                      },
+                      {
+                        name: 'net-worth-card' as const,
+                        text: t('Net worth graph'),
+                      },
+                      {
+                        name: 'crossover-card' as const,
+                        text: t('Crossover point'),
+                      },
+                      {
+                        name: 'age-of-money-card' as const,
+                        text: t('Age of Money'),
+                      },
+                      {
+                        name: 'spending-card' as const,
+                        text: t('Spending analysis'),
+                      },
+                      ...(monteCarloReportEnabled
+                        ? [
+                            {
+                              name: 'monte-carlo-card' as const,
+                              text: t('Monte Carlo analysis'),
+                            },
+                          ]
+                        : []),
+                      {
+                        name: 'markdown-card' as const,
+                        text: t('Text widget'),
+                      },
+                      {
+                        name: 'summary-card' as const,
+                        text: t('Summary card'),
+                      },
+                      {
+                        name: 'calendar-card' as const,
+                        text: t('Calendar card'),
+                      },
+                      ...(formulaMode
+                        ? [
+                            {
+                              name: 'formula-card' as const,
+                              text: t('Formula card'),
+                            },
+                          ]
+                        : []),
+                      ...(sankeyFeatureFlag
+                        ? [
+                            {
+                              name: 'sankey-card' as const,
+                              text: t('Sankey card'),
+                            },
+                          ]
+                        : []),
+                      {
+                        name: 'custom-report' as const,
+                        text: t('New custom report'),
+                      },
+                      ...(customReports.length
+                        ? ([Menu.line] satisfies Array<typeof Menu.line>)
+                        : []),
+                      ...customReports.map(report => ({
+                        name: `custom-report-${report.id}` as const,
+                        text: report.name,
+                      })),
+                    ]}
+                  />
+                </Dialog>
+              </Popover>
+            </DialogTrigger>
           </View>
         </div>
       )}

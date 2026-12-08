@@ -176,6 +176,7 @@ export const TagCreationRow = ({ onClose, tags }: TagCreationRowProps) => {
       >
         <Trans>Choose Color:</Trans>
         <ColorPicker
+          colorLabel={t('Tag color')}
           value={color ?? undefined}
           onChange={color => setColor(color.toString('hex'))}
         >

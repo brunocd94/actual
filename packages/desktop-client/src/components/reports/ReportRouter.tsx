@@ -6,8 +6,6 @@ import { FeatureErrorFallback } from '#components/FeatureErrorFallback';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 
 import { AgeOfMoney } from './reports/AgeOfMoney';
-import { BalanceForecast } from './reports/BalanceForecast';
-import { BudgetAnalysis } from './reports/BudgetAnalysis';
 import { Calendar } from './reports/Calendar';
 import { CashFlow } from './reports/CashFlow';
 import { Crossover } from './reports/Crossover';
@@ -33,8 +31,6 @@ function ReportBoundary({ children }: { children: ReactNode }) {
 }
 
 export function ReportRouter() {
-  const balanceForecastReportEnabled = useFeatureFlag('balanceForecastReport');
-  const budgetAnalysisReportEnabled = useFeatureFlag('budgetAnalysisReport');
   const sankeyReportEnabled = useFeatureFlag('sankeyReport');
   const monteCarloReportEnabled = useFeatureFlag('monteCarloReport');
 
@@ -138,26 +134,6 @@ export function ReportRouter() {
           </ReportBoundary>
         }
       />
-      {budgetAnalysisReportEnabled && (
-        <>
-          <Route
-            path="/budget-analysis"
-            element={
-              <ReportBoundary>
-                <BudgetAnalysis />
-              </ReportBoundary>
-            }
-          />
-          <Route
-            path="/budget-analysis/:id"
-            element={
-              <ReportBoundary>
-                <BudgetAnalysis />
-              </ReportBoundary>
-            }
-          />
-        </>
-      )}
       <Route
         path="/summary"
         element={
@@ -206,26 +182,6 @@ export function ReportRouter() {
           </ReportBoundary>
         }
       />
-      {balanceForecastReportEnabled && (
-        <>
-          <Route
-            path="/forecast"
-            element={
-              <ReportBoundary>
-                <BalanceForecast />
-              </ReportBoundary>
-            }
-          />
-          <Route
-            path="/forecast/:id"
-            element={
-              <ReportBoundary>
-                <BalanceForecast />
-              </ReportBoundary>
-            }
-          />
-        </>
-      )}
       {monteCarloReportEnabled && (
         <>
           <Route

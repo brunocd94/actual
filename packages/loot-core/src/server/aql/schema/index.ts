@@ -86,6 +86,18 @@ export const schema = {
     sort_order: f('float'),
     tombstone: f('boolean'),
   },
+  credit_cards: {
+    id: f('id'),
+    name: f('string'),
+    institution: f('string'),
+    account_id: f('id', { ref: 'accounts' }),
+    card_account_id: f('id', { ref: 'accounts' }),
+    limit_amount: f('integer'),
+    closing_day: f('integer'),
+    due_day: f('integer'),
+    color: f('string'),
+    tombstone: f('boolean'),
+  },
   categories: {
     id: f('id'),
     name: f('string'),
@@ -101,6 +113,8 @@ export const schema = {
   category_groups: {
     id: f('id'),
     name: f('string'),
+    color: f('string'),
+    icon: f('string'),
     is_income: f('boolean'),
     hidden: f('boolean'),
     sort_order: f('float'),

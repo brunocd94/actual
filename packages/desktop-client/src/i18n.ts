@@ -6,6 +6,8 @@ import resourcesToBackend from 'i18next-resources-to-backend';
 
 import { languages } from './languages';
 
+export const DEFAULT_LANGUAGE = Platform.isPlaywright ? 'en' : 'pt-BR';
+
 export const availableLanguages = Platform.isPlaywright
   ? []
   : Object.keys(languages).map(path => path.split('/')[2].split('.')[0]);
@@ -24,7 +26,7 @@ void i18n
   .use(initReactI18next)
   .use(resourcesToBackend(loadLanguage))
   .init({
-    lng: 'en',
+    lng: DEFAULT_LANGUAGE,
 
     // allow keys to be phrases having `:`, `.`
     nsSeparator: false,
@@ -66,7 +68,12 @@ export const setI18NextLanguage = (language: string | null) => {
   const defaultLanguages = Array.isArray(navigator.languages)
     ? navigator.languages
     : [navigator.language || 'en'];
-  const languagesToTry = language ? [language] : defaultLanguages;
+  const languagesToTry =
+    language === null
+      ? [DEFAULT_LANGUAGE]
+      : language
+        ? [language]
+        : defaultLanguages;
 
   let resolved: string | undefined;
 

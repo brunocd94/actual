@@ -1,9 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { ErrorBoundary, useErrorBoundary } from 'react-error-boundary';
 import type { FallbackProps } from 'react-error-boundary';
-import { HotkeysProvider } from 'react-hotkeys-hook';
 import { useTranslation } from 'react-i18next';
 import { BrowserRouter } from 'react-router';
 
@@ -13,6 +12,7 @@ import {
   init as initConnection,
   send,
 } from '@actual-app/core/platform/client/connection';
+import * as Platform from '@actual-app/core/shared/platform';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { setAppState, sync } from '#app/appSlice';
@@ -24,7 +24,10 @@ import { useMobileAppUrlOpen } from '#hooks/useMobileAppUrlOpen';
 import { useOnVisible } from '#hooks/useOnVisible';
 import { SpreadsheetProvider } from '#hooks/useSpreadsheet';
 import { setI18NextLanguage } from '#i18n';
-import { addNotification } from '#notifications/notificationsSlice';
+import {
+  addNotification,
+  removeNotification,
+} from '#notifications/notificationsSlice';
 import { loadGlobalPrefs } from '#prefs/prefsSlice';
 import { useDispatch, useSelector, useStore } from '#redux';
 import {
@@ -34,6 +37,11 @@ import {
   useTheme,
 } from '#style';
 import { signOut } from '#users/usersSlice';
+import {
+  backupBudgetToGoogleDrive,
+  getGoogleAccount,
+} from '#util/googleDriveBackup';
+import { getGoogleDriveBackupErrorNotification } from '#util/googleDriveBackupNotification';
 import { ExposeNavigate } from '#util/router-tools';
 
 import { AppBackground } from './AppBackground';
@@ -48,13 +56,83 @@ import { SidebarProvider } from './sidebar/SidebarProvider';
 import { UpdateNotification } from './UpdateNotification';
 
 function AppInner() {
+  const googleDriveBackupIntervalMs = 4 * 60 * 60 * 1000;
   const [budgetId] = useMetadataPref('id');
+  const [budgetName] = useMetadataPref('budgetName');
   useMobileAppUrlOpen();
   const [cloudFileId] = useMetadataPref('cloudFileId');
   const { t } = useTranslation();
   const { showBoundary: showErrorBoundary } = useErrorBoundary();
   const dispatch = useDispatch();
   const userData = useSelector(state => state.user.data);
+  const googleBackupInProgress = useRef(false);
+  const [isAppInitialized, setIsAppInitialized] = useState(false);
+
+  const backupCurrentBudget = async () => {
+    if (
+      !Platform.isNativeMobileApp ||
+      !Platform.isAndroid ||
+      !budgetId ||
+      !getGoogleAccount() ||
+      googleBackupInProgress.current
+    ) {
+      return;
+    }
+
+    googleBackupInProgress.current = true;
+    try {
+      await backupBudgetToGoogleDrive(budgetId, budgetName || 'Budget');
+      dispatch(removeNotification({ id: 'google-drive-backup-error' }));
+    } catch (error) {
+      console.error('Automatic Google Drive backup failed:', error);
+      dispatch(
+        addNotification({
+          notification: getGoogleDriveBackupErrorNotification(error),
+        }),
+      );
+    } finally {
+      googleBackupInProgress.current = false;
+    }
+  };
+  const triggerInitialBackup = useEffectEvent(() => {
+    void backupCurrentBudget();
+  });
+
+  useEffect(() => {
+    if (isAppInitialized && budgetId) {
+      triggerInitialBackup();
+    }
+  }, [budgetId, isAppInitialized]);
+
+  useEffect(() => {
+    if (
+      !Platform.isNativeMobileApp ||
+      !Platform.isAndroid ||
+      !isAppInitialized ||
+      !budgetId
+    ) {
+      return;
+    }
+
+    const interval = window.setInterval(
+      () => void backupCurrentBudget(),
+      googleDriveBackupIntervalMs,
+    );
+    return () => window.clearInterval(interval);
+  }, [budgetId, isAppInitialized]);
+
+  useOnVisible(backupCurrentBudget, {
+    isEnabled:
+      Platform.isNativeMobileApp && Platform.isAndroid && isAppInitialized,
+  });
+
+  useOnVisible(
+    async () => {
+      console.debug('triggering sync because of visibility change');
+      await dispatch(sync());
+    },
+    { isEnabled: isAppInitialized },
+  );
 
   useEffect(() => {
     setI18NextLanguage(null);
@@ -81,13 +159,6 @@ function AppInner() {
 
     async function init() {
       await maybeUpdate();
-      dispatch(
-        setAppState({
-          loadingText: t(
-            'Initializing the connection to the local database...',
-          ),
-        }),
-      );
       await initConnection();
 
       // Load any global prefs
@@ -131,6 +202,7 @@ function AppInner() {
     async function initAll() {
       await init();
       dispatch(setAppState({ loadingText: null }));
+      setIsAppInitialized(true);
     }
 
     initAll().catch(showErrorBoundary);
@@ -188,12 +260,6 @@ export function App() {
   const [hiddenScrollbars, setHiddenScrollbars] = useState(
     hasHiddenScrollbars(),
   );
-  const dispatch = useDispatch();
-
-  useOnVisible(async () => {
-    console.debug('triggering sync because of visibility change');
-    await dispatch(sync());
-  });
 
   useEffect(() => {
     function checkScrollbars() {
@@ -212,48 +278,44 @@ export function App() {
     <BrowserRouter>
       <ExposeNavigate />
       <AriaRouterProvider>
-        <HotkeysProvider initiallyActiveScopes={['app']}>
-          <SpreadsheetProvider>
-            <SidebarProvider>
-              <BudgetMonthCountProvider>
-                <DndProvider backend={HTML5Backend}>
+        <SpreadsheetProvider>
+          <SidebarProvider>
+            <BudgetMonthCountProvider>
+              <DndProvider backend={HTML5Backend}>
+                <View
+                  data-theme={theme}
+                  style={{
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
                   <View
-                    data-theme={theme}
+                    key={hiddenScrollbars ? 'hidden-scrollbars' : 'scrollbars'}
                     style={{
-                      height: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
+                      flexGrow: 1,
+                      overflow: 'hidden',
+                      ...styles.lightScrollbar,
                     }}
                   >
-                    <View
-                      key={
-                        hiddenScrollbars ? 'hidden-scrollbars' : 'scrollbars'
-                      }
-                      style={{
-                        flexGrow: 1,
-                        overflow: 'hidden',
-                        ...styles.lightScrollbar,
-                      }}
-                    >
-                      <ErrorBoundary FallbackComponent={ErrorFallback}>
-                        {import.meta.env.REACT_APP_REVIEW_ID && !isTestEnv && (
-                          <DevelopmentTopBar />
-                        )}
-                        <AppInner />
-                      </ErrorBoundary>
-                      <ThemeStyle />
-                      <CustomThemeStyle />
-                      <ErrorBoundary FallbackComponent={FatalError}>
-                        <Modals />
-                      </ErrorBoundary>
-                      <UpdateNotification />
-                    </View>
+                    <ErrorBoundary FallbackComponent={ErrorFallback}>
+                      {import.meta.env.REACT_APP_REVIEW_ID && !isTestEnv && (
+                        <DevelopmentTopBar />
+                      )}
+                      <AppInner />
+                    </ErrorBoundary>
+                    <ThemeStyle />
+                    <CustomThemeStyle />
+                    <ErrorBoundary FallbackComponent={FatalError}>
+                      <Modals />
+                    </ErrorBoundary>
+                    <UpdateNotification />
                   </View>
-                </DndProvider>
-              </BudgetMonthCountProvider>
-            </SidebarProvider>
-          </SpreadsheetProvider>
-        </HotkeysProvider>
+                </View>
+              </DndProvider>
+            </BudgetMonthCountProvider>
+          </SidebarProvider>
+        </SpreadsheetProvider>
       </AriaRouterProvider>
     </BrowserRouter>
   );

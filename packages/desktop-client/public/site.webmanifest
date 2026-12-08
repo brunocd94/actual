@@ -1,7 +1,7 @@
 {
-  "name": "Actual",
-  "short_name": "Actual",
-  "description": "A local-first personal finance tool",
+  "name": "Minhas finanças",
+  "short_name": "Finanças",
+  "description": "Uma forma simples de entender e organizar seu dinheiro",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -30,9 +30,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Add Transaction",
-      "short_name": "Add Transaction",
-      "description": "Add a new transaction",
+      "name": "Adicionar transação",
+      "short_name": "Transação",
+      "description": "Adicionar uma nova transação",
       "url": "/transactions/new",
       "icons": [
         {
@@ -42,9 +42,9 @@
       ]
     },
     {
-      "name": "Accounts",
-      "short_name": "Accounts",
-      "description": "View all accounts",
+      "name": "Contas",
+      "short_name": "Contas",
+      "description": "Ver todas as contas",
       "url": "/accounts",
       "icons": [
         {
@@ -54,9 +54,9 @@
       ]
     },
     {
-      "name": "Reports",
-      "short_name": "Reports",
-      "description": "View reports",
+      "name": "Relatórios",
+      "short_name": "Relatórios",
+      "description": "Ver relatórios",
       "url": "/reports",
       "icons": [
         {
@@ -70,14 +70,14 @@
     {
       "src": "/screenshot_wide.png",
       "form_factor": "wide",
-      "label": "Actual Budget Homepage",
+      "label": "Página inicial de Minhas finanças",
       "type": "image/png",
       "sizes": "1280x720"
     },
     {
       "src": "/screenshot_narrow.png",
       "form_factor": "narrow",
-      "label": "Actual Budget Mobile Homepage",
+      "label": "Página inicial móvel de Minhas finanças",
       "type": "image/png",
       "sizes": "350x600"
     }

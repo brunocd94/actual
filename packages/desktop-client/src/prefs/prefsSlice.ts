@@ -13,7 +13,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
 import { resetApp } from '#app/appSlice';
-import { setI18NextLanguage } from '#i18n';
+import { DEFAULT_LANGUAGE, setI18NextLanguage } from '#i18n';
 import { closeModal } from '#modals/modalsSlice';
 import { createAppAsyncThunk } from '#redux';
 import { getUserData } from '#users/usersSlice';
@@ -71,7 +71,7 @@ export const loadPrefs = createAppAsyncThunk(
     );
 
     // We need to load translations before the app renders
-    setI18NextLanguage(globalPrefs.language ?? '');
+    setI18NextLanguage(globalPrefs.language ?? DEFAULT_LANGUAGE);
 
     return prefs;
   },

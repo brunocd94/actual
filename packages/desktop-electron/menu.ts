@@ -4,7 +4,7 @@ import type { BrowserWindow, MenuItemConstructorOptions } from 'electron';
 export function getMenu() {
   const template: MenuItemConstructorOptions[] = [
     {
-      label: 'File', // Kept purely for the keyboard shortcuts in Electron. Some shortcuts only work if they are in a menu (toggle devtools cannot be triggered in pure js).
+      label: 'File',
       submenu: [
         {
           label: 'Exit',
@@ -22,7 +22,6 @@ export function getMenu() {
       submenu: [
         {
           label: 'Reload',
-          accelerator: 'CmdOrCtrl+R',
           click(_item, focusedWindow) {
             if (focusedWindow) {
               const browserWindow = focusedWindow as BrowserWindow;
@@ -32,8 +31,6 @@ export function getMenu() {
         },
         {
           label: 'Toggle Developer Tools',
-          accelerator:
-            process.platform === 'darwin' ? 'Alt+Command+I' : 'Ctrl+Shift+I',
           click(_item, focusedWindow) {
             if (focusedWindow) {
               const browserWindow = focusedWindow as BrowserWindow;
@@ -67,7 +64,6 @@ export function getMenu() {
         {
           label: 'Undo',
           enabled: false,
-          accelerator: 'CmdOrCtrl+Z',
           click: function (_menuItem, focusedWin) {
             // Undo
             if (focusedWin) {
@@ -80,7 +76,6 @@ export function getMenu() {
         {
           label: 'Redo',
           enabled: false,
-          accelerator: 'Shift+CmdOrCtrl+Z',
           click: function (_menuItem, focusedWin) {
             // Redo
             if (focusedWin) {
@@ -150,14 +145,9 @@ export function getMenu() {
     // Window menu
     const windowIdx = template.findIndex(t => t.role === 'window');
     template[windowIdx].submenu = [
-      {
-        label: 'Close',
-        accelerator: 'CmdOrCtrl+W',
-        role: 'close',
-      },
+      { label: 'Close', role: 'close' },
       {
         label: 'Minimize',
-        accelerator: 'CmdOrCtrl+M',
         role: 'minimize',
       },
       {

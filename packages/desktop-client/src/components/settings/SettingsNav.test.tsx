@@ -50,12 +50,11 @@ describe('SettingsNav', () => {
 
     expect(hrefs).toEqual([
       '/settings/general',
+      '/settings/categories',
+      '/settings/google-drive',
       '/settings/payees',
-      '/settings/tags',
       '/settings/rules',
       '/settings/bank-sync',
-      '/settings/advanced',
-      '/settings/experimental',
     ]);
   });
 
@@ -72,12 +71,11 @@ describe('SettingsNav', () => {
 
     expect(hrefs).toEqual([
       '/settings/general',
+      '/settings/categories',
+      '/settings/google-drive',
       '/settings/schedules',
-      '/settings/tags',
       '/settings/rules',
       '/settings/bank-sync',
-      '/settings/advanced',
-      '/settings/experimental',
     ]);
   });
 

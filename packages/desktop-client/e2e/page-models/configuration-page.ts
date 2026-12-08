@@ -15,30 +15,22 @@ export class ConfigurationPage {
 
   async createTestFile() {
     await this.page
-      .getByRole('button', { name: 'Try the demo', exact: true })
+      .getByRole('button', {
+        name: 'Explore a sample budget',
+        exact: true,
+      })
       .click();
+
+    await this.page.getByRole('link', { name: 'Home' }).waitFor();
+    await this.page.goto('/budget');
+
     const budgetPage = new BudgetPage(this.page);
-    // Wait for the budget page to be fully mounted before returning so
-    // callers don't race the virtualized budget-table's layout step.
     await budgetPage.waitFor();
     return budgetPage;
   }
 
   async createDemoFile() {
-    await this.page.getByRole('button', { name: 'Try the demo' }).click();
-    const budgetPage = new BudgetPage(this.page);
-    await budgetPage.waitFor();
-    return budgetPage;
-  }
-
-  async clickOnConnectServer() {
-    await this.page
-      .getByRole('button', { name: 'Connect to a sync server' })
-      .click();
-  }
-
-  async clickOnNoServer() {
-    await this.page.getByRole('button', { name: "Don't use a server" }).click();
+    return this.createTestFile();
   }
 
   async clickOnStartSyncServer() {
@@ -48,7 +40,9 @@ export class ConfigurationPage {
   }
 
   async startFresh() {
-    await this.page.getByRole('button', { name: 'Start budgeting' }).click();
+    await this.page.getByRole('button', { name: 'Set up my finances' }).click();
+    await this.page.getByRole('link', { name: 'Home' }).waitFor();
+    await this.page.goto('/budget');
 
     const budgetPage = new BudgetPage(this.page);
     await budgetPage.waitFor();

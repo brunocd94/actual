@@ -156,14 +156,8 @@ export function ElectronServerConfig({
           }}
         >
           <Trans>
-            Need to expose your server to the internet? Follow our step-by-step{' '}
-            <Link
-              variant="external"
-              to="https://actualbudget.org/docs/install/desktop-app"
-            >
-              guide
-            </Link>{' '}
-            for more information.
+            Need to expose your server to the internet? Make sure it is
+            configured securely before sharing its address.
           </Trans>
         </Text>
 
@@ -485,18 +479,7 @@ export function ConfigServer() {
                   marginTop: 10,
                 }}
               >
-                <Trans>
-                  If you already run a server, enter its URL below. Otherwise
-                  you can{' '}
-                  <Link
-                    variant="external"
-                    to="https://actualbudget.org/docs/install/"
-                    linkColor="purple"
-                  >
-                    learn how to set one up
-                  </Link>{' '}
-                  and connect it whenever you are ready.
-                </Trans>
+                <Trans>If you already run a server, enter its URL below.</Trans>
               </Text>
             )}
           {error && (

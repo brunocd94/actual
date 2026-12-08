@@ -19,6 +19,7 @@
     "#account-groups": "./src/account-groups/index.ts",
     "#accounts": "./src/accounts/index.ts",
     "#budget": "./src/budget/index.ts",
+    "#credit-cards": "./src/credit-cards/index.ts",
     "#payees": "./src/payees/index.ts",
     "#payees/location-platform": {
       "mobile": "./src/payees/location-platform.mobile.ts",
@@ -141,7 +142,7 @@
   },
   "scripts": {
     "start": "cross-env PORT=3001 vite",
-    "start:browser": "cross-env ./bin/watch-browser",
+    "start:browser": "cross-env PORT=3001 REACT_APP_BACKEND_WORKER_HASH=dev vite --mode=browser",
     "watch": "cross-env BROWSER=none yarn start",
     "build": "vite build",
     "build:browser": "vite build --mode=browser",
@@ -193,7 +194,6 @@
     "@zumer/snapdom": "^3.3.6",
     "auto-text-size": "^0.2.3",
     "babel-plugin-react-compiler": "^1.0.0",
-    "cmdk": "^1.1.1",
     "cross-env": "^10.1.0",
     "csv-stringify": "^6.9.0",
     "date-fns": "^4.4.0",
@@ -218,7 +218,6 @@
     "react-dom": "19.3.0",
     "react-error-boundary": "^6.1.6",
     "react-grid-layout": "^2.3.0",
-    "react-hotkeys-hook": "^5.3.3",
     "react-i18next": "^17.0.16",
     "react-joyride": "^3.2.0",
     "react-markdown": "^10.1.0",

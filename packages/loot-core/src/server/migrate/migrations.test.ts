@@ -4,6 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 
 import * as db from '#server/db';
+import { DEFAULT_DASHBOARD_STATE } from '#shared/dashboard';
 
 import {
   getAppliedMigrations,
@@ -15,6 +16,45 @@ import {
 } from './migrations';
 
 beforeEach(global.emptyDatabase(true));
+
+const MY_FINANCES_DASHBOARD_MIGRATION =
+  '1792441821605_seed_my_finances_dashboard.js';
+
+async function createDashboardTables() {
+  db.execQuery(`
+    CREATE TABLE dashboard_pages (
+      id TEXT PRIMARY KEY,
+      name TEXT,
+      tombstone INTEGER DEFAULT 0,
+      sort_order REAL DEFAULT 1000000000
+    );
+    CREATE TABLE dashboard (
+      id TEXT PRIMARY KEY,
+      type TEXT,
+      width INTEGER,
+      height INTEGER,
+      x INTEGER,
+      y INTEGER,
+      meta TEXT,
+      tombstone INTEGER DEFAULT 0,
+      dashboard_page_id TEXT
+    );
+  `);
+}
+
+async function runMyFinancesDashboardMigration() {
+  const dir = nativeFs.mkdtempSync(
+    path.join(os.tmpdir(), 'my-finances-dashboard-migration-'),
+  );
+  try {
+    nativeFs.writeFileSync(path.join(dir, MY_FINANCES_DASHBOARD_MIGRATION), '');
+    await withMigrationsDir(dir, async () => {
+      await migrate(db.getDatabase());
+    });
+  } finally {
+    nativeFs.rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 describe('Migrations', () => {
   test('gets the latest migrations', async () => {
@@ -176,5 +216,79 @@ describe('Migrations', () => {
         expect(desc.sql.indexOf('is_expense')).not.toBe(-1);
       },
     );
+  });
+
+  test('adds a new home dashboard without replacing existing widgets', async () => {
+    await createDashboardTables();
+    db.runQuery(
+      'INSERT INTO dashboard_pages (id, name, sort_order) VALUES (?, ?, ?)',
+      ['legacy-page', 'Main', 16384],
+    );
+    db.runQuery(
+      'INSERT INTO dashboard (id, type, width, height, x, y, meta, dashboard_page_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        'legacy-widget',
+        'markdown-card',
+        4,
+        2,
+        0,
+        0,
+        JSON.stringify({ content: 'Keep my dashboard' }),
+        'legacy-page',
+      ],
+    );
+
+    await runMyFinancesDashboardMigration();
+
+    const pages = await db.all<{ id: string; name: string }>(
+      'SELECT id, name FROM dashboard_pages ORDER BY sort_order, id',
+    );
+    expect(pages.map(page => page.name)).toEqual(['Visão geral', 'Main']);
+
+    const legacyWidget = await db.first<{ meta: string }>(
+      'SELECT meta FROM dashboard WHERE id = ?',
+      ['legacy-widget'],
+    );
+    expect(JSON.parse(legacyWidget.meta)).toEqual({
+      content: 'Keep my dashboard',
+    });
+
+    const homeWidgets = await db.all<{ type: string }>(
+      'SELECT type FROM dashboard WHERE dashboard_page_id = ? ORDER BY y, x',
+      ['00000000-0000-4000-8000-000000000001'],
+    );
+    expect(homeWidgets.map(widget => widget.type)).toEqual(
+      DEFAULT_DASHBOARD_STATE.map(widget => widget.type),
+    );
+  });
+
+  test('renames an untouched default dashboard instead of duplicating it', async () => {
+    await createDashboardTables();
+    db.runQuery(
+      'INSERT INTO dashboard_pages (id, name, sort_order) VALUES (?, ?, ?)',
+      ['default-page', 'Main', 16384],
+    );
+    DEFAULT_DASHBOARD_STATE.forEach((widget, index) => {
+      db.runQuery(
+        'INSERT INTO dashboard (id, type, width, height, x, y, meta, dashboard_page_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          `default-widget-${index}`,
+          widget.type,
+          widget.width,
+          widget.height,
+          widget.x,
+          widget.y,
+          widget.meta ? JSON.stringify(widget.meta) : null,
+          'default-page',
+        ],
+      );
+    });
+
+    await runMyFinancesDashboardMigration();
+
+    const pages = await db.all<{ id: string; name: string }>(
+      'SELECT id, name FROM dashboard_pages',
+    );
+    expect(pages).toEqual([{ id: 'default-page', name: 'Visão geral' }]);
   });
 });

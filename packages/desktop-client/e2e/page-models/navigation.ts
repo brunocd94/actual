@@ -86,7 +86,7 @@ export class Navigation {
   }
 
   async goToBudgetPage() {
-    await this.page.getByRole('link', { name: 'Budget', exact: true }).click();
+    await this.page.goto('/budget');
 
     const budgetPage = new BudgetPage(this.page);
     await budgetPage.waitFor({ state: 'visible' });
@@ -152,10 +152,6 @@ export class Navigation {
       await accountPage.transactionTableRow.first().waitFor();
     }
     return accountPage;
-  }
-
-  async clickOnNoServer() {
-    await this.page.getByRole('button', { name: 'No server' }).click();
   }
 
   async rightClickAccount(accountName: string) {

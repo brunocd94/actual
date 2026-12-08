@@ -8,5 +8,5 @@ export type TitlebarWarning = {
   id: string;
   title: ReactNode;
   description: ReactNode;
-  action: { label: ReactNode } & ({ href: string } | { onPress: () => void });
+  action?: { label: ReactNode } & ({ href: string } | { onPress: () => void });
 };

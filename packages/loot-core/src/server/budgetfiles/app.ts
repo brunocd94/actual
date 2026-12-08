@@ -807,7 +807,7 @@ async function _loadBudget(id: Budget['id']): Promise<{
     await prefs.savePrefs({ resetClock: false });
   }
 
-  if (!Platform.isBrowser && process.env.NODE_ENV !== 'test') {
+  if (process.env.NODE_ENV !== 'test') {
     startBackupService(id);
   }
 

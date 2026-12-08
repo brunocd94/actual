@@ -11,7 +11,6 @@ import {
   ModalOverlay as ReactAriaModalOverlay,
 } from 'react-aria-components';
 import { ErrorBoundary } from 'react-error-boundary';
-import { useHotkeysContext } from 'react-hotkeys-hook';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
@@ -142,14 +141,6 @@ export const Modal = ({
   const { isNarrowWidth } = useResponsive();
   const isSheet = presentation === 'sheet' && isNarrowWidth;
   const viewport = useVisualViewport();
-  const { enableScope, disableScope } = useHotkeysContext();
-
-  // This deactivates any key handlers in the "app" scope
-  useEffect(() => {
-    enableScope(name);
-    return () => disableScope(name);
-  }, [enableScope, disableScope, name]);
-
   const {
     isHidden,
     isActive,

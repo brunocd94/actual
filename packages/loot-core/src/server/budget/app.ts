@@ -474,15 +474,21 @@ async function createCategoryGroup({
   name,
   isIncome,
   hidden,
+  color,
+  icon,
 }: {
   name: CategoryGroupEntity['name'];
   isIncome?: CategoryGroupEntity['is_income'];
   hidden?: CategoryGroupEntity['hidden'];
+  color?: CategoryGroupEntity['color'];
+  icon?: CategoryGroupEntity['icon'];
 }): Promise<CategoryGroupEntity['id']> {
   return await db.insertCategoryGroup({
     name,
     is_income: isIncome ? 1 : 0,
     hidden: hidden ? 1 : 0,
+    color,
+    icon,
   });
 }
 

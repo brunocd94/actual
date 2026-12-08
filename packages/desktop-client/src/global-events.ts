@@ -12,6 +12,7 @@ import { accountQueries } from './accounts';
 import { setAppState } from './app/appSlice';
 import { categoryQueries } from './budget';
 import { closeBudgetUI } from './budgetfiles/budgetfilesSlice';
+import { creditCardInvoiceQueries } from './credit-cards';
 import { closeModal, pushModal, replaceModal } from './modals/modalsSlice';
 import type { Modal } from './modals/modalsSlice';
 import {
@@ -86,6 +87,19 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
       promises.push(
         queryClient.invalidateQueries({
           queryKey: accountQueries.lists(),
+        }),
+      );
+    }
+
+    if (
+      tables.includes('transactions') ||
+      tables.includes('credit_cards') ||
+      tables.includes('accounts') ||
+      tables.includes('payees')
+    ) {
+      promises.push(
+        queryClient.invalidateQueries({
+          queryKey: creditCardInvoiceQueries.all(),
         }),
       );
     }

@@ -65,15 +65,6 @@ async function uploadFile(filename: string, contents: ArrayBuffer) {
   });
 }
 
-function inputFocused(e: KeyboardEvent) {
-  const target = e.target as HTMLElement | null;
-  return (
-    target?.tagName === 'INPUT' ||
-    target?.tagName === 'TEXTAREA' ||
-    target?.isContentEditable === true
-  );
-}
-
 // Expose this to the main process to menu items can access it
 window.__actionsForMenu = {
   ...boundActions,
@@ -123,27 +114,3 @@ declare global {
     __TANSTACK_QUERY_CLIENT__: QueryClient;
   }
 }
-
-document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey) {
-    // Cmd/Ctrl+o
-    if (e.key === 'o') {
-      e.preventDefault();
-      window.__actionsForMenu.closeBudget();
-    }
-    // Cmd/Ctrl+z
-    else if (e.key.toLowerCase() === 'z') {
-      if (inputFocused(e)) {
-        return;
-      }
-      e.preventDefault();
-      if (e.shiftKey) {
-        // Redo
-        window.__actionsForMenu.redo();
-      } else {
-        // Undo
-        window.__actionsForMenu.undo();
-      }
-    }
-  }
-});

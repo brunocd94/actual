@@ -8,27 +8,16 @@ function getNames(items: ReturnType<typeof getDashboardWidgetItems>) {
 }
 
 describe('getDashboardWidgetItems', () => {
-  it('includes the balance forecast card only when the flag is enabled', () => {
-    const disabled = getDashboardWidgetItems({
+  it('does not offer retired forecast and budget analysis reports', () => {
+    const items = getDashboardWidgetItems({
       t: value => value,
       customReports: [],
       formulaMode: false,
       crossoverReportEnabled: false,
-      budgetAnalysisReportEnabled: false,
-      balanceForecastReportEnabled: false,
     });
 
-    const enabled = getDashboardWidgetItems({
-      t: value => value,
-      customReports: [],
-      formulaMode: false,
-      crossoverReportEnabled: false,
-      budgetAnalysisReportEnabled: false,
-      balanceForecastReportEnabled: true,
-    });
-
-    expect(getNames(disabled)).not.toContain('balance-forecast-card');
-    expect(getNames(enabled)).toContain('balance-forecast-card');
+    expect(getNames(items)).not.toContain('balance-forecast-card');
+    expect(getNames(items)).not.toContain('budget-analysis-card');
   });
 
   it('keeps custom report entries after a divider', () => {
@@ -37,8 +26,6 @@ describe('getDashboardWidgetItems', () => {
       customReports: [{ id: 'abc', name: 'Custom Budget Review' }],
       formulaMode: false,
       crossoverReportEnabled: false,
-      budgetAnalysisReportEnabled: false,
-      balanceForecastReportEnabled: false,
     });
 
     expect(items).toContain(Menu.line);

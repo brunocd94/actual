@@ -62,6 +62,11 @@ export type CashFlowWidget = AbstractWidget<
   } | null
 >;
 
+export type CreditCardSummaryWidget = AbstractWidget<
+  'credit-card-summary-card',
+  null
+>;
+
 export type SpendingAverageRange =
   | {
       mode: 'last-n-months';
@@ -393,6 +398,7 @@ export type AgeOfMoneyWidget = AbstractWidget<
 type SpecializedWidget =
   | NetWorthWidget
   | CashFlowWidget
+  | CreditCardSummaryWidget
   | SpendingWidget
   | BudgetAnalysisWidget
   | CrossoverWidget

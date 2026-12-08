@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { ColorPicker } from '@actual-app/components/color-picker';
@@ -13,6 +14,7 @@ type TagEditorProps = {
 };
 
 export const TagEditor = ({ tag, ref }: TagEditorProps) => {
+  const { t } = useTranslation();
   const getTagCSS = useTagCSS({ ellipsis: true });
   const { mutate: updateTag } = useUpdateTagMutation();
 
@@ -20,6 +22,7 @@ export const TagEditor = ({ tag, ref }: TagEditorProps) => {
 
   return (
     <ColorPicker
+      colorLabel={t('Tag color')}
       value={tag.color ?? undefined}
       onChange={color => {
         updateTag({ tag: { ...tag, color: color.toString('hex') } });

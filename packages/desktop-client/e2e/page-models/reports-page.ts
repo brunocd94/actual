@@ -13,7 +13,9 @@ export class ReportsPage {
   }
 
   async waitToLoad() {
-    return this.pageContent.getByRole('button', { name: /^Net/ }).waitFor();
+    return this.pageContent
+      .getByRole('button', { name: /^Monthly balance/ })
+      .waitFor();
   }
 
   async goToNetWorthPage() {
@@ -22,7 +24,9 @@ export class ReportsPage {
   }
 
   async goToCashFlowPage() {
-    await this.pageContent.getByRole('button', { name: /^Cash/ }).click();
+    await this.pageContent
+      .getByRole('button', { name: /^Monthly balance/ })
+      .click();
     return new ReportsPage(this.page);
   }
 
@@ -162,16 +166,12 @@ export class ReportsPage {
   }
 
   async addWidget(widgetName: string) {
-    await this.pageContent
-      .getByRole('button', { name: 'Add new widget' })
-      .click();
+    await this.pageContent.getByRole('button', { name: 'Add a view' }).click();
     await this.page.getByRole('button', { name: widgetName }).click();
   }
 
   async goToCustomReportPage() {
-    await this.pageContent
-      .getByRole('button', { name: 'Add new widget' })
-      .click();
+    await this.pageContent.getByRole('button', { name: 'Add a view' }).click();
     await this.page.getByRole('button', { name: 'New custom report' }).click();
     return new CustomReportPage(this.page);
   }

@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgCog, SvgPylon } from '@actual-app/components/icons/v1';
-import { SvgSettingsSliderAlternate } from '@actual-app/components/icons/v2';
+import {
+  SvgCloud,
+  SvgCog,
+  SvgFolder,
+} from '@actual-app/components/icons/v1';
 import { theme } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
@@ -53,6 +56,16 @@ export function SettingsNav() {
         Icon={SvgCog}
         to="/settings/general"
       />
+      <SettingsNavLink
+        title={t('Categories')}
+        Icon={SvgFolder}
+        to="/settings/categories"
+      />
+      <SettingsNavLink
+        title={t('Google Drive')}
+        Icon={SvgCloud}
+        to="/settings/google-drive"
+      />
       {menuItems.map(item => (
         <SettingsNavLink
           key={item.id}
@@ -61,16 +74,6 @@ export function SettingsNav() {
           to={getSidebarMenuItemPath(item.id, false)}
         />
       ))}
-      <SettingsNavLink
-        title={t('Advanced')}
-        Icon={SvgSettingsSliderAlternate}
-        to="/settings/advanced"
-      />
-      <SettingsNavLink
-        title={t('Experimental')}
-        Icon={SvgPylon}
-        to="/settings/experimental"
-      />
     </View>
   );
 }

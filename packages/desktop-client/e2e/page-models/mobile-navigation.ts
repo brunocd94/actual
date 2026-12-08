@@ -135,10 +135,10 @@ export class MobileNavigation {
   }
 
   async goToBudgetPage() {
-    return await this.navigateToPage(
-      'Budget',
-      () => new MobileBudgetPage(this.page),
-    );
+    await this.page.goto('/budget');
+    const budgetPage = new MobileBudgetPage(this.page);
+    await budgetPage.waitFor({ state: 'visible' });
+    return budgetPage;
   }
 
   async goToAccountsPage() {

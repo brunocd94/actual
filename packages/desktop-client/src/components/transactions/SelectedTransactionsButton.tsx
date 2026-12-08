@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useHotkeys } from 'react-hotkeys-hook';
 import { useTranslation } from 'react-i18next';
 
 import { Menu } from '@actual-app/components/menu';
@@ -222,77 +221,6 @@ export function SelectedTransactionsButton({
       );
     }
   }
-
-  const hotKeyOptions = {
-    enabled: types.trans,
-    scopes: ['app'],
-  };
-  useHotkeys('f', () => onShow(selectedIds), hotKeyOptions, [
-    onShow,
-    selectedIds,
-  ]);
-  useHotkeys('u', () => onDuplicate(selectedIds), hotKeyOptions, [
-    onDuplicate,
-    selectedIds,
-  ]);
-  useHotkeys('d', () => onDelete(selectedIds), hotKeyOptions, [
-    onDelete,
-    selectedIds,
-  ]);
-  useHotkeys('e', () => onEdit('date', selectedIds), hotKeyOptions, [
-    onEdit,
-    selectedIds,
-  ]);
-  useHotkeys('a', () => onEdit('account', selectedIds), hotKeyOptions, [
-    onEdit,
-    selectedIds,
-  ]);
-  useHotkeys('p', () => onEdit('payee', selectedIds), hotKeyOptions, [
-    onEdit,
-    selectedIds,
-  ]);
-  useHotkeys('n', () => onEdit('notes', selectedIds), hotKeyOptions, [
-    onEdit,
-    selectedIds,
-  ]);
-  useHotkeys('c', () => onEdit('category', selectedIds), hotKeyOptions, [
-    onEdit,
-    selectedIds,
-  ]);
-  useHotkeys('l', () => onEdit('cleared', selectedIds), hotKeyOptions, [
-    onEdit,
-    selectedIds,
-  ]);
-  useHotkeys(
-    's',
-    () =>
-      !types.trans || linked ? onViewSchedule() : onLinkSchedule(selectedIds),
-    {
-      scopes: ['app'],
-    },
-    [onLinkSchedule, onViewSchedule, linked, selectedIds],
-  );
-  // edit amount (only if we're not in a merge context)
-  useHotkeys(
-    'm',
-    () => !canMerge && onEdit('amount', selectedIds),
-    hotKeyOptions,
-    [onEdit, selectedIds],
-  );
-  // merge
-  useHotkeys(
-    'g',
-    () => canMerge && onMergeTransactions(selectedIds),
-    hotKeyOptions,
-    [onMergeTransactions, selectedIds],
-  );
-  // make transfer
-  useHotkeys(
-    'r',
-    () => showMakeTransfer && canBeTransfer && onSetTransfer(selectedIds),
-    hotKeyOptions,
-    [onSetTransfer, selectedIds, showMakeTransfer, canBeTransfer],
-  );
 
   return (
     <SelectedItemsButton

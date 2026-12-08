@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Dialog, DialogTrigger } from 'react-aria-components';
-import { useHotkeys } from 'react-hotkeys-hook';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
@@ -223,54 +222,6 @@ export function AccountHeader({
   }
 
   const graphRef = useRef<HTMLDivElement>(null);
-
-  useHotkeys(
-    'ctrl+f, cmd+f, meta+f',
-    e => {
-      if (searchInput.current) {
-        // Trigger browser-native find if user pressed search twice in a row
-        if (document.activeElement === searchInput.current) {
-          searchInput.current.blur();
-        } else {
-          e.preventDefault();
-          searchInput.current.focus();
-        }
-      }
-    },
-    {
-      enableOnFormTags: true,
-      preventDefault: false,
-      scopes: ['app'],
-    },
-    [searchInput],
-  );
-  useHotkeys(
-    't',
-    () => onAddTransaction(),
-    {
-      preventDefault: true,
-      scopes: ['app'],
-    },
-    [onAddTransaction],
-  );
-  useHotkeys(
-    'ctrl+i, cmd+i, meta+i',
-    () => onImport(),
-    {
-      scopes: ['app'],
-    },
-    [onImport],
-  );
-  useHotkeys(
-    'ctrl+b, cmd+b, meta+b',
-    () => onSync(),
-    {
-      enabled: canSync && !isServerOffline,
-      preventDefault: true,
-      scopes: ['app'],
-    },
-    [onSync],
-  );
 
   return (
     <>

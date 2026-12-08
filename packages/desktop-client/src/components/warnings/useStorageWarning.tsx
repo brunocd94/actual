@@ -8,11 +8,6 @@ import * as Platform from '@actual-app/core/shared/platform';
 
 import type { TitlebarWarning } from './types';
 
-const STORAGE_DOCS_URL =
-  'https://actualbudget.org/docs/troubleshooting/browser-storage';
-const SHARED_ARRAY_BUFFER_DOCS_URL =
-  'https://actualbudget.org/docs/troubleshooting/shared-array-buffer';
-
 // Budgets not on the fast path: the sqlite-wasm engine fell back to memory
 // plus IndexedDB, or the previous engine runs without SharedArrayBuffer.
 export function useStorageWarning(): TitlebarWarning | null {
@@ -50,10 +45,6 @@ export function useStorageWarning(): TitlebarWarning | null {
           at a time.
         </Trans>
       ),
-      action: {
-        label: <Trans>Learn more</Trans>,
-        href: STORAGE_DOCS_URL,
-      },
     };
   }
 
@@ -67,10 +58,6 @@ export function useStorageWarning(): TitlebarWarning | null {
           experience data loss or degraded functionality.
         </Trans>
       ),
-      action: {
-        label: <Trans>Learn more</Trans>,
-        href: SHARED_ARRAY_BUFFER_DOCS_URL,
-      },
     };
   }
 

@@ -62,16 +62,7 @@ export function LanguageSettings() {
             </Trans>
           ) : (
             <Trans>
-              <span>Language</span> support is not available. Please follow the
-              instructions{' '}
-              <Link
-                variant="external"
-                to="https://actualbudget.org/docs/install/build-from-source#translations"
-                linkColor="purple"
-              >
-                here
-              </Link>{' '}
-              to add missing translation files.
+              <span>Language</span> support is not available in this build.
             </Trans>
           )
         }

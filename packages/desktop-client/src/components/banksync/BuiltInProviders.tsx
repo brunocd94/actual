@@ -16,7 +16,6 @@ import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 import { Warning } from '#components/alerts';
-import { Link } from '#components/common/Link';
 
 import type { BuiltInBankSyncProviderState } from './useBuiltInBankSyncProviders';
 
@@ -104,15 +103,7 @@ export function BuiltInProviders({
           </Button>
           <Paragraph style={{ fontSize: 15, marginTop: spacing.sm }}>
             <Trans>
-              Connect to an Actual server to set up{' '}
-              <Link
-                variant="external"
-                to="https://actualbudget.org/docs/advanced/bank-sync"
-                linkColor="muted"
-              >
-                automatic syncing
-              </Link>
-              .
+              Connect to an Actual server to set up automatic syncing .
             </Trans>
           </Paragraph>
         </View>

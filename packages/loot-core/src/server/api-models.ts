@@ -97,7 +97,7 @@ export const categoryModel = {
 
 export type APICategoryGroupEntity = Pick<
   CategoryGroupEntity,
-  'id' | 'name' | 'is_income' | 'hidden'
+  'id' | 'name' | 'color' | 'icon' | 'is_income' | 'hidden'
 > & {
   categories?: APICategoryEntity[];
 };
@@ -109,6 +109,8 @@ export const categoryGroupModel = {
     return {
       id: group.id,
       name: group.name,
+      color: group.color,
+      icon: group.icon,
       is_income: group.is_income ? true : false,
       hidden: group.hidden ? true : false,
       categories:

@@ -150,12 +150,14 @@ type ColorPickerProps = {
   children?: ReactNode;
   columns?: number;
   colorset?: string[];
+  colorLabel: string;
 } & AriaColorPickerProps;
 
 export function ColorPicker({
   children,
   columns,
   colorset,
+  colorLabel,
   ...props
 }: ColorPickerProps) {
   const onInput = (value: string) => {
@@ -189,6 +191,7 @@ export function ColorPicker({
           >
             <ColorSwatchPicker columns={columns} colorset={colorset} />
             <ColorField
+              aria-label={colorLabel}
               onInput={({ target: { value } }: ChangeEvent<HTMLInputElement>) =>
                 onInput(value)
               }

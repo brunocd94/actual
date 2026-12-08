@@ -155,7 +155,7 @@ export function CashFlowCard({
         <View style={{ flexDirection: 'row', padding: 20 }}>
           <View style={{ flex: 1 }}>
             <ReportCardName
-              name={meta?.name || t('Cash Flow')}
+              name={meta?.name || t('Monthly balance')}
               isEditing={nameMenuOpen}
               onChange={newName => {
                 onMetaChange({

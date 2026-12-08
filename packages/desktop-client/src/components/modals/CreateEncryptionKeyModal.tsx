@@ -17,7 +17,6 @@ import { css } from '@emotion/css';
 
 import { sync } from '#app/appSlice';
 import { loadAllFiles } from '#budgetfiles/budgetfilesSlice';
-import { Link } from '#components/common/Link';
 import {
   Modal,
   ModalButtons,
@@ -97,13 +96,6 @@ export function CreateEncryptionKeyModal({
                     devices will have to revert to this version of your
                     data.{' '}
                   </Trans>
-                  <Link
-                    variant="external"
-                    to="https://actualbudget.org/docs/getting-started/sync/#end-to-end-encryption"
-                    linkColor="purple"
-                  >
-                    <Trans>Learn more</Trans>
-                  </Link>
                 </Paragraph>
                 <Paragraph>
                   <ul
@@ -151,14 +143,7 @@ export function CreateEncryptionKeyModal({
                     <strong>This requires a sync reset</strong> and all other
                     devices will have to revert to this version of your data.
                     Actual will take you through that process on those devices.
-                  </Trans>{' '}
-                  <Link
-                    variant="external"
-                    to="https://actualbudget.org/docs/getting-started/sync/#end-to-end-encryption"
-                    linkColor="purple"
-                  >
-                    <Trans>Learn more</Trans>
-                  </Link>
+                  </Trans>
                 </Paragraph>
                 <Paragraph>
                   <Trans>

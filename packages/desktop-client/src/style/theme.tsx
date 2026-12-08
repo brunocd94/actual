@@ -27,9 +27,10 @@ const themes = {
   auto: { name: 'System default' },
 } as const;
 
-export const themeOptions = Object.entries(themes).map(
-  ([key, { name }]) => [key, name] as [Theme, string],
-);
+export const themeOptions: Array<[Theme, string]> = [
+  ['dark', themes.dark.name],
+  ['midnight', themes.midnight.name],
+];
 
 export const darkThemeOptions = Object.entries({
   dark: themes.dark,
@@ -37,8 +38,15 @@ export const darkThemeOptions = Object.entries({
 }).map(([key, { name }]) => [key, name] as [DarkTheme, string]);
 
 export function useTheme() {
-  const [theme = 'auto', setThemePref] = useGlobalPref('theme');
-  return [theme, setThemePref] as const;
+  const [theme = 'dark', setThemePref] = useGlobalPref('theme');
+  const darkTheme =
+    theme === 'midnight' ? ('midnight' as const) : ('dark' as const);
+  return [
+    darkTheme,
+    (nextTheme: Theme) => {
+      setThemePref(nextTheme === 'midnight' ? 'midnight' : 'dark');
+    },
+  ] as const;
 }
 
 export function usePreferredDarkTheme() {
@@ -101,9 +109,6 @@ function getBaseThemeColors(baseTheme: string | undefined) {
 export function ThemeStyle() {
   const [activeTheme] = useTheme();
   const [darkThemePreference] = usePreferredDarkTheme();
-  const [installedCustomLightThemeJson] = useGlobalPref(
-    'installedCustomLightTheme',
-  );
   const [installedCustomDarkThemeJson] = useGlobalPref(
     'installedCustomDarkTheme',
   );
@@ -112,17 +117,26 @@ export function ThemeStyle() {
 
   // Rendered rather than injected from an effect so the CSS variables exist
   // in the same commit as any consumer effect that reads them.
-  const customLightTheme = parseInstalledTheme(installedCustomLightThemeJson);
-  const themeColors =
-    getBaseThemeColors(customLightTheme?.baseTheme) ??
-    getBaseThemeColors(activeTheme === 'auto' ? 'light' : activeTheme);
+  const customDarkTheme = parseInstalledTheme(installedCustomDarkThemeJson);
+  const customDarkBaseTheme =
+    customDarkTheme?.baseTheme === 'dark' ||
+    customDarkTheme?.baseTheme === 'midnight'
+      ? customDarkTheme.baseTheme
+      : undefined;
+  const themeColors = getBaseThemeColors(
+    activeTheme === 'auto'
+      ? 'dark'
+      : activeTheme === 'midnight'
+        ? 'midnight'
+        : (customDarkBaseTheme ?? 'dark'),
+  );
 
   if (!themeColors) return null;
 
   const sidebarRedesignCss =
     themeColors === themes.light.colors &&
     usesRedesignSidebarPalette(
-      [customLightTheme?.cssContent, customCssOverride]
+      [customDarkTheme?.cssContent, customCssOverride]
         .map(css => validateThemeCssSafely(css))
         .join('\n'),
     )

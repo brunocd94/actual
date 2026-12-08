@@ -89,12 +89,6 @@ export function ImportYNAB5Modal() {
             >
               <Paragraph>
                 <Trans>
-                  <Link
-                    variant="external"
-                    to="https://actualbudget.org/docs/migration/nynab"
-                  >
-                    Read here
-                  </Link>{' '}
                   for instructions on how to migrate your data from YNAB. You
                   need to export your data as JSON, and that page explains how
                   to do that.

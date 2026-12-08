@@ -23,13 +23,19 @@ test.describe('Onboarding', () => {
     await page?.close();
   });
 
-  test('checks the page visuals', async () => {
-    await expect(page.getByText('Welcome to Actual')).toBeVisible();
+  test('opens the local welcome screen without server setup', async () => {
+    await expect(page.getByText('Welcome to My Finances')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Set up my finances' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Connect to a sync server' }),
+    ).toHaveCount(0);
     await expect(page).toMatchThemeScreenshots();
 
-    await configurationPage.clickOnConnectServer();
-    await expect(configurationPage.heading).toHaveText('Connect to a server');
-    await expect(page).toMatchThemeScreenshots();
+    await page.goto('/config-server');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText('Welcome to My Finances')).toBeVisible();
   });
 
   test('creates a new budget file by importing YNAB4 budget', async () => {
@@ -114,16 +120,5 @@ test.describe('Onboarding', () => {
     await expect(accountPage.accountName).toBeVisible();
     await expect(accountPage.accountName).toHaveText('All Accounts');
     await expect(accountPage.accountBalance).toHaveText('0.00');
-  });
-
-  test('navigates back to start page by clicking on "no server" in an empty budget file', async () => {
-    const budgetPage = await configurationPage.startFresh();
-
-    await expect(budgetPage.budgetTable).toBeVisible();
-
-    await navigation.clickOnNoServer();
-    await page.getByRole('button', { name: 'Start using a server' }).click();
-
-    await expect(configurationPage.heading).toHaveText('Connect to a server');
   });
 });

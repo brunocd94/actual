@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { FocusScope } from 'react-aria';
 import { Form } from 'react-aria-components';
-import { useHotkeys } from 'react-hotkeys-hook';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
@@ -801,10 +800,6 @@ export function FilterButton<T extends RuleConditionEntity>({
       dispatch({ type: 'close' });
     }
   }
-  useHotkeys('f', () => dispatch({ type: 'select-field' }), {
-    scopes: ['app'],
-  });
-
   const visibleFilterFields = translatedFilterFields
     .filter(([field]) => shouldShowFilterField(field, include, exclude))
     .sort((a, b) => a[0].localeCompare(b[0]));

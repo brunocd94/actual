@@ -5,9 +5,7 @@ export type FeatureFlag =
   | 'actionTemplating'
   | 'formulaMode'
   | 'currency'
-  | 'balanceForecastReport'
   | 'customThemes'
-  | 'budgetAnalysisReport'
   | 'sankeyReport'
   | 'mobileCalculator'
   | 'monteCarloReport'
@@ -24,7 +22,6 @@ export type SyncedPrefs = Partial<
     | 'dateFormat'
     | 'numberFormat'
     | 'hideFraction'
-    | 'isPrivacyEnabled'
     | 'currencySymbolPosition'
     | 'currencySpaceBetweenAmountAndSymbol'
     | 'defaultCurrencyCode'
@@ -104,7 +101,6 @@ export type LocalPrefs = Partial<{
   'budget.showHiddenCategories': boolean;
   'budget.startMonth': string;
   'flags.updateNotificationShownForVersion': string;
-  'tour.introSeen': boolean;
   'schedules.showCompleted': boolean;
   reportsViewLegend: boolean;
   reportsViewSummary: boolean;

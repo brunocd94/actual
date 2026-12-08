@@ -18,6 +18,7 @@ import {
   SvgAdd,
   SvgCalendar,
   SvgCheveronDown,
+  SvgCreditCard,
   SvgLocation,
   SvgPiggyBank,
   SvgTag,
@@ -61,6 +62,7 @@ import {
 import type {
   AccountEntity,
   CategoryEntity,
+  CreditCardEntity,
   PayeeEntity,
   TransactionEntity,
 } from '@actual-app/core/types/models';
@@ -91,6 +93,7 @@ import {
   shouldApplyRuleChange,
   trackClearedField,
 } from '#components/transactions/table/utils';
+import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
@@ -246,6 +249,7 @@ type FooterProps = {
   onEmptySplitFound: (id: TransactionEntity['id']) => void;
   editingField?: string;
   isFuture: boolean;
+  isCardPurchase: boolean;
   onEditField: (
     id: TransactionEntity['id'],
     field: 'category' | 'payee' | 'account' | 'date' | 'amount' | 'notes',
@@ -264,6 +268,7 @@ function Footer({
   editingField,
   onEditField,
   isFuture,
+  isCardPurchase,
 }: FooterProps) {
   const [transaction, ...childTransactions] = transactions;
   const emptySplitTransaction = childTransactions.find(t => t.amount === 0);
@@ -349,6 +354,17 @@ function Footer({
                 }}
               </Trans>
             )}
+          </Text>
+        </Button>
+      ) : !transaction.account && isCardPurchase ? (
+        <Button
+          variant="primary"
+          style={{ height: styles.mobileMinHeight }}
+          isDisabled
+        >
+          <SvgCreditCard width={17} height={17} />
+          <Text style={{ ...styles.text, marginLeft: 6 }}>
+            <Trans>Select a credit card above</Trans>
           </Text>
         </Button>
       ) : !transaction.account ? (
@@ -610,6 +626,9 @@ ChildTransactionEdit.displayName = 'ChildTransactionEdit';
 
 type TransactionEditInnerProps = {
   isAdding: boolean;
+  isIncome: boolean;
+  isCardPurchase: boolean;
+  creditCards: CreditCardEntity[];
   accounts: AccountEntity[];
   categories: CategoryEntity[];
   payees: PayeeEntity[];
@@ -634,6 +653,9 @@ type TransactionEditInnerProps = {
 const TransactionEditInner = memo<TransactionEditInnerProps>(
   function TransactionEditInner({
     isAdding,
+    isIncome,
+    isCardPurchase,
+    creditCards,
     accounts,
     categories,
     payees,
@@ -1011,6 +1033,11 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                       onSelect: accountId => {
                         void onUpdateInner(transactionToEdit, name, accountId);
                       },
+                      hiddenAccounts: creditCards
+                        .map(card => card.card_account_id)
+                        .filter(
+                          (accountId): accountId is string => accountId != null,
+                        ),
                       onClose: () => {
                         onClearActiveEdit();
                       },
@@ -1081,6 +1108,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
         transactions,
         unserializedTransactions,
         showHiddenCategories,
+        creditCards,
       ],
     );
 
@@ -1230,6 +1258,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             editingField={editingField}
             isFuture={isFuture}
             onEditField={onEditFieldInner}
+            isCardPurchase={isCardPurchase}
           />
         }
         padding={0}
@@ -1246,7 +1275,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             <FieldLabel title={t('Amount')} flush style={{ marginBottom: 0 }} />
             <AmountInput
               value={transaction.amount}
-              negate
+              negate={!isIncome}
               disabled={
                 !!editingField &&
                 editingField !== getFieldName(transaction.id, 'amount')
@@ -1460,19 +1489,72 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
           )}
 
           <View>
-            <FieldLabel title={t('Account')} />
-            <TapField
-              icon={<SvgWallet width={17} height={17} />}
-              placeholder={t('Select an account')}
-              rightContent={dropdownChevron}
-              isDisabled={
-                !!editingField &&
-                editingField !== getFieldName(transaction.id, 'account')
-              }
-              value={account?.name}
-              onPress={() => onEditFieldInner(transaction.id, 'account')}
-              data-testid="account-field"
-            />
+            {isCardPurchase ? (
+              <>
+                <FieldLabel title={t('Credit card')} />
+                <select
+                  aria-label={t('Credit card')}
+                  data-testid="credit-card-field"
+                  value={
+                    creditCards.find(
+                      card => card.card_account_id === transaction.account,
+                    )?.id ?? ''
+                  }
+                  onChange={event => {
+                    const selectedCard = creditCards.find(
+                      card => card.id === event.currentTarget.value,
+                    );
+                    if (selectedCard?.card_account_id) {
+                      void onUpdateInner(
+                        transaction,
+                        'account',
+                        selectedCard.card_account_id,
+                      );
+                    }
+                  }}
+                  style={{
+                    width: '100%',
+                    minHeight: styles.mobileMinHeight,
+                    padding: '0 12px',
+                    border: `1px solid ${theme.formInputBorder}`,
+                    borderRadius: 4,
+                    backgroundColor: theme.formInputBackground,
+                    color: theme.formInputText,
+                  }}
+                >
+                  <option value="">
+                    <Trans>Select a credit card</Trans>
+                  </option>
+                  {creditCards
+                    .filter(
+                      card =>
+                        !card.tombstone ||
+                        card.card_account_id === transaction.account,
+                    )
+                    .map(card => (
+                      <option key={card.id} value={card.id}>
+                        {card.name}
+                      </option>
+                    ))}
+                </select>
+              </>
+            ) : (
+              <>
+                <FieldLabel title={t('Account')} />
+                <TapField
+                  icon={<SvgWallet width={17} height={17} />}
+                  placeholder={t('Select an account')}
+                  rightContent={dropdownChevron}
+                  isDisabled={
+                    !!editingField &&
+                    editingField !== getFieldName(transaction.id, 'account')
+                  }
+                  value={account?.name}
+                  onPress={() => onEditFieldInner(transaction.id, 'account')}
+                  data-testid="account-field"
+                />
+              </>
+            )}
           </View>
 
           <View style={{ flexDirection: 'row' }}>
@@ -1593,6 +1675,7 @@ function isTemporary(transaction: TransactionEntity) {
 type TransactionEditUnconnectedProps = {
   categories: CategoryEntity[];
   accounts: AccountEntity[];
+  creditCards: CreditCardEntity[];
   payees: PayeeEntity[];
   lastTransaction: TransactionEntity | null;
   dateFormat: string;
@@ -1601,6 +1684,7 @@ type TransactionEditUnconnectedProps = {
 function TransactionEditUnconnected({
   categories,
   accounts,
+  creditCards,
   payees,
   lastTransaction,
   dateFormat,
@@ -1630,13 +1714,26 @@ function TransactionEditUnconnected({
     [categories, searchParams],
   );
   const searchParamAccount = useMemo(
-    () => accounts.find(a => a.name === searchParams.get('account'))?.id,
+    () =>
+      accounts.find(a => a.id === searchParams.get('account'))?.id ??
+      accounts.find(a => a.name === searchParams.get('account'))?.id,
     [accounts, searchParams],
   );
-  const searchParamPayee = useMemo(
-    () => payees.find(p => p.name === searchParams.get('payee'))?.id,
-    [payees, searchParams],
+  const searchParamCard = useMemo(
+    () =>
+      creditCards.find(
+        card => card.id === searchParams.get('card') && !card.tombstone,
+      ),
+    [creditCards, searchParams],
   );
+  const searchParamPayee = useMemo(() => {
+    if (searchParams.get('type') === 'transfer' && searchParamCard) {
+      return payees.find(
+        payee => payee.transfer_acct === searchParamCard.card_account_id,
+      )?.id;
+    }
+    return payees.find(p => p.name === searchParams.get('payee'))?.id;
+  }, [payees, searchParamCard, searchParams]);
 
   const {
     isGranted: isLocationGranted,
@@ -1694,6 +1791,9 @@ function TransactionEditUnconnected({
 
   useEffect(() => {
     if (isAdding.current) {
+      const amount = amountToInteger(
+        parseFloat(searchParams.get('amount') || '') || 0,
+      );
       setTransactions([
         {
           id: 'temp',
@@ -1706,14 +1806,13 @@ function TransactionEditUnconnected({
           })(),
           payee: searchParamPayee,
           account:
-            searchParamAccount ||
-            locationState?.accountId ||
-            lastTransaction?.account ||
-            null,
+            (searchParams.get('type') === 'card'
+              ? searchParamCard?.card_account_id
+              : searchParamAccount ||
+                locationState?.accountId ||
+                lastTransaction?.account) ?? null,
           category: searchParamCategory || locationState?.categoryId || null,
-          amount: -amountToInteger(
-            parseFloat(searchParams.get('amount') || '') || 0,
-          ),
+          amount: searchParams.get('type') === 'income' ? amount : -amount,
           cleared: searchParams.get('cleared') === 'true',
           notes: searchParams.get('notes') || '',
         },
@@ -1723,6 +1822,8 @@ function TransactionEditUnconnected({
     locationState?.accountId,
     locationState?.categoryId,
     lastTransaction,
+    creditCards,
+    searchParamCard,
     searchParamAccount,
     searchParamCategory,
     searchParamPayee,
@@ -2117,6 +2218,10 @@ function TransactionEditUnconnected({
     return null;
   }
 
+  const isCardPurchase =
+    searchParams.get('type') === 'card' ||
+    creditCards.some(card => card.card_account_id === transactions[0]?.account);
+
   return (
     <View
       style={{
@@ -2127,6 +2232,9 @@ function TransactionEditUnconnected({
       <TransactionEditInner
         transactions={transactions}
         isAdding={isAdding.current}
+        isIncome={isAdding.current && searchParams.get('type') === 'income'}
+        isCardPurchase={isCardPurchase}
+        creditCards={creditCards}
         categories={categories}
         accounts={accounts}
         payees={payees}
@@ -2153,6 +2261,7 @@ export const TransactionEdit = () => {
     state => state.transactions.lastTransaction,
   );
   const { data: accounts = [] } = useAccounts();
+  const { data: creditCards = [] } = useCreditCards();
   const dateFormat = useDateFormat() || 'MM/dd/yyyy';
 
   return (
@@ -2162,6 +2271,7 @@ export const TransactionEdit = () => {
         payees={payees}
         lastTransaction={lastTransaction}
         accounts={accounts}
+        creditCards={creditCards}
         dateFormat={dateFormat}
       />
     </SingleActiveEditFormProvider>

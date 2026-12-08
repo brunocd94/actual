@@ -1,4 +1,3 @@
-import { useHotkeys } from 'react-hotkeys-hook';
 import { useTranslation } from 'react-i18next';
 
 import type { MenuItemObject } from '@actual-app/components/menu';
@@ -57,13 +56,6 @@ export function SelectedTagsButton({ onRename }: SelectedTagsButtonProps) {
   const enabled = !!selectedItems.size;
   // Renaming edits a single row, so it is only offered for one selected tag
   const isSingleSelection = selectedItems.size === 1;
-  useHotkeys('r', () => startRename([...selectedItems][0]), {
-    enabled: isSingleSelection,
-  });
-  useHotkeys('d', () => handleDelete([...selectedItems]), { enabled });
-  useHotkeys('h', () => hideTags({ ids: [...selectedItems] }), { enabled });
-  useHotkeys('u', () => unhideTags({ ids: [...selectedItems] }), { enabled });
-
   return (
     <SelectedItemsButton<Actions>
       id="selected-tags"

@@ -1,0 +1,195 @@
+import { v4 as uuidv4 } from 'uuid';
+
+import { app as accountsApp } from '#server/accounts/app';
+import { createApp } from '#server/app';
+import * as db from '#server/db';
+import { APIError } from '#server/errors';
+import { mutator } from '#server/mutators';
+import { batchMessages } from '#server/sync';
+import { currentDay } from '#shared/months';
+import type {
+  AccountEntity,
+  CreditCardEntity,
+  CreditCardInvoice,
+} from '#types/models';
+
+import { calculateCreditCardInvoices } from './invoices';
+
+type CreditCardInput = {
+  name: string;
+  institution?: string | null;
+  accountId: AccountEntity['id'];
+  limitAmount: number;
+  closingDay: number;
+  dueDay: number;
+  color?: string | null;
+};
+
+export type CreditCardHandlers = {
+  'credit-cards-get': typeof getCreditCards;
+  'credit-card-invoices-get': typeof getCreditCardInvoices;
+  'credit-card-create': typeof createCreditCard;
+  'credit-card-update': typeof updateCreditCard;
+  'credit-card-delete': typeof deleteCreditCard;
+};
+
+export const app = createApp<CreditCardHandlers>();
+
+async function getCreditCards(): Promise<CreditCardEntity[]> {
+  return db.selectWithSchema(
+    'credit_cards',
+    `SELECT * FROM credit_cards ORDER BY tombstone, name COLLATE NOCASE, id`,
+    [],
+  );
+}
+
+async function getCreditCardInvoices(): Promise<CreditCardInvoice[]> {
+  const cards = (await getCreditCards()).filter(card => !card.tombstone);
+  const today = currentDay();
+  const invoices = await Promise.all(
+    cards.map(async card => {
+      const transactions = card.card_account_id
+        ? await db.all<{
+            date: number;
+            amount: number;
+            transfer_acct: string | null;
+          }>(
+            `SELECT t.date, t.amount, p.transfer_acct
+             FROM v_transactions_internal_alive t
+             LEFT JOIN payees p ON p.id = t.payee
+             WHERE t.account = ? AND t.is_parent = 0
+             ORDER BY t.date, t.sort_order, t.id`,
+            [card.card_account_id],
+          )
+        : [];
+
+      return calculateCreditCardInvoices(
+        card,
+        transactions.map(transaction => ({
+          date: db.fromDateRepr(transaction.date),
+          amount: transaction.amount,
+          isPayment:
+            transaction.transfer_acct != null && transaction.amount > 0,
+        })),
+        today,
+      );
+    }),
+  );
+
+  return invoices.flat();
+}
+
+async function validateInput(input: CreditCardInput) {
+  const { name, accountId, limitAmount, closingDay, dueDay } = input;
+  if (!name.trim()) {
+    throw APIError('A credit card name is required');
+  }
+  if (!Number.isInteger(limitAmount) || limitAmount < 0) {
+    throw APIError('The credit card limit must be a non-negative integer');
+  }
+  if (!Number.isInteger(closingDay) || closingDay < 1 || closingDay > 31) {
+    throw APIError('The credit card closing day must be between 1 and 31');
+  }
+  if (!Number.isInteger(dueDay) || dueDay < 1 || dueDay > 31) {
+    throw APIError('The credit card due day must be between 1 and 31');
+  }
+
+  const linkedAccount = await db.first<Pick<db.DbAccount, 'id'>>(
+    'SELECT id FROM accounts WHERE id = ? AND tombstone = 0 AND closed = 0',
+    [accountId],
+  );
+  if (!linkedAccount) {
+    throw APIError('The linked payment account is unavailable');
+  }
+  const isCardLedgerAccount = await db.first<{ id: string }>(
+    'SELECT id FROM credit_cards WHERE card_account_id = ? AND tombstone = 0',
+    [accountId],
+  );
+  if (isCardLedgerAccount) {
+    throw APIError('A credit card cannot pay its own invoice');
+  }
+}
+
+async function createCreditCard(input: CreditCardInput) {
+  await validateInput(input);
+
+  const id = uuidv4();
+  let cardAccountId: AccountEntity['id'] | undefined;
+
+  await batchMessages(async () => {
+    cardAccountId = await accountsApp.handlers['account-create']({
+      name: input.name.trim(),
+      offBudget: false,
+    });
+    await db.insertWithSchema('credit_cards', {
+      id,
+      name: input.name.trim(),
+      institution: input.institution?.trim() || null,
+      account_id: input.accountId,
+      card_account_id: cardAccountId,
+      limit_amount: input.limitAmount,
+      closing_day: input.closingDay,
+      due_day: input.dueDay,
+      color: input.color ?? null,
+      tombstone: false,
+    });
+  });
+
+  if (!cardAccountId) {
+    throw new Error('The credit card account was not created');
+  }
+
+  return id;
+}
+
+async function updateCreditCard(
+  input: CreditCardInput & Pick<CreditCardEntity, 'id'>,
+) {
+  await validateInput(input);
+  const currentCard = await db.first<
+    Pick<CreditCardEntity, 'id' | 'card_account_id'>
+  >(
+    'SELECT id, card_account_id FROM credit_cards WHERE id = ? AND tombstone = 0',
+    [input.id],
+  );
+  if (!currentCard) {
+    throw APIError('The credit card no longer exists');
+  }
+
+  await batchMessages(async () => {
+    await db.updateWithSchema('credit_cards', {
+      id: input.id,
+      name: input.name.trim(),
+      institution: input.institution?.trim() || null,
+      account_id: input.accountId,
+      limit_amount: input.limitAmount,
+      closing_day: input.closingDay,
+      due_day: input.dueDay,
+      color: input.color ?? null,
+    });
+    if (currentCard.card_account_id) {
+      await db.update('accounts', {
+        id: currentCard.card_account_id,
+        name: input.name.trim(),
+      });
+    }
+  });
+}
+
+async function deleteCreditCard({ id }: Pick<CreditCardEntity, 'id'>) {
+  const card = await db.first<Pick<CreditCardEntity, 'id'>>(
+    'SELECT id FROM credit_cards WHERE id = ? AND tombstone = 0',
+    [id],
+  );
+  if (!card) {
+    throw APIError('The credit card no longer exists');
+  }
+
+  await db.delete_('credit_cards', id);
+}
+
+app.method('credit-cards-get', getCreditCards);
+app.method('credit-card-invoices-get', getCreditCardInvoices);
+app.method('credit-card-create', mutator(createCreditCard));
+app.method('credit-card-update', mutator(updateCreditCard));
+app.method('credit-card-delete', mutator(deleteCreditCard));

@@ -6,7 +6,6 @@ import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 
-import { Link } from '#components/common/Link';
 import { useServerURL } from '#components/ServerContext';
 import { useMetadataPref } from '#hooks/useMetadataPref';
 import { pushModal } from '#modals/modalsSlice';
@@ -54,14 +53,7 @@ export function EncryptionSettings() {
             have before it is sent to the server. Local data stays unencrypted,
             so you can re-encrypt it if you forget your password. Bank sync
             operations and secrets stored on the server are not covered.
-          </Trans>{' '}
-          <Link
-            variant="external"
-            to="https://actualbudget.org/docs/getting-started/sync/#end-to-end-encryption"
-            linkColor="purple"
-          >
-            <Trans>Learn more</Trans>
-          </Link>
+          </Trans>
         </>
       }
       control={
@@ -83,14 +75,7 @@ export function EncryptionSettings() {
             unencrypted connection to a remote server. You'll need to enable
             HTTPS on your server to use end-to-end encryption. This problem may
             also occur if your browser is too old to work with Actual.
-          </Trans>{' '}
-          <Link
-            variant="external"
-            to="https://actualbudget.org/docs/config/https"
-            linkColor="purple"
-          >
-            <Trans>Learn more</Trans>
-          </Link>
+          </Trans>
         </Text>
       )}
     </SettingsRow>

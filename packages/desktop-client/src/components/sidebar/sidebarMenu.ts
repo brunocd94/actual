@@ -3,7 +3,6 @@ export const SIDEBAR_MENU_ITEM_IDS = [
   'reports',
   'schedules',
   'payees',
-  'tags',
   'rules',
   'bank-sync',
 ] as const;
@@ -18,7 +17,6 @@ export type SidebarMenuItem = {
 const SETTINGS_SECTION_IDS = [
   'schedules',
   'payees',
-  'tags',
   'rules',
   'bank-sync',
 ] as const;
@@ -58,6 +56,9 @@ export function getSidebarMenuItemPath(
   id: SidebarMenuItemId,
   isInSidebar: boolean,
 ): string {
+  if (id === 'budget') {
+    return '/home';
+  }
   return isSettingsSection(id) && !isInSidebar ? `/settings/${id}` : `/${id}`;
 }
 

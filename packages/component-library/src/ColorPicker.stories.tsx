@@ -16,6 +16,7 @@ const meta = {
   args: {
     onChange: fn(),
     children: <Button>Pick a color</Button>,
+    colorLabel: 'Color',
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof ColorPicker>;
@@ -83,7 +84,11 @@ export const Controlled: Story = {
     const [color, setColor] = useState('#388E3C');
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <ColorPicker value={color} onChange={c => setColor(c.toString('hex'))}>
+        <ColorPicker
+          colorLabel="Color"
+          value={color}
+          onChange={c => setColor(c.toString('hex'))}
+        >
           <Button style={{ padding: 4 }}>
             <ColorSwatch
               style={{

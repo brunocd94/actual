@@ -149,7 +149,7 @@ describe('MobileTagEditPage', () => {
         description: 'Summer',
       }),
     );
-    await waitFor(() => expect(mockNavigate).toBeCalledWith('/settings/tags'));
+    await waitFor(() => expect(mockNavigate).toBeCalledWith('/settings/categories'));
     expect(getNotificationMessages()).toEqual(['Tag "#road-trip" created']);
   });
 
@@ -239,7 +239,7 @@ describe('MobileTagEditPage', () => {
       expect(send).toBeCalledWith('tags-rename', { id: 'tag-1', tag: 'food' }),
     );
     await waitFor(() =>
-      expect(mockNavigate).toBeCalledWith('/settings/tags?filter=gro'),
+      expect(mockNavigate).toBeCalledWith('/settings/categories?filter=gro'),
     );
     expect(getNotificationMessages()).toEqual(['Tag "#food" saved']);
   });
@@ -250,7 +250,7 @@ describe('MobileTagEditPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(mockNavigate).toBeCalledWith('/settings/tags'));
+    await waitFor(() => expect(mockNavigate).toBeCalledWith('/settings/categories'));
     expect(send).not.toBeCalled();
   });
 
@@ -258,7 +258,7 @@ describe('MobileTagEditPage', () => {
     renderEditPage('/tags/missing');
 
     await waitFor(() =>
-      expect(mockNavigate).toBeCalledWith('/settings/tags', { replace: true }),
+      expect(mockNavigate).toBeCalledWith('/settings/categories', { replace: true }),
     );
   });
 
@@ -297,7 +297,7 @@ describe('MobileTagEditPage', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(mockNavigate).toBeCalledWith('/settings/tags'));
+    await waitFor(() => expect(mockNavigate).toBeCalledWith('/settings/categories'));
     const mutations = vi
       .mocked(send)
       .mock.calls.map(([name]) => name)

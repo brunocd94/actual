@@ -60,23 +60,7 @@ export function UpdateNotification() {
                 }}
               >
                 <Trans>Restart</Trans>
-              </Link>{' '}
-              (
-              <Link
-                variant="text"
-                style={{
-                  color: theme.buttonPrimaryText,
-                  textDecoration: 'underline',
-                }}
-                onClick={() =>
-                  window.Actual.openURLInBrowser(
-                    'https://actualbudget.org/docs/releases',
-                  )
-                }
-              >
-                <Trans context="release notes">notes</Trans>
               </Link>
-              )
               <Button
                 variant="bare"
                 aria-label={t('Close')}

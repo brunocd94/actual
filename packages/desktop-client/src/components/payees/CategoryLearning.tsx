@@ -4,7 +4,6 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '@actual-app/components/button';
 import { Paragraph } from '@actual-app/components/paragraph';
 
-import { Link } from '#components/common/Link';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 
@@ -29,14 +28,7 @@ export function CategoryLearning() {
             <Trans>
               <strong>Category Learning</strong> will automatically determine
               the best category for a transaction and create a rule that sets
-              the category for the payee.{' '}
-              <Link
-                variant="external"
-                to="https://actualbudget.org/docs/budgeting/rules/#automatic-rules"
-                linkColor="purple"
-              >
-                Learn more
-              </Link>
+              the category for the payee.
             </Trans>
           </Paragraph>
           <Paragraph>

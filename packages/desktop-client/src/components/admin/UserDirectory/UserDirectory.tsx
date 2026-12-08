@@ -14,7 +14,6 @@ import * as undo from '@actual-app/core/platform/client/undo';
 import type { NewUserEntity, UserEntity } from '@actual-app/core/types/models';
 
 import { InfiniteScrollWrapper } from '#components/common/InfiniteScrollWrapper';
-import { Link } from '#components/common/Link';
 import { Search } from '#components/common/Search';
 import { SelectedProvider, useSelected } from '#hooks/useSelected';
 import { pushModal } from '#modals/modalsSlice';
@@ -253,14 +252,7 @@ function UserDirectoryContent({ isModal }: ManageUserDirectoryContentProps) {
               <Trans>
                 Manage and view users who can create new budgets or be invited
                 to access existing ones.
-              </Trans>{' '}
-              <Link
-                variant="external"
-                to="https://actualbudget.org/docs/config/multi-user/"
-                linkColor="muted"
-              >
-                <Trans>Learn more</Trans>
-              </Link>
+              </Trans>
             </Text>
           </View>
           <View style={{ flex: 1 }} />

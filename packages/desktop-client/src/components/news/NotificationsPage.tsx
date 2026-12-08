@@ -17,7 +17,6 @@ import { getUnseenEntries } from '#news/utils';
 
 import { NewsEntryCard } from './NewsEntryCard';
 
-const RELEASE_NOTES_URL = 'https://actualbudget.org/docs/releases';
 const BLOG_URL = 'https://actualbudget.org/blog';
 const DISCORD_URL = 'https://discord.gg/pRYNYr4W5A';
 
@@ -127,9 +126,6 @@ export function NotificationsPage() {
             fontSize: 13,
           }}
         >
-          <Link variant="external" to={RELEASE_NOTES_URL} linkColor="purple">
-            <Trans>All release notes</Trans>
-          </Link>
           <Link variant="external" to={BLOG_URL} linkColor="purple">
             <Trans>Blog</Trans>
           </Link>

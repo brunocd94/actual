@@ -10,7 +10,6 @@ import { View } from '@actual-app/components/view';
 
 import { BuiltInProviders } from '#components/banksync/BuiltInProviders';
 import { useBuiltInBankSyncProviders } from '#components/banksync/useBuiltInBankSyncProviders';
-import { Link } from '#components/common/Link';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { useNavigate } from '#hooks/useNavigate';
 import { pushModal, replaceModal } from '#modals/modalsSlice';
@@ -119,15 +118,8 @@ export function CreateAccountModal({
                     <Text>
                       <Trans>
                         <strong>Create a local account</strong> if you want to
-                        add transactions manually. You can also{' '}
-                        <Link
-                          variant="external"
-                          to="https://actualbudget.org/docs/transactions/importing"
-                          linkColor="muted"
-                        >
-                          import QIF/OFX/QFX files into a local account
-                        </Link>
-                        .
+                        add transactions manually. You can also import
+                        QIF/OFX/QFX files into a local account.
                       </Trans>
                     </Text>
                   </View>

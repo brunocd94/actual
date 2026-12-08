@@ -47,6 +47,19 @@ export type DbAccountGroup = {
   tombstone: 1 | 0;
 };
 
+export type DbCreditCard = {
+  id: string;
+  name: string;
+  institution?: string | null;
+  account_id?: DbAccount['id'] | null;
+  card_account_id?: DbAccount['id'] | null;
+  limit_amount: number;
+  closing_day: number;
+  due_day: number;
+  color?: string | null;
+  tombstone: 1 | 0;
+};
+
 export type DbBank = {
   id: string;
   bank_id: string;
@@ -70,6 +83,8 @@ export type DbCategory = {
 export type DbCategoryGroup = {
   id: string;
   name: string;
+  color: string | null;
+  icon: string | null;
   is_income: 1 | 0;
   sort_order: number;
   hidden: 1 | 0;

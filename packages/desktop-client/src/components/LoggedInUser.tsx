@@ -22,6 +22,10 @@ import { useMetadataPref } from '#hooks/useMetadataPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useDispatch, useSelector } from '#redux';
 import { getUserData, signOut } from '#users/usersSlice';
+import {
+  getLastGoogleDriveBackupAt,
+  googleDriveBackupUpdatedEvent,
+} from '#util/googleDriveBackup';
 
 import { PrivacyFilter } from './PrivacyFilter';
 import { useMultiuserEnabled, useServerURL } from './ServerContext';
@@ -32,7 +36,7 @@ type LoggedInUserProps = {
 };
 
 export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const userData = useSelector(state => state.user.data);
@@ -51,6 +55,21 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
   ) as (SyncedLocalFile | RemoteFile)[];
   const currentFile = remoteFiles.find(f => f.cloudFileId === cloudFileId);
   const hasSyncedPrefs = useSelector(state => state.prefs.synced);
+  const [lastBackupAt, setLastBackupAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    const refreshBackupStatus = () => {
+      setLastBackupAt(budgetId ? getLastGoogleDriveBackupAt(budgetId) : null);
+    };
+
+    refreshBackupStatus();
+    window.addEventListener(googleDriveBackupUpdatedEvent, refreshBackupStatus);
+    return () =>
+      window.removeEventListener(
+        googleDriveBackupUpdatedEvent,
+        refreshBackupStatus,
+      );
+  }, [budgetId]);
 
   const initializeUserData = useCallback(async () => {
     try {
@@ -104,50 +123,10 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
       case 'sign-out':
         void dispatch(signOut());
         break;
-      case 'config-server':
-        await onCloseBudget();
-        void navigate('/config-server');
-        break;
       default:
         break;
     }
   };
-
-  function getServerStatus() {
-    if (!serverUrl) {
-      return {
-        message: t('No server'),
-        tooltip: (
-          <Trans>
-            A server syncs your budget across devices and keeps a backup of your
-            data.
-            <br />
-            Click to set one up.
-          </Trans>
-        ),
-      };
-    }
-
-    if (userData?.offline) {
-      return {
-        message: t('Server offline'),
-        tooltip: (
-          <Trans>
-            Can't reach your server right now.
-            <br />
-            Changes are saved locally and will sync once it's reachable again.
-          </Trans>
-        ),
-      };
-    }
-
-    return {
-      message: t('Server online'),
-      tooltip: (
-        <Trans>Connected to your server — your budget is syncing.</Trans>
-      ),
-    };
-  }
 
   if (hideIfNoServer && !serverUrl) return null;
 
@@ -185,11 +164,6 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
     if (serverUrl) {
       baseMenu.push({ name: 'sign-out', text: t('Sign out') });
     }
-    baseMenu.push({
-      name: 'config-server',
-      text: serverUrl ? t('Change server URL') : t('Start using a server'),
-    });
-
     const adminMenu: (MenuItem | typeof Menu.line)[] = [];
     if (multiuserEnabled && isAdmin) {
       if (!budgetId && location.pathname !== '/') {
@@ -225,22 +199,38 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
     return [...adminMenu, ...baseMenu];
   };
 
-  const serverStatus = getServerStatus();
+  const backupDate = lastBackupAt
+    ? new Intl.DateTimeFormat(i18n.resolvedLanguage || i18n.language, {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      }).format(lastBackupAt)
+    : null;
+  const backupStatus = backupDate
+    ? t('Last backup: {{date}}', { date: backupDate })
+    : t('No backup yet');
+  const backupTooltip = backupDate
+    ? t('Last Google Drive backup: {{date}}', { date: backupDate })
+    : t('No Google Drive backup yet');
+  const menuItems = getMenuItems().filter(Boolean);
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', ...style }}>
       <Tooltip
         placement="bottom end"
-        content={serverStatus.tooltip}
+        content={backupTooltip}
         triggerProps={{ isDisabled: menuOpen }}
       >
-        <Button
-          ref={triggerRef}
-          variant="bare"
-          onPress={() => setMenuOpen(true)}
-        >
-          {serverStatus.message}
-        </Button>
+        {menuItems.length > 0 ? (
+          <Button
+            ref={triggerRef}
+            variant="bare"
+            onPress={() => setMenuOpen(true)}
+          >
+            {backupStatus}
+          </Button>
+        ) : (
+          <Text>{backupStatus}</Text>
+        )}
       </Tooltip>
       {!loading &&
         multiuserEnabled &&
@@ -277,17 +267,16 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
           </small>
         )}
 
-      <Popover
-        offset={8}
-        triggerRef={triggerRef}
-        isOpen={menuOpen}
-        onOpenChange={() => setMenuOpen(false)}
-      >
-        <Menu
-          onMenuSelect={handleMenuSelect}
-          items={getMenuItems().filter(Boolean)}
-        />
-      </Popover>
+      {menuItems.length > 0 && (
+        <Popover
+          offset={8}
+          triggerRef={triggerRef}
+          isOpen={menuOpen}
+          onOpenChange={() => setMenuOpen(false)}
+        >
+          <Menu onMenuSelect={handleMenuSelect} items={menuItems} />
+        </Popover>
+      )}
     </View>
   );
 }

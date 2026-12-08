@@ -92,7 +92,7 @@ export function StorageMigrationFailedModal({
                   Actual then tries to open this budget the way it did before;
                   if it does not open by itself, pick it from the list of files.
                   The new storage engine can be turned on again under Settings →
-                  Advanced.
+                  General.
                 </Trans>
               ) : (
                 <Trans>

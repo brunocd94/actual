@@ -26,7 +26,6 @@ import {
   AccountGroupAutocomplete,
   NEW_ACCOUNT_GROUP_ID,
 } from '#components/autocomplete/AccountGroupAutocomplete';
-import { Link } from '#components/common/Link';
 import {
   Modal,
   ModalButtons,
@@ -167,15 +166,8 @@ export function CreateLocalAccountModal({
                 }}
               >
                 <Trans>
-                  Once the account is created, you can also{' '}
-                  <Link
-                    variant="external"
-                    linkColor="muted"
-                    to="https://actualbudget.org/docs/transactions/importing"
-                  >
-                    import QIF/OFX/QFX files
-                  </Link>{' '}
-                  into it.
+                  Once the account is created, you can also import QIF/OFX/QFX
+                  files into it.
                 </Trans>
               </Text>
             )}
@@ -246,17 +238,7 @@ export function CreateLocalAccountModal({
                       </Trans>
                     </Text>
                     <Text style={{ display: 'block' }}>
-                      <Trans>
-                        This cannot be changed later. See{' '}
-                        <Link
-                          variant="external"
-                          linkColor="muted"
-                          to="https://actualbudget.org/docs/accounts/#off-budget-accounts"
-                        >
-                          Accounts Overview
-                        </Link>{' '}
-                        for more information.
-                      </Trans>
+                      <Trans>This cannot be changed later.</Trans>
                     </Text>
                   </div>
                 </View>

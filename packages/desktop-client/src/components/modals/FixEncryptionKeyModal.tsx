@@ -14,7 +14,6 @@ import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { send } from '@actual-app/core/platform/client/connection';
 
-import { Link } from '#components/common/Link';
 import {
   Modal,
   ModalButtons,
@@ -85,25 +84,13 @@ export function FixEncryptionKeyModal({
               <Paragraph>
                 {t(
                   'Please provide the encryption key to unlock this budget file. You may be unlocking it for the first time, or the key has changed. Enter your password to continue.',
-                )}{' '}
-                <Link
-                  variant="external"
-                  to="https://actualbudget.org/docs/getting-started/sync/#end-to-end-encryption"
-                >
-                  <Trans>Learn more</Trans>
-                </Link>
+                )}
               </Paragraph>
             ) : (
               <Paragraph>
                 {t(
                   "We don't have a key that encrypts or decrypts this file. Enter the password for this file to create the key for encryption.",
-                )}{' '}
-                <Link
-                  variant="external"
-                  to="https://actualbudget.org/docs/getting-started/sync/#end-to-end-encryption"
-                >
-                  <Trans>Learn more</Trans>
-                </Link>
+                )}
               </Paragraph>
             )}
           </View>
