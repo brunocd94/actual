@@ -79,6 +79,7 @@ export type SyncedPrefs = Partial<
 export type MetadataPrefs = Partial<{
   budgetName: string;
   id: string;
+  isDemo?: boolean;
   lastUploaded: string;
   cloudFileId: string;
   groupId: string;
@@ -94,6 +95,13 @@ export type MetadataPrefs = Partial<{
  */
 export type LocalPrefs = Partial<{
   'ui.showClosedAccounts': boolean;
+  'ui.balanceMonth': string;
+  'ui.accountSort':
+    | 'custom'
+    | 'name-asc'
+    | 'name-desc'
+    | 'balance-desc'
+    | 'balance-asc';
   'sidebar.accountsOpenState': Record<string, boolean>;
   'expand-splits': boolean;
   'budget.collapsed': string[];

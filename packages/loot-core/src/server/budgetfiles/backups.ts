@@ -6,15 +6,16 @@ import * as fs from '#platform/server/fs';
 import { logger } from '#platform/server/log';
 import * as sqlite from '#platform/server/sqlite';
 import type { Database } from '#platform/server/sqlite';
-import * as cloudStorage from '#server/cloud-storage';
 import {
   APP_CONFIG_ENTRY,
   exportAppConfig,
   importAppConfig,
 } from '#server/app-config';
+import * as cloudStorage from '#server/cloud-storage';
 import * as prefs from '#server/prefs';
 import { safeUnzip, safeZip } from '#server/util/zip';
 import * as monthUtils from '#shared/months';
+import * as Platform from '#shared/platform';
 
 // A special backup that represents the latest version of the db that
 // can be reverted to after loading a backup
@@ -38,7 +39,12 @@ async function getBackups(id: string): Promise<BackupWithDate[]> {
 
   const backups = await Promise.all(
     paths.map(async path => {
-      const mtime = await fs.getModifiedTime(fs.join(backupDir, path));
+      const mtime = Platform.isBrowser
+        ? dateFns.parse(path, "yyyy-MM-dd_HH-mm-ss'.zip'", new Date())
+        : await fs.getModifiedTime(fs.join(backupDir, path));
+      if (!dateFns.isValid(mtime)) {
+        throw new Error(`Invalid backup date: ${path}`);
+      }
       return {
         id: path,
         date: new Date(mtime),

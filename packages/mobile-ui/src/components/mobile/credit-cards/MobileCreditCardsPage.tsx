@@ -1,0 +1,1050 @@
+import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import {
+  Modal as AriaModal,
+  Dialog,
+  ModalOverlay,
+} from 'react-aria-components';
+import { Trans, useTranslation } from 'react-i18next';
+
+import { Button } from '@actual-app/components/button';
+import {
+  ColorPicker,
+  DEFAULT_COLOR_SET,
+} from '@actual-app/components/color-picker';
+import {
+  SvgAdd,
+  SvgCheveronLeft,
+  SvgCreditCard,
+  SvgDotsHorizontalTriple,
+} from '@actual-app/components/icons/v1';
+import { Input } from '@actual-app/components/input';
+import { styles } from '@actual-app/components/styles';
+import { Text } from '@actual-app/components/text';
+import { theme } from '@actual-app/components/theme';
+import { radius, spacing } from '@actual-app/components/tokens';
+import { View } from '@actual-app/components/view';
+import * as monthUtils from '@actual-app/core/shared/months';
+import { integerToAmount } from '@actual-app/core/shared/util';
+import type {
+  AccountEntity,
+  CreditCardEntity,
+  CreditCardInvoice,
+} from '@actual-app/core/types/models';
+
+import { MODAL_Z_INDEX } from '#components/common/Modal';
+import { MobileBackButton } from '#components/mobile/MobileBackButton';
+import { MobilePageHeader, Page } from '#components/Page';
+import {
+  useCreditCardInvoices,
+  useCreditCards,
+  useDeleteCreditCardMutation,
+  useSaveCreditCardMutation,
+} from '#credit-cards';
+import { useAccounts } from '#hooks/useAccounts';
+import { useFormat } from '#hooks/useFormat';
+import { useLocale } from '#hooks/useLocale';
+import { useNavigate } from '#hooks/useNavigate';
+import { useQuickStatus } from '#hooks/useQuickStatus';
+import { pushModal } from '#modals/modalsSlice';
+import { useDispatch } from '#redux';
+import { formatAccountAmount } from '#util/formatAccountAmount';
+
+type CreditCardEditorState = CreditCardEntity | null | 'new';
+
+export const CREDIT_CARD_BRANDS = [
+  'Visa',
+  'Mastercard',
+  'Elo',
+  'Hipercard',
+  'American Express',
+  'Diners Club',
+  'Aura',
+  'Cabal',
+  'Discover',
+] as const;
+
+export function MobileCreditCardsPage() {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { data: cards = [] } = useCreditCards();
+  const { data: invoices = [] } = useCreditCardInvoices();
+  const { data: accounts = [] } = useAccounts();
+  const [editor, setEditor] = useState<CreditCardEditorState>(null);
+  const [errorMessage, setErrorMessage] = useState('');
+  const { showSuccess, showError } = useQuickStatus();
+  const [selectedMonth, setSelectedMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const { mutateAsync: saveCreditCard, isPending: isSaving } =
+    useSaveCreditCardMutation();
+  const { mutateAsync: deleteCreditCard } = useDeleteCreditCardMutation();
+  const format = useFormat();
+
+  const activeCards = cards.filter(card => !card.tombstone);
+  const cardAccountIds = useMemo(
+    () => new Set(cards.map(card => card.card_account_id).filter(Boolean)),
+    [cards],
+  );
+  const paymentAccounts = accounts.filter(
+    account =>
+      account.closed === 0 &&
+      account.offbudget === 0 &&
+      !cardAccountIds.has(account.id),
+  );
+
+  async function onSave(values: {
+    name: string;
+    institution: string;
+    accountId: string;
+    limitAmount: number;
+    closingDay: number;
+    dueDay: number;
+    brand: string;
+    color: string;
+  }) {
+    try {
+      await saveCreditCard({
+        ...(editor && editor !== 'new' && { id: editor.id }),
+        ...values,
+      });
+      setEditor(null);
+      setErrorMessage('');
+      showSuccess(t('Cartão salvo com sucesso'));
+    } catch (error) {
+      console.error('Unable to save credit card:', error);
+      setErrorMessage(t('Could not save this credit card. Please try again.'));
+      showError(t('Não foi possível salvar o cartão'));
+    }
+  }
+
+  function onDelete(card: CreditCardEntity) {
+    dispatch(
+      pushModal({
+        modal: {
+          name: 'confirm-delete',
+          options: {
+            message: t('Are you sure you want to delete this credit card?'),
+            onConfirm: () => {
+              void deleteCreditCard({ id: card.id }).then(
+                () => {
+                  setEditor(null);
+                  showSuccess(t('Cartão excluído com sucesso'));
+                },
+                error => {
+                  console.error('Unable to delete credit card:', error);
+                  setErrorMessage(
+                    t('Could not delete this credit card. Please try again.'),
+                  );
+                  showError(t('Não foi possível excluir o cartão'));
+                },
+              );
+            },
+          },
+        },
+      }),
+    );
+  }
+
+  return (
+    <Page
+      padding={0}
+      header={
+        <MobilePageHeader
+          title={t('Credit cards')}
+          leftContent={<MobileBackButton onPress={() => navigate(-1)} />}
+          rightContent={
+            <Button
+              variant="bare"
+              aria-label={t('Add credit card')}
+              style={{ margin: 8 }}
+              onPress={() => {
+                setErrorMessage('');
+                setEditor('new');
+              }}
+            >
+              <SvgAdd width={20} height={20} />
+            </Button>
+          }
+        />
+      }
+    >
+      <View
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          padding: `${spacing.md}px ${spacing.md}px 100px`,
+        }}
+      >
+        <View
+          role="group"
+          aria-label={t('Invoice month')}
+          style={{
+            alignItems: 'center',
+            gap: spacing.md,
+            marginBottom: spacing.lg,
+          }}
+        >
+          <View
+            style={{
+              width: '100%',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <Button
+              variant="bare"
+              aria-label={t('Previous month')}
+              onPress={() =>
+                setSelectedMonth(
+                  current =>
+                    new Date(current.getFullYear(), current.getMonth() - 1, 1),
+                )
+              }
+            >
+              <SvgCheveronLeft width={20} height={20} />
+            </Button>
+            <Text
+              style={{
+                fontSize: 17,
+                fontWeight: 700,
+                color: theme.pageText,
+                textAlign: 'center',
+                textTransform: 'capitalize',
+              }}
+            >
+              {monthUtils.formatMonthYear(
+                `${selectedMonth.getFullYear()}-${String(selectedMonth.getMonth() + 1).padStart(2, '0')}`,
+                locale,
+              )}
+            </Text>
+            <Button
+              variant="bare"
+              aria-label={t('Next month')}
+              onPress={() =>
+                setSelectedMonth(
+                  current =>
+                    new Date(current.getFullYear(), current.getMonth() + 1, 1),
+                )
+              }
+              style={{ transform: 'rotate(180deg)' }}
+            >
+              <SvgCheveronLeft width={20} height={20} />
+            </Button>
+          </View>
+          {(() => {
+            const monthKey = `${selectedMonth.getFullYear()}-${String(
+              selectedMonth.getMonth() + 1,
+            ).padStart(2, '0')}`;
+            const monthInvoices = invoices.filter(invoice =>
+              invoice.due_date.startsWith(monthKey),
+            );
+            const total = monthInvoices.reduce(
+              (sum, invoice) => sum + invoice.remaining_amount,
+              0,
+            );
+            const limit = activeCards.reduce(
+              (sum, card) => sum + card.limit_amount,
+              0,
+            );
+            const nextInvoice = monthInvoices
+              .filter(invoice => invoice.remaining_amount > 0)
+              .sort((left, right) =>
+                left.due_date.localeCompare(right.due_date),
+              )[0];
+            return (
+              <View
+                style={{
+                  width: '100%',
+                  gap: spacing.sm,
+                  alignItems: 'center',
+                }}
+              >
+                {nextInvoice && (
+                  <>
+                    <Text style={{ color: theme.pageTextLight }}>
+                      <Trans>Próxima fatura vence em</Trans>
+                    </Text>
+                    <Text
+                      style={{
+                        ...styles.largeText,
+                        fontWeight: 700,
+                        color: '#ffffff',
+                      }}
+                    >
+                      {formatInvoiceDate(nextInvoice.due_date)}
+                    </Text>
+                    <View
+                      style={{
+                        width: '100%',
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                        gap: spacing.lg,
+                      }}
+                    >
+                      <Text
+                        style={{ color: theme.pageTextLight, fontSize: 12 }}
+                      >
+                        <Trans>Fechamento:</Trans>{' '}
+                        {formatInvoiceDate(nextInvoice.closing_date)}
+                      </Text>
+                      <Text
+                        style={{ color: theme.pageTextLight, fontSize: 12 }}
+                      >
+                        <Trans>Vencimento:</Trans>{' '}
+                        {formatInvoiceDate(nextInvoice.due_date)}
+                      </Text>
+                    </View>
+                  </>
+                )}
+                <View
+                  style={{
+                    width: '100%',
+                    flexDirection: 'row',
+                    justifyContent: 'space-around',
+                  }}
+                >
+                  <View style={{ alignItems: 'center' }}>
+                    <Text style={{ color: theme.pageTextLight }}>
+                      <Trans>Limite disponível</Trans>
+                    </Text>
+                    <Text style={{ fontWeight: 700, color: '#ffffff' }}>
+                      {formatAccountAmount(Math.max(limit - total, 0), format)}
+                    </Text>
+                  </View>
+                  <View style={{ alignItems: 'center' }}>
+                    <Text style={{ color: theme.pageTextLight }}>
+                      <Trans>Valor total</Trans>
+                    </Text>
+                    <Text style={{ fontWeight: 700, color: '#ffffff' }}>
+                      {formatAccountAmount(total, format)}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            );
+          })()}
+        </View>
+        {errorMessage && (
+          <Text role="alert" style={{ color: theme.errorText }}>
+            {errorMessage}
+          </Text>
+        )}
+        {activeCards.length === 0 ? (
+          <View
+            style={{
+              flex: 1,
+              minHeight: 240,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: spacing.md,
+              color: theme.pageTextLight,
+            }}
+          >
+            <SvgCreditCard width={48} height={48} />
+            <Text style={{ textAlign: 'center' }}>
+              <Trans>Add your first credit card to track its invoice.</Trans>
+            </Text>
+            <Button variant="primary" onPress={() => setEditor('new')}>
+              <Trans>Add credit card</Trans>
+            </Button>
+          </View>
+        ) : (
+          <View style={{ gap: spacing.md }}>
+            {activeCards.map(card => {
+              const paymentAccount = accounts.find(
+                account => account.id === card.account_id,
+              );
+              return (
+                <CreditCardRow
+                  key={card.id}
+                  card={card}
+                  invoices={invoices.filter(
+                    invoice => invoice.card_id === card.id,
+                  )}
+                  selectedMonth={selectedMonth}
+                  paymentAccount={paymentAccount}
+                  onOpen={() => {
+                    if (card.card_account_id) {
+                      void navigate(`/accounts/${card.card_account_id}`);
+                    }
+                  }}
+                  onEdit={() => {
+                    setErrorMessage('');
+                    setEditor(card);
+                  }}
+                  onNewExpense={() =>
+                    navigate(
+                      `/transactions/new?type=card&card=${encodeURIComponent(card.id)}`,
+                    )
+                  }
+                  onFixedExpenses={() =>
+                    navigate(
+                      `/cards/${encodeURIComponent(card.id)}/fixed-expenses`,
+                    )
+                  }
+                  onInvoiceCleanup={() =>
+                    navigate(
+                      `/cards/${encodeURIComponent(card.id)}/invoice-cleanup`,
+                    )
+                  }
+                  onPayInvoice={amount => {
+                    if (!paymentAccount || !card.card_account_id) {
+                      setErrorMessage(
+                        t('Select a payment account for this credit card.'),
+                      );
+                      return;
+                    }
+                    const params = new URLSearchParams({
+                      type: 'transfer',
+                      account: paymentAccount.name,
+                      card: card.id,
+                      amount: String(integerToAmount(amount)),
+                    });
+                    navigate(`/transactions/new?${params.toString()}`);
+                  }}
+                />
+              );
+            })}
+          </View>
+        )}
+      </View>
+
+      {editor && (
+        <CreditCardEditor
+          card={editor === 'new' ? null : editor}
+          accounts={paymentAccounts}
+          isSaving={isSaving}
+          onClose={() => {
+            setEditor(null);
+            setErrorMessage('');
+          }}
+          onDelete={editor === 'new' ? undefined : () => onDelete(editor)}
+          onSave={onSave}
+          errorMessage={errorMessage}
+        />
+      )}
+    </Page>
+  );
+}
+
+function CreditCardRow({
+  card,
+  invoices,
+  paymentAccount,
+  onEdit,
+  onOpen,
+  onNewExpense,
+  onFixedExpenses,
+  onInvoiceCleanup,
+  onPayInvoice,
+  selectedMonth,
+}: {
+  card: CreditCardEntity;
+  invoices: CreditCardInvoice[];
+  paymentAccount?: AccountEntity;
+  onEdit: () => void;
+  onOpen: () => void;
+  onNewExpense: () => void;
+  onFixedExpenses: () => void;
+  onInvoiceCleanup: () => void;
+  onPayInvoice: (amount: number) => void;
+  selectedMonth: Date;
+}) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const monthKey = `${selectedMonth.getFullYear()}-${String(
+    selectedMonth.getMonth() + 1,
+  ).padStart(2, '0')}`;
+  const monthInvoice =
+    invoices.find(invoice => invoice.due_date.startsWith(monthKey)) ?? null;
+  const oldestUnpaidInvoice = invoices.find(
+    invoice => invoice.remaining_amount > 0,
+  );
+  const currentInvoice = invoices[invoices.length - 1];
+  const invoice = monthInvoice ?? oldestUnpaidInvoice ?? currentInvoice;
+  const invoiceAmount = invoice?.remaining_amount ?? 0;
+
+  return (
+    <View
+      data-testid="credit-card-row"
+      style={{
+        padding: spacing.md,
+        gap: spacing.sm,
+        borderRadius: radius.sheet,
+        backgroundColor: theme.settingsCardBackground,
+        border: `1px solid ${theme.settingsCardBorder}`,
+      }}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing.sm,
+        }}
+      >
+        <Button
+          variant="bare"
+          aria-label={t('View credit card {{name}} transactions', {
+            name: card.name,
+          })}
+          isDisabled={!card.card_account_id}
+          onPress={onOpen}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            justifyContent: 'flex-start',
+            gap: spacing.sm,
+          }}
+        >
+          <View
+            style={{
+              width: 42,
+              height: 42,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: radius.pill,
+              backgroundColor: card.color || DEFAULT_COLOR_SET[0],
+              color: theme.mobileHeaderText,
+            }}
+          >
+            <CardBrandLogo brand={card.brand} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ ...styles.mediumText, fontWeight: 600 }}>
+              {card.name}
+            </Text>
+            <Text style={{ color: theme.pageTextLight }}>
+              {card.institution || paymentAccount?.name}
+            </Text>
+          </View>
+        </Button>
+        <Button
+          variant="bare"
+          aria-label={t('Edit credit card {{name}}', { name: card.name })}
+          onPress={onEdit}
+        >
+          <SvgDotsHorizontalTriple width={18} height={18} />
+        </Button>
+      </View>
+
+      <View style={{ gap: 4 }}>
+        <Text style={{ color: theme.pageTextLight }}>
+          {monthInvoice && monthInvoice.remaining_amount > 0
+            ? t('Fatura aberta')
+            : t('Fatura zerada')}
+        </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+          }}
+        >
+          <Text style={{ color: theme.pageTextLight }}>
+            <Trans>Valor parcial</Trans>
+          </Text>
+          <Text
+            style={{ ...styles.largeText, fontWeight: 700, color: '#ff6b6b' }}
+          >
+            {formatAccountAmount(invoiceAmount, format)}
+          </Text>
+        </View>
+        {invoice && (
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <View
+              style={{
+                flex: 1,
+                padding: spacing.sm,
+                borderRadius: radius.sm,
+                backgroundColor: theme.formInputBackground,
+              }}
+            >
+              <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
+                <Trans>Fechamento</Trans>
+              </Text>
+              <Text style={{ color: '#ffffff', fontWeight: 700 }}>
+                {formatInvoiceDate(invoice.closing_date)}
+              </Text>
+            </View>
+            <View
+              style={{
+                flex: 1,
+                padding: spacing.sm,
+                borderRadius: radius.sm,
+                backgroundColor: theme.formInputBackground,
+              }}
+            >
+              <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
+                <Trans>Vencimento</Trans>
+              </Text>
+              <Text style={{ color: '#ffffff', fontWeight: 700 }}>
+                {formatInvoiceDate(invoice.due_date)}
+              </Text>
+            </View>
+          </View>
+        )}
+        {(() => {
+          const usedPercent =
+            card.limit_amount > 0
+              ? Math.min(
+                  100,
+                  Math.round((invoiceAmount / card.limit_amount) * 100),
+                )
+              : 0;
+          const remainingLimit = Math.max(card.limit_amount - invoiceAmount, 0);
+          return (
+            <>
+              <View
+                style={{
+                  width: '100%',
+                  height: 18,
+                  marginTop: spacing.sm,
+                  borderRadius: radius.pill,
+                  overflow: 'hidden',
+                  backgroundColor: theme.tableBorder,
+                }}
+              >
+                <View
+                  style={{
+                    width: `${usedPercent}%`,
+                    height: '100%',
+                    backgroundColor: '#12bfe8',
+                  }}
+                />
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginTop: spacing.xs,
+                }}
+              >
+                <Text style={{ color: '#ffffff', fontSize: 12 }}>
+                  {formatAccountAmount(invoiceAmount, format)} de{' '}
+                  {formatAccountAmount(card.limit_amount, format)}
+                </Text>
+                <Text style={{ color: theme.pageTextLight, fontSize: 12 }}>
+                  <Trans>Restam</Trans>{' '}
+                  {formatAccountAmount(remainingLimit, format)}
+                </Text>
+              </View>
+            </>
+          );
+        })()}
+        {paymentAccount && (
+          <Text style={{ color: theme.pageTextLight }}>
+            <Trans>Paid from {{ account: paymentAccount.name }}</Trans>
+          </Text>
+        )}
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+        <Button
+          variant="normal"
+          style={{ flex: 1, minHeight: styles.mobileMinHeight }}
+          onPress={onNewExpense}
+        >
+          <Trans>New expense</Trans>
+        </Button>
+        <Button
+          variant="normal"
+          style={{ flex: 1, minHeight: styles.mobileMinHeight }}
+          onPress={onFixedExpenses}
+        >
+          <Trans>Fixed expenses</Trans>
+        </Button>
+        <Button
+          variant="normal"
+          style={{ flex: 1, minHeight: styles.mobileMinHeight }}
+          onPress={onInvoiceCleanup}
+        >
+          <Trans>Clean invoice</Trans>
+        </Button>
+        <Button
+          variant="primary"
+          style={{ flex: 1, minHeight: styles.mobileMinHeight }}
+          isDisabled={!paymentAccount || invoiceAmount <= 0}
+          onPress={() => onPayInvoice(invoiceAmount)}
+        >
+          <Trans>Pay invoice</Trans>
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+function CreditCardEditor({
+  card,
+  accounts,
+  isSaving,
+  onClose,
+  onDelete,
+  onSave,
+  errorMessage,
+}: {
+  card: CreditCardEntity | null;
+  accounts: AccountEntity[];
+  isSaving: boolean;
+  onClose: () => void;
+  onDelete?: () => void;
+  onSave: (values: {
+    name: string;
+    institution: string;
+    accountId: string;
+    limitAmount: number;
+    closingDay: number;
+    dueDay: number;
+    brand: string;
+    color: string;
+  }) => void;
+  errorMessage: string;
+}) {
+  const { t } = useTranslation();
+  const [name, setName] = useState(card?.name ?? '');
+  const [institution, setInstitution] = useState(card?.institution ?? '');
+  const [brand, setBrand] = useState(card?.brand ?? 'Visa');
+  const [accountId, setAccountId] = useState(card?.account_id ?? '');
+  const [limit, setLimit] = useState(
+    card ? String(integerToAmount(card.limit_amount)) : '0',
+  );
+  const [closingDay, setClosingDay] = useState(String(card?.closing_day ?? 1));
+  const [dueDay, setDueDay] = useState(String(card?.due_day ?? 1));
+  const [color, setColor] = useState(card?.color || DEFAULT_COLOR_SET[0]);
+  const title = card ? t('Edit credit card') : t('Add credit card');
+
+  const parsedLimit = Number.parseFloat(limit.replace(',', '.')) || 0;
+  const parsedClosingDay = Number.parseInt(closingDay, 10);
+  const parsedDueDay = Number.parseInt(dueDay, 10);
+  const canSave =
+    name.trim().length > 0 &&
+    accountId.length > 0 &&
+    parsedLimit >= 0 &&
+    Number.isInteger(parsedClosingDay) &&
+    parsedClosingDay >= 1 &&
+    parsedClosingDay <= 31 &&
+    Number.isInteger(parsedDueDay) &&
+    parsedDueDay >= 1 &&
+    parsedDueDay <= 31;
+
+  return (
+    <ModalOverlay
+      isOpen
+      isDismissable={!isSaving}
+      onOpenChange={isOpen => {
+        if (!isOpen) onClose();
+      }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: MODAL_Z_INDEX,
+        display: 'flex',
+        alignItems: 'flex-end',
+        backgroundColor: theme.overlayBackground,
+      }}
+    >
+      <AriaModal
+        style={{
+          width: '100%',
+          maxHeight: '90dvh',
+          overflowY: 'auto',
+          borderRadius: `${radius.sheet}px ${radius.sheet}px 0 0`,
+          backgroundColor: theme.modalBackground,
+          paddingBottom: 'env(safe-area-inset-bottom)',
+        }}
+      >
+        <Dialog
+          aria-label={title}
+          style={{
+            outline: 'none',
+            padding: `${spacing.lg}px ${spacing.lg}px ${spacing.xl}px`,
+          }}
+        >
+          <View
+            style={{
+              width: 36,
+              height: 4,
+              margin: `0 auto ${spacing.lg}px`,
+              borderRadius: radius.pill,
+              backgroundColor: theme.modalBorder,
+            }}
+          />
+          <View
+            style={{
+              width: '100%',
+              minHeight: 120,
+              marginBottom: spacing.lg,
+              padding: spacing.lg,
+              justifyContent: 'space-between',
+              borderRadius: radius.sheet,
+              backgroundColor: color,
+              boxShadow: styles.shadowLarge.boxShadow,
+              color: theme.accentContrast,
+            }}
+          >
+            <Text style={{ color: theme.accentContrast, fontWeight: 700 }}>
+              {name || t('Credit card')}
+            </Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'flex-end',
+              }}
+            >
+              <Text style={{ color: theme.accentContrast, fontSize: 12 }}>
+                {institution || t('Institution')}
+              </Text>
+              <Text style={{ color: theme.accentContrast, fontWeight: 700 }}>
+                {brand}
+              </Text>
+            </View>
+          </View>
+          <Text
+            style={{
+              ...styles.largeText,
+              display: 'block',
+              marginBottom: spacing.lg,
+            }}
+          >
+            {title}
+          </Text>
+          <EditorField label={t('Card name')}>
+            <Input
+              aria-label={t('Card name')}
+              value={name}
+              onChange={event => setName(event.currentTarget.value)}
+              autoFocus
+              style={{ borderWidth: 0 }}
+            />
+          </EditorField>
+          <EditorField label={t('Institution')}>
+            <Input
+              aria-label={t('Institution')}
+              value={institution}
+              onChange={event => setInstitution(event.currentTarget.value)}
+              style={{ borderWidth: 0 }}
+            />
+          </EditorField>
+          <EditorField label={t('Card brand')}>
+            <select
+              aria-label={t('Card brand')}
+              value={brand}
+              onChange={event => setBrand(event.currentTarget.value)}
+              style={{
+                width: '100%',
+                minHeight: styles.mobileMinHeight,
+                padding: spacing.sm,
+                border: 'none',
+                borderRadius: radius.sm,
+                backgroundColor: theme.formInputBackground,
+                color: theme.formInputText,
+              }}
+            >
+              {CREDIT_CARD_BRANDS.map(item => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </EditorField>
+          <EditorField label={t('Payment account')}>
+            <select
+              aria-label={t('Payment account')}
+              value={accountId}
+              onChange={event => setAccountId(event.currentTarget.value)}
+              style={{
+                width: '100%',
+                minHeight: styles.mobileMinHeight,
+                padding: spacing.sm,
+                border: 'none',
+                borderRadius: radius.sm,
+                backgroundColor: theme.formInputBackground,
+                color: theme.formInputText,
+              }}
+            >
+              <option value="">
+                <Trans>Select an account</Trans>
+              </option>
+              {accounts.map(account => (
+                <option key={account.id} value={account.id}>
+                  {account.name}
+                </option>
+              ))}
+            </select>
+          </EditorField>
+          <EditorField label={t('Credit limit')}>
+            <Input
+              aria-label={t('Credit limit')}
+              type="number"
+              min="0"
+              step="0.01"
+              value={limit}
+              onChange={event => setLimit(event.currentTarget.value)}
+              style={{ borderWidth: 0 }}
+            />
+          </EditorField>
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <EditorField label={t('Closing day')}>
+              <Input
+                aria-label={t('Closing day')}
+                type="number"
+                min="1"
+                max="31"
+                value={closingDay}
+                onChange={event => setClosingDay(event.currentTarget.value)}
+                style={{ borderWidth: 0 }}
+              />
+            </EditorField>
+            <EditorField label={t('Due day')}>
+              <Input
+                aria-label={t('Due day')}
+                type="number"
+                min="1"
+                max="31"
+                value={dueDay}
+                onChange={event => setDueDay(event.currentTarget.value)}
+                style={{ borderWidth: 0 }}
+              />
+            </EditorField>
+          </View>
+          <EditorField label={t('Card color')}>
+            <ColorPicker
+              colorLabel={t('Card color')}
+              value={color}
+              onChange={nextColor => setColor(nextColor.toString('hex'))}
+            >
+              <Button variant="bare" style={{ gap: spacing.sm }}>
+                <View
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: radius.pill,
+                    backgroundColor: color,
+                  }}
+                />
+                <Trans>Choose color</Trans>
+              </Button>
+            </ColorPicker>
+          </EditorField>
+
+          {errorMessage && (
+            <Text role="alert" style={{ color: theme.errorText }}>
+              {errorMessage}
+            </Text>
+          )}
+
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: spacing.sm,
+              marginTop: spacing.xl,
+            }}
+          >
+            {onDelete && (
+              <Button
+                variant="bare"
+                style={{ color: theme.errorText }}
+                onPress={onDelete}
+              >
+                <Trans>Delete</Trans>
+              </Button>
+            )}
+            <Button
+              variant="normal"
+              style={{ flex: 1, height: styles.mobileMinHeight }}
+              onPress={onClose}
+              isDisabled={isSaving}
+            >
+              <Trans>Cancel</Trans>
+            </Button>
+            <Button
+              variant="primary"
+              style={{ flex: 1, height: styles.mobileMinHeight }}
+              isDisabled={!canSave || isSaving}
+              onPress={() =>
+                onSave({
+                  name: name.trim(),
+                  institution: institution.trim(),
+                  accountId,
+                  limitAmount: Math.round(parsedLimit * 100),
+                  closingDay: parsedClosingDay,
+                  dueDay: parsedDueDay,
+                  brand,
+                  color,
+                })
+              }
+            >
+              <Trans>Done</Trans>
+            </Button>
+          </View>
+        </Dialog>
+      </AriaModal>
+    </ModalOverlay>
+  );
+}
+
+function CardBrandLogo({ brand }: { brand: string | null }) {
+  const normalized = (brand || 'Visa').toLowerCase();
+  const label = normalized.includes('master')
+    ? 'MC'
+    : normalized.includes('american')
+      ? 'AMEX'
+      : normalized.includes('hiper')
+        ? 'H'
+        : normalized.includes('elo')
+          ? 'Elo'
+          : normalized.includes('aura')
+            ? 'Aura'
+            : 'VISA';
+
+  return (
+    <Text
+      style={{
+        color: '#ffffff',
+        fontSize: normalized.includes('american') ? 8 : 10,
+        fontWeight: 900,
+        letterSpacing: 0.2,
+      }}
+    >
+      {label}
+    </Text>
+  );
+}
+
+function formatInvoiceDate(date: string) {
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(new Date(`${date}T12:00:00`));
+}
+
+function EditorField({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <View style={{ gap: spacing.xs, marginBottom: spacing.md }}>
+      <Text style={{ color: theme.pageTextLight }}>{label}</Text>
+      <View
+        style={{
+          borderWidth: 2,
+          borderColor: theme.formInputBorderSelected,
+          borderRadius: radius.sm,
+          overflow: 'hidden',
+        }}
+      >
+        {children}
+      </View>
+    </View>
+  );
+}

@@ -5,6 +5,7 @@
 // createCoordinator() and wires the result to self.onconnect.
 
 import { logger } from '#platform/server/log';
+import { DEMO_BUDGET_ID } from '#shared/demo-budget';
 
 // ── Types ────────────────────────────────────────────────────────────────
 
@@ -924,12 +925,14 @@ export function createCoordinator({
           msg.name === 'duplicate-budget' ||
           msg.name === 'delete-budget'
         ) {
-          if (
-            msg.name === 'create-budget' &&
-            msg.args &&
-            (msg.args as Record<string, unknown>).testMode
-          ) {
-            evictGroup('_test-budget', port);
+          if (msg.name === 'create-budget' && msg.args) {
+            const args = msg.args as Record<string, unknown>;
+            if (args.testMode) {
+              evictGroup('_test-budget', port);
+            }
+            if (args.demoMode) {
+              evictGroup(DEMO_BUDGET_ID, port);
+            }
           }
           if (group && port === group.leaderPort) {
             for (const p of group.followers) {

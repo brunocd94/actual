@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const webBuildDir = path.join(
-  path.dirname(require.resolve('@actual-app/web/package.json')),
+  path.dirname(require.resolve('@actual-app/mobile-ui/package.json')),
   'build-mobile',
 );
 const wwwDir = path.resolve(

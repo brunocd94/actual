@@ -29,7 +29,7 @@ module.exports = {
       const filename = context.filename;
       const normalizedFilename = filename.replace(/\\/g, '/');
       return normalizedFilename.includes(
-        'packages/desktop-client/src/components/common/Link.tsx',
+        'packages/mobile-ui/src/components/common/Link.tsx',
       );
     }
 

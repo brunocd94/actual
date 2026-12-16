@@ -128,6 +128,31 @@ describe('credit cards app', () => {
       date: '2016-12-15',
       payee: bankTransferPayee.id,
     });
+    await db.insertTransaction({
+      account: card.card_account_id,
+      amount: -3000,
+      date: '2017-01-05',
+    });
+
+    const beforePayment = await app.handlers['credit-card-invoices-get']({
+      asOf: '2016-12-10',
+    });
+    expect(
+      beforePayment.find(invoice => invoice.card_id === cardId),
+    ).toMatchObject({
+      total_amount: 10000,
+      paid_amount: 0,
+      remaining_amount: 10000,
+    });
+    const projected = await app.handlers['credit-card-invoices-get']({
+      asOf: '2017-01-31',
+    });
+    expect(
+      projected.filter(invoice => invoice.remaining_amount > 0),
+    ).toMatchObject([
+      { due_date: '2016-12-20', remaining_amount: 5000 },
+      { due_date: '2017-01-20', remaining_amount: 3000 },
+    ]);
 
     const invoices = await app.handlers['credit-card-invoices-get']();
     expect(invoices.find(invoice => invoice.card_id === cardId)).toMatchObject({
@@ -161,5 +186,11 @@ describe('credit cards app', () => {
         dueDay: 20,
       }),
     ).rejects.toThrow('payment account');
+  });
+
+  it('rejects an invalid invoice snapshot date', async () => {
+    await expect(
+      app.handlers['credit-card-invoices-get']({ asOf: '2017-02-30' }),
+    ).rejects.toThrow('Invalid invoice date');
   });
 });

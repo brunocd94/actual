@@ -1,4 +1,4 @@
-// Generates `packages/desktop-client/src/data/news.json` — the feed the Actual
+// Generates `packages/mobile-ui/src/data/news.json` — the feed the Actual
 // app reads for in-app notifications — from the blog posts in `packages/docs/blog`
 // that are marked `in_app_notification: true` (release announcements get the
 // flag from the release tooling; other posts opt in by hand).
@@ -23,7 +23,7 @@ const POST_LIMIT = 10;
 
 const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
 const blogDir = join(repoRoot, 'packages/docs/blog');
-const outputPath = join(repoRoot, 'packages/desktop-client/src/data/news.json');
+const outputPath = join(repoRoot, 'packages/mobile-ui/src/data/news.json');
 
 // Link-rewriting problems are only warned about; an opted-in post that can't
 // be represented makes `parsePost` throw, which fails the run (exit code 1).

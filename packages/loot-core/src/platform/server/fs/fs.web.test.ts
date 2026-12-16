@@ -10,6 +10,7 @@ import {
   resetIndexedDb,
   sleep,
 } from '#platform/server/sqlite/storage/test-helpers';
+import { getAvailableBackups } from '#server/budgetfiles/backups';
 
 import {
   _setDocumentDir,
@@ -38,11 +39,27 @@ async function databaseBytes(): Promise<Uint8Array> {
 }
 
 describe('web filesystem (sqlite-wasm storage)', () => {
+  it('lists web backups using the dates in their filenames', async () => {
+    await init({ storage: 'memory-idb' });
+    _setDocumentDir('/documents/Actual');
+    await writeFile(
+      '/documents/Actual/b1/backups/2026-03-05_12-30-45.zip',
+      new Uint8Array([1]),
+    );
+
+    expect(await getAvailableBackups('b1')).toEqual([
+      { id: '2026-03-05_12-30-45.zip', date: '2026-03-05 12:30' },
+    ]);
+  });
+
   it('stores persisted files in IndexedDB and transient files in memory', async () => {
     await init({ storage: 'memory-idb' });
 
-    await writeFile('/documents/foo.txt', 'hello');
-    expect(await readFile('/documents/foo.txt')).toBe('hello');
+    await writeFile('/documents/foo.txt', 'Demonstração');
+    expect(await readFile('/documents/foo.txt')).toBe('Demonstração');
+    expect(await readFile('/documents/foo.txt', 'binary')).toEqual(
+      new TextEncoder().encode('Demonstração'),
+    );
 
     const text = 'hello, world';
     const buffer = new ArrayBuffer(text.length * 2);
@@ -56,7 +73,7 @@ describe('web filesystem (sqlite-wasm storage)', () => {
     const { store } = idb.getStore(await idb.openDatabase(), 'files');
     expect(await idb.get(store, '/documents/foo.txt')).toEqual({
       filepath: '/documents/foo.txt',
-      contents: 'hello',
+      contents: 'Demonstração',
     });
 
     await writeFile('/outside.txt', 'some junk');

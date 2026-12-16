@@ -1,0 +1,86 @@
+import { MemoryRouter, useLocation } from 'react-router';
+
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createTestAppStore, TestProviders } from '#mocks';
+
+import { MOBILE_NAV_HEIGHT, MobileNavTabs } from './MobileNavTabs';
+
+let mockIsNarrowWidth = true;
+vi.mock('@actual-app/components/hooks/useResponsive', () => ({
+  useResponsive: () => ({ isNarrowWidth: mockIsNarrowWidth }),
+}));
+
+function CurrentLocation() {
+  const { pathname, search } = useLocation();
+  return <div data-testid="location">{`${pathname}${search}`}</div>;
+}
+
+describe('MobileNavTabs', () => {
+  beforeEach(() => {
+    mockIsNarrowWidth = true;
+  });
+
+  it('sets notification bottom inset above the navbar on narrow screens and clears on unmount', () => {
+    const store = createTestAppStore();
+
+    const { unmount } = render(
+      <TestProviders store={store}>
+        <MemoryRouter initialEntries={['/budget']}>
+          <MobileNavTabs />
+        </MemoryRouter>
+      </TestProviders>,
+    );
+
+    expect(store.getState().notifications.inset?.bottom).toBeGreaterThan(
+      MOBILE_NAV_HEIGHT,
+    );
+
+    unmount();
+
+    expect(store.getState().notifications.inset).toEqual({});
+  });
+
+  it('does not set notification inset on wide screens', () => {
+    mockIsNarrowWidth = false;
+    const store = createTestAppStore();
+
+    render(
+      <TestProviders store={store}>
+        <MemoryRouter initialEntries={['/budget']}>
+          <MobileNavTabs />
+        </MemoryRouter>
+      </TestProviders>,
+    );
+
+    expect(store.getState().notifications.inset).toEqual({});
+  });
+
+  it('routes to the selected transaction action', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <TestProviders>
+        <MemoryRouter initialEntries={['/budget']}>
+          <MobileNavTabs />
+          <CurrentLocation />
+        </MemoryRouter>
+      </TestProviders>,
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /(?:Add transaction|Adicionar transação)/,
+      }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: /(?:Income|Receita)/ }),
+    );
+
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/transactions/new?type=income',
+    );
+  });
+});

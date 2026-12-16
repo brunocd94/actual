@@ -1,6 +1,10 @@
 apply plugin: 'com.android.application'
 
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../../desktop-client/app-version.json'))
 def mobilePackage = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+if (appVersion.version != mobilePackage.version) {
+    throw new GradleException('App and mobile package versions must match')
+}
 def releaseVersionCode = System.getenv('ANDROID_VERSION_CODE')
 
 android {
@@ -11,7 +15,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode releaseVersionCode ? releaseVersionCode.toInteger() : 1
-        versionName mobilePackage.version
+        versionName appVersion.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

@@ -491,7 +491,13 @@ export function sheetForMonth(month: string): string {
 }
 
 export function nameForMonth(month: DateLike, locale?: Locale): string {
-  return d.format(_parse(month), "MMMM ''yy", { locale });
+  const formatted = d.format(_parse(month), 'MMMM/yyyy', { locale });
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
+export function formatMonthYear(month: DateLike, locale?: Locale): string {
+  const formatted = d.format(_parse(month), 'MMMM/yyyy', { locale });
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
 
 export function format(

@@ -1,0 +1,54 @@
+@use '@fontsource/redacted-script';
+@use '@fontsource-variable/roboto/wght.css' as *;
+@use '@fontsource-variable/roboto/wght-italic.css' as *;
+@use '@flaticon/flaticon-uicons/css/regular/rounded.css';
+
+// Fontes extraídas do Mobills: Maven Pro (títulos, valores, botões) e
+// Noto Sans (texto corrido).
+@font-face {
+  font-family: 'Maven Pro';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/mavenpro_regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Maven Pro';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/mavenpro_medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Maven Pro';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/mavenpro_semi_bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Maven Pro';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/mavenpro_bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Noto Sans';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/notosans_regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Noto Sans';
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/notosans_medium.ttf') format('truetype');
+}

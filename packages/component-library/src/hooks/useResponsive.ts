@@ -1,6 +1,5 @@
 import { useWindowSize } from 'usehooks-ts';
 
-import { breakpoints } from '#tokens';
 
 export function useResponsive() {
   const { height, width } = useWindowSize({
@@ -11,12 +10,12 @@ export function useResponsive() {
   // To check if we're at least small width, check !isNarrowWidth
   return {
     // atLeastMediumWidth is provided to avoid checking (isMediumWidth || isWideWidth)
-    atLeastMediumWidth: width >= breakpoints.medium,
-    isNarrowWidth: width < breakpoints.small,
-    isSmallWidth: width >= breakpoints.small && width < breakpoints.medium,
-    isMediumWidth: width >= breakpoints.medium && width < breakpoints.wide,
+    atLeastMediumWidth: false,
+    isNarrowWidth: true,
+    isSmallWidth: false,
+    isMediumWidth: false,
     // No atLeastWideWidth because that's identical to isWideWidth
-    isWideWidth: width >= breakpoints.wide,
+    isWideWidth: false,
     height,
     width,
   };

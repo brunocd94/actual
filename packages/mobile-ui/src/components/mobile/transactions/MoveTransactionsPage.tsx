@@ -1,0 +1,251 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+
+import { Button } from '@actual-app/components/button';
+import { Text } from '@actual-app/components/text';
+import { theme } from '@actual-app/components/theme';
+import { View } from '@actual-app/components/view';
+import { send } from '@actual-app/core/platform/client/connection';
+import * as monthUtils from '@actual-app/core/shared/months';
+import { q } from '@actual-app/core/shared/query';
+import type { TransactionEntity } from '@actual-app/core/types/models';
+
+import { MobileBackButton } from '#components/mobile/MobileBackButton';
+import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { MobilePageHeader, Page } from '#components/Page';
+import { useCreditCards } from '#credit-cards';
+import { useAccounts } from '#hooks/useAccounts';
+import { useNavigate } from '#hooks/useNavigate';
+import { aqlQuery } from '#queries/aqlQuery';
+
+export function getMovableTransactions(
+  transactions: readonly TransactionEntity[],
+) {
+  return transactions.filter(
+    transaction =>
+      !transaction.is_parent &&
+      !transaction.is_child &&
+      !transaction.reconciled,
+  );
+}
+
+export function MoveTransactionsPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [month, setMonth] = useState(monthUtils.currentMonth());
+  const [transactions, setTransactions] = useState<TransactionEntity[]>([]);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [destinationId, setDestinationId] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const { data: accounts = [] } = useAccounts();
+  const { data: cards = [] } = useCreditCards();
+
+  useEffect(() => {
+    let cancelled = false;
+    void aqlQuery(
+      q('transactions')
+        .filter({
+          $and: [
+            { date: { $gte: monthUtils.firstDayOfMonth(month) } },
+            { date: { $lte: monthUtils.lastDayOfMonth(month) } },
+          ],
+        })
+        .select('*'),
+    ).then(result => {
+      if (!cancelled) {
+        setTransactions(
+          getMovableTransactions((result.data as TransactionEntity[]) ?? []),
+        );
+        setSelectedIds(new Set());
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [month]);
+
+  const destinations = useMemo(() => {
+    const cardAccounts = new Set(
+      cards
+        .filter(card => !card.tombstone && card.card_account_id)
+        .map(card => card.card_account_id as string),
+    );
+    return accounts.filter(
+      account =>
+        !account.closed &&
+        (account.offbudget === 0 || cardAccounts.has(account.id)),
+    );
+  }, [accounts, cards]);
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds(current => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const moveSelected = async () => {
+    if (!destinationId || selectedIds.size === 0) {
+      return;
+    }
+    setIsSaving(true);
+    try {
+      await send('transactions-batch-update', {
+        updated: [...selectedIds].map(id => ({
+          id,
+          account: destinationId,
+        })),
+      });
+      setTransactions(current =>
+        current.filter(transaction => !selectedIds.has(transaction.id)),
+      );
+      setSelectedIds(new Set());
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Page
+      header={
+        <MobilePageHeader
+          title={t('Mover transações')}
+          leftContent={<MobileBackButton onPress={() => navigate(-1)} />}
+        />
+      }
+      padding={0}
+    >
+      <View
+        style={{
+          flex: 1,
+          gap: 12,
+          padding: 12,
+          paddingBottom: MOBILE_NAV_HEIGHT,
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Button
+            variant="bare"
+            aria-label={t('Previous month')}
+            onPress={() =>
+              setMonth(current => monthUtils.subMonths(current, 1))
+            }
+          >
+            ‹
+          </Button>
+          <Text style={{ fontWeight: 700 }}>
+            {monthUtils.formatMonthYear(month)}
+          </Text>
+          <Button
+            variant="bare"
+            aria-label={t('Next month')}
+            onPress={() =>
+              setMonth(current => monthUtils.addMonths(current, 1))
+            }
+          >
+            ›
+          </Button>
+        </View>
+
+        <select
+          aria-label={t('Destino')}
+          value={destinationId}
+          onChange={event => setDestinationId(event.currentTarget.value)}
+          style={{
+            width: '100%',
+            minHeight: 44,
+            borderRadius: 10,
+            border: `1px solid ${theme.formInputBorderSelected}`,
+            backgroundColor: theme.formInputBackground,
+            color: theme.formInputText,
+            padding: '0 12px',
+          }}
+        >
+          <option value="">
+            <Trans>Selecionar destino</Trans>
+          </option>
+          {destinations.map(account => (
+            <option key={account.id} value={account.id}>
+              {account.name}
+            </option>
+          ))}
+        </select>
+
+        {transactions.length === 0 ? (
+          <Text style={{ color: theme.pageTextSubdued, textAlign: 'center' }}>
+            <Trans>Nenhuma transação móvel neste mês</Trans>
+          </Text>
+        ) : (
+          transactions.map(transaction => {
+            const isSelected = selectedIds.has(transaction.id);
+            return (
+              <Button
+                key={transaction.id}
+                variant="bare"
+                onPress={() => toggleSelected(transaction.id)}
+                style={{
+                  width: '100%',
+                  minHeight: 56,
+                  justifyContent: 'flex-start',
+                  borderWidth: 1,
+                  borderColor: isSelected
+                    ? theme.accentBorder
+                    : theme.settingsCardBorder,
+                  borderRadius: 12,
+                  backgroundColor: isSelected
+                    ? theme.accentSubtle
+                    : theme.settingsCardBackground,
+                  padding: '8px 12px',
+                }}
+              >
+                <View
+                  style={{
+                    width: 22,
+                    height: 22,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginRight: 10,
+                    borderWidth: 2,
+                    borderColor: isSelected ? theme.accent : theme.tableBorder,
+                    borderRadius: 6,
+                    backgroundColor: isSelected ? theme.accent : 'transparent',
+                  }}
+                >
+                  {isSelected ? '✓' : ''}
+                </View>
+                <View style={{ flex: 1, alignItems: 'flex-start', gap: 2 }}>
+                  <Text style={{ fontWeight: 700 }}>
+                    {transaction.notes || t('Transaction')}
+                  </Text>
+                  <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
+                    {transaction.date}
+                  </Text>
+                </View>
+              </Button>
+            );
+          })
+        )}
+
+        <Button
+          variant="primary"
+          isDisabled={isSaving || !destinationId || selectedIds.size === 0}
+          onPress={() => void moveSelected()}
+          style={{ minHeight: 48 }}
+        >
+          <Trans>Mover {{ count: selectedIds.size }}</Trans>
+        </Button>
+      </View>
+    </Page>
+  );
+}

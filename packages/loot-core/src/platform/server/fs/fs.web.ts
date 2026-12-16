@@ -118,6 +118,9 @@ async function _readFile(
       // Matches the legacy filesystem: binary rows read as text are UTF-16
       return new TextDecoder('utf-16le').decode(item.contents);
     }
+    if (opts?.encoding === 'binary') {
+      return toBytes(item.contents);
+    }
     return item.contents;
   }
 

@@ -1,5 +1,10 @@
 import * as monthUtils from './months';
 
+test('formatMonthYear uses the app month/year pattern', () => {
+  expect(monthUtils.formatMonthYear('2026-12')).toBe('December/2026');
+  expect(monthUtils.nameForMonth('2026-12')).toBe('December/2026');
+});
+
 test('range returns a full range', () => {
   expect(monthUtils.range('2016-10', '2018-01')).toMatchSnapshot();
 });

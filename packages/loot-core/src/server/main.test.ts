@@ -81,6 +81,7 @@ describe('Budgets', () => {
     const { error } = await runHandler(handlers['load-budget'], {
       id: 'test-budget',
     });
+
     expect(error).toBe(undefined);
 
     // Make sure the prefs were loaded
@@ -89,6 +90,67 @@ describe('Budgets', () => {
     // Make sure the clock has been loaded
     expect(getClock()).toEqual(deserializeClock(row.clock));
   });
+
+  test('restores a lost demonstration without replacing an unmarked budget', async () => {
+    const root = fs.join(
+      __dirname,
+      '/../mocks/files/budgets',
+      globalThis.crypto.randomUUID(),
+    );
+    const id = '_sample-budget';
+    const demoDir = fs.join(root, id);
+    await fs.mkdir(root);
+    fs._setDocumentDir(root);
+
+    try {
+      await runHandler(handlers['create-budget'], { demoMode: true });
+      await runHandler(handlers['close-budget']);
+      const metadataPath = fs.join(demoDir, 'metadata.json');
+      const metadata = {
+        ...JSON.parse(await fs.readFile(metadataPath)),
+        isDemo: true,
+      };
+      await fs.writeFile(
+        metadataPath,
+        JSON.stringify({ ...metadata, isDemo: false }),
+      );
+
+      const openSpy = vi.spyOn(db, 'openDatabase');
+      try {
+        openSpy.mockRejectedValueOnce(
+          new sqlite.StorageLostError(fs.join(demoDir, 'db.sqlite')),
+        );
+        expect(await runHandler(handlers['load-budget'], { id })).toMatchObject(
+          {
+            error: 'storage-lost',
+          },
+        );
+        expect(await fs.exists(metadataPath)).toBe(true);
+
+        await fs.writeFile(metadataPath, JSON.stringify(metadata));
+        openSpy.mockRejectedValueOnce(
+          new sqlite.StorageLostError(fs.join(demoDir, 'db.sqlite')),
+        );
+        expect(await runHandler(handlers['load-budget'], { id })).toMatchObject(
+          {
+            restoredDemo: true,
+          },
+        );
+        const accounts = await runHandler(handlers['accounts-get']);
+        expect(accounts.map(account => account.name)).toEqual(
+          expect.arrayContaining(['Conta corrente', 'Poupança', 'Carteira']),
+        );
+      } finally {
+        openSpy.mockRestore();
+      }
+    } finally {
+      await runHandler(handlers['close-budget']);
+      if (await fs.exists(demoDir)) {
+        await fs.removeDirRecursively(demoDir);
+      }
+      await fs.removeDir(root);
+    }
+  }, 120000);
 
   test('a second request for the budget being loaded waits for that load', async () => {
     await createTestBudget('default-budget-template');

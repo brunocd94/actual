@@ -47,6 +47,7 @@ import {
   uniqueBudgetName,
   validateBudgetName,
 } from '#server/util/budget-name';
+import { DEMO_BUDGET_ID } from '#shared/demo-budget';
 import * as Platform from '#shared/platform';
 import type { Budget } from '#types/budget';
 
@@ -57,6 +58,7 @@ import {
   startBackupService,
   stopBackupService,
 } from './backups';
+import { populateDemoBudget } from './demo-budget';
 
 const TEST_BUDGET_ID = '_test-budget';
 
@@ -295,7 +297,11 @@ async function loadBudget({ id }: { id: Budget['id'] }) {
   return result;
 }
 
-async function loadBudgetOnce(id: Budget['id']) {
+async function loadBudgetOnce(
+  id: Budget['id'],
+): Promise<
+  Awaited<ReturnType<typeof _loadBudget>> & { restoredDemo?: boolean }
+> {
   const currentPrefs = prefs.getPrefs();
 
   if (currentPrefs) {
@@ -308,7 +314,29 @@ async function loadBudgetOnce(id: Budget['id']) {
     }
   }
 
-  return _loadBudget(id);
+  const result = await _loadBudget(id);
+  if (
+    id === DEMO_BUDGET_ID &&
+    result.error === 'budget-not-found' &&
+    !(await fs.exists(fs.getBudgetDir(id)))
+  ) {
+    const restored = await createBudget({ demoMode: true });
+    return restored.error ? restored : { restoredDemo: true };
+  }
+  if (result.error === 'storage-lost' && id === DEMO_BUDGET_ID) {
+    const metadata = JSON.parse(
+      await fs.readFile(fs.join(fs.getBudgetDir(id), 'metadata.json')),
+    );
+    if (
+      metadata.isDemo === true &&
+      !metadata.cloudFileId &&
+      !metadata.groupId
+    ) {
+      const restored = await createBudget({ demoMode: true, resetDemo: true });
+      return restored.error ? restored : { restoredDemo: true };
+    }
+  }
+  return result;
 }
 
 async function closeBudget() {
@@ -509,14 +537,46 @@ async function createBudget({
   avoidUpload,
   testMode,
   testBudgetId,
+  demoMode,
+  resetDemo,
 }: {
   budgetName?: Budget['name'];
   avoidUpload?: boolean;
   testMode?: boolean;
   testBudgetId?: Budget['name'];
+  demoMode?: boolean;
+  resetDemo?: boolean;
 } = {}) {
   let id;
-  if (testMode) {
+  if (demoMode) {
+    if (testMode) {
+      throw new Error('A demo budget cannot also be a test budget');
+    }
+    budgetName = 'Demonstração';
+    id = DEMO_BUDGET_ID;
+    const demoDir = fs.getBudgetDir(id);
+    if (await fs.exists(demoDir)) {
+      const metadata = JSON.parse(
+        await fs.readFile(fs.join(demoDir, 'metadata.json')),
+      );
+      if (
+        metadata.isDemo !== true ||
+        metadata.cloudFileId ||
+        metadata.groupId
+      ) {
+        throw new Error(
+          'The demo budget location is already used by another budget',
+        );
+      }
+      if (!resetDemo) {
+        return await loadBudgetOnce(id);
+      }
+      if (prefs.getPrefs()?.id === id) {
+        await closeBudget();
+      }
+      await fs.removeDirRecursively(demoDir);
+    }
+  } else if (testMode) {
     budgetName = budgetName || 'Test Budget';
     id = testBudgetId || TEST_BUDGET_ID;
 
@@ -556,7 +616,7 @@ async function createBudget({
     return { error };
   }
 
-  if (!avoidUpload && !testMode) {
+  if (!avoidUpload && !testMode && !demoMode) {
     try {
       await cloudStorage.upload();
     } catch {
@@ -567,6 +627,16 @@ async function createBudget({
 
   if (testMode) {
     await createTestBudget(mainApp.handlers);
+  }
+  if (demoMode) {
+    try {
+      await populateDemoBudget(mainApp.handlers);
+      await prefs.savePrefs({ isDemo: true }, { avoidSync: true });
+    } catch (error) {
+      await closeBudget();
+      await fs.removeDirRecursively(budgetDir);
+      throw error;
+    }
   }
 
   return {};

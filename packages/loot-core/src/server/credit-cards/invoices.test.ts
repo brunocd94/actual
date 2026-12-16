@@ -79,4 +79,21 @@ describe('calculateCreditCardInvoices', () => {
       remaining_amount: 1000,
     });
   });
+
+  it('can include an empty cycle for a future invoice month', () => {
+    const invoices = calculateCreditCardInvoices(
+      { ...card, closing_day: 31, due_day: 5 },
+      [],
+      '2026-03-31',
+      { includeEmpty: true },
+    );
+
+    expect(invoices).toContainEqual(
+      expect.objectContaining({
+        period_start: '2026-02-01',
+        closing_date: '2026-02-28',
+        due_date: '2026-03-05',
+      }),
+    );
+  });
 });

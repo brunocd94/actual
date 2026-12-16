@@ -44,9 +44,18 @@ async function getCreditCards(): Promise<CreditCardEntity[]> {
   );
 }
 
-async function getCreditCardInvoices(): Promise<CreditCardInvoice[]> {
+async function getCreditCardInvoices(
+  options: { asOf?: string; includeEmpty?: boolean } = {},
+): Promise<CreditCardInvoice[]> {
   const cards = (await getCreditCards()).filter(card => !card.tombstone);
-  const today = currentDay();
+  const asOf = options.asOf ?? currentDay();
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(asOf) ||
+    Number.isNaN(Date.parse(asOf)) ||
+    new Date(asOf).toISOString().slice(0, 10) !== asOf
+  ) {
+    throw APIError('Invalid invoice date');
+  }
   const invoices = await Promise.all(
     cards.map(async card => {
       const transactions = card.card_account_id
@@ -72,7 +81,8 @@ async function getCreditCardInvoices(): Promise<CreditCardInvoice[]> {
           isPayment:
             transaction.transfer_acct != null && transaction.amount > 0,
         })),
-        today,
+        asOf,
+        { includeEmpty: options.includeEmpty },
       );
     }),
   );

@@ -5,9 +5,8 @@
     { "path": "./packages/plugins-service" },
     { "path": "./packages/loot-core" },
     { "path": "./packages/api" },
-    { "path": "./packages/desktop-client" },
+    { "path": "./packages/mobile-ui" },
     { "path": "./packages/sync-server" },
-    { "path": "./packages/desktop-electron" },
     { "path": "./packages/cli" }
   ],
   "compilerOptions": {

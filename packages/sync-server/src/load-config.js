@@ -24,11 +24,11 @@ const defaultDataDir = process.env.ACTUAL_DATA_DIR
 
 debug(`Project root: '${projectRoot}'`);
 
-const actualAppWebBuildPath = path.join(
-  path.dirname(require.resolve('@actual-app/web/package.json')),
-  'build',
+const actualAppMobileBuildPath = path.join(
+  path.dirname(require.resolve('@actual-app/mobile-ui/package.json')),
+  'build-mobile',
 );
-debug(`Actual web build path: '${actualAppWebBuildPath}'`);
+debug(`Actual mobile build path: '${actualAppMobileBuildPath}'`);
 
 // Custom formats
 convict.addFormat({
@@ -133,7 +133,7 @@ const configSchema = convict({
   webRoot: {
     doc: 'Web root directory.',
     format: String,
-    default: actualAppWebBuildPath,
+    default: actualAppMobileBuildPath,
     env: 'ACTUAL_WEB_ROOT',
   },
   loginMethod: {

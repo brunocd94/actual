@@ -8,7 +8,7 @@
 // Consumers:
 //   - @actual-app/api embeds them into its self-contained browser worker, and
 //     copies the migrations + default DB next to its Node build.
-//   - @actual-app/web serves them as static files from `public/`.
+//   - @actual-app/mobile-ui serves them as static files from `public/`.
 
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -21,7 +21,7 @@ const require = createRequire(import.meta.url);
 export const migrationsDir = path.join(root, 'migrations');
 export const defaultDbPath = path.join(root, 'default-db.sqlite');
 // The legacy engine's wasm (sql.js over absurd-sql), still served by
-// @actual-app/web until that engine is removed
+// @actual-app/mobile-ui until that engine is removed
 export const sqlWasmPath =
   require.resolve('@jlongster/sql.js/dist/sql-wasm.wasm');
 // The official SQLite build the sqlite-wasm engine runs on

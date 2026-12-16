@@ -401,8 +401,8 @@
             "message": "Please do not import theme files directly"
           },
           {
-            "group": ["@actual-app/web/**/*"],
-            "message": "Please do not import `@actual-app/web` in `loot-core`"
+            "group": ["@actual-app/mobile-ui/**/*"],
+            "message": "Please do not import `@actual-app/mobile-ui` in `loot-core`"
           }
         ]
       }
@@ -423,16 +423,10 @@
       }
     },
     {
-      "files": ["packages/desktop-electron/**/*"],
-      "rules": {
-        "react/rules-of-hooks": "off"
-      }
-    },
-    {
       // Grandfathered pre-existing enums; new enums are disallowed everywhere else.
       "files": [
         "packages/component-library/src/tokens.ts",
-        "packages/desktop-client/src/auth/types.ts"
+        "packages/mobile-ui/src/auth/types.ts"
       ],
       "rules": {
         "actual/no-enum": "off"
@@ -471,7 +465,7 @@
       }
     },
     {
-      "files": ["packages/desktop-client/**/*.{js,ts,jsx,tsx}"],
+      "files": ["packages/mobile-ui/**/*.{js,ts,jsx,tsx}"],
       "rules": {
         "typescript-paths/absolute-parent-import": [
           "error",
@@ -510,10 +504,10 @@
     // TODO: enable these
     {
       "files": [
-        "packages/desktop-client/src/components/ManageRules.tsx",
-        "packages/desktop-client/src/components/mobile/budget/ExpenseGroupList.tsx",
-        "packages/desktop-client/src/components/reports/reports/Calendar.tsx",
-        "packages/desktop-client/src/components/table.tsx"
+        "packages/mobile-ui/src/components/ManageRules.tsx",
+        "packages/mobile-ui/src/components/mobile/budget/ExpenseGroupList.tsx",
+        "packages/mobile-ui/src/components/reports/reports/Calendar.tsx",
+        "packages/mobile-ui/src/components/table.tsx"
       ],
       "rules": {
         "eslint/no-empty-function": "off"
@@ -523,8 +517,7 @@
     {
       "files": [
         "packages/api/**/*",
-        "packages/desktop-client/**/*",
-        "packages/desktop-electron/**/*",
+        "packages/mobile-ui/**/*",
         "packages/loot-core/**/*",
         "packages/plugins-service/**/*",
         "packages/sync-server/**/*"
@@ -546,7 +539,7 @@
     {
       "files": [
         "packages/component-library/src/**/*.{ts,tsx}",
-        "packages/desktop-client/src/**/*.{ts,tsx}"
+        "packages/mobile-ui/src/**/*.{ts,tsx}"
       ],
       "rules": {
         "actual/no-color-literals": "error",

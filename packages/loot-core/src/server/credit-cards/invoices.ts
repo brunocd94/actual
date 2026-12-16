@@ -15,14 +15,19 @@ export function calculateCreditCardInvoices(
   card: Pick<CreditCardEntity, 'id' | 'closing_day' | 'due_day'>,
   transactions: CreditCardLedgerTransaction[],
   today: string,
+  { includeEmpty = false }: { includeEmpty?: boolean } = {},
 ): CreditCardInvoice[] {
   const eligibleTransactions = transactions.filter(
     transaction => transaction.date <= today,
   );
+  const asOfParts = parseDate(today);
+  const earliestRequiredDate = includeEmpty
+    ? dateForMonth(asOfParts.year, asOfParts.month - 2, 1)
+    : today;
   const firstDate = eligibleTransactions.reduce(
     (earliest, transaction) =>
       transaction.date < earliest ? transaction.date : earliest,
-    today,
+    earliestRequiredDate,
   );
   const firstClosingDate = closingDateOnOrAfter(firstDate, card.closing_day);
   const lastClosingDate = closingDateOnOrAfter(today, card.closing_day);
@@ -98,6 +103,7 @@ export function calculateCreditCardInvoices(
   return invoiceStates
     .filter(
       (invoice, index) =>
+        includeEmpty ||
         index === invoiceStates.length - 1 ||
         invoice.total_amount > 0 ||
         invoice.paid_amount > 0,

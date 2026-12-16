@@ -2,8 +2,8 @@ import { v4 as uuidv4 } from 'uuid';
 
 import type { UndoState as ServerUndoState } from '#server/undo';
 
-// Minimal structural shape of desktop-client's Modal union. loot-core can't
-// import the full type from @actual-app/web; the undo system only stores the
+// Minimal structural shape of mobile-ui's Modal union. loot-core can't
+// import the full type from @actual-app/mobile-ui; the undo system only stores the
 // modal and reads `name`. `options` is kept loose so the real Modal assigns.
 type Modal = { name: string; options?: unknown };
 
