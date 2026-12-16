@@ -71,7 +71,7 @@ export function WelcomeScreen() {
           style={{ color: theme.pageTextPositive }}
         />
         <Text style={{ ...styles.veryLargeText, textAlign: 'center' }}>
-          <Trans>Welcome to My Finances</Trans>
+          <Trans>Welcome to Actual Budget</Trans>
         </Text>
         <Text
           style={{
@@ -93,7 +93,7 @@ export function WelcomeScreen() {
         >
           {Platform.isNativeMobileApp && Platform.isAndroid ? (
             <Trans>
-              My Finances helps you understand where your money goes. Your
+              Actual Budget helps you understand where your money goes. Your
               budget stays on this device, and a backup is saved to Google Drive
               when you open the app.
             </Trans>

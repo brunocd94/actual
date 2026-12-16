@@ -25,6 +25,7 @@ import { useFormat } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { useSchedules } from '#hooks/useSchedules';
+import type { UseFormatResult } from '#hooks/useFormat';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
 export type PendingSchedule = {
@@ -199,7 +200,7 @@ function PendingSection({
   tone: 'error' | 'warning' | 'info';
   accounts: readonly AccountItem[];
   payees: readonly PayeeItem[];
-  format: (value: number, type: 'financial') => string;
+  format: UseFormatResult;
   onOpen: (schedule: ScheduleEntity) => void;
 }) {
   const toneColor =
@@ -280,7 +281,6 @@ function PendingSection({
                     ? monthUtils.format(
                         schedule.next_date,
                         'dd/MM/yyyy',
-                        'pt-BR',
                       )
                     : ''}
                   {account?.name ? ` · ${account.name}` : ''}
@@ -315,7 +315,7 @@ function PendingInvoiceSection({
   invoices: readonly CreditCardInvoice[];
   cards: readonly CreditCardEntity[];
   accounts: readonly AccountItem[];
-  format: (value: number, type: 'financial') => string;
+  format: UseFormatResult;
   onPay: (invoice: CreditCardInvoice, card: CreditCardEntity) => void;
 }) {
   const { t } = useTranslation();
@@ -393,7 +393,7 @@ function PendingInvoiceSection({
                     }}
                   >
                     <Trans>Vencimento</Trans>:{' '}
-                    {monthUtils.format(invoice.due_date, 'dd/MM/yyyy', 'pt-BR')}
+                    {monthUtils.format(invoice.due_date, 'dd/MM/yyyy')}
                   </Text>
                 </View>
                 <Text

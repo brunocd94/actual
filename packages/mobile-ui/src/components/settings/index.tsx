@@ -73,8 +73,6 @@ import { SettingsNav } from './SettingsNav';
 import { SettingsPageTitle } from './SettingsPageTitle';
 import { SettingsRow } from './SettingsRow';
 import { SidebarSettings } from './SidebarSettings';
-import { ThemeSettings } from './Themes';
-
 function About() {
   const { t } = useTranslation();
 
@@ -811,7 +809,6 @@ export function GeneralSettings() {
   return (
     <SettingsSections title={t('General')}>
       <About />
-      <ThemeSettings />
       {!isNarrowWidth && <SidebarSettings />}
       <LanguageSettings />
       {(serverURL || appLockStatus) && (

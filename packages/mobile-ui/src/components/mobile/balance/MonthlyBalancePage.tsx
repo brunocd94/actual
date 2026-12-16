@@ -19,6 +19,7 @@ import { useFormat } from '#hooks/useFormat';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSheetValue } from '#hooks/useSheetValue';
+import type { UseFormatResult } from '#hooks/useFormat';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
 export type MonthlyBalance = {
@@ -67,8 +68,8 @@ export function MonthlyBalancePage() {
   };
 
   const monthQuery = useMemo(() => makeMonthQuery(month), [month]);
-  const income = useSheetValue<'balance', 'monthly-balance-income'>({
-    name: 'monthly-balance-income',
+  const income = useSheetValue<'balance', 'balance-query-monthly-income'>({
+    name: 'balance-query-monthly-income',
     query: monthQuery
       .filter({
         amount: { $gt: 0 },
@@ -76,8 +77,8 @@ export function MonthlyBalancePage() {
       })
       .calculate({ $sum: '$amount' }),
   });
-  const expenses = useSheetValue<'balance', 'monthly-balance-expenses'>({
-    name: 'monthly-balance-expenses',
+  const expenses = useSheetValue<'balance', 'balance-query-monthly-expenses'>({
+    name: 'balance-query-monthly-expenses',
     query: monthQuery
       .filter({
         amount: { $lt: 0 },
@@ -85,8 +86,11 @@ export function MonthlyBalancePage() {
       })
       .calculate({ $sum: '$amount' }),
   });
-  const transfersIn = useSheetValue<'balance', 'monthly-balance-transfers-in'>({
-    name: 'monthly-balance-transfers-in',
+  const transfersIn = useSheetValue<
+    'balance',
+    'balance-query-monthly-transfers-in'
+  >({
+    name: 'balance-query-monthly-transfers-in',
     query: monthQuery
       .filter({
         amount: { $gt: 0 },
@@ -96,9 +100,9 @@ export function MonthlyBalancePage() {
   });
   const transfersOut = useSheetValue<
     'balance',
-    'monthly-balance-transfers-out'
+    'balance-query-monthly-transfers-out'
   >({
-    name: 'monthly-balance-transfers-out',
+    name: 'balance-query-monthly-transfers-out',
     query: monthQuery
       .filter({
         amount: { $lt: 0 },
@@ -120,9 +124,9 @@ export function MonthlyBalancePage() {
   );
   const previousIncome = useSheetValue<
     'balance',
-    'monthly-balance-previous-income'
+    'balance-query-monthly-previous-income'
   >({
-    name: 'monthly-balance-previous-income',
+    name: 'balance-query-monthly-previous-income',
     query: previousQuery
       .filter({
         amount: { $gt: 0 },
@@ -132,9 +136,9 @@ export function MonthlyBalancePage() {
   });
   const previousExpenses = useSheetValue<
     'balance',
-    'monthly-balance-previous-expenses'
+    'balance-query-monthly-previous-expenses'
   >({
-    name: 'monthly-balance-previous-expenses',
+    name: 'balance-query-monthly-previous-expenses',
     query: previousQuery
       .filter({
         amount: { $lt: 0 },
@@ -277,7 +281,7 @@ function BalanceRow({
   label: ReactNode;
   amount: number;
   tone: 'positive' | 'negative';
-  format: (value: number, type: 'financial') => string;
+  format: UseFormatResult;
 }) {
   return (
     <View

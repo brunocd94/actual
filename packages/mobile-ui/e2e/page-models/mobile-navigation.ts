@@ -110,6 +110,30 @@ export class MobileNavigation {
       return pageInstance;
     }
 
+    const mobileLinkNames: Partial<Record<keyof typeof ROUTES_BY_PAGE, RegExp>> =
+      {
+        Budget: /^(Budget|Planejamento)$/,
+        Accounts: /^(Accounts|Contas)$/,
+        Transaction: /^(Transaction|Nova despesa|Transações)$/,
+        Reports: /^(Reports|Principal)$/,
+        Schedules: /^(Schedules|Planejamento)$/,
+        Settings: /^(Settings|Configurações)$/,
+      };
+
+    if (this.page.viewportSize()?.width <= 700) {
+      const linkName = mobileLinkNames[pageName];
+      const mobileLink = linkName
+        ? this.page
+            .getByRole('navigation', { name: 'Main navigation' })
+            .getByRole('link', { name: linkName })
+        : null;
+      if (mobileLink && (await mobileLink.count()) > 0) {
+        await mobileLink.evaluate(el => (el as HTMLElement).click());
+        await pageInstance.waitFor();
+        return pageInstance;
+      }
+    }
+
     await this.navbar.waitFor();
 
     const navbarStates = NAV_LINKS_HIDDEN_BY_DEFAULT.includes(pageName)

@@ -7,14 +7,15 @@ import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
+import { getNormalisedString } from '@actual-app/core/shared/normalisation';
 import { q } from '@actual-app/core/shared/query';
 import type { TransactionEntity } from '@actual-app/core/types/models';
 import { useQuery } from '@tanstack/react-query';
 
 import { FinancialText } from '#components/FinancialText';
+import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
 import { PrivacyFilter } from '#components/PrivacyFilter';
-import { HomeMonthPicker } from '#components/reports/HomeMonthPicker';
 import {
   creditCardInvoiceQueries,
   useCreditCardInvoices,
@@ -127,20 +128,6 @@ function MonthlyTransactionsContent() {
     })
     .options({ splits: 'inline' })
     .select('*');
-  if (search) {
-    bankQuery = queries.transactionsSearch(
-      bankQuery,
-      search,
-      dateFormat,
-      currencySymbol,
-    );
-    cardQuery = queries.transactionsSearch(
-      cardQuery,
-      search,
-      dateFormat,
-      currencySymbol,
-    );
-  }
 
   const bankResult = useQuery({
     queryKey: [
@@ -201,11 +188,30 @@ function MonthlyTransactionsContent() {
   const invoiceNames = new Map(
     invoiceGroups.map(group => [group.transaction.id, group.card.name]),
   );
+  const normalizedSearch = getNormalisedString(search.trim());
   const transactions = [
     ...(bankResult.data ?? []),
     ...bankPreviews,
     ...invoiceGroups.map(group => group.transaction),
-  ].sort((a, b) => b.date.localeCompare(a.date));
+  ]
+    .filter(transaction => {
+      if (!normalizedSearch) return true;
+
+      const payee = payees.find(item => item.id === transaction.payee);
+      const account = accounts.find(item => item.id === transaction.account);
+      const category = categories.find(
+        item => item.id === transaction.category,
+      );
+      return [
+        transaction.notes,
+        payee?.name,
+        account?.name,
+        category?.name,
+      ].some(value =>
+        value ? getNormalisedString(value).includes(normalizedSearch) : false,
+      );
+    })
+    .sort((a, b) => b.date.localeCompare(a.date));
   const visibleTransactions = transactions.filter(
     transaction => !transaction.is_parent,
   );
@@ -227,6 +233,19 @@ function MonthlyTransactionsContent() {
       previous => {
         if (value) previous.set(name, value);
         else previous.delete(name);
+        return previous;
+      },
+      { replace: true },
+    );
+  }
+
+  function clearFilters() {
+    setSearch('');
+    setParams(
+      previous => {
+        previous.delete('account');
+        previous.delete('category');
+        previous.delete('search');
         return previous;
       },
       { replace: true },
@@ -285,7 +304,7 @@ function MonthlyTransactionsContent() {
           style={{ alignItems: 'center', gap: 8, padding: '0 10px' }}
         >
           <View data-vrt-mask="true">
-            <HomeMonthPicker month={month} onChange={setBalanceMonth} />
+            <MobileMonthPicker month={month} onChange={setBalanceMonth} />
           </View>
           <View
             data-testid="monthly-transaction-summary"
@@ -328,33 +347,6 @@ function MonthlyTransactionsContent() {
                   {formatAccountAmount(incomeCleared + incomeUncleared, format)}
                 </FinancialText>
               </PrivacyFilter>
-              <View
-                style={{
-                  width: '100%',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  gap: 4,
-                  fontSize: 10,
-                  color: theme.pageTextSubdued,
-                }}
-              >
-                <View style={{ alignItems: 'center' }}>
-                  <View>
-                    <Trans>Efetivada</Trans>
-                  </View>
-                  <Text style={{ color: theme.pageText, fontWeight: 700 }}>
-                    {formatAccountAmount(incomeCleared, format)}
-                  </Text>
-                </View>
-                <View style={{ alignItems: 'center' }}>
-                  <View>
-                    <Trans>Não efetivada</Trans>
-                  </View>
-                  <Text style={{ color: theme.pageText, fontWeight: 700 }}>
-                    {formatAccountAmount(incomeUncleared, format)}
-                  </Text>
-                </View>
-              </View>
             </View>
             <View
               style={{
@@ -391,33 +383,6 @@ function MonthlyTransactionsContent() {
                   )}
                 </FinancialText>
               </PrivacyFilter>
-              <View
-                style={{
-                  width: '100%',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  gap: 4,
-                  fontSize: 10,
-                  color: theme.pageTextSubdued,
-                }}
-              >
-                <View style={{ alignItems: 'center' }}>
-                  <View>
-                    <Trans>Efetivada</Trans>
-                  </View>
-                  <Text style={{ color: theme.pageText, fontWeight: 700 }}>
-                    {formatAccountAmount(expenseCleared, format)}
-                  </Text>
-                </View>
-                <View style={{ alignItems: 'center' }}>
-                  <View>
-                    <Trans>Não efetivada</Trans>
-                  </View>
-                  <Text style={{ color: theme.pageText, fontWeight: 700 }}>
-                    {formatAccountAmount(expenseUncleared, format)}
-                  </Text>
-                </View>
-              </View>
             </View>
           </View>
           {previewTransactions.length > 0 && (
@@ -432,7 +397,7 @@ function MonthlyTransactionsContent() {
               <Text style={{ fontSize: 17, fontWeight: 700 }}>
                 <Trans>Pendentes</Trans>
               </Text>
-              {previewTransactions.slice(0, 5).map(transaction => (
+              {previewTransactions.slice(0, 3).map(transaction => (
                 <View
                   key={transaction.id}
                   style={{
@@ -512,6 +477,25 @@ function MonthlyTransactionsContent() {
                 </option>
               ))}
             </select>
+            {(accountFilter || categoryFilter || search) && (
+              <button
+                type="button"
+                aria-label={t('Clear all filters')}
+                onClick={clearFilters}
+                style={{
+                  minWidth: 44,
+                  minHeight: 44,
+                  border: `1px solid ${theme.formInputBorder}`,
+                  borderRadius: 6,
+                  backgroundColor: theme.buttonNormalBackground,
+                  color: theme.buttonNormalText,
+                  padding: '0 10px',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {t('Clear')}
+              </button>
+            )}
           </View>
         </View>
       }
@@ -524,6 +508,21 @@ function MonthlyTransactionsContent() {
       onOpenInvoice={openInvoice}
       showAccountName
       showMakeTransfer
+      emptyTitle={
+        accountFilter || categoryFilter || search
+          ? t('No transactions match')
+          : t('No transactions')
+      }
+      emptyDescription={
+        accountFilter || categoryFilter || search
+          ? t(
+              'There are no transactions for the selected account, category, month or search.',
+            )
+          : t('There are no transactions for this month.')
+      }
+      onClearEmptyFilters={
+        accountFilter || categoryFilter || search ? clearFilters : undefined
+      }
     />
   );
 }

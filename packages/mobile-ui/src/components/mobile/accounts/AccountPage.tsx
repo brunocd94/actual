@@ -18,6 +18,7 @@ import { AddTransactionButton } from '#components/mobile/transactions/AddTransac
 import { MobilePageHeader, Page } from '#components/Page';
 import { useCreditCards } from '#credit-cards';
 import { useAccount } from '#hooks/useAccount';
+import { useAccounts } from '#hooks/useAccounts';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import {
   collapseModals,
@@ -43,6 +44,13 @@ export function AccountPage() {
   const hasReportFilters = (location.state?.filterConditions?.length ?? 0) > 0;
 
   const account = useAccount(accountIdParam || '');
+  const [searchParams] = useSearchParams();
+  const accountFilterId = searchParams.get('account');
+  const { data: accounts = [] } = useAccounts();
+  const filteredAccount =
+    accountIdParam === 'all'
+      ? accounts.find(item => item.id === accountFilterId)
+      : undefined;
   const { data: cards = [] } = useCreditCards();
   const card = cards.find(item => item.card_account_id === account?.id);
 
@@ -82,7 +90,11 @@ export function AccountPage() {
             ) : account ? (
               <AccountHeader account={account} />
             ) : accountIdParam === 'all' ? (
-              <AllAccountsHeader />
+              <NameOnlyHeader
+                name={
+                  filteredAccount ? filteredAccount.name : t('All Accounts')
+                }
+              />
             ) : (
               <NameOnlyHeader name={nameFromId(accountIdParam)} />
             )
@@ -250,39 +262,6 @@ function AccountHeader({ account }: { readonly account: AccountEntity }) {
           {account.closed
             ? t('Closed: {{accountName}}', { accountName: account.name })
             : account.name}
-        </Text>
-      </Button>
-    </View>
-  );
-}
-
-function AllAccountsHeader() {
-  const { t } = useTranslation();
-  const dispatch = useDispatch();
-
-  const onClick = useCallback(() => {
-    dispatch(
-      pushModal({
-        modal: {
-          name: 'all-accounts-menu',
-          options: {},
-        },
-      }),
-    );
-  }, [dispatch]);
-
-  return (
-    <View style={{ flexDirection: 'row' }}>
-      <Button variant="bare" onPress={onClick}>
-        <Text
-          size="extra-large"
-          style={{
-            fontWeight: 500,
-            ...styles.underlinedText,
-            ...(styles.lineClamp(2) as CSSProperties),
-          }}
-        >
-          {t('All Accounts')}
         </Text>
       </Button>
     </View>

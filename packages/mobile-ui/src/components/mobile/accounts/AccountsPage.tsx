@@ -33,11 +33,11 @@ import { useMoveAccountMutation, useSyncAndDownloadMutation } from '#accounts';
 import { isAccountFailedSync } from '#accounts/syncStatus';
 import { makeAmountFullStyle } from '#components/budget/util';
 import { FinancialText } from '#components/FinancialText';
+import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { PullToRefresh } from '#components/mobile/PullToRefresh';
 import { MobilePageHeader, Page } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
-import { HomeMonthPicker } from '#components/reports/HomeMonthPicker';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
 import { useCreditCards } from '#credit-cards';
 import { useAccountBalances } from '#hooks/useAccountBalances';
@@ -508,9 +508,7 @@ function AllAccountList({
       }
       padding={0}
     >
-      <View style={{ alignItems: 'center', padding: '4px 0 2px' }}>
-        <HomeMonthPicker month={month} onChange={onChangeMonth} />
-      </View>
+      <MobileMonthPicker month={month} onChange={onChangeMonth} />
       {accounts.length === 0 ? (
         <EmptyMessage onAddAccount={onAddAccount} />
       ) : (

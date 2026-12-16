@@ -9,12 +9,10 @@ import { SpaceBetween } from '@actual-app/components/space-between';
 import type { CSSProperties } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
-import { isDevelopmentEnvironment } from '@actual-app/core/shared/environment';
 import * as Platform from '@actual-app/core/shared/platform';
 
 import { TitlebarWarnings } from '#components/warnings/TitlebarWarnings';
 import { useGlobalPref } from '#hooks/useGlobalPref';
-import { useIsTestEnv } from '#hooks/useIsTestEnv';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSheetValue } from '#hooks/useSheetValue';
 import * as bindings from '#spreadsheet/bindings';
@@ -25,7 +23,6 @@ import { Link } from './common/Link';
 import { LoggedInUser } from './LoggedInUser';
 import { NotificationsButton } from './news/NotificationsButton';
 import { useSidebar } from './sidebar/SidebarProvider';
-import { ThemeSelector } from './ThemeSelector';
 
 function UncategorizedButton() {
   const count: number | null = useSheetValue(bindings.uncategorizedCount());
@@ -71,7 +68,6 @@ export function Titlebar({ style }: TitlebarProps) {
   const sidebar = useSidebar();
   const { isNarrowWidth } = useResponsive();
   const [floatingSidebar] = useGlobalPref('floatingSidebar');
-  const isTestEnv = useIsTestEnv();
 
   return isNarrowWidth ? null : (
     <View
@@ -137,7 +133,6 @@ export function Titlebar({ style }: TitlebarProps) {
       <View style={{ flex: 1 }} />
       <SpaceBetween gap={10}>
         <UncategorizedButton />
-        {isDevelopmentEnvironment() && !isTestEnv && <ThemeSelector />}
         <NotificationsButton />
         <TitlebarWarnings />
         <LoggedInUser />

@@ -1,6 +1,6 @@
 apply plugin: 'com.android.application'
 
-def appVersion = new groovy.json.JsonSlurper().parse(file('../../../desktop-client/app-version.json'))
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../../mobile-ui/app-version.json'))
 def mobilePackage = new groovy.json.JsonSlurper().parse(file('../../package.json'))
 if (appVersion.version != mobilePackage.version) {
     throw new GradleException('App and mobile package versions must match')

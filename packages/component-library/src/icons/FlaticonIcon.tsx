@@ -24,6 +24,7 @@ const specialNames: Record<string, string> = {
   creditcard: 'credit-card',
   cog: 'settings',
   settings: 'settings',
+  tuning: 'settings-sliders',
   reports: 'chart-pie',
   chart: 'chart-pie',
   search: 'search',
@@ -35,6 +36,7 @@ const specialNames: Record<string, string> = {
   cheveronright: 'angle-small-right',
   cheverondown: 'angle-small-down',
   cheveronup: 'angle-small-up',
+  expandarrow: 'angle-small-down',
 };
 
 function toKebabCase(value: string) {
@@ -46,9 +48,7 @@ function toKebabCase(value: string) {
 }
 
 export function createFlaticonIcon(name: string) {
-  const normalized = name
-    .replace(/^Svg/, '')
-    .replace(/[^a-zA-Z0-9]/g, '');
+  const normalized = name.replace(/^Svg/, '').replace(/[^a-zA-Z0-9]/g, '');
   const key = normalized.toLowerCase();
   const iconName = specialNames[key] ?? toKebabCase(normalized) ?? 'circle';
 

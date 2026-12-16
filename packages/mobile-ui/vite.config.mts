@@ -53,14 +53,14 @@ const injectPlugin = (options?: Parameters<typeof inject>[0]): Plugin => {
 
 // Inject build shims using the inject plugin
 const injectShims = (): Plugin[] => {
-  const buildShims = path.resolve('./src/build-shims.js');
+  const buildShims = path.resolve('./bin/build-shims.js');
 
   return [
     {
       enforce: 'post',
       apply: 'serve',
       ...injectPlugin({
-        exclude: ['src/setupTests.ts'],
+        exclude: ['src/testing/setupTests.ts'],
         global: [buildShims, 'global'],
       }),
     },
@@ -452,7 +452,7 @@ export default defineConfig(async ({ mode, command }) => {
       include: ['src/**/*.{test,spec}.?(c|m)[jt]s?(x)'],
       environment: 'jsdom',
       globals: true,
-      setupFiles: './src/setupTests.ts',
+      setupFiles: './src/testing/setupTests.ts',
       testTimeout: 10000,
       onConsoleLog(log: string, type: 'stdout' | 'stderr'): boolean | void {
         // print only console.error

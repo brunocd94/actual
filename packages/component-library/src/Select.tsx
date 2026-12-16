@@ -105,15 +105,18 @@ export function Select<const Value = string>({
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
-              width: 'calc(100% - 7px)',
+              flex: 1,
+              minWidth: 0,
             }}
           >
             {targetOption ? targetOption[1] : defaultLabel}
           </span>
           <SvgExpandArrow
+            width={14}
+            height={14}
+            aria-hidden="true"
             style={{
-              width: 7,
-              height: 7,
+              flexShrink: 0,
               color: 'inherit',
             }}
           />

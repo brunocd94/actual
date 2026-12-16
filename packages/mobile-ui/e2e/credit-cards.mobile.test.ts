@@ -111,4 +111,46 @@ test.describe('Mobile Credit Cards', () => {
         ['2016-04-05', 3333],
       ]);
   });
+
+  test('quality: installment edits offer one or all and keep cents stable', async () => {
+    const cardId = await page.evaluate(async () => {
+      const account = await window.$send('account-create', { name: 'Checking' });
+      return window.$send('credit-card-create', {
+        name: 'Installment card',
+        accountId: account,
+        limitAmount: 100000,
+        closingDay: 31,
+        dueDay: 5,
+      });
+    });
+
+    await page.goto(
+      `/transactions/new?type=card&card=${cardId}&date=2016-01-31&amount=100.01`,
+    );
+    await page.getByRole('combobox', { name: 'Parcelas' }).selectOption('3');
+    await page.getByRole('button', { name: 'Add transaction' }).click();
+
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          async invoiceCardId =>
+            (
+              await window.$send('credit-card-invoices-get', {
+                asOf: '2016-04-30',
+              })
+            )
+              .filter(
+                invoice =>
+                  invoice.card_id === invoiceCardId &&
+                  invoice.total_amount > 0,
+              )
+              .map(invoice => invoice.total_amount),
+          cardId,
+        ),
+      )
+      .toEqual([3334, 3334, 3333]);
+
+    await page.goto('/accounts/all');
+    await expect(page.getByText('(1/3)').first()).toBeVisible();
+  });
 });

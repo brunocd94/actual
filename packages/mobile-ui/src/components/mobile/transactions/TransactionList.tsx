@@ -96,6 +96,9 @@ type TransactionListProps = {
   invoiceNames?: ReadonlyMap<string, string>;
   onOpenInvoice?: (id: string) => void;
   showAccountName?: boolean;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  onClearEmptyFilters?: () => void;
 };
 
 export function TransactionList({
@@ -112,6 +115,9 @@ export function TransactionList({
   invoiceNames,
   onOpenInvoice,
   showAccountName = false,
+  emptyTitle,
+  emptyDescription,
+  onClearEmptyFilters,
 }: TransactionListProps) {
   const locale = useLocale();
   const { t } = useTranslation();
@@ -214,7 +220,9 @@ export function TransactionList({
               overflow: 'auto',
               // Lets the last rows scroll up from under the floating action bar.
               paddingBottom:
-                selectedTransactions.size > 0 ? NOTIFICATION_BOTTOM_INSET : 0,
+                selectedTransactions.size > 0
+                  ? NOTIFICATION_BOTTOM_INSET
+                  : 72,
             }}
             selectedKeys={selectedTransactions}
             dependencies={[
@@ -236,11 +244,33 @@ export function TransactionList({
                     alignItems: 'center',
                     justifyContent: 'center',
                     backgroundColor: theme.mobilePageBackground,
+                    padding: 24,
+                    gap: 8,
                   }}
                 >
                   <Text size="large">
-                    <Trans>No transactions</Trans>
+                    {emptyTitle ? emptyTitle : <Trans>No transactions</Trans>}
                   </Text>
+                  {emptyDescription && (
+                    <Text
+                      style={{
+                        color: theme.pageTextSubdued,
+                        textAlign: 'center',
+                        maxWidth: 300,
+                      }}
+                    >
+                      {emptyDescription}
+                    </Text>
+                  )}
+                  {onClearEmptyFilters && (
+                    <Button
+                      variant="primary"
+                      onPress={onClearEmptyFilters}
+                      style={{ minHeight: 44, marginTop: 4 }}
+                    >
+                      <Trans>Clear filters</Trans>
+                    </Button>
+                  )}
                 </View>
               )
             }

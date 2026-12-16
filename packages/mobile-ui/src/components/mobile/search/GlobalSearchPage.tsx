@@ -5,6 +5,7 @@ import { Button } from '@actual-app/components/button';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import { getNormalisedString } from '@actual-app/core/shared/normalisation';
 import { q } from '@actual-app/core/shared/query';
 import type { TransactionEntity } from '@actual-app/core/types/models';
 
@@ -42,26 +43,32 @@ export function GlobalSearchPage() {
     };
   }, []);
 
-  const term = queryText.trim().toLowerCase();
+  const term = getNormalisedString(queryText.trim());
   const matchedTransactions = term
     ? transactions
         .filter(transaction =>
-          (transaction.notes ?? '').toLowerCase().includes(term),
+          getNormalisedString(transaction.notes ?? '').includes(term),
         )
         .slice(0, 20)
     : [];
   const matchedAccounts = term
-    ? accounts.filter(account => account.name.toLowerCase().includes(term))
+    ? accounts.filter(account =>
+        getNormalisedString(account.name).includes(term),
+      )
     : [];
   const matchedCards = term
-    ? cards.filter(card => card.name.toLowerCase().includes(term))
+    ? cards.filter(card => getNormalisedString(card.name).includes(term))
     : [];
   const matchedCategories = term
-    ? categories.filter(category => category.name.toLowerCase().includes(term))
+    ? categories.filter(category =>
+        getNormalisedString(category.name).includes(term),
+      )
     : [];
   const matchedSchedules = term
     ? schedules
-        .filter(schedule => (schedule.name ?? '').toLowerCase().includes(term))
+        .filter(schedule =>
+          getNormalisedString(schedule.name ?? '').includes(term),
+        )
         .slice(0, 20)
     : [];
 

@@ -2,8 +2,7 @@
 // environment (not electron)
 import '#browser-preload';
 import './fonts.scss';
-import './mobills-mobile.scss';
-import './i18n';
+import './i18n/i18n';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';

@@ -71,7 +71,7 @@ test('opens, edits and restores a separate demonstration budget', async ({
     .getByRole('button', { name: 'Return to budgets' })
     .evaluate((button: HTMLButtonElement) => button.click());
   await expect(page.getByText('Demonstração', { exact: true })).toBeVisible();
-  await page.getByText('Minhas finanças', { exact: true }).click();
+  await page.getByText('Actual Budget', { exact: true }).click();
   await page.getByRole('link', { name: 'Accounts', exact: true }).click();
   await expect(page.getByText('Conta editada', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Conta corrente', { exact: true })).toHaveCount(

@@ -45,8 +45,8 @@ function clearCssVar(name: string) {
 
 beforeEach(() => {
   resetTestProviders();
-  vi.mocked(useTheme).mockReturnValue(['dark', vi.fn()]);
-  vi.mocked(usePreferredDarkTheme).mockReturnValue(['dark', vi.fn()]);
+  vi.mocked(useTheme).mockReturnValue(['midnight', vi.fn()]);
+  vi.mocked(usePreferredDarkTheme).mockReturnValue(['midnight', vi.fn()]);
   document.body.style.backgroundColor = '';
   document.documentElement.style.backgroundColor = '';
   removeThemeColorMeta();
@@ -120,7 +120,7 @@ describe('useMetaThemeColor', () => {
       expect(document.body.style.backgroundColor).toBe('rgb(17, 17, 17)');
 
       setCssVar('--color-mobileViewTheme', '#222');
-      vi.mocked(useTheme).mockReturnValue(['dark', vi.fn()]);
+      vi.mocked(useTheme).mockReturnValue(['midnight', vi.fn()]);
       rerender();
       expect(document.body.style.backgroundColor).toBe('rgb(34, 34, 34)');
     });

@@ -1,7 +1,7 @@
 {
-  "name": "Minhas finanças",
-  "short_name": "Finanças",
-  "description": "Uma forma simples de entender e organizar seu dinheiro",
+  "name": "Actual Budget",
+  "short_name": "Actual",
+  "description": "Local-first personal finance",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -70,14 +70,14 @@
     {
       "src": "/screenshot_wide.png",
       "form_factor": "wide",
-      "label": "Página inicial de Minhas finanças",
+      "label": "Actual Budget home page",
       "type": "image/png",
       "sizes": "1280x720"
     },
     {
       "src": "/screenshot_narrow.png",
       "form_factor": "narrow",
-      "label": "Página inicial móvel de Minhas finanças",
+      "label": "Actual Budget mobile home page",
       "type": "image/png",
       "sizes": "350x600"
     }

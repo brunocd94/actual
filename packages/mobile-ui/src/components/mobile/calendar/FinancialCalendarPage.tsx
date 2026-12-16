@@ -19,6 +19,7 @@ import { useCreditCardInvoices } from '#credit-cards';
 import { useFormat } from '#hooks/useFormat';
 import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
+import type { UseFormatResult } from '#hooks/useFormat';
 import { aqlQuery } from '#queries/aqlQuery';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
@@ -242,7 +243,7 @@ function CalendarAmountRow({
   label: ReactNode;
   amount: number;
   tone: 'positive' | 'negative';
-  format: (value: number, type: 'financial') => string;
+  format: UseFormatResult;
 }) {
   return (
     <View

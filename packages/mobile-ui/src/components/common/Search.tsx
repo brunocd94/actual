@@ -47,6 +47,7 @@ export function Search({
 
         width,
         height,
+        minHeight: 44,
         flex: '',
         borderColor: isInModal ? undefined : 'transparent',
         backgroundColor: isInModal ? undefined : theme.formInputBackground,
@@ -109,7 +110,10 @@ export function Search({
         <View title={t('Clear search term')}>
           <Button
             variant="bare"
+            aria-label={t('Clear search term')}
             style={{
+              minWidth: 44,
+              minHeight: 44,
               padding: `${clearButtonPadding}px 8px ${clearButtonPadding}px ${clearButtonPadding}px`,
             }}
             onPress={() => onChange('')}

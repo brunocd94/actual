@@ -9,18 +9,21 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
 import { send } from '@actual-app/core/platform/client/connection';
+import { getNormalisedString } from '@actual-app/core/shared/normalisation';
 import type { Query } from '@actual-app/core/shared/query';
 import type { RuleConditionEntity } from '@actual-app/core/types/models';
 
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
+import { useAccounts } from '#hooks/useAccounts';
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
+import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
+import { usePayees } from '#hooks/usePayees';
 import { usePreviewTransactions } from '#hooks/usePreviewTransactions';
 import { getSchedulesQuery } from '#hooks/useSchedules';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { useTransactions } from '#hooks/useTransactions';
-import { useTransactionsSearch } from '#hooks/useTransactionsSearch';
 import * as queries from '#queries';
 import * as bindings from '#spreadsheet/bindings';
 import { useOpenMobileTransaction } from '../transactions/useOpenMobileTransaction';
@@ -61,13 +64,6 @@ function TransactionListWithPreviews() {
     currentQuery,
   );
 
-  const { isSearching, search } = useTransactionsSearch({
-    updateQuery: updateFn =>
-      setTransactionsQuery(query => (query ? updateFn(query) : query)),
-    resetQuery: () => setTransactionsQuery(currentQuery),
-    dateFormat,
-  });
-
   const [searchText, setSearchText] = useState('');
   // The ref lets the filter effect below re-run the current search without
   // depending on (and re-running for) every keystroke.
@@ -76,9 +72,9 @@ function TransactionListWithPreviews() {
     (text: string) => {
       searchTextRef.current = text;
       setSearchText(text);
-      search(text);
+      setTransactionsQuery(currentQuery);
     },
-    [search],
+    [currentQuery],
   );
 
   const [prevHideReconciled, setPrevHideReconciled] = useState(hideReconciled);
@@ -132,9 +128,6 @@ function TransactionListWithPreviews() {
         );
         // Restart any pending debounced search so it can't fire with the
         // query from before the filters loaded.
-        if (text !== '') {
-          search(text);
-        }
       }
     };
 
@@ -149,7 +142,6 @@ function TransactionListWithPreviews() {
   }, [
     filterConditionsKey,
     makeRootTransactionsQuery,
-    search,
     dateFormat,
     currencySymbol,
   ]);
@@ -164,6 +156,9 @@ function TransactionListWithPreviews() {
   });
   const { previewTransactions, isLoading: isPreviewTransactionsLoading } =
     usePreviewTransactions();
+  const { data: accounts = [] } = useAccounts();
+  const { data: payees = [] } = usePayees();
+  const { data: { list: categories } = { list: [] } } = useCategories();
 
   const onOpenTransaction = useOpenMobileTransaction();
 
@@ -174,18 +169,31 @@ function TransactionListWithPreviews() {
     [],
   );
 
-  const transactionsToDisplay =
-    !isSearching && !isFiltered
-      ? // Do not render child transactions in the list, unless searching or filtering
-        previewTransactions.concat(transactions.filter(t => !t.is_child))
+  const normalizedSearch = getNormalisedString(searchText.trim());
+  const matchesSearch = (transaction: (typeof transactions)[number]) => {
+    if (!normalizedSearch) return true;
+    const payee = payees.find(item => item.id === transaction.payee);
+    const account = accounts.find(item => item.id === transaction.account);
+    const category = categories.find(item => item.id === transaction.category);
+    return [transaction.notes, payee?.name, account?.name, category?.name].some(
+      value =>
+        value ? getNormalisedString(value).includes(normalizedSearch) : false,
+    );
+  };
+  const transactionsToDisplay = normalizedSearch
+    ? transactions.filter(matchesSearch)
+    : !isFiltered
+      ? previewTransactions.concat(transactions.filter(t => !t.is_child))
       : transactions;
 
   return (
     <TransactionListWithBalances
       isLoading={
-        isSearching || isFiltered
+        isFiltered
           ? isTransactionsLoading
-          : isPreviewTransactionsLoading
+          : normalizedSearch
+            ? isTransactionsLoading
+            : isPreviewTransactionsLoading
       }
       transactions={transactionsToDisplay}
       balance={balanceBindings.balance}

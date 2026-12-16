@@ -14,7 +14,6 @@ import {
 } from '@actual-app/components/color-picker';
 import {
   SvgAdd,
-  SvgCheveronLeft,
   SvgCreditCard,
   SvgDotsHorizontalTriple,
 } from '@actual-app/components/icons/v1';
@@ -34,6 +33,7 @@ import type {
 
 import { MODAL_Z_INDEX } from '#components/common/Modal';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
+import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { MobilePageHeader, Page } from '#components/Page';
 import {
   useCreditCardInvoices,
@@ -43,7 +43,6 @@ import {
 } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
-import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { useQuickStatus } from '#hooks/useQuickStatus';
 import { pushModal } from '#modals/modalsSlice';
@@ -66,7 +65,6 @@ export const CREDIT_CARD_BRANDS = [
 
 export function MobileCreditCardsPage() {
   const { t } = useTranslation();
-  const locale = useLocale();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { data: cards = [] } = useCreditCards();
@@ -75,10 +73,9 @@ export function MobileCreditCardsPage() {
   const [editor, setEditor] = useState<CreditCardEditorState>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const { showSuccess, showError } = useQuickStatus();
-  const [selectedMonth, setSelectedMonth] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
+  const [selectedMonth, setSelectedMonth] = useState(() =>
+    monthUtils.currentMonth(),
+  );
   const { mutateAsync: saveCreditCard, isPending: isSaving } =
     useSaveCreditCardMutation();
   const { mutateAsync: deleteCreditCard } = useDeleteCreditCardMutation();
@@ -189,60 +186,13 @@ export function MobileCreditCardsPage() {
             marginBottom: spacing.lg,
           }}
         >
-          <View
-            style={{
-              width: '100%',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <Button
-              variant="bare"
-              aria-label={t('Previous month')}
-              onPress={() =>
-                setSelectedMonth(
-                  current =>
-                    new Date(current.getFullYear(), current.getMonth() - 1, 1),
-                )
-              }
-            >
-              <SvgCheveronLeft width={20} height={20} />
-            </Button>
-            <Text
-              style={{
-                fontSize: 17,
-                fontWeight: 700,
-                color: theme.pageText,
-                textAlign: 'center',
-                textTransform: 'capitalize',
-              }}
-            >
-              {monthUtils.formatMonthYear(
-                `${selectedMonth.getFullYear()}-${String(selectedMonth.getMonth() + 1).padStart(2, '0')}`,
-                locale,
-              )}
-            </Text>
-            <Button
-              variant="bare"
-              aria-label={t('Next month')}
-              onPress={() =>
-                setSelectedMonth(
-                  current =>
-                    new Date(current.getFullYear(), current.getMonth() + 1, 1),
-                )
-              }
-              style={{ transform: 'rotate(180deg)' }}
-            >
-              <SvgCheveronLeft width={20} height={20} />
-            </Button>
-          </View>
+          <MobileMonthPicker
+            month={selectedMonth}
+            onChange={setSelectedMonth}
+          />
           {(() => {
-            const monthKey = `${selectedMonth.getFullYear()}-${String(
-              selectedMonth.getMonth() + 1,
-            ).padStart(2, '0')}`;
             const monthInvoices = invoices.filter(invoice =>
-              invoice.due_date.startsWith(monthKey),
+              invoice.due_date.startsWith(selectedMonth),
             );
             const total = monthInvoices.reduce(
               (sum, invoice) => sum + invoice.remaining_amount,
@@ -454,15 +404,13 @@ function CreditCardRow({
   onFixedExpenses: () => void;
   onInvoiceCleanup: () => void;
   onPayInvoice: (amount: number) => void;
-  selectedMonth: Date;
+  selectedMonth: string;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const monthKey = `${selectedMonth.getFullYear()}-${String(
-    selectedMonth.getMonth() + 1,
-  ).padStart(2, '0')}`;
   const monthInvoice =
-    invoices.find(invoice => invoice.due_date.startsWith(monthKey)) ?? null;
+    invoices.find(invoice => invoice.due_date.startsWith(selectedMonth)) ??
+    null;
   const oldestUnpaidInvoice = invoices.find(
     invoice => invoice.remaining_amount > 0,
   );

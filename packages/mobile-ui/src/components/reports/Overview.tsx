@@ -553,7 +553,6 @@ export function Overview({ dashboard }: OverviewProps) {
             rightContent={
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <HomePendingButton />
-                <HomeMonthlyBalanceButton />
                 <HomeSettingsButton />
               </View>
             }

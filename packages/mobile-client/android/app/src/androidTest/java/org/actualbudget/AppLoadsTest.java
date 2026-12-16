@@ -26,7 +26,7 @@ public class AppLoadsTest {
 
         assertTrue(
             "The welcome screen did not appear",
-            device.wait(Until.hasObject(By.text("Start budgeting")), 120_000)
+            device.wait(Until.hasObject(By.text("Set up my finances")), 120_000)
         );
     }
 }

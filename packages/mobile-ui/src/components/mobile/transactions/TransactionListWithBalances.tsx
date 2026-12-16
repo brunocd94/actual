@@ -54,6 +54,9 @@ type TransactionListWithBalancesProps = {
   invoiceNames?: ReadonlyMap<string, string>;
   onOpenInvoice?: (id: string) => void;
   showAccountName?: boolean;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  onClearEmptyFilters?: () => void;
 };
 
 export function TransactionListWithBalances({
@@ -79,6 +82,9 @@ export function TransactionListWithBalances({
   invoiceNames,
   onOpenInvoice,
   showAccountName = false,
+  emptyTitle,
+  emptyDescription,
+  onClearEmptyFilters,
 }: TransactionListWithBalancesProps) {
   const selectableTransactions = useMemo(
     () =>
@@ -156,6 +162,9 @@ export function TransactionListWithBalances({
             invoiceNames={invoiceNames}
             onOpenInvoice={onOpenInvoice}
             showAccountName={showAccountName}
+            emptyTitle={emptyTitle}
+            emptyDescription={emptyDescription}
+            onClearEmptyFilters={onClearEmptyFilters}
           />
         </PullToRefresh>
       </SelectedProvider>

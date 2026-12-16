@@ -11,7 +11,7 @@ export default defineConfig({
     output: 'locale/{{language}}.json',
     keySeparator: false,
     nsSeparator: false,
-    // Must mirror `react.transSupportBasicHtmlNodes: false` in src/i18n.ts,
+    // Must mirror `react.transSupportBasicHtmlNodes: false` in src/i18n/i18n.ts,
     // otherwise <Trans> keys would not match what the app looks up.
     transKeepBasicHtmlNodesFor: [],
   },

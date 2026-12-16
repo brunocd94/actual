@@ -13,9 +13,9 @@
   "imports": {
     "#app-version": "./app-version.json",
     "#browser-preload": {
-      "electron-renderer": "./src/browser-preload.electron.ts",
-      "mobile": "./src/browser-preload.mobile.ts",
-      "default": "./src/browser-preload.js"
+      "electron-renderer": "./src/platform/browser-preload.electron.ts",
+      "mobile": "./src/platform/browser-preload.mobile.ts",
+      "default": "./src/platform/browser-preload.js"
     },
     "#account-groups": "./src/account-groups/index.ts",
     "#accounts": "./src/accounts/index.ts",
@@ -34,10 +34,10 @@
     "#tags": "./src/tags/index.ts",
     "#transactions": "./src/transactions/index.ts",
     "#undo": "./src/undo/index.ts",
-    "#global-events": "./src/global-events.ts",
-    "#enablebanking": "./src/enablebanking.ts",
-    "#gocardless": "./src/gocardless.ts",
-    "#i18n": "./src/i18n.ts",
+    "#global-events": "./src/app/global-events.ts",
+    "#enablebanking": "./src/banksync/enablebanking.ts",
+    "#gocardless": "./src/banksync/gocardless.ts",
+    "#i18n": "./src/i18n/i18n.ts",
     "#mocks": "./src/mocks.tsx",
     "#mocks/*": "./src/mocks/*.ts",
     "#components/forms": "./src/components/forms/index.tsx",

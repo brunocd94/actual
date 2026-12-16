@@ -42,6 +42,30 @@ describe('MobileCreditCardsPage', () => {
     );
   });
 
+  it('uses the shared month picker for card invoices', async () => {
+    const user = userEvent.setup();
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(creditCardQueries.list().queryKey, []);
+    queryClient.setQueryData(creditCardInvoiceQueries.list().queryKey, []);
+    queryClient.setQueryData(accountQueries.list().queryKey, []);
+
+    render(
+      <TestProviders queryClient={queryClient}>
+        <MemoryRouter initialEntries={['/cards']}>
+          <MobileCreditCardsPage />
+        </MemoryRouter>
+      </TestProviders>,
+    );
+    await act(() => Promise.resolve());
+
+    const monthPicker = screen.getByRole('button', {
+      name: /Select month|Selecionar mês/i,
+    });
+    await user.click(monthPicker);
+
+    expect(monthPicker).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('opens the credit card form when no cards have been added', async () => {
     const user = userEvent.setup();
     const queryClient = createTestQueryClient();

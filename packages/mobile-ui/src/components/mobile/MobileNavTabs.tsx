@@ -15,24 +15,22 @@ import { setNotificationInset } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
 
 import {
-  MobillsAddIcon,
-  MobillsBulletListIcon,
-  MobillsCreditCardIcon,
-  MobillsFlagIcon,
-  MobillsHomeIcon,
-  MobillsSyncVariantIcon,
-  MobillsTrendingDownIcon,
-  MobillsTrendingUpIcon,
-  MobillsWalletIcon,
-} from './MobillsIcons';
+  AppAddIcon,
+  AppBulletListIcon,
+  AppCreditCardIcon,
+  AppFlagIcon,
+  AppHomeIcon,
+  AppSyncVariantIcon,
+  AppTrendingDownIcon,
+  AppTrendingUpIcon,
+  AppWalletIcon,
+} from './AppIcons';
 
-// BottomNavigationView do Mobills: 56dp, rÃ³tulos sempre visÃ­veis, FAB de 56dp
-// FAB flutuante no canto inferior direito.
+// Bottom navigation and floating transaction action keep labels visible.
 const NAV_BAR_HEIGHT = 56;
 const ACTION_BUTTON_SIZE = 56;
 const ACTION_MARGIN = 16;
 const NOTIFICATION_GAP = 15;
-const FAB_POSITION_STORAGE_KEY = 'mobills.fab-position';
 
 export const MOBILE_NAV_HEIGHT = NAV_BAR_HEIGHT;
 export const MOBILE_ACTION_INSET =
@@ -45,33 +43,32 @@ export function MobileNavTabs() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
-  const suppressFabClick = useRef(false);
-  const dragState = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    originLeft: number;
-    originTop: number;
-    moved: boolean;
-  } | null>(null);
   const [fabPosition, setFabPosition] = useState<{
     left: number;
     top: number;
   } | null>(() => {
-    if (typeof window === 'undefined') {
-      return null;
-    }
-
     try {
-      const saved = window.localStorage.getItem(FAB_POSITION_STORAGE_KEY);
-      return saved
-        ? (JSON.parse(saved) as { left: number; top: number })
-        : null;
+      const saved = window.localStorage.getItem('actual-mobile-fab-position');
+      if (!saved) {
+        return null;
+      }
+      const position = JSON.parse(saved) as { left?: number; top?: number };
+      if (
+        typeof position.left !== 'number' ||
+        typeof position.top !== 'number'
+      ) {
+        return null;
+      }
+      return { left: position.left, top: position.top };
     } catch {
       return null;
     }
   });
-
+  const dragOffset = useRef({ x: 0, y: 0 });
+  const dragStartPointer = useRef({ x: 0, y: 0 });
+  const isDragging = useRef(false);
+  const hasDraggedFab = useRef(false);
+  const suppressFabPress = useRef(false);
   useEffect(() => {
     setIsQuickActionsOpen(false);
   }, [pathname]);
@@ -80,25 +77,10 @@ export function MobileNavTabs() {
     if (!fabPosition) {
       return;
     }
-
-    const clampSavedPosition = () => {
-      const maxLeft = Math.max(8, window.innerWidth - ACTION_BUTTON_SIZE - 8);
-      const maxTop = Math.max(
-        8,
-        window.innerHeight -
-          NAV_BAR_HEIGHT -
-          ACTION_MARGIN -
-          ACTION_BUTTON_SIZE,
-      );
-
-      setFabPosition({
-        left: Math.min(Math.max(fabPosition.left, 8), maxLeft),
-        top: Math.min(Math.max(fabPosition.top, 8), maxTop),
-      });
-    };
-
-    window.addEventListener('resize', clampSavedPosition);
-    return () => window.removeEventListener('resize', clampSavedPosition);
+    window.localStorage.setItem(
+      'actual-mobile-fab-position',
+      JSON.stringify(fabPosition),
+    );
   }, [fabPosition]);
 
   useEffect(() => {
@@ -118,15 +100,15 @@ export function MobileNavTabs() {
   }, [dispatch, isNarrowWidth]);
 
   const navTabs = [
-    { name: t('Principal'), path: '/home', Icon: MobillsHomeIcon },
+    { name: t('Principal'), path: '/home', Icon: AppHomeIcon },
     {
       name: t('Transações'),
       path: '/accounts/all',
-      Icon: MobillsBulletListIcon,
+      Icon: AppBulletListIcon,
     },
-    { name: t('Contas'), path: '/accounts', Icon: MobillsWalletIcon },
-    { name: t('Cartões'), path: '/cards', Icon: MobillsCreditCardIcon },
-    { name: t('Planejamento'), path: '/budget', Icon: MobillsFlagIcon },
+    { name: t('Contas'), path: '/accounts', Icon: AppWalletIcon },
+    { name: t('Cartões'), path: '/cards', Icon: AppCreditCardIcon },
+    { name: t('Planejamento'), path: '/budget', Icon: AppFlagIcon },
   ];
 
   const quickActions = [
@@ -134,37 +116,31 @@ export function MobileNavTabs() {
       label: t('Transferência'),
       path: '/transactions/new?type=transfer',
       color: theme.accent,
-      Icon: MobillsSyncVariantIcon,
+      Icon: AppSyncVariantIcon,
     },
     {
       label: t('Receita'),
       path: '/transactions/new?type=income',
       color: theme.numberPositive,
-      Icon: MobillsTrendingUpIcon,
-    },
-    {
-      label: t('Despesa cartão'),
-      path: '/transactions/new?type=card',
-      color: theme.mobileAccountText,
-      Icon: MobillsCreditCardIcon,
+      Icon: AppTrendingUpIcon,
     },
     {
       label: t('Despesa'),
       path: '/transactions/new?type=expense',
       color: theme.numberNegative,
-      Icon: MobillsTrendingDownIcon,
+      Icon: AppTrendingDownIcon,
     },
   ];
 
   const fabLeft =
     fabPosition?.left ??
     (typeof window === 'undefined'
-      ? 16
+      ? ACTION_MARGIN
       : window.innerWidth - ACTION_MARGIN - ACTION_BUTTON_SIZE);
   const fabTop =
     fabPosition?.top ??
     (typeof window === 'undefined'
-      ? 16
+      ? ACTION_MARGIN
       : window.innerHeight -
         NAV_BAR_HEIGHT -
         ACTION_MARGIN -
@@ -175,20 +151,17 @@ export function MobileNavTabs() {
   const handleFabPointerDown = (
     event: ReactPointerEvent<HTMLButtonElement>,
   ) => {
-    if (!isNarrowWidth) {
-      return;
-    }
-
-    const rect = event.currentTarget.getBoundingClientRect();
-    dragState.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      originLeft: rect.left,
-      originTop: rect.top,
-      moved: false,
+    isDragging.current = true;
+    hasDraggedFab.current = false;
+    suppressFabPress.current = false;
+    dragStartPointer.current = {
+      x: event.clientX,
+      y: event.clientY,
     };
-    suppressFabClick.current = false;
+    dragOffset.current = {
+      x: event.clientX - fabLeft,
+      y: event.clientY - fabTop,
+    };
     if (typeof event.currentTarget.setPointerCapture === 'function') {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
@@ -197,62 +170,41 @@ export function MobileNavTabs() {
   const handleFabPointerMove = (
     event: ReactPointerEvent<HTMLButtonElement>,
   ) => {
-    const drag = dragState.current;
-    if (!drag || drag.pointerId !== event.pointerId) {
-      return;
-    }
-
-    const deltaX = event.clientX - drag.startX;
-    const deltaY = event.clientY - drag.startY;
-    if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
-      drag.moved = true;
-    }
-    if (!drag.moved) {
-      return;
-    }
-
-    suppressFabClick.current = true;
-    const maxLeft = Math.max(8, window.innerWidth - ACTION_BUTTON_SIZE - 8);
-    const maxTop = Math.max(
-      8,
-      window.innerHeight - NAV_BAR_HEIGHT - ACTION_MARGIN - ACTION_BUTTON_SIZE,
-    );
-    setFabPosition({
-      left: Math.min(Math.max(drag.originLeft + deltaX, 8), maxLeft),
-      top: Math.min(Math.max(drag.originTop + deltaY, 8), maxTop),
-    });
-  };
-
-  const finishFabDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragState.current;
-    if (!drag || drag.pointerId !== event.pointerId) {
+    if (!isDragging.current) {
       return;
     }
 
     if (
-      typeof event.currentTarget.hasPointerCapture === 'function' &&
-      event.currentTarget.hasPointerCapture(event.pointerId) &&
-      typeof event.currentTarget.releasePointerCapture === 'function'
+      Math.abs(event.clientX - dragStartPointer.current.x) > 4 ||
+      Math.abs(event.clientY - dragStartPointer.current.y) > 4
     ) {
+      hasDraggedFab.current = true;
+      suppressFabPress.current = true;
+    }
+
+    const left = Math.min(
+      window.innerWidth - ACTION_BUTTON_SIZE - ACTION_MARGIN,
+      Math.max(ACTION_MARGIN, event.clientX - dragOffset.current.x),
+    );
+    const top = Math.min(
+      window.innerHeight - NAV_BAR_HEIGHT - ACTION_MARGIN - ACTION_BUTTON_SIZE,
+      Math.max(ACTION_MARGIN, event.clientY - dragOffset.current.y),
+    );
+    setFabPosition({ left, top });
+  };
+
+  const handleFabPointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!isDragging.current) {
+      return;
+    }
+    isDragging.current = false;
+    suppressFabPress.current = hasDraggedFab.current;
+    if (typeof event.currentTarget.releasePointerCapture === 'function') {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    dragState.current = null;
-
-    if (drag.moved) {
-      setFabPosition(current => {
-        if (!current) {
-          return current;
-        }
-        window.localStorage.setItem(
-          FAB_POSITION_STORAGE_KEY,
-          JSON.stringify(current),
-        );
-        return current;
-      });
-      window.setTimeout(() => {
-        suppressFabClick.current = false;
-      }, 50);
-    }
+    window.setTimeout(() => {
+      suppressFabPress.current = false;
+    }, 0);
   };
 
   return (
@@ -275,38 +227,34 @@ export function MobileNavTabs() {
           ...(!isNarrowWidth && { display: 'none' }),
         }}
       >
-        {navTabs.map(({ name, path, Icon, isAction }) =>
-          isAction ? (
-            <View key="action-slot" style={{ flex: 1, minWidth: 0 }} />
-          ) : (
-            <NavLink
-              key={path}
-              to={path}
-              end={path === '/home' || path === '/accounts'}
-              style={({ isActive }) => ({
-                ...styles.noTapHighlight,
-                minWidth: 0,
-                flex: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 2,
-                display: 'flex',
-                flexDirection: 'column',
-                color: isActive
-                  ? theme.mobileNavItemSelected
-                  : theme.mobileNavItem,
-                fontFamily: 'inherit',
-                fontSize: 12,
-                textDecoration: 'none',
-                textAlign: 'center',
-                userSelect: 'none',
-              })}
-            >
-              <Icon size={24} />
-              {name}
-            </NavLink>
-          ),
-        )}
+        {navTabs.map(({ name, path, Icon }) => (
+          <NavLink
+            key={path}
+            to={path}
+            end={path === '/home' || path === '/accounts'}
+            style={({ isActive }) => ({
+              ...styles.noTapHighlight,
+              minWidth: 0,
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 2,
+              display: 'flex',
+              flexDirection: 'column',
+              color: isActive
+                ? theme.mobileNavItemSelected
+                : theme.mobileNavItem,
+              fontFamily: 'inherit',
+              fontSize: 12,
+              textDecoration: 'none',
+              textAlign: 'center',
+              userSelect: 'none',
+            })}
+          >
+            <Icon size={24} />
+            {name}
+          </NavLink>
+        ))}
       </View>
 
       {isQuickActionsOpen && isNarrowWidth && (
@@ -322,7 +270,7 @@ export function MobileNavTabs() {
               width: '100%',
               height: '100%',
               borderRadius: 0,
-              // Fundo escurecido do Mobills (bgFabMenu: #cc000000).
+              // Keep the menu backdrop dark and fully opaque.
               // oxlint-disable-next-line actual/no-color-literals
               backgroundColor: 'rgba(0, 0, 0, 0.8)',
             }}
@@ -401,24 +349,20 @@ export function MobileNavTabs() {
         variant="primary"
         aria-label={t('Add transaction')}
         aria-expanded={isQuickActionsOpen}
+        onPointerDown={handleFabPointerDown}
+        onPointerMove={handleFabPointerMove}
+        onPointerUp={handleFabPointerUp}
+        onPointerCancel={handleFabPointerUp}
         onPress={() => {
-          if (suppressFabClick.current) {
+          if (suppressFabPress.current) {
             return;
           }
           setIsQuickActionsOpen(!isQuickActionsOpen);
         }}
-        onPointerDown={handleFabPointerDown}
-        onPointerMove={handleFabPointerMove}
-        onPointerUp={finishFabDrag}
-        onPointerCancel={finishFabDrag}
         style={{
           position: 'fixed',
-          ...(fabPosition
-            ? { left: fabPosition.left, top: fabPosition.top }
-            : {
-                right: ACTION_MARGIN,
-                bottom: `calc(${NAV_BAR_HEIGHT + ACTION_MARGIN}px + env(safe-area-inset-bottom))`,
-              }),
+          left: fabLeft,
+          top: fabTop,
           zIndex: 103,
           width: ACTION_BUTTON_SIZE,
           height: ACTION_BUTTON_SIZE,
@@ -426,7 +370,6 @@ export function MobileNavTabs() {
           borderRadius: '50%',
           border: 'none',
           touchAction: 'none',
-          cursor: 'grab',
           backgroundColor: theme.accent,
           color: theme.buttonPrimaryText,
           boxShadow: styles.shadowLarge.boxShadow,
@@ -434,7 +377,7 @@ export function MobileNavTabs() {
           ...(!isNarrowWidth && { display: 'none' }),
         }}
       >
-        <MobillsAddIcon size={24} />
+        <AppAddIcon size={24} />
       </Button>
     </>
   );

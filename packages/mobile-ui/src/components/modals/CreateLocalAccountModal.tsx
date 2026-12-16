@@ -216,13 +216,13 @@ export function CreateLocalAccountModal({
         }}
       >
         {({ state }) => (
-          <Form data-mobills-account-form onSubmit={onSubmit}>
+          <Form data-account-form onSubmit={onSubmit}>
             <View
               style={{
                 height: 50,
                 flexDirection: 'row',
                 alignItems: 'center',
-                paddingHorizontal: spacing.sm,
+                paddingInline: spacing.sm,
                 borderBottom: `1px solid ${theme.tableBorder}`,
                 backgroundColor: theme.mobileHeaderBackground,
               }}
@@ -268,7 +268,7 @@ export function CreateLocalAccountModal({
                     borderWidth: 1,
                     borderColor: theme.formLabelBackground,
                     borderRadius: radius.sm,
-                    paddingHorizontal: spacing.md,
+                    paddingInline: spacing.md,
                   }}
                 >
                   <Text style={{ fontSize: 30, fontWeight: 700 }}>R$</Text>
@@ -314,7 +314,7 @@ export function CreateLocalAccountModal({
                     borderWidth: 2,
                     borderColor: theme.formInputBorderSelected,
                     borderRadius: radius.sm,
-                    paddingHorizontal: spacing.md,
+                    paddingInline: spacing.md,
                   }}
                 >
                   <Input
@@ -348,7 +348,7 @@ export function CreateLocalAccountModal({
                     minHeight: 62,
                     justifyContent: 'flex-start',
                     gap: spacing.md,
-                    paddingHorizontal: spacing.md,
+                    paddingInline: spacing.md,
                     borderWidth: 2,
                     borderColor: theme.formInputBorderSelected,
                     borderRadius: radius.sm,
@@ -377,7 +377,7 @@ export function CreateLocalAccountModal({
                     borderRadius: radius.sm,
                     minHeight: 62,
                     justifyContent: 'center',
-                    paddingHorizontal: spacing.md,
+                    paddingInline: spacing.md,
                   }}
                 >
                   <ColorPicker

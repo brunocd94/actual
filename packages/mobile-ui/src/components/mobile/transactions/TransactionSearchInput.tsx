@@ -47,9 +47,9 @@ export function TransactionSearchInput({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: theme.mobilePageBackground,
-        padding: '0 12px',
+        padding: '6px 12px',
         width: '100%',
-        height: 42,
+        height: 56,
       }}
     >
       <Search
@@ -63,7 +63,7 @@ export function TransactionSearchInput({
         }}
         placeholder={placeholder}
         width="100%"
-        height={34}
+        height={44}
         style={{
           backgroundColor: theme.tableBackground,
           borderColor: theme.formInputBorder,

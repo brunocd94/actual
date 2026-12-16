@@ -1,16 +1,41 @@
 # Product
 
-## Register
+<!-- impeccable:product-schema 1 -->
 
-product
+## Platform
+
+android
 
 ## Users
 
-People managing their own household finances: privacy-minded budgeters, self-hosters, and families who want full control of their money data. They use Actual regularly (often daily or weekly check-ins) on desktop and mobile, mid-workflow: reconciling accounts, categorizing transactions, adjusting envelope budgets, reviewing reports. Many migrated from other budgeting apps and value that Actual is local-first, free, and open-source.
+People managing their own household finances on Android: privacy-minded budgeters, self-hosters, and families who want full control of their money data. They use the app regularly (often daily or weekly check-ins), mid-workflow: reconciling accounts, categorizing transactions, adjusting envelope budgets, reviewing reports. They migrated from other budgeting apps and value that Actual is local-first, free, and open-source.
 
 ## Product Purpose
 
-Actual Budget is a local-first personal finance tool built around envelope budgeting. It exists so people can track and plan their money without handing data to a third party — everything runs on their own device or server, with optional sync. Success looks like users trusting the numbers, completing routine money tasks quickly, and sticking with their budget over months and years.
+Actual Budget is a local-first personal finance tool built around envelope budgeting. It exists so people can track and plan their money without handing data to a third party — everything runs on their own Android device or server, with optional sync. Success looks like users trusting the numbers, completing routine money tasks quickly, and sticking with their budget over months and years.
+
+## Positioning
+
+A mobile-only personal finance app that puts envelope budgeting, accounts, credit cards, transactions and reports directly in the user's Android workflow.
+
+## Operating Context
+
+The primary operating surface is Android. Desktop and web interfaces are no longer part of the product.
+
+## Capabilities and Constraints
+
+- Android is the confirmed target platform.
+- The desktop/web interface and Electron package are no longer part of the product.
+- The app remains a local-first personal finance product with optional synchronization.
+- The mobile UI covers the primary workflows: Principal, Transações, Contas, Cartões and Planejamento.
+- No additional audience, feature or deployment commitment was established in this init pass.
+
+## Evidence on Hand
+
+- Android native project: `packages/mobile-client/`.
+- Mobile UI source: `packages/mobile-ui/`.
+- Mobile build output: `packages/mobile-ui/build-mobile/`.
+- Demonstration budget support: `_sample-budget` in the codebase.
 
 ## Brand Personality
 
@@ -27,7 +52,7 @@ Calm, trustworthy, practical. The interface should feel like a dependable tool t
 - **Trust through restraint.** No visual tricks that could make users doubt what they're seeing. Boring and correct beats clever.
 - **Fast routine, gentle depth.** Everyday tasks (categorize, reconcile, budget) must be frictionless; power features reveal themselves progressively without cluttering the default view.
 - **Local-first honesty.** The UI reflects the product's values: no dark patterns, no upsells, no attention-grabbing — the user owns the tool, not the other way around.
-- **Consistent across surfaces.** Desktop, web, and mobile share one design language via the shared component library; new work reuses existing components and theme tokens.
+- **Consistent across mobile surfaces.** Android screens reuse one design language via the shared component library; new work reuses existing components and theme tokens.
 
 ## Accessibility & Inclusion
 

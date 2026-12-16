@@ -21,6 +21,7 @@ function CurrentLocation() {
 describe('MobileNavTabs', () => {
   beforeEach(() => {
     mockIsNarrowWidth = true;
+    window.localStorage.removeItem('actual-mobile-fab-position');
   });
 
   it('sets notification bottom inset above the navbar on narrow screens and clears on unmount', () => {
@@ -82,5 +83,38 @@ describe('MobileNavTabs', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(
       '/transactions/new?type=income',
     );
+  });
+
+  it('does not open transaction actions after a gradual FAB drag', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <TestProviders>
+        <MemoryRouter initialEntries={['/budget']}>
+          <MobileNavTabs />
+        </MemoryRouter>
+      </TestProviders>,
+    );
+
+    const fab = screen.getByRole('button', {
+      name: /(?:Add transaction|Adicionar transação)/,
+    });
+    const startX = Number.parseFloat(fab.style.left) + 28;
+    const startY = Number.parseFloat(fab.style.top) + 28;
+
+    await user.pointer([
+      {
+        keys: '[MouseLeft>]',
+        target: fab,
+        coords: { clientX: startX, clientY: startY },
+      },
+      ...[1, 2, 3, 4, 5].map(offset => ({
+        target: fab,
+        coords: { clientX: startX + offset, clientY: startY },
+      })),
+      { keys: '[/MouseLeft]' },
+    ]);
+
+    expect(fab).toHaveAttribute('aria-expanded', 'false');
   });
 });

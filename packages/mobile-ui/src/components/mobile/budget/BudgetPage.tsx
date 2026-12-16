@@ -12,15 +12,11 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '@actual-app/components/button';
 import { Card } from '@actual-app/components/card';
 import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import {
-  SvgArrowThinLeft,
-  SvgArrowThinRight,
-} from '@actual-app/components/icons/v1';
+import { SvgDotsHorizontalTriple } from '@actual-app/components/icons/v1';
 import {
   SvgArrowButtonDown1,
   SvgCalendar,
 } from '@actual-app/components/icons/v2';
-import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
@@ -47,6 +43,7 @@ import { clampMonth } from '#components/budget/MonthsContext';
 import { prewarmMonth } from '#components/budget/util';
 import { FinancialText } from '#components/FinancialText';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
+import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { MobilePageHeader, Page } from '#components/Page';
 import { SyncRefresh } from '#components/SyncRefresh';
 import { useCategories } from '#hooks/useCategories';
@@ -268,19 +265,14 @@ export function BudgetPage() {
     [deleteCategory, dispatch],
   );
 
-  const onPrevMonth = useCallback(async () => {
-    const month = monthUtils.subMonths(startMonth, 1);
-    await prewarmMonth(budgetType, spreadsheet, month);
-    setStartMonthPref(month);
-    setInitialized(true);
-  }, [budgetType, setStartMonthPref, spreadsheet, startMonth]);
-
-  const onNextMonth = useCallback(async () => {
-    const month = monthUtils.addMonths(startMonth, 1);
-    await prewarmMonth(budgetType, spreadsheet, month);
-    setStartMonthPref(month);
-    setInitialized(true);
-  }, [budgetType, setStartMonthPref, spreadsheet, startMonth]);
+  const onChangeMonth = useCallback(
+    async (month: string) => {
+      await prewarmMonth(budgetType, spreadsheet, month);
+      setStartMonthPref(month);
+      setInitialized(true);
+    },
+    [budgetType, setStartMonthPref, spreadsheet],
+  );
 
   const onCurrentMonth = useCallback(async () => {
     await prewarmMonth(budgetType, spreadsheet, currMonth);
@@ -519,31 +511,39 @@ export function BudgetPage() {
       padding={0}
       header={
         <MobilePageHeader
-          title={
-            <MonthSelector
-              month={startMonth}
-              monthBounds={monthBounds}
-              onOpenMonthMenu={onOpenBudgetMonthMenu}
-              onPrevMonth={onPrevMonth}
-              onNextMonth={onNextMonth}
-            />
-          }
+          title={t('Planejamento')}
           leftContent={<MobileBackButton />}
           rightContent={
-            !monthUtils.isCurrentMonth(startMonth) && (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {!monthUtils.isCurrentMonth(startMonth) && (
+                <Button
+                  variant="bare"
+                  onPress={onCurrentMonth}
+                  aria-label={t('Today')}
+                  style={{ margin: 4, width: 36, height: 36 }}
+                >
+                  <SvgCalendar width={20} height={20} />
+                </Button>
+              )}
               <Button
                 variant="bare"
-                onPress={onCurrentMonth}
-                aria-label={t('Today')}
-                style={{ margin: 10 }}
+                onPress={() => onOpenBudgetMonthMenu(startMonth)}
+                aria-label={t('More options')}
+                style={{ margin: 8, width: 36, height: 36 }}
               >
-                <SvgCalendar width={20} height={20} />
+                <SvgDotsHorizontalTriple width={20} height={20} />
               </Button>
-            )
+            </View>
           }
         />
       }
     >
+      <MobileMonthPicker
+        month={startMonth}
+        minDate={monthBounds.start}
+        maxDate={monthBounds.end}
+        onChange={onChangeMonth}
+      />
       <SheetNameProvider name={monthUtils.sheetForMonth(startMonth)}>
         <SyncRefresh
           onSync={async () => {
@@ -917,69 +917,5 @@ function OverspendingBanner({ month, onBudgetAction, budgetType, ...props }) {
         </View>
       </Banner>
     </GridListItem>
-  );
-}
-
-function MonthSelector({
-  month,
-  monthBounds,
-  onOpenMonthMenu,
-  onPrevMonth,
-  onNextMonth,
-}) {
-  const locale = useLocale();
-  const { t } = useTranslation();
-  const prevEnabled = month > monthBounds.start;
-  const nextEnabled = month < monthBounds.end;
-
-  const arrowButtonStyle = {
-    padding: 10,
-    margin: 2,
-  };
-
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        flexDirection: 'row',
-      }}
-    >
-      <Button
-        aria-label={t('Previous month')}
-        variant="bare"
-        isDisabled={!prevEnabled}
-        onPress={onPrevMonth}
-        style={{ ...arrowButtonStyle, opacity: prevEnabled ? 1 : 0.6 }}
-      >
-        <SvgArrowThinLeft width="15" height="15" />
-      </Button>
-      <Button
-        variant="bare"
-        style={{
-          textAlign: 'center',
-          fontSize: 16,
-          fontWeight: 500,
-        }}
-        onPress={() => {
-          onOpenMonthMenu?.(month);
-        }}
-        data-month={month}
-      >
-        <Text style={styles.underlinedText}>
-          {monthUtils.formatMonthYear(month, locale)}
-        </Text>
-      </Button>
-      <Button
-        aria-label={t('Next month')}
-        variant="bare"
-        isDisabled={!nextEnabled}
-        onPress={onNextMonth}
-        style={{ ...arrowButtonStyle, opacity: nextEnabled ? 1 : 0.6 }}
-      >
-        <SvgArrowThinRight width="15" height="15" />
-      </Button>
-    </View>
   );
 }

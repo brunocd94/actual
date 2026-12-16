@@ -43,15 +43,18 @@ export const styles: CSSProperties = {
     fontWeight: 700,
   },
   veryLargeText: {
+    fontFamily: 'var(--font-heading, inherit)',
     fontSize: 30,
     fontWeight: 600,
   },
   largeText: {
+    fontFamily: 'var(--font-heading, inherit)',
     fontSize: 20,
     fontWeight: 700,
     letterSpacing: 0.5,
   },
   mediumText: {
+    fontFamily: 'var(--font-heading, inherit)',
     fontSize: 15,
     fontWeight: 500,
   },
@@ -99,6 +102,7 @@ export const styles: CSSProperties = {
   shadowLarge,
   shadowSheet,
   tnum: {
+    fontFamily: 'var(--font-heading, inherit)',
     // tnum: Tabular numbers
     // ss01: Open digits
     // ss04: Disambiguation w/o zero

@@ -5,6 +5,7 @@ import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import { getNormalisedString } from '@actual-app/core/shared/normalisation';
 import type { AccountEntity } from '@actual-app/core/types/models';
 
 import { AutomaticSyncSettings } from '#components/banksync/AutomaticSyncSettings';
@@ -55,15 +56,17 @@ export function MobileBankSyncPage() {
   const filteredGroupedAccounts = useMemo(() => {
     if (!filter) return groupedAccounts;
 
-    const filterLower = filter.toLowerCase();
+    const normalizedFilter = getNormalisedString(filter);
     const filtered: GroupedBankSyncAccounts = {};
 
     getGroupedBankSyncEntries(groupedAccounts).forEach(
       ([provider, accounts]) => {
         const filteredAccounts = accounts.filter(
           account =>
-            account.name.toLowerCase().includes(filterLower) ||
-            account.bankName?.toLowerCase().includes(filterLower),
+            getNormalisedString(account.name).includes(normalizedFilter) ||
+            getNormalisedString(account.bankName ?? '').includes(
+              normalizedFilter,
+            ),
         );
         if (filteredAccounts.length > 0) {
           filtered[provider] = filteredAccounts;

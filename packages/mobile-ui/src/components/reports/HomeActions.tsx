@@ -75,9 +75,9 @@ export function HomeSettingsButton() {
       variant="bare"
       aria-label={t('Settings')}
       onPress={() => void navigate('/settings')}
-      style={{ width: 40, height: 40, marginRight: 8, borderRadius: '50%' }}
+      style={{ width: 44, height: 44, marginRight: 8, borderRadius: '50%' }}
     >
-      <SvgCog width={20} height={20} />
+      <SvgCog width={24} height={24} />
     </Button>
   );
 }
@@ -91,9 +91,9 @@ export function HomePendingButton() {
       variant="bare"
       aria-label={t('Pendências')}
       onPress={() => void navigate('/pending')}
-      style={{ width: 40, height: 40, borderRadius: '50%' }}
+      style={{ width: 44, height: 44, borderRadius: '50%' }}
     >
-      <SvgNotifications width={20} height={20} />
+      <SvgNotifications width={24} height={24} />
     </Button>
   );
 }

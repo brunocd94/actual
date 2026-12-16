@@ -289,7 +289,7 @@ export function App() {
             <BudgetMonthCountProvider>
               <DndProvider backend={HTML5Backend}>
                 <View
-                  data-theme={theme === 'mobillsLight' ? 'mobills' : theme}
+                  data-theme={theme}
                   data-theme-mode={theme}
                   style={{
                     height: '100%',

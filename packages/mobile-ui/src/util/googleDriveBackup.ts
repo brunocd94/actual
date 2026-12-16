@@ -31,7 +31,7 @@ const GoogleAuth = registerPlugin<GoogleAuthPlugin>('GoogleAuth');
 const googleAccountStorageKey = 'actual-google-account';
 const driveApiUrl = 'https://www.googleapis.com/drive/v3/files';
 const driveUploadUrl = 'https://www.googleapis.com/upload/drive/v3/files';
-const backupsFolderName = 'My Finances Backups';
+const backupsFolderName = 'Actual Budget Backups';
 export const googleDriveBackupUpdatedEvent = 'google-drive-backup-updated';
 
 export async function signInWithGoogle(): Promise<GoogleAccount> {

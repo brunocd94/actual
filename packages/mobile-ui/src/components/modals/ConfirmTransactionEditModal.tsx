@@ -35,7 +35,11 @@ export function ConfirmTransactionEditModal({
   return (
     <Modal
       name="confirm-transaction-edit"
-      containerProps={{ style: { width: '30vw' } }}
+      containerProps={{
+        style: isNarrowWidth
+          ? { width: 'calc(100% - 32px)', maxWidth: 480 }
+          : { width: '30vw', maxWidth: 480 },
+      }}
     >
       {({ state }) => (
         <>
@@ -113,6 +117,8 @@ export function ConfirmTransactionEditModal({
                 marginTop: 20,
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
+                flexWrap: 'wrap',
+                gap: 8,
               }}
             >
               <Button

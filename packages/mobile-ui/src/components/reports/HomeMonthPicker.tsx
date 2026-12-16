@@ -11,9 +11,13 @@ import { useLanguage, useLocale } from '#hooks/useLocale';
 
 export function HomeMonthPicker({
   month,
+  minDate,
+  maxDate,
   onChange,
 }: {
   month: string;
+  minDate?: string;
+  maxDate?: string;
   onChange: (month: string) => void;
 }) {
   const { t } = useTranslation();
@@ -50,6 +54,8 @@ export function HomeMonthPicker({
       >
         <MonthPickerPanel
           value={month}
+          minDate={minDate}
+          maxDate={maxDate}
           locale={language}
           labels={{ previous: t('Previous'), next: t('Next') }}
           onSelect={nextMonth => {
