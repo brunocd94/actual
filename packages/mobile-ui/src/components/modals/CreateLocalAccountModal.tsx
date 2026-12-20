@@ -28,6 +28,7 @@ import {
   integerToAmount,
   toRelaxedNumber,
 } from '@actual-app/core/shared/util';
+import { css } from '@emotion/css';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { accountGroupQueries } from '#account-groups';
@@ -59,6 +60,15 @@ import { saveSyncedPrefs } from '#prefs/prefsSlice';
 import { useDispatch, useSelector } from '#redux';
 
 const PENDING_GROUP_ID = 'pending-new-group';
+const borderlessInputClassName = css({
+  border: '0 !important',
+  boxShadow: 'none !important',
+  '&[data-focused]': {
+    border: '0 !important',
+    boxShadow: 'none !important',
+  },
+});
+
 type CreateLocalAccountModalProps = NonNullable<
   Extract<ModalType, { name: 'add-local-account' }>['options']
 >;
@@ -297,6 +307,7 @@ export function CreateLocalAccountModal({
                     aria-label={t('Saldo atual da conta')}
                     inputMode="decimal"
                     value={balance}
+                    className={borderlessInputClassName}
                     onChangeValue={setBalance}
                     onUpdate={value => {
                       const nextBalance = value.trim();
@@ -341,6 +352,7 @@ export function CreateLocalAccountModal({
                     name="description"
                     aria-label={t('Descrição')}
                     value={description}
+                    className={borderlessInputClassName}
                     onChangeValue={setDescription}
                     placeholder={t('Descrição')}
                     style={{

@@ -310,6 +310,7 @@ export type Modal =
       name: 'category-autocomplete';
       options: {
         title?: string;
+        simple?: boolean;
         categoryGroups?: CategoryGroupEntity[];
         onSelect: (categoryId: string | null, categoryName: string) => void;
         month?: string | undefined;

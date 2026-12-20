@@ -26,6 +26,89 @@ test.describe('Mobile Transactions', () => {
     await page?.close();
   });
 
+  test('mobile account swipe reveals editing without opening transactions', async () => {
+    await page.evaluate(async () => {
+      await window.$send('account-create', { name: 'Swipe checking' });
+    });
+    await page.goto('/accounts');
+    const row = page
+      .getByTestId('account-list-item')
+      .filter({ hasText: 'Swipe checking' });
+    await expect(row).toBeVisible();
+    await row.evaluate(element => {
+      const touch = (x: number) =>
+        new Touch({ identifier: 1, target: element, clientX: x, clientY: 10 });
+      const start = touch(20);
+      const end = touch(100);
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          bubbles: true,
+          touches: [start],
+          changedTouches: [start],
+        }),
+      );
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          bubbles: true,
+          touches: [end],
+          changedTouches: [end],
+        }),
+      );
+      element.dispatchEvent(
+        new TouchEvent('touchend', { bubbles: true, changedTouches: [end] }),
+      );
+    });
+    await expect(
+      page.getByRole('button', { name: /Edit account|Editar conta/i }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/accounts$/);
+  });
+
+  test('mobile expenses show one amount and require a description', async () => {
+    const account = await page.evaluate(async () => {
+      const id = await window.$send('account-create', {
+        name: 'Expense checking',
+      });
+      const group = await window.$send('category-group-create', {
+        name: 'Grupo simples',
+        color: '#12bfe8',
+        icon: 'wallet',
+      });
+      await window.$send('category-create', {
+        name: 'Mercado simples',
+        groupId: group,
+      });
+      return id;
+    });
+    await page.goto(`/transactions/new?account=${account}&type=expense`);
+    const form = page.getByTestId('transaction-form');
+    await expect(form).toBeVisible();
+    await expect(
+      page.locator('[data-transaction-header-value] input'),
+    ).toHaveCount(1);
+    await expect(form.locator('input[inputmode="none"]')).toHaveCount(0);
+    const description = form.getByRole('textbox', {
+      name: /Description|Descrição/i,
+    });
+    await expect(description).toHaveAttribute('required', '');
+    await page
+      .getByText(/Nova despesa|New expense/i)
+      .first()
+      .click();
+    await page
+      .getByRole('button', { name: /Adicionar despesa|Add expense/i })
+      .click();
+    await expect(form.getByRole('alert')).toHaveText(/Descrição obrigatória/);
+    await description.fill('Mercado');
+    await expect(form.getByRole('alert')).toHaveCount(0);
+    await form.getByTestId('category-field').click();
+    await expect(page.getByText('Grupo simples')).toBeVisible();
+    await page.getByRole('button', { name: 'Mercado simples' }).click();
+    await expect(form.getByTestId('category-field')).toContainText(
+      'Mercado simples',
+    );
+  });
+
   test('keeps the last transaction above mobile navigation', async () => {
     const accountId = await page.evaluate(async () => {
       const account = await window.$send('account-create', {

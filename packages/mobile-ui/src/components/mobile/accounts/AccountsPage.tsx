@@ -15,11 +15,9 @@ import {
   SvgAdd,
   SvgCheveronDown,
   SvgCheveronRight,
-  SvgFilter,
+  SvgCog,
   SvgPiggyBank,
 } from '@actual-app/components/icons/v1';
-import { Menu } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { TextOneLine } from '@actual-app/components/text-one-line';
@@ -47,7 +45,7 @@ import { useFormat } from '#hooks/useFormat';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSyncedPref } from '#hooks/useSyncedPref';
-import { replaceModal } from '#modals/modalsSlice';
+import { pushModal, replaceModal } from '#modals/modalsSlice';
 import { useDispatch, useSelector } from '#redux';
 import type { Binding, SheetFields } from '#spreadsheet';
 import * as bindings from '#spreadsheet/bindings';
@@ -160,6 +158,7 @@ type AccountListItemProps = ComponentPropsWithoutRef<
   ) => Binding<'balance', `selected-balance-${string}`>;
   pendingByAccount: Map<string, number> | null;
   onSelect: (account: AccountEntity) => void;
+  onEdit: (account: AccountEntity) => void;
 };
 
 function AccountListItem({
@@ -168,10 +167,33 @@ function AccountListItem({
   getProjectedBalanceQuery,
   pendingByAccount,
   onSelect,
+  onEdit,
   ...props
 }: AccountListItemProps) {
   const { value: account } = props;
+  const { t } = useTranslation();
   const format = useFormat();
+  const [showSettings, setShowSettings] = useState(false);
+  const didSwipe = useRef(false);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+
+  function startSwipe(x: number, y: number) {
+    swipeStart.current = { x, y };
+    didSwipe.current = false;
+  }
+
+  function moveSwipe(x: number, y: number, last = false) {
+    if (!swipeStart.current) return false;
+    const dx = x - swipeStart.current.x;
+    const dy = y - swipeStart.current.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return false;
+    didSwipe.current = true;
+    if (last) {
+      setShowSettings(dx > 0);
+      swipeStart.current = null;
+    }
+    return true;
+  }
 
   if (!account) {
     return null;
@@ -189,109 +211,166 @@ function AccountListItem({
       {...props}
     >
       {itemProps => (
-        <Button
-          {...itemProps}
-          style={{
-            height: ROW_HEIGHT,
-            width: '100%',
-            backgroundColor: theme.tableBackground,
-            border: 'none',
-            borderRadius: 0,
-            paddingLeft: 12,
-            paddingRight: 12,
+        <View
+          style={{ flexDirection: 'row', touchAction: 'pan-y' }}
+          onTouchStartCapture={event => {
+            const touch = event.touches[0];
+            if (touch) startSwipe(touch.clientX, touch.clientY);
           }}
-          data-testid="account-list-item"
-          onPress={() => onSelect(account)}
+          onTouchMoveCapture={event => {
+            const touch = event.touches[0];
+            if (touch && moveSwipe(touch.clientX, touch.clientY))
+              event.stopPropagation();
+          }}
+          onTouchEndCapture={event => {
+            const touch = event.changedTouches[0];
+            if (touch && moveSwipe(touch.clientX, touch.clientY, true))
+              event.stopPropagation();
+            swipeStart.current = null;
+          }}
+          onTouchCancelCapture={() => {
+            swipeStart.current = null;
+          }}
+          onPointerDownCapture={event => {
+            if (event.pointerType !== 'mouse') return;
+            startSwipe(event.clientX, event.clientY);
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+          }}
+          onPointerMoveCapture={event => {
+            if (
+              event.pointerType === 'mouse' &&
+              moveSwipe(event.clientX, event.clientY)
+            )
+              event.stopPropagation();
+          }}
+          onPointerUpCapture={event => {
+            if (event.pointerType !== 'mouse') return;
+            if (moveSwipe(event.clientX, event.clientY, true))
+              event.stopPropagation();
+            swipeStart.current = null;
+          }}
         >
-          <View
+          <Button
+            {...itemProps}
             style={{
+              height: ROW_HEIGHT,
               flex: 1,
-              alignItems: 'center',
-              flexDirection: 'row',
+              minWidth: 0,
+              backgroundColor: theme.tableBackground,
+              border: 'none',
+              borderRadius: 0,
+              paddingLeft: 12,
+              paddingRight: 12,
+            }}
+            data-testid="account-list-item"
+            onPress={() => {
+              if (didSwipe.current) {
+                didSwipe.current = false;
+                return;
+              }
+              onSelect(account);
             }}
           >
             <View
               style={{
-                backgroundColor: getAccountDotColor(account.name),
-                marginRight: '6px',
-                width: 16,
-                flexShrink: 0,
-                height: 16,
-                borderRadius: 16,
-                opacity: 1,
+                flex: 1,
+                alignItems: 'center',
+                flexDirection: 'row',
               }}
-            />
-            <TextOneLine
-              style={{
-                ...styles.text,
-                fontSize: 15,
-                fontWeight: 600,
-                color: isUpdated ? theme.mobileAccountText : theme.pillText,
-              }}
-              data-testid="account-name"
             >
-              {account.name}
-            </TextOneLine>
-          </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <CellValue binding={getBalanceQuery(account.id)} type="financial">
-              {props =>
-                props.value == null ? (
-                  <Trans>Loading...</Trans>
-                ) : (
-                  <CellValueText<'balance', `selected-balance-${string}`>
-                    {...props}
-                    formatter={value => formatAccountAmount(value, format)}
-                    style={{
-                      fontSize: 15,
-                      ...makeAmountFullStyle(props.value, {
-                        positiveColor: theme.numberPositive,
-                        negativeColor: theme.numberNegative,
-                        zeroColor: theme.numberNeutral,
-                      }),
-                    }}
-                    data-testid="account-balance"
-                  />
-                )
-              }
-            </CellValue>
-            {pendingByAccount == null ? (
-              <Text style={{ fontSize: 11, color: theme.pageTextSubdued }}>
-                <Trans>Loading...</Trans>
-              </Text>
-            ) : (
               <View
-                style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}
+                style={{
+                  backgroundColor: getAccountDotColor(account.name),
+                  marginRight: '6px',
+                  width: 16,
+                  flexShrink: 0,
+                  height: 16,
+                  borderRadius: 16,
+                  opacity: 1,
+                }}
+              />
+              <TextOneLine
+                style={{
+                  ...styles.text,
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: isUpdated ? theme.mobileAccountText : theme.pillText,
+                }}
+                data-testid="account-name"
               >
+                {account.name}
+              </TextOneLine>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <CellValue binding={getBalanceQuery(account.id)} type="financial">
+                {props =>
+                  props.value == null ? (
+                    <Trans>Loading...</Trans>
+                  ) : (
+                    <CellValueText<'balance', `selected-balance-${string}`>
+                      {...props}
+                      formatter={value => formatAccountAmount(value, format)}
+                      style={{
+                        fontSize: 15,
+                        ...makeAmountFullStyle(props.value, {
+                          positiveColor: theme.numberPositive,
+                          negativeColor: theme.numberNegative,
+                          zeroColor: theme.numberNeutral,
+                        }),
+                      }}
+                      data-testid="account-balance"
+                    />
+                  )
+                }
+              </CellValue>
+              {pendingByAccount == null ? (
                 <Text style={{ fontSize: 11, color: theme.pageTextSubdued }}>
-                  <Trans>Projected</Trans>:
+                  <Trans>Loading...</Trans>
                 </Text>
-                <CellValue
-                  binding={getProjectedBalanceQuery(account.id)}
-                  type="financial"
+              ) : (
+                <View
+                  style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}
                 >
-                  {props =>
-                    props.value == null ? (
-                      <Trans>Loading...</Trans>
-                    ) : (
-                      <CellValueText<'balance', `selected-balance-${string}`>
-                        {...props}
-                        formatter={value =>
-                          formatAccountAmount(
-                            value - (pendingByAccount.get(account.id) ?? 0),
-                            format,
-                          )
-                        }
-                        style={{ fontSize: 11, color: theme.pageTextSubdued }}
-                        data-testid="account-projected-balance"
-                      />
-                    )
-                  }
-                </CellValue>
-              </View>
-            )}
-          </View>
-        </Button>
+                  <Text style={{ fontSize: 11, color: theme.pageTextSubdued }}>
+                    <Trans>Projected</Trans>:
+                  </Text>
+                  <CellValue
+                    binding={getProjectedBalanceQuery(account.id)}
+                    type="financial"
+                  >
+                    {props =>
+                      props.value == null ? (
+                        <Trans>Loading...</Trans>
+                      ) : (
+                        <CellValueText<'balance', `selected-balance-${string}`>
+                          {...props}
+                          formatter={value =>
+                            formatAccountAmount(
+                              value - (pendingByAccount.get(account.id) ?? 0),
+                              format,
+                            )
+                          }
+                          style={{ fontSize: 11, color: theme.pageTextSubdued }}
+                          data-testid="account-projected-balance"
+                        />
+                      )
+                    }
+                  </CellValue>
+                </View>
+              )}
+            </View>
+          </Button>
+          {showSettings && (
+            <Button
+              variant="bare"
+              aria-label={t('Edit account')}
+              style={{ width: 44, height: ROW_HEIGHT, flexShrink: 0 }}
+              onPress={() => onEdit(account)}
+            >
+              <SvgCog width={20} height={20} />
+            </Button>
+          )}
+        </View>
       )}
     </ListBoxItem>
   );
@@ -351,15 +430,9 @@ type AllAccountListProps = {
   getClosedAccountsBalance: () => Binding<'account', 'closed-accounts-balance'>;
   onAddAccount: () => void;
   onOpenAccount: (account: AccountEntity) => void;
+  onEditAccount: (account: AccountEntity) => void;
   onSync: () => Promise<void>;
 };
-
-type AccountSort =
-  | 'custom'
-  | 'name-asc'
-  | 'name-desc'
-  | 'balance-desc'
-  | 'balance-asc';
 
 function AllAccountList({
   accounts,
@@ -370,6 +443,7 @@ function AllAccountList({
   getClosedAccountsBalance,
   onAddAccount,
   onOpenAccount,
+  onEditAccount,
   onSync,
 }: AllAccountListProps) {
   const { t } = useTranslation();
@@ -381,10 +455,7 @@ function AllAccountList({
     activeAccounts.map(account => account.id),
     month,
   );
-  const [accountSort = 'custom', setAccountSort] =
-    useLocalPref('ui.accountSort');
-  const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
-  const sortMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [accountSort = 'custom'] = useLocalPref('ui.accountSort');
 
   const sortAccounts = useCallback(
     (items: AccountEntity[]) => {
@@ -447,55 +518,6 @@ function AllAccountList({
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Button
                 variant="bare"
-                ref={sortMenuTriggerRef}
-                aria-label={t('Sort accounts')}
-                style={{ margin: 4, width: 36, height: 36 }}
-                onPress={() => setIsSortMenuOpen(true)}
-              >
-                <SvgFilter width={18} height={18} />
-              </Button>
-              <Popover
-                triggerRef={sortMenuTriggerRef}
-                isOpen={isSortMenuOpen}
-                onOpenChange={setIsSortMenuOpen}
-                style={{ width: 220 }}
-              >
-                <Menu
-                  onMenuSelect={name => {
-                    setAccountSort(name);
-                    setIsSortMenuOpen(false);
-                  }}
-                  items={[
-                    {
-                      name: 'custom',
-                      text: t('Custom order'),
-                      toggle: accountSort === 'custom',
-                    },
-                    {
-                      name: 'name-asc',
-                      text: t('Name: A to Z'),
-                      toggle: accountSort === 'name-asc',
-                    },
-                    {
-                      name: 'name-desc',
-                      text: t('Name: Z to A'),
-                      toggle: accountSort === 'name-desc',
-                    },
-                    {
-                      name: 'balance-desc',
-                      text: t('Balance: high to low'),
-                      toggle: accountSort === 'balance-desc',
-                    },
-                    {
-                      name: 'balance-asc',
-                      text: t('Balance: low to high'),
-                      toggle: accountSort === 'balance-asc',
-                    },
-                  ]}
-                />
-              </Popover>
-              <Button
-                variant="bare"
                 aria-label={t('Add account')}
                 style={{ margin: 8 }}
                 onPress={onAddAccount}
@@ -551,6 +573,7 @@ function AllAccountList({
               getAccountProjectedBalance={getAccountProjectedBalance}
               pendingByAccount={pendingByAccount}
               onOpenAccount={onOpenAccount}
+              onEditAccount={onEditAccount}
             />
             {closedAccounts.length > 0 && (
               <AccountHeader
@@ -570,6 +593,7 @@ function AllAccountList({
                 getAccountProjectedBalance={getAccountProjectedBalance}
                 pendingByAccount={pendingByAccount}
                 onOpenAccount={onOpenAccount}
+                onEditAccount={onEditAccount}
                 ref={el => {
                   if (el) closedAccountsRef.current = el;
                 }}
@@ -593,6 +617,7 @@ type AccountListProps = {
   ) => Binding<'balance', `selected-balance-${string}`>;
   pendingByAccount: Map<string, number> | null;
   onOpenAccount: (account: AccountEntity) => void;
+  onEditAccount: (account: AccountEntity) => void;
 };
 
 const AccountList = forwardRef<HTMLDivElement, AccountListProps>(
@@ -604,6 +629,7 @@ const AccountList = forwardRef<HTMLDivElement, AccountListProps>(
       getAccountProjectedBalance,
       pendingByAccount,
       onOpenAccount,
+      onEditAccount,
     }: AccountListProps,
     ref,
   ) => {
@@ -706,6 +732,7 @@ const AccountList = forwardRef<HTMLDivElement, AccountListProps>(
             getProjectedBalanceQuery={getAccountProjectedBalance}
             pendingByAccount={pendingByAccount}
             onSelect={onOpenAccount}
+            onEdit={onEditAccount}
           />
         )}
       </ListBox>
@@ -738,6 +765,20 @@ export function AccountsPage() {
   const onAddAccount = useCallback(() => {
     dispatch(replaceModal({ modal: { name: 'add-account', options: {} } }));
   }, [dispatch]);
+
+  const onEditAccount = useCallback(
+    (account: AccountEntity) => {
+      dispatch(
+        pushModal({
+          modal: {
+            name: 'add-local-account',
+            options: { accountId: account.id },
+          },
+        }),
+      );
+    },
+    [dispatch],
+  );
 
   const syncAndDownload = useSyncAndDownloadMutation();
   const onSync = useCallback(async () => {
@@ -804,6 +845,7 @@ export function AccountsPage() {
         })}
         onAddAccount={onAddAccount}
         onOpenAccount={onOpenAccount}
+        onEditAccount={onEditAccount}
         onSync={onSync}
       />
     </View>

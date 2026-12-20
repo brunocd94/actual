@@ -27,6 +27,7 @@ import { ReconcilingBanner } from '#components/mobile/accounts/ReconcilingBanner
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
 import { useAccountPreviewTransactions } from '#hooks/useAccountPreviewTransactions';
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
+import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useLocale } from '#hooks/useLocale';
 import { usePayees } from '#hooks/usePayees';
@@ -44,6 +45,13 @@ import * as queries from '#queries';
 import { useDispatch } from '#redux';
 import * as bindings from '#spreadsheet/bindings';
 import { useOpenMobileTransaction } from '../transactions/useOpenMobileTransaction';
+
+import { getCategoryFilterValues } from './categoryFilterUtils';
+import {
+  getTransactionTypeFilter,
+  getTransactionTypeQuery,
+  matchesTransactionType,
+} from './transactionTypeFilter';
 
 export function AccountTransactions({
   account,
@@ -80,6 +88,7 @@ function TransactionListWithPreviews({
   const onOpenTransaction = useOpenMobileTransaction();
   const locale = useLocale();
   const { data: payees = [] } = usePayees();
+  const { data: categoryData } = useCategories();
 
   const [showRunningBalances] = useSyncedPref(`show-balances-${account.id}`);
   const [accountHideReconciled] = useSyncedPref(
@@ -91,7 +100,13 @@ function TransactionListWithPreviews({
   const invoiceStart = isCreditCard ? searchParams.get('invoiceStart') : null;
   const invoiceEnd = isCreditCard ? searchParams.get('invoiceEnd') : null;
   const invoiceDue = isCreditCard ? searchParams.get('invoiceDue') : null;
-  const invoiceCategory = isCreditCard ? searchParams.get('category') : null;
+  const categoryFilter = searchParams.getAll('category').join(',');
+  const groupFilter = searchParams.getAll('categoryGroup').join(',');
+  const typeFilter = getTransactionTypeFilter(searchParams.get('type'));
+  const categoryIds = useMemo(
+    () => getCategoryFilterValues(searchParams, categoryData?.list ?? []).ids,
+    [categoryData?.list, searchParams],
+  );
   const hideReconciled = invoiceStart
     ? allHideReconciled
     : accountHideReconciled;
@@ -112,11 +127,14 @@ function TransactionListWithPreviews({
     if (hideReconciled === 'true' && !isReconciling) {
       query = query.filter({ reconciled: { $eq: false } });
     }
+    if (typeFilter) query = query.filter(getTransactionTypeQuery(typeFilter));
+    if (categoryFilter || groupFilter) {
+      query = query.filter({ category: { $oneof: categoryIds } });
+    }
     if (isCreditCard) {
       query = query.filter({
-        'payee.transfer_acct': null,
+        ...(typeFilter !== 'transfer' && { 'payee.transfer_acct': null }),
         ...(invoiceStart && { date: { $gte: invoiceStart } }),
-        ...(invoiceCategory && { category: invoiceCategory }),
       });
       if (invoiceEnd) {
         query = query.filter({ date: { $lte: invoiceEnd } });
@@ -130,7 +148,10 @@ function TransactionListWithPreviews({
     isCreditCard,
     invoiceStart,
     invoiceEnd,
-    invoiceCategory,
+    categoryFilter,
+    groupFilter,
+    typeFilter,
+    categoryIds,
   ]);
   const [transactionsQuery, setTransactionsQuery] = useState<Query>(
     baseTransactionsQuery(),
@@ -299,14 +320,27 @@ function TransactionListWithPreviews({
   const previewTransactionsToDisplay = isReconciling
     ? []
     : previewTransactions.filter(transaction => {
-        if (!isCreditCard) return true;
         const payee = payees.find(item => item.id === transaction.payee);
+        if (
+          !matchesTransactionType(
+            transaction,
+            typeFilter,
+            !!transaction.transfer_id || !!payee?.transfer_acct,
+          )
+        ) {
+          return false;
+        }
+        if (
+          (categoryFilter || groupFilter) &&
+          !categoryIds.includes(previewCategories.get(transaction.id) ?? '')
+        ) {
+          return false;
+        }
+        if (!isCreditCard) return true;
         return (
-          !payee?.transfer_acct &&
+          (typeFilter === 'transfer' || !payee?.transfer_acct) &&
           (!invoiceStart || transaction.date >= invoiceStart) &&
-          (!invoiceEnd || transaction.date <= invoiceEnd) &&
-          (!invoiceCategory ||
-            previewCategories.get(transaction.id) === invoiceCategory)
+          (!invoiceEnd || transaction.date <= invoiceEnd)
         );
       });
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
@@ -8,20 +8,30 @@ import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
-import { css } from '@emotion/css';
 
 import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
 import { useSelector } from '#redux';
 
-type FilterSection = 'root' | 'account' | 'category';
+import { CategoryFilterList } from './CategoryFilterList';
+import { getCategoryFilterValues } from './categoryFilterUtils';
+import { getTransactionTypeFilter } from './transactionTypeFilter';
 
-export function TransactionFilter() {
+type FilterSection = 'root' | 'account' | 'category' | 'type';
+
+export function TransactionFilter({
+  showAccounts = true,
+}: {
+  showAccounts?: boolean;
+}) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
   const [section, setSection] = useState<FilterSection>('root');
+  const [multiCategory, setMultiCategory] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suppressClick = useRef<string | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const { data: accounts = [] } = useAccounts();
   const { data: cards = [] } = useCreditCards();
@@ -29,13 +39,101 @@ export function TransactionFilter() {
     useCategories();
   const prefs = useSelector(state => state.prefs.synced);
   const account = params.get('account') ?? '';
-  const category = params.get('category') ?? '';
-  const group = params.get('categoryGroup') ?? '';
+  const { selected: selectedCategories, groups: selectedGroups } =
+    getCategoryFilterValues(params, categories);
+  const hasCategories =
+    selectedCategories.length > 0 || selectedGroups.length > 0;
+  const type = getTransactionTypeFilter(params.get('type'));
   const cardAccountIds = new Set(cards.map(card => card.card_account_id));
   const normalAccounts = accounts.filter(item => !cardAccountIds.has(item.id));
 
+  useEffect(
+    () => () => {
+      if (holdTimer.current) clearTimeout(holdTimer.current);
+    },
+    [],
+  );
+
+  function clearHold() {
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+  }
+
+  function close() {
+    clearHold();
+    setIsOpen(false);
+    setSection('root');
+    setMultiCategory(false);
+  }
+
+  function chooseCategory(id: string, multi = multiCategory) {
+    setParams(
+      previous => {
+        const next = new URLSearchParams(previous);
+        const current = next.getAll('category');
+        const groups = next.getAll('categoryGroup');
+        const category = categories.find(item => item.id === id);
+        if (multi) {
+          const nextCategories = current.includes(id)
+            ? current.filter(item => item !== id)
+            : [...current, id];
+          next.delete('category');
+          nextCategories.forEach(item => next.append('category', item));
+          next.delete('categoryGroup');
+          groups
+            .filter(
+              group =>
+                !categories.some(
+                  item =>
+                    item.group === group && nextCategories.includes(item.id),
+                ),
+            )
+            .forEach(group => next.append('categoryGroup', group));
+        } else {
+          next.delete('category');
+          next.delete('categoryGroup');
+          next.set('category', id);
+          if (category) next.set('categoryGroup', category.group);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+    if (!multi) close();
+  }
+
+  function chooseGroup(id: string) {
+    setParams(
+      previous => {
+        const next = new URLSearchParams(previous);
+        const current = next.getAll('categoryGroup');
+        next.delete('categoryGroup');
+        if (multiCategory && id) {
+          const nextGroups = current.includes(id)
+            ? current.filter(item => item !== id)
+            : [...current, id];
+          nextGroups.forEach(item => next.append('categoryGroup', item));
+          const children = categories
+            .filter(item => item.group === id)
+            .map(item => item.id);
+          const selected = next
+            .getAll('category')
+            .filter(item => !children.includes(item));
+          next.delete('category');
+          selected.forEach(item => next.append('category', item));
+        } else {
+          next.delete('category');
+          if (id) next.set('categoryGroup', id);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+    if (!multiCategory || !id) close();
+  }
+
   function choose(
-    key: 'account' | 'categoryGroup' | 'category',
+    key: 'account' | 'categoryGroup' | 'category' | 'type',
     value: string,
   ) {
     setParams(
@@ -43,16 +141,11 @@ export function TransactionFilter() {
         const next = new URLSearchParams(previous);
         if (value) next.set(key, value);
         else next.delete(key);
-        if (key === 'categoryGroup') next.delete('category');
-        if (key === 'category' && value) {
-          const chosen = categories.find(item => item.id === value);
-          if (chosen) next.set('categoryGroup', chosen.group);
-        }
         return next;
       },
       { replace: true },
     );
-    setSection('root');
+    close();
   }
 
   return (
@@ -72,16 +165,19 @@ export function TransactionFilter() {
         isOpen={isOpen}
         onOpenChange={open => {
           setIsOpen(open);
-          if (!open) setSection('root');
+          if (!open) close();
         }}
         style={{ width: 220, maxHeight: '70vh', overflowY: 'auto' }}
       >
         {section === 'root' ? (
           <Menu
             items={[
-              { name: 'account', text: t('Accounts') },
+              ...(showAccounts
+                ? [{ name: 'account', text: t('Accounts') }]
+                : []),
               { name: 'category', text: t('Categories') },
-              ...(account || group || category
+              { name: 'type', text: t('Tipo de transação') },
+              ...((showAccounts && account) || hasCategories || type
                 ? [{ name: 'clear', text: t('Clear all filters') }]
                 : []),
             ]}
@@ -90,15 +186,20 @@ export function TransactionFilter() {
                 setParams(
                   previous => {
                     const next = new URLSearchParams(previous);
-                    next.delete('account');
+                    if (showAccounts) next.delete('account');
                     next.delete('categoryGroup');
                     next.delete('category');
+                    next.delete('type');
                     return next;
                   },
                   { replace: true },
                 );
-                setIsOpen(false);
-              } else if (name === 'account' || name === 'category') {
+                close();
+              } else if (
+                name === 'account' ||
+                name === 'category' ||
+                name === 'type'
+              ) {
                 setSection(name);
               }
             }}
@@ -108,7 +209,11 @@ export function TransactionFilter() {
             <Button
               variant="bare"
               onPress={() => setSection('root')}
-              style={{ justifyContent: 'flex-start', minHeight: 44 }}
+              style={{
+                justifyContent: 'flex-start',
+                height: 36,
+                minHeight: 36,
+              }}
             >
               <Trans>Back to filters</Trans>
             </Button>
@@ -149,42 +254,107 @@ export function TransactionFilter() {
               </Button>
             ))}
           </View>
+        ) : section === 'type' ? (
+          <View role="menu" style={{ padding: 6, gap: 2 }}>
+            <Button
+              variant="bare"
+              onPress={() => setSection('root')}
+              style={{ justifyContent: 'flex-start', minHeight: 36 }}
+            >
+              <Trans>Back to filters</Trans>
+            </Button>
+            {[
+              { value: '', text: t('All') },
+              { value: 'income', text: t('Income') },
+              { value: 'expense', text: t('Expenses') },
+              { value: 'transfer', text: t('Transferências') },
+            ].map(item => (
+              <Button
+                key={item.value}
+                variant="bare"
+                aria-pressed={type === (item.value || null)}
+                onPress={() => choose('type', item.value)}
+                style={{ justifyContent: 'flex-start', minHeight: 36 }}
+              >
+                <span style={{ flex: 1 }}>{item.text}</span>
+                {type === (item.value || null) && (
+                  <SvgCheckmark width={16} height={16} />
+                )}
+              </Button>
+            ))}
+          </View>
         ) : (
-          <Menu
-            className={css({ '& label': { flex: 1, cursor: 'pointer' } })}
-            items={[
-              { name: 'back', text: t('Back to filters') },
-              { name: 'all', text: t('All'), toggle: !group && !category },
-              ...groups.flatMap(item => [
-                {
-                  name: `group:${item.id}`,
-                  text: item.name,
-                  toggle: group === item.id && !category,
-                },
-                ...categories
-                  .filter(child => child.group === item.id)
-                  .map(child => ({
-                    name: `category:${child.id}`,
-                    text: child.name,
-                    toggle: category === child.id,
-                  })),
-              ]),
-            ]}
-            getItemStyle={item =>
-              item.name.startsWith('category:') ? { paddingLeft: 28 } : {}
-            }
-            onMenuSelect={name => {
-              if (name === 'back') {
-                setSection('root');
-              } else if (name === 'all') {
-                choose('categoryGroup', '');
-              } else if (name.startsWith('group:')) {
-                choose('categoryGroup', name.slice(6));
-              } else if (name.startsWith('category:')) {
-                choose('category', name.slice(9));
-              }
-            }}
-          />
+          <View role="menu" style={{ padding: 6, gap: 2 }}>
+            <Button
+              variant="bare"
+              onPress={() => setSection('root')}
+              style={{
+                justifyContent: 'flex-start',
+                height: 36,
+                minHeight: 36,
+              }}
+            >
+              <Trans>Back to filters</Trans>
+            </Button>
+            <Button
+              variant="bare"
+              aria-pressed={!hasCategories}
+              onPress={() => chooseGroup('')}
+              style={{
+                justifyContent: 'flex-start',
+                height: 36,
+                minHeight: 36,
+              }}
+            >
+              <span style={{ flex: 1 }}>
+                <Trans>All</Trans>
+              </span>
+              {!hasCategories && <SvgCheckmark width={16} height={16} />}
+            </Button>
+            <Button
+              variant="bare"
+              aria-pressed={multiCategory}
+              onPress={() => setMultiCategory(value => !value)}
+              style={{ minHeight: 36, justifyContent: 'flex-start' }}
+            >
+              <Trans>Selecionar várias</Trans>
+            </Button>
+            <CategoryFilterList
+              groups={groups}
+              categories={categories}
+              selected={selectedCategories}
+              selectedGroups={selectedGroups}
+              onSelectGroup={chooseGroup}
+              onSelectCategory={id => {
+                if (suppressClick.current === id) {
+                  suppressClick.current = null;
+                  return;
+                }
+                suppressClick.current = null;
+                chooseCategory(id);
+              }}
+              onCategoryPointerDown={(event, id) => {
+                if (event.pointerType === 'mouse' && event.button !== 0) return;
+                clearHold();
+                suppressClick.current = null;
+                holdTimer.current = setTimeout(() => {
+                  setMultiCategory(true);
+                  suppressClick.current = id;
+                  chooseCategory(id, true);
+                }, 450);
+              }}
+              onCategoryPointerUp={clearHold}
+            />
+            {multiCategory && (
+              <Button
+                variant="bare"
+                onPress={close}
+                style={{ minHeight: 36, justifyContent: 'flex-start' }}
+              >
+                <Trans>Aplicar</Trans>
+              </Button>
+            )}
+          </View>
         )}
       </Popover>
     </>

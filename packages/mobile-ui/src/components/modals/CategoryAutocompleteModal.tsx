@@ -15,6 +15,7 @@ import {
   ModalTitle,
 } from '#components/common/Modal';
 import { SectionLabel } from '#components/forms';
+import { CategoryFilterList } from '#components/mobile/accounts/CategoryFilterList';
 import { SheetNameProvider } from '#hooks/useSheetName';
 import type { Modal as ModalType } from '#modals/modalsSlice';
 
@@ -25,6 +26,7 @@ type CategoryAutocompleteModalProps = Extract<
 
 export function CategoryAutocompleteModal({
   title,
+  simple,
   month,
   onSelect,
   categoryGroups,
@@ -40,6 +42,14 @@ export function CategoryAutocompleteModal({
   const defaultAutocompleteProps = {
     containerProps: { style: { height: isNarrowWidth ? '90vh' : 275 } },
   };
+  const simpleGroups = (categoryGroups ?? []).filter(
+    group => showHiddenCategories || !group.hidden,
+  );
+  const simpleCategories = simpleGroups.flatMap(group =>
+    (group.categories ?? []).filter(
+      category => showHiddenCategories || !category.hidden,
+    ),
+  );
 
   return (
     <Modal
@@ -88,20 +98,36 @@ export function CategoryAutocompleteModal({
               <SheetNameProvider
                 name={month ? monthUtils.sheetForMonth(month) : ''}
               >
-                <CategoryAutocomplete
-                  focused
-                  embedded
-                  closeOnBlur={false}
-                  closeOnSelect={closeOnSelect}
-                  clearOnSelect={clearOnSelect}
-                  showSplitOption={false}
-                  onClose={() => state.close()}
-                  {...defaultAutocompleteProps}
-                  onSelect={onSelect}
-                  categoryGroups={categoryGroups}
-                  showHiddenCategories={showHiddenCategories}
-                  value={null}
-                />
+                {simple ? (
+                  <View style={{ overflowY: 'auto', padding: 6 }}>
+                    <CategoryFilterList
+                      groups={simpleGroups}
+                      categories={simpleCategories}
+                      onSelectCategory={id => {
+                        const category = simpleCategories.find(
+                          item => item.id === id,
+                        );
+                        if (category) onSelect(id, category.name);
+                        state.close();
+                      }}
+                    />
+                  </View>
+                ) : (
+                  <CategoryAutocomplete
+                    focused
+                    embedded
+                    closeOnBlur={false}
+                    closeOnSelect={closeOnSelect}
+                    clearOnSelect={clearOnSelect}
+                    showSplitOption={false}
+                    onClose={() => state.close()}
+                    {...defaultAutocompleteProps}
+                    onSelect={onSelect}
+                    categoryGroups={categoryGroups}
+                    showHiddenCategories={showHiddenCategories}
+                    value={null}
+                  />
+                )}
               </SheetNameProvider>
             </View>
             {showNoneOption && (

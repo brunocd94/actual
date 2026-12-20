@@ -103,8 +103,8 @@ export function AccountPage() {
           leftContent={<MobileBackButton />}
           rightContent={
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {accountIdParam === 'all' && !hasReportFilters && (
-                <TransactionFilter />
+              {(accountIdParam === 'all' || account) && !hasReportFilters && (
+                <TransactionFilter showAccounts={accountIdParam === 'all'} />
               )}
               <AddTransactionButton accountId={account?.id} />
             </View>

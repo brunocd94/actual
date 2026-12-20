@@ -121,3 +121,23 @@ it('loads unfiltered history in pages without changing the full-history total', 
   );
   expect(screen.getByText('R$ 30,00')).toBeInTheDocument();
 });
+
+it('applies the selected transaction type to history and its totals', async () => {
+  const user = userEvent.setup();
+  render(
+    <TestProviders>
+      <MemoryRouter initialEntries={['/accounts/all?type=transfer']}>
+        <MonthlyTransactions />
+      </MemoryRouter>
+    </TestProviders>,
+  );
+  await user.click(screen.getByRole('button', { name: /Selecionar mês/ }));
+  await user.click(screen.getByRole('button', { name: /^Sem filtro$/ }));
+  await waitFor(() =>
+    expect(
+      historyQueries.some(query =>
+        query.includes('"transfer_id":{"$ne":null}'),
+      ),
+    ).toBe(true),
+  );
+});

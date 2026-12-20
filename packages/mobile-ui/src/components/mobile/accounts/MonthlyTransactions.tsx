@@ -39,6 +39,13 @@ import { formatAccountAmount } from '#util/formatAccountAmount';
 import { buildMonthlyInvoiceGroups } from '../transactions/monthlyInvoiceGroups';
 import { useOpenMobileTransaction } from '../transactions/useOpenMobileTransaction';
 
+import { getCategoryFilterValues } from './categoryFilterUtils';
+import {
+  getTransactionTypeFilter,
+  getTransactionTypeQuery,
+  matchesTransactionType,
+} from './transactionTypeFilter';
+
 export function MonthlyTransactions() {
   const schedulesQuery = useMemo(() => getSchedulesQuery(), []);
   return (
@@ -55,8 +62,9 @@ function MonthlyTransactionsContent() {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get('search') ?? '');
   const accountFilter = params.get('account') ?? '';
-  const categoryFilter = params.get('category') ?? '';
-  const groupFilter = params.get('categoryGroup') ?? '';
+  const categoryFilter = params.getAll('category').join(',');
+  const groupFilter = params.getAll('categoryGroup').join(',');
+  const typeFilter = getTransactionTypeFilter(params.get('type'));
   const [balanceMonth, setBalanceMonth] = useLocalPref('ui.balanceMonth');
   const [allMonths, setAllMonths] = useState(false);
   const historyKey = JSON.stringify([
@@ -64,6 +72,7 @@ function MonthlyTransactionsContent() {
     accountFilter,
     groupFilter,
     categoryFilter,
+    typeFilter,
     search,
   ]);
   const [pagination, setPagination] = useState({ key: historyKey, limit: 50 });
@@ -81,11 +90,7 @@ function MonthlyTransactionsContent() {
     data: { list: categories } = { list: [] },
     isPending: categoriesPending,
   } = useCategories();
-  const categoryIds = categoryFilter
-    ? [categoryFilter]
-    : categories
-        .filter(category => category.group === groupFilter)
-        .map(category => category.id);
+  const categoryIds = getCategoryFilterValues(params, categories).ids;
   const { data: payees = [], isPending: payeesPending } = usePayees();
   const ledgerIds = cards.flatMap(card =>
     card.card_account_id ? [card.card_account_id] : [],
@@ -149,8 +154,11 @@ function MonthlyTransactionsContent() {
         ...(!allMonths
           ? [{ date: { $gte: firstDay } }, { date: { $lte: lastDay } }]
           : []),
-        ...ledgerIds.map(id => ({ 'payee.transfer_acct': { $ne: id } })),
+        ...(typeFilter === 'transfer'
+          ? []
+          : ledgerIds.map(id => ({ 'payee.transfer_acct': { $ne: id } }))),
       ],
+      ...getTransactionTypeQuery(typeFilter),
       account: { $oneof: accountIds },
       ...((categoryFilter || groupFilter) && {
         category: { $oneof: categoryIds },
@@ -166,6 +174,7 @@ function MonthlyTransactionsContent() {
       }),
       account: { $oneof: cardIds },
       'payee.transfer_acct': null,
+      ...getTransactionTypeQuery(typeFilter),
       ...((categoryFilter || groupFilter) && {
         category: { $oneof: categoryIds },
       }),
@@ -245,6 +254,11 @@ function MonthlyTransactionsContent() {
     : previewTransactions.filter(transaction => {
         const payee = payees.find(item => item.id === transaction.payee);
         return (
+          matchesTransactionType(
+            transaction,
+            typeFilter,
+            !!transaction.transfer_id || !!payee?.transfer_acct,
+          ) &&
           (!(categoryFilter || groupFilter) ||
             categoryIds.includes(
               previewCategories.get(transaction.id) ?? '',
@@ -253,7 +267,8 @@ function MonthlyTransactionsContent() {
           (!hideReconciled ||
             hideReconciled !== 'true' ||
             !transaction.reconciled) &&
-          !ledgerIds.includes(payee?.transfer_acct ?? '')
+          (typeFilter === 'transfer' ||
+            !ledgerIds.includes(payee?.transfer_acct ?? ''))
         );
       });
   const bankPreviews = preview.filter(
@@ -276,7 +291,7 @@ function MonthlyTransactionsContent() {
   ];
   const invoiceGroups = buildMonthlyInvoiceGroups(
     selectedCards,
-    monthInvoices,
+    typeFilter === 'transfer' ? [] : monthInvoices,
     [...(cardResult.data ?? []), ...cardPreviews],
     { includePaid: allMonths },
   );
@@ -294,6 +309,18 @@ function MonthlyTransactionsContent() {
     ...invoiceGroups.map(group => group.transaction),
   ]
     .filter(transaction => {
+      if (invoiceNames.has(transaction.id)) {
+        if (typeFilter === 'income' || typeFilter === 'transfer') return false;
+      } else if (
+        !matchesTransactionType(
+          transaction,
+          typeFilter,
+          !!transaction.transfer_id ||
+            !!payees.find(item => item.id === transaction.payee)?.transfer_acct,
+        )
+      ) {
+        return false;
+      }
       if (!normalizedSearch) return true;
       if (allMonths && !invoiceNames.has(transaction.id)) return true;
 
@@ -355,6 +382,7 @@ function MonthlyTransactionsContent() {
         previous.delete('account');
         previous.delete('category');
         previous.delete('categoryGroup');
+        previous.delete('type');
         previous.delete('search');
         return previous;
       },
@@ -372,7 +400,10 @@ function MonthlyTransactionsContent() {
       invoiceEnd: group.invoice.closing_date,
       invoiceDue: group.invoice.due_date,
     });
-    if (categoryFilter) query.set('category', categoryFilter);
+    params.getAll('category').forEach(id => query.append('category', id));
+    params
+      .getAll('categoryGroup')
+      .forEach(id => query.append('categoryGroup', id));
     if (search) query.set('search', search);
     void navigate(
       `/accounts/${group.card.card_account_id}?${query.toString()}`,
@@ -572,12 +603,12 @@ function MonthlyTransactionsContent() {
       showAccountName
       showMakeTransfer
       emptyTitle={
-        accountFilter || categoryFilter || groupFilter || search
+        accountFilter || categoryFilter || groupFilter || typeFilter || search
           ? t('No transactions match')
           : t('No transactions')
       }
       emptyDescription={
-        accountFilter || categoryFilter || groupFilter || search
+        accountFilter || categoryFilter || groupFilter || typeFilter || search
           ? t(
               'There are no transactions for the selected account, category, month or search.',
             )
@@ -586,7 +617,7 @@ function MonthlyTransactionsContent() {
             : t('There are no transactions for this month.')
       }
       onClearEmptyFilters={
-        accountFilter || categoryFilter || groupFilter || search
+        accountFilter || categoryFilter || groupFilter || typeFilter || search
           ? clearFilters
           : undefined
       }

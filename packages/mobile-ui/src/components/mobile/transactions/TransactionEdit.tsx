@@ -787,6 +787,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const [isFixedExpense, setIsFixedExpense] = useState(false);
     const [observation, setObservation] = useState('');
     const [showDetails, setShowDetails] = useState(false);
+    const [descriptionError, setDescriptionError] = useState(false);
 
     useEffect(() => {
       if (window.history.length === 1) {
@@ -880,6 +881,15 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     );
 
     const onSaveInner = useCallback(async () => {
+      if (
+        isAdding &&
+        !isIncome &&
+        !(noteRef.current?.value ?? initialDescription).trim()
+      ) {
+        setDescriptionError(true);
+        noteRef.current?.focus();
+        return;
+      }
       if (!unserializedTransactions[0]?.account) {
         dispatch(
           addNotification({
@@ -1111,6 +1121,8 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       }
     }, [
       isAdding,
+      isIncome,
+      initialDescription,
       currentCard,
       installments,
       fetchedTransactions,
@@ -1302,6 +1314,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                   modal: {
                     name: 'category-autocomplete',
                     options: {
+                      simple: true,
                       categoryGroups,
                       showHiddenCategories,
                       showNoneOption: true,
@@ -1583,7 +1596,33 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                         : theme.reportsNumberNegative,
                     }}
                   >
-                    {integerToCurrency(amountToInteger(transaction.amount))}
+                    <AmountInput
+                      value={transaction.amount}
+                      negate={!isIncome}
+                      disabled={
+                        !!editingField &&
+                        editingField !== getFieldName(transaction.id, 'amount')
+                      }
+                      autoFocus={isAdding}
+                      disableNativeAutoFocusOnIOS
+                      onFocus={() =>
+                        onRequestActiveEdit(
+                          getFieldName(transaction.id, 'amount'),
+                        )
+                      }
+                      onBlur={() => onClearActiveEdit()}
+                      onChange={onTotalAmountUpdate}
+                      variant="large"
+                      style={{
+                        fontSize: 38,
+                        lineHeight: '40px',
+                        color: isIncome
+                          ? theme.reportsNumberPositive
+                          : theme.reportsNumberNegative,
+                        border: 0,
+                        minHeight: 40,
+                      }}
+                    />
                   </View>
                 </View>
               </View>
@@ -1625,35 +1664,14 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             backgroundColor: theme.tableBackground,
           }}
         >
-          <View
-            style={{
-              alignItems: 'center',
-            }}
-          >
-            <FieldLabel title={t('Amount')} flush style={{ marginBottom: 0 }} />
-            <AmountInput
-              value={transaction.amount}
-              negate={!isIncome}
-              disabled={
-                !!editingField &&
-                editingField !== getFieldName(transaction.id, 'amount')
-              }
-              autoFocus={isAdding}
-              disableNativeAutoFocusOnIOS
-              onFocus={() => {
-                onRequestActiveEdit(getFieldName(transaction.id, 'amount'));
-              }}
-              onBlur={() => onClearActiveEdit()}
-              onChange={onTotalAmountUpdate}
-              variant="large"
-            />
-          </View>
-
           <View>
             <FieldLabel title={t('Description')} style={{ marginTop: 10 }} />
             <InputField
               ref={noteRef}
-              placeholder={t('Add a note (optional)')}
+              required={isAdding && !isIncome}
+              aria-invalid={descriptionError}
+              aria-label={t('Description')}
+              placeholder={t('Add a description')}
               disabled={
                 !!editingField &&
                 editingField !== getFieldName(transaction.id, 'notes')
@@ -1664,6 +1682,8 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
               }
               onBlur={() => onClearActiveEdit()}
               onChange={event => {
+                if (event.currentTarget.value.trim())
+                  setDescriptionError(false);
                 const tags = formatTags(tagRef.current?.value ?? '');
                 void onUpdateInner(
                   transaction,
@@ -1672,6 +1692,14 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 );
               }}
             />
+            {descriptionError && (
+              <Text
+                role="alert"
+                style={{ color: theme.errorText, margin: '4px 8px' }}
+              >
+                <Trans>Descrição obrigatória</Trans>
+              </Text>
+            )}
           </View>
 
           {!transaction.is_parent && (
@@ -1942,14 +1970,12 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                   ))}
               </optgroup>
               {!isIncome &&
-                creditCards
-                  .filter(
-                    card =>
-                      card.card_account_id &&
-                      (!card.tombstone ||
-                        card.card_account_id === transaction.account),
-                  )
-                  .length > 0 && (
+                creditCards.filter(
+                  card =>
+                    card.card_account_id &&
+                    (!card.tombstone ||
+                      card.card_account_id === transaction.account),
+                ).length > 0 && (
                   <optgroup label={t('Credit cards')}>
                     {creditCards
                       .filter(

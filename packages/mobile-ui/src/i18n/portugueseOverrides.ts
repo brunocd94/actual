@@ -27,6 +27,8 @@ export const portugueseOverrides: Record<string, string> = {
   Accounts: 'Contas',
   Transactions: 'Transações',
   'Add account': 'Adicionar conta',
+  'Add a description': 'Adicionar uma descrição',
+  'Edit account': 'Editar conta',
   'Sort accounts': 'Ordenar contas',
   Filter: 'Filtro',
   Categories: 'Categorias',
