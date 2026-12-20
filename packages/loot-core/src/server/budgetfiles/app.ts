@@ -59,6 +59,7 @@ import {
   stopBackupService,
 } from './backups';
 import { populateDemoBudget } from './demo-budget';
+import { exportFullBackup, importFullBackup } from './full-backup';
 
 const TEST_BUDGET_ID = '_test-budget';
 
@@ -78,6 +79,8 @@ export type BudgetFileHandlers = {
   'create-budget': typeof createBudget;
   'import-budget': typeof importBudget;
   'export-budget': typeof exportBudget;
+  'export-full-backup': typeof exportAllBudgets;
+  'import-full-backup': typeof importAllBudgets;
   'upload-file-web': typeof uploadFileWeb;
   'backups-get': typeof getBackups;
   'backup-load': typeof loadBackup;
@@ -101,6 +104,8 @@ app.method('duplicate-budget', duplicateBudget);
 app.method('create-budget', createBudget);
 app.method('import-budget', importBudget);
 app.method('export-budget', exportBudget);
+app.method('export-full-backup', exportAllBudgets);
+app.method('import-full-backup', importAllBudgets);
 app.method('upload-file-web', uploadFileWeb);
 app.method('backups-get', getBackups);
 app.method('backup-load', loadBackup);
@@ -283,8 +288,12 @@ let loading: {
   id: Budget['id'];
   result: ReturnType<typeof loadBudgetOnce>;
 } | null = null;
+let restoringFullBackup = false;
 
 async function loadBudget({ id }: { id: Budget['id'] }) {
+  if (restoringFullBackup) {
+    throw new Error('Wait for the backup restore to finish');
+  }
   if (loading?.id === id) {
     return loading.result;
   }
@@ -700,6 +709,26 @@ async function exportBudget() {
     err.message = 'Error exporting budget: ' + err.message;
     captureException(err);
     return { error: 'internal-error' };
+  }
+}
+
+async function exportAllBudgets({
+  clientSettings,
+}: {
+  clientSettings: Record<string, string>;
+}) {
+  return exportFullBackup(prefs.getPrefs()?.id ?? null, clientSettings);
+}
+
+async function importAllBudgets({ buffer }: { buffer: ArrayBuffer }) {
+  if (prefs.getPrefs()?.id || loading || restoringFullBackup) {
+    throw new Error('Close the current budget before restoring');
+  }
+  restoringFullBackup = true;
+  try {
+    return await importFullBackup(buffer);
+  } finally {
+    restoringFullBackup = false;
   }
 }
 

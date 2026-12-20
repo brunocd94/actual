@@ -497,7 +497,7 @@ function AllAccountList({
               <Button
                 variant="bare"
                 aria-label={t('Add account')}
-                style={{ margin: 8, width: 36, height: 36 }}
+                style={{ margin: 8 }}
                 onPress={onAddAccount}
               >
                 <SvgAdd width={20} height={20} />
@@ -508,7 +508,9 @@ function AllAccountList({
       }
       padding={0}
     >
-      <MobileMonthPicker month={month} onChange={onChangeMonth} />
+      <View style={{ paddingTop: 10 }}>
+        <MobileMonthPicker month={month} onChange={onChangeMonth} />
+      </View>
       {accounts.length === 0 ? (
         <EmptyMessage onAddAccount={onAddAccount} />
       ) : (

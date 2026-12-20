@@ -28,6 +28,12 @@ export const portugueseOverrides: Record<string, string> = {
   Transactions: 'Transações',
   'Add account': 'Adicionar conta',
   'Sort accounts': 'Ordenar contas',
+  Filter: 'Filtro',
+  Categories: 'Categorias',
+  Subcategory: 'Subcategoria',
+  All: 'Todas',
+  'Back to filters': 'Voltar',
+  'Drag {{name}}': 'Arrastar {{name}}',
   'Custom order': 'Ordem personalizada',
   'Name: A to Z': 'Nome: A a Z',
   'Name: Z to A': 'Nome: Z a A',
@@ -47,7 +53,18 @@ export const portugueseOverrides: Record<string, string> = {
   Uncategorized: 'Sem categoria',
   'Transaction list': 'Lista de lançamentos',
   'Google account': 'Conta Google',
+  'Restore from Google Drive': 'Restaurar do Google Drive',
+  'A Google Drive backup already exists. Restore it before creating another backup.':
+    'Já existe um backup no Google Drive. Restaure-o antes de criar outro backup.',
+  'Restore a copy of every budget from Google Drive? Existing budgets will not be replaced.':
+    'Restaurar uma cópia de todos os orçamentos do Google Drive? Os orçamentos existentes não serão substituídos.',
+  'Could not restore the Google Drive backup. Check your account and connection, then try again.':
+    'Não foi possível restaurar o backup do Google Drive. Verifique sua conta e conexão e tente novamente.',
+  'All budgets are backed up every 4 hours while the app is open and when it returns to the foreground. Budgets remain on this device.':
+    'Todos os orçamentos são salvos a cada 4 horas com o app aberto e ao voltar para ele. Eles permanecem neste dispositivo.',
   'Select month': 'Selecionar mês',
+  'No month filter': 'Sem filtro',
+  'There are no transactions.': 'Não há lançamentos.',
   Previous: 'Anterior',
   Next: 'Próximo',
   Settings: 'Configurações',

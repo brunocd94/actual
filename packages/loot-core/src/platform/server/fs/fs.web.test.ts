@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as asyncStorage from '#platform/server/asyncStorage';
 import * as idb from '#platform/server/indexeddb';
 import * as sqlite from '#platform/server/sqlite';
 import { BudgetInUseError } from '#platform/server/sqlite/storage/errors';
@@ -11,6 +12,10 @@ import {
   sleep,
 } from '#platform/server/sqlite/storage/test-helpers';
 import { getAvailableBackups } from '#server/budgetfiles/backups';
+import {
+  exportFullBackup,
+  importFullBackup,
+} from '#server/budgetfiles/full-backup';
 
 import {
   _setDocumentDir,
@@ -39,6 +44,45 @@ async function databaseBytes(): Promise<Uint8Array> {
 }
 
 describe('web filesystem (sqlite-wasm storage)', () => {
+  it('backs up and restores multiple budgets through the browser storage', async () => {
+    await init({ storage: 'memory-idb' });
+    _setDocumentDir('/documents/Actual');
+    const db = await sqlite.openDatabase();
+    sqlite.execQuery(
+      db,
+      "CREATE TABLE accounts (id TEXT); CREATE TABLE transactions (id TEXT); CREATE TABLE categories (id TEXT); CREATE TABLE messages_crdt (id TEXT); CREATE TABLE __migrations__ (id INT); CREATE TABLE kvcache (key TEXT); CREATE TABLE kvcache_key (key TEXT); INSERT INTO accounts VALUES ('account');",
+    );
+    const bytes = await sqlite.exportDatabase(db);
+    sqlite.closeDatabase(db);
+    for (const id of ['first', 'second']) {
+      await mkdir(`/documents/Actual/${id}`);
+      await writeFile(`/documents/Actual/${id}/db.sqlite`, bytes);
+      await writeFile(
+        `/documents/Actual/${id}/metadata.json`,
+        JSON.stringify({ id, budgetName: id }),
+      );
+    }
+
+    await asyncStorage.multiSet([['theme', 'midnight']]);
+    const archive = await exportFullBackup('first', {});
+    await asyncStorage.multiSet([['theme', 'light']]);
+    const restored = await importFullBackup(Uint8Array.from(archive).buffer);
+    expect(await asyncStorage.getItem('theme')).toBe('midnight');
+    expect(Object.keys(restored.budgetIds)).toEqual(['first', 'second']);
+    for (const id of Object.values(restored.budgetIds)) {
+      const restoredDb = await sqlite.openDatabase(
+        `/documents/Actual/${id}/db.sqlite`,
+      );
+      try {
+        expect(
+          sqlite.runQuery(restoredDb, 'SELECT id FROM accounts', [], true),
+        ).toEqual([{ id: 'account' }]);
+      } finally {
+        sqlite.closeDatabase(restoredDb);
+      }
+    }
+  });
+
   it('lists web backups using the dates in their filenames', async () => {
     await init({ storage: 'memory-idb' });
     _setDocumentDir('/documents/Actual');

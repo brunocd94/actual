@@ -36,3 +36,32 @@ it('limits selectable months and reports the selected month', async () => {
   );
   expect(onChange).toHaveBeenCalledWith('2026-03');
 });
+
+it('offers an unfiltered option only when enabled and can return to a month', async () => {
+  const user = userEvent.setup();
+  const onClear = vi.fn();
+  const onChange = vi.fn();
+
+  render(
+    <TestProviders>
+      <MobileMonthPicker
+        month="2026-02"
+        isUnfiltered
+        onClear={onClear}
+        onChange={onChange}
+      />
+    </TestProviders>,
+  );
+  await user.click(
+    screen.getByRole('button', { name: /Selecionar mês: Sem filtro/i }),
+  );
+  await user.click(screen.getByRole('button', { name: /^Sem filtro$/ }));
+  expect(onClear).toHaveBeenCalledOnce();
+  await user.click(
+    screen.getByRole('button', { name: /Selecionar mês: Sem filtro/i }),
+  );
+  await user.click(
+    screen.getByRole('button', { name: /March 2026|março de 2026/i }),
+  );
+  expect(onChange).toHaveBeenCalledWith('2026-03');
+});

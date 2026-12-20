@@ -7,11 +7,15 @@ export function MobileMonthPicker({
   minDate,
   maxDate,
   onChange,
+  onClear,
+  isUnfiltered,
 }: {
   month: string;
   minDate?: string;
   maxDate?: string;
   onChange: (month: string) => void;
+  onClear?: () => void;
+  isUnfiltered?: boolean;
 }) {
   return (
     <View
@@ -31,6 +35,8 @@ export function MobileMonthPicker({
         minDate={minDate}
         maxDate={maxDate}
         onChange={onChange}
+        onClear={onClear}
+        isUnfiltered={isUnfiltered}
       />
     </View>
   );

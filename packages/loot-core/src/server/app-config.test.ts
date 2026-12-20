@@ -44,4 +44,20 @@ describe('app config backup', () => {
       ['theme', 'midnight'],
     ]);
   });
+
+  it('round-trips custom theme and plugin preferences', () => {
+    const preferences = {
+      'installed-custom-theme': '{"name":"Light"}',
+      'installed-custom-dark-theme': '{"name":"Dark"}',
+      'custom-css-override': 'body { font-size: 16px; }',
+      'plugin-theme': '{"id":"theme"}',
+      plugins: 'true',
+    };
+
+    expect(
+      Object.fromEntries(
+        getAppConfigKeyValues(createAppConfigPayload(preferences)),
+      ),
+    ).toEqual(preferences);
+  });
 });

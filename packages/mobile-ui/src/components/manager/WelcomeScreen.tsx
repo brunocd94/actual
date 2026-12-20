@@ -17,6 +17,8 @@ import { useReducedMotion } from '#hooks/useReducedMotion';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
 
+import { RestoreGoogleDrive } from './RestoreGoogleDrive';
+
 const fadeInUp = keyframes({
   from: { opacity: 0, transform: 'translateY(12px)' },
   to: { opacity: 1, transform: 'translateY(0)' },
@@ -145,6 +147,9 @@ export function WelcomeScreen() {
         >
           <Trans>Import my budget</Trans>
         </Button>
+        {Platform.isNativeMobileApp && Platform.isAndroid && (
+          <RestoreGoogleDrive />
+        )}
         <Paragraph
           style={{
             color: theme.pageTextLight,

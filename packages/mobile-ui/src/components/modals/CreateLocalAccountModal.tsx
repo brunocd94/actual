@@ -31,8 +31,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 
 import { accountGroupQueries } from '#account-groups';
-import { useCreateAccountMutation } from '#accounts';
-import { useUpdateAccountMutation } from '#accounts';
+import { useCreateAccountMutation, useUpdateAccountMutation } from '#accounts';
 import {
   AccountGroupAutocomplete,
   NEW_ACCOUNT_GROUP_ID,
@@ -56,7 +55,8 @@ import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useSyncServerStatus } from '#hooks/useSyncServerStatus';
 import { closeModal } from '#modals/modalsSlice';
 import type { Modal as ModalType } from '#modals/modalsSlice';
-import { useDispatch } from '#redux';
+import { saveSyncedPrefs } from '#prefs/prefsSlice';
+import { useDispatch, useSelector } from '#redux';
 
 const PENDING_GROUP_ID = 'pending-new-group';
 type CreateLocalAccountModalProps = NonNullable<
@@ -71,6 +71,9 @@ export function CreateLocalAccountModal({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const savedAccountColor = useSelector(state =>
+    accountId ? state.prefs.synced[`account-color-${accountId}`] : undefined,
+  );
   const isUsingServer = useSyncServerStatus() !== 'no-server';
   const isAccountGroupsEnabled = useFeatureFlag('newSidebarUI');
   const { data: accounts = [] } = useAccounts();
@@ -87,6 +90,8 @@ export function CreateLocalAccountModal({
     initialAccountGroupId ?? null,
   );
   const [newGroupName, setNewGroupName] = useState<string | null>(null);
+  const [description, setDescription] = useState('');
+  const [accountColor, setAccountColor] = useState('#8B5CF6');
   useEffect(() => {
     if (!accountId) return;
     const account = accounts.find(item => item.id === accountId);
@@ -95,7 +100,8 @@ export function CreateLocalAccountModal({
     setDescription(account.name);
     setOffbudget(account.offbudget === 1);
     setIncludeInTotal(account.include_in_total !== 0);
-  }, [accountId, accounts]);
+    setAccountColor(savedAccountColor ?? '#8B5CF6');
+  }, [accountId, accounts, savedAccountColor]);
   const groupOptions =
     newGroupName == null
       ? groups
@@ -103,9 +109,7 @@ export function CreateLocalAccountModal({
 
   const [nameError, setNameError] = useState(null);
   const [balanceError, setBalanceError] = useState(false);
-  const [description, setDescription] = useState('');
   const [accountType, setAccountType] = useState('checking');
-  const [accountColor, setAccountColor] = useState('#8B5CF6');
   const [includeInHome, setIncludeInHome] = useState(true);
   const [showAccountTypes, setShowAccountTypes] = useState(false);
 
@@ -124,6 +128,12 @@ export function CreateLocalAccountModal({
   const createAccount = useCreateAccountMutation();
   const updateAccount = useUpdateAccountMutation();
   const { showSuccess, showError } = useQuickStatus();
+
+  async function saveAccountColor(id: string) {
+    await dispatch(
+      saveSyncedPrefs({ prefs: { [`account-color-${id}`]: accountColor } }),
+    ).unwrap();
+  }
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -146,8 +156,13 @@ export function CreateLocalAccountModal({
             },
           },
           {
-            onSuccess: () => {
-              showSuccess(t('Conta atualizada com sucesso'));
+            onSuccess: async () => {
+              try {
+                await saveAccountColor(accountId);
+                showSuccess(t('Conta atualizada com sucesso'));
+              } catch {
+                showError(t('Não foi possível salvar a cor da conta'));
+              }
               dispatch(closeModal());
             },
             onError: () => {
@@ -176,15 +191,20 @@ export function CreateLocalAccountModal({
               : undefined,
         },
         {
-          onSuccess: id => {
+          onSuccess: async id => {
             if (accountGroupId === PENDING_GROUP_ID) {
               void queryClient.invalidateQueries({
                 queryKey: accountGroupQueries.lists(),
               });
             }
+            try {
+              await saveAccountColor(id);
+              showSuccess(t('Conta criada com sucesso'));
+            } catch {
+              showError(t('Não foi possível salvar a cor da conta'));
+            }
             dispatch(closeModal());
             void navigate('/accounts/' + id);
-            showSuccess(t('Conta criada com sucesso'));
           },
           onError: () => {
             showError(t('Não foi possível criar a conta'));

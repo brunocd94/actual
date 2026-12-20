@@ -5,7 +5,7 @@ import type {
   CreditCardEntity,
   CreditCardInvoice,
 } from '@actual-app/core/types/models';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { accountQueries } from '#accounts';
@@ -28,6 +28,65 @@ function LocationDisplay() {
 }
 
 describe('MobileCreditCardsPage', () => {
+  it('reorders cards with the keyboard and keeps the order after remounting', async () => {
+    const user = userEvent.setup();
+    const queryClient = createTestQueryClient();
+    const card: CreditCardEntity = {
+      id: 'first',
+      name: 'Primeiro',
+      institution: 'Banco',
+      account_id: 'bank',
+      card_account_id: 'first-account',
+      limit_amount: 10000,
+      closing_day: 10,
+      due_day: 20,
+      color: '#123456',
+      tombstone: false,
+    };
+    queryClient.setQueryData(creditCardQueries.list().queryKey, [
+      card,
+      {
+        ...card,
+        id: 'second',
+        name: 'Segundo',
+        card_account_id: 'second-account',
+      },
+    ]);
+    queryClient.setQueryData(creditCardInvoiceQueries.list().queryKey, []);
+    queryClient.setQueryData(accountQueries.list().queryKey, []);
+    const page = (
+      <TestProviders queryClient={queryClient}>
+        <MemoryRouter initialEntries={['/cards']}>
+          <MobileCreditCardsPage />
+        </MemoryRouter>
+      </TestProviders>
+    );
+    const { unmount } = render(page);
+    await act(() => Promise.resolve());
+    const dragButton = screen.getByRole('button', {
+      name: 'Arrastar Primeiro',
+    });
+    act(() => dragButton.focus());
+    await user.keyboard('{Enter}{ArrowDown}{Enter}');
+
+    const names = () =>
+      screen.getAllByTestId('credit-card-row').map(row =>
+        within(row)
+          .getByRole('button', { name: /Ver gastos do cartão/ })
+          .getAttribute('aria-label'),
+      );
+    expect(names()).toEqual([
+      'Ver gastos do cartão Segundo',
+      'Ver gastos do cartão Primeiro',
+    ]);
+    unmount();
+    render(page);
+    expect(names()).toEqual([
+      'Ver gastos do cartão Segundo',
+      'Ver gastos do cartão Primeiro',
+    ]);
+  });
+
   it('offers Brazilian and international card brands', () => {
     expect(CREDIT_CARD_BRANDS).toEqual(
       expect.arrayContaining([

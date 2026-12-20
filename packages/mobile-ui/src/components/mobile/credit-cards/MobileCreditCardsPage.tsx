@@ -3,7 +3,11 @@ import type { ReactNode } from 'react';
 import {
   Modal as AriaModal,
   Dialog,
+  DropIndicator,
+  GridList,
+  GridListItem,
   ModalOverlay,
+  useDragAndDrop,
 } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -16,6 +20,7 @@ import {
   SvgAdd,
   SvgCreditCard,
   SvgDotsHorizontalTriple,
+  SvgMenu,
 } from '@actual-app/components/icons/v1';
 import { Input } from '@actual-app/components/input';
 import { styles } from '@actual-app/components/styles';
@@ -30,6 +35,7 @@ import type {
   CreditCardEntity,
   CreditCardInvoice,
 } from '@actual-app/core/types/models';
+import { css } from '@emotion/css';
 
 import { MODAL_Z_INDEX } from '#components/common/Modal';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
@@ -43,6 +49,7 @@ import {
 } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
+import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useQuickStatus } from '#hooks/useQuickStatus';
 import { pushModal } from '#modals/modalsSlice';
@@ -82,6 +89,46 @@ export function MobileCreditCardsPage() {
   const format = useFormat();
 
   const activeCards = cards.filter(card => !card.tombstone);
+  const [cardOrder = [], setCardOrder] = useLocalPref('ui.creditCardOrder');
+  const orderedCards = [...activeCards].sort((a, b) => {
+    const indexA = cardOrder.indexOf(a.id);
+    const indexB = cardOrder.indexOf(b.id);
+    return (indexA < 0 ? Infinity : indexA) - (indexB < 0 ? Infinity : indexB);
+  });
+  const { dragAndDropHooks } = useDragAndDrop({
+    getItems: keys => [...keys].map(key => ({ 'text/plain': String(key) })),
+    renderDropIndicator: target => (
+      <DropIndicator
+        target={target}
+        className={css({
+          '&[data-drop-target]': {
+            height: 4,
+            backgroundColor: theme.tableBorderSeparator,
+            borderRadius: 4,
+          },
+        })}
+      />
+    ),
+    onReorder: event => {
+      const [key] = event.keys;
+      const id = String(key);
+      const targetId = String(event.target.key);
+      if (id === targetId) return;
+      const order = orderedCards
+        .map(card => card.id)
+        .filter(item => item !== id);
+      const targetIndex = order.indexOf(targetId);
+      if (targetIndex === -1) {
+        throw new Error(`Credit card ${targetId} was not found`);
+      }
+      order.splice(
+        targetIndex + (event.target.dropPosition === 'after' ? 1 : 0),
+        0,
+        id,
+      );
+      setCardOrder(order);
+    },
+  });
   const cardAccountIds = useMemo(
     () => new Set(cards.map(card => card.card_account_id).filter(Boolean)),
     [cards],
@@ -305,63 +352,74 @@ export function MobileCreditCardsPage() {
             </Button>
           </View>
         ) : (
-          <View style={{ gap: spacing.md }}>
-            {activeCards.map(card => {
+          <GridList
+            aria-label={t('Credit cards')}
+            items={orderedCards}
+            dragAndDropHooks={dragAndDropHooks}
+            dependencies={[invoices, accounts, selectedMonth]}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: spacing.md,
+            }}
+          >
+            {card => {
               const paymentAccount = accounts.find(
                 account => account.id === card.account_id,
               );
               return (
-                <CreditCardRow
-                  key={card.id}
-                  card={card}
-                  invoices={invoices.filter(
-                    invoice => invoice.card_id === card.id,
-                  )}
-                  selectedMonth={selectedMonth}
-                  paymentAccount={paymentAccount}
-                  onOpen={() => {
-                    if (card.card_account_id) {
-                      void navigate(`/accounts/${card.card_account_id}`);
+                <GridListItem key={card.id} id={card.id} textValue={card.name}>
+                  <CreditCardRow
+                    card={card}
+                    invoices={invoices.filter(
+                      invoice => invoice.card_id === card.id,
+                    )}
+                    selectedMonth={selectedMonth}
+                    paymentAccount={paymentAccount}
+                    onOpen={() => {
+                      if (card.card_account_id) {
+                        void navigate(`/accounts/${card.card_account_id}`);
+                      }
+                    }}
+                    onEdit={() => {
+                      setErrorMessage('');
+                      setEditor(card);
+                    }}
+                    onNewExpense={() =>
+                      navigate(
+                        `/transactions/new?type=card&card=${encodeURIComponent(card.id)}`,
+                      )
                     }
-                  }}
-                  onEdit={() => {
-                    setErrorMessage('');
-                    setEditor(card);
-                  }}
-                  onNewExpense={() =>
-                    navigate(
-                      `/transactions/new?type=card&card=${encodeURIComponent(card.id)}`,
-                    )
-                  }
-                  onFixedExpenses={() =>
-                    navigate(
-                      `/cards/${encodeURIComponent(card.id)}/fixed-expenses`,
-                    )
-                  }
-                  onInvoiceCleanup={() =>
-                    navigate(
-                      `/cards/${encodeURIComponent(card.id)}/invoice-cleanup`,
-                    )
-                  }
-                  onPayInvoice={amount => {
-                    if (!paymentAccount || !card.card_account_id) {
-                      setErrorMessage(
-                        t('Select a payment account for this credit card.'),
-                      );
-                      return;
+                    onFixedExpenses={() =>
+                      navigate(
+                        `/cards/${encodeURIComponent(card.id)}/fixed-expenses`,
+                      )
                     }
-                    const params = new URLSearchParams({
-                      type: 'transfer',
-                      account: paymentAccount.name,
-                      card: card.id,
-                      amount: String(integerToAmount(amount)),
-                    });
-                    navigate(`/transactions/new?${params.toString()}`);
-                  }}
-                />
+                    onInvoiceCleanup={() =>
+                      navigate(
+                        `/cards/${encodeURIComponent(card.id)}/invoice-cleanup`,
+                      )
+                    }
+                    onPayInvoice={amount => {
+                      if (!paymentAccount || !card.card_account_id) {
+                        setErrorMessage(
+                          t('Select a payment account for this credit card.'),
+                        );
+                        return;
+                      }
+                      const params = new URLSearchParams({
+                        type: 'transfer',
+                        account: paymentAccount.name,
+                        card: card.id,
+                        amount: String(integerToAmount(amount)),
+                      });
+                      navigate(`/transactions/new?${params.toString()}`);
+                    }}
+                  />
+                </GridListItem>
               );
-            })}
-          </View>
+            }}
+          </GridList>
         )}
       </View>
 
@@ -436,6 +494,14 @@ function CreditCardRow({
           gap: spacing.sm,
         }}
       >
+        <Button
+          slot="drag"
+          variant="bare"
+          aria-label={t('Drag {{name}}', { name: card.name })}
+          style={{ width: 36, height: 36 }}
+        >
+          <SvgMenu width={16} height={16} />
+        </Button>
         <Button
           variant="bare"
           aria-label={t('View credit card {{name}} transactions', {

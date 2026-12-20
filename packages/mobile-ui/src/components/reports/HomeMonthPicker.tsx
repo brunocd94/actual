@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { SvgCheveronDown } from '@actual-app/components/icons/v1';
@@ -14,18 +14,24 @@ export function HomeMonthPicker({
   minDate,
   maxDate,
   onChange,
+  onClear,
+  isUnfiltered = false,
 }: {
   month: string;
   minDate?: string;
   maxDate?: string;
   onChange: (month: string) => void;
+  onClear?: () => void;
+  isUnfiltered?: boolean;
 }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const language = useLanguage();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const monthLabel = monthUtils.formatMonthYear(month, locale);
+  const monthLabel = isUnfiltered
+    ? t('No month filter')
+    : monthUtils.formatMonthYear(month, locale);
 
   return (
     <>
@@ -39,7 +45,7 @@ export function HomeMonthPicker({
           gap: 6,
           fontSize: 17,
           fontWeight: 700,
-          textTransform: 'capitalize',
+          textTransform: isUnfiltered ? 'none' : 'capitalize',
           whiteSpace: 'nowrap',
         }}
       >
@@ -52,6 +58,18 @@ export function HomeMonthPicker({
         isOpen={isOpen}
         onOpenChange={setIsOpen}
       >
+        {onClear && (
+          <Button
+            variant="bare"
+            style={{ width: '100%', minHeight: 44 }}
+            onPress={() => {
+              setIsOpen(false);
+              onClear();
+            }}
+          >
+            <Trans>No month filter</Trans>
+          </Button>
+        )}
         <MonthPickerPanel
           value={month}
           minDate={minDate}

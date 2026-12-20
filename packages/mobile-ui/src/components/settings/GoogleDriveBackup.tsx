@@ -10,10 +10,11 @@ import { useMetadataPref } from '#hooks/useMetadataPref';
 import { useQuickStatus } from '#hooks/useQuickStatus';
 import {
   backupBudgetToGoogleDrive,
-  googleDriveBackupUpdatedEvent,
+  existingFullBackupError,
   getGoogleAccount,
-  signInWithGoogle,
   getLastGoogleDriveBackupAt,
+  googleDriveBackupUpdatedEvent,
+  signInWithGoogle,
 } from '#util/googleDriveBackup';
 
 import { SettingsGroup } from './SettingsGroup';
@@ -76,7 +77,14 @@ export function GoogleDriveBackupSettings() {
       showSuccess(t('Google Drive sincronizado com sucesso'));
     } catch (syncError) {
       console.error('Manual Google Drive sync failed:', syncError);
-      setError(t('Could not synchronize with Google Drive.'));
+      setError(
+        syncError instanceof Error &&
+          syncError.message === existingFullBackupError
+          ? t(
+              'A Google Drive backup already exists. Restore it before creating another backup.',
+            )
+          : t('Could not synchronize with Google Drive.'),
+      );
       showQuickError(t('Não foi possível sincronizar o Google Drive'));
     } finally {
       setIsSyncing(false);
@@ -95,8 +103,8 @@ export function GoogleDriveBackupSettings() {
       title={<Trans>Google Drive backup</Trans>}
       description={
         <Trans>
-          Automatic backups run every 4 hours. The budget remains stored locally
-          on this device.
+          All budgets are backed up every 4 hours while the app is open and when
+          it returns to the foreground. Budgets remain on this device.
         </Trans>
       }
     >

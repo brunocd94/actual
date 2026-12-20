@@ -32,6 +32,7 @@ import { AllAccountTransactions } from './AllAccountTransactions';
 import { MonthlyTransactions } from './MonthlyTransactions';
 import { OffBudgetAccountTransactions } from './OffBudgetAccountTransactions';
 import { OnBudgetAccountTransactions } from './OnBudgetAccountTransactions';
+import { TransactionFilter } from './TransactionFilter';
 
 export function AccountPage() {
   const { t } = useTranslation();
@@ -100,7 +101,14 @@ export function AccountPage() {
             )
           }
           leftContent={<MobileBackButton />}
-          rightContent={<AddTransactionButton accountId={account?.id} />}
+          rightContent={
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {accountIdParam === 'all' && !hasReportFilters && (
+                <TransactionFilter />
+              )}
+              <AddTransactionButton accountId={account?.id} />
+            </View>
+          }
         />
       }
       padding={0}

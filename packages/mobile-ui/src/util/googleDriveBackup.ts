@@ -1,4 +1,5 @@
 import { send } from '@actual-app/core/platform/client/connection';
+import { backupLocalPrefKeys } from '@actual-app/core/shared/backup-settings';
 import { registerPlugin } from '@capacitor/core';
 
 type GoogleAuthPlugin = {
@@ -32,6 +33,10 @@ const googleAccountStorageKey = 'actual-google-account';
 const driveApiUrl = 'https://www.googleapis.com/drive/v3/files';
 const driveUploadUrl = 'https://www.googleapis.com/upload/drive/v3/files';
 const backupsFolderName = 'Actual Budget Backups';
+const fullBackupId = 'actual-complete-backup';
+export const existingFullBackupError =
+  'A complete backup already exists. Restore it before replacing it.';
+let backupOperationInProgress = false;
 export const googleDriveBackupUpdatedEvent = 'google-drive-backup-updated';
 
 export async function signInWithGoogle(): Promise<GoogleAccount> {
@@ -84,43 +89,60 @@ export function getGoogleAccount(): GoogleAccount | null {
   return null;
 }
 
-export function getLastGoogleDriveBackupAt(budgetId: string): number | null {
+export function getLastGoogleDriveBackupAt(_budgetId: string): number | null {
   const account = getGoogleAccount();
   if (!account) {
     return null;
   }
 
   const value = Number(
-    localStorage.getItem(`actual-google-backup:last:${account.id}:${budgetId}`),
+    localStorage.getItem(
+      `actual-google-backup:last:${account.id}:${fullBackupId}`,
+    ),
   );
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
 export async function backupBudgetToGoogleDrive(
-  budgetId: string,
-  budgetName: string,
+  _budgetId: string,
+  _budgetName: string,
   force = false,
 ): Promise<boolean> {
+  if (backupOperationInProgress) {
+    throw new Error('A backup operation is already in progress.');
+  }
+  backupOperationInProgress = true;
+  try {
+    return await uploadFullBackup(force);
+  } finally {
+    backupOperationInProgress = false;
+  }
+}
+
+async function uploadFullBackup(force: boolean): Promise<boolean> {
   const account = getGoogleAccount();
   if (!account) {
     throw new Error('A Google account is required for Drive backups.');
   }
 
-  const exported = await send('export-budget');
-  if ('error' in exported && exported.error) {
-    throw new Error(`Could not export the budget: ${exported.error}`);
+  const budgets = await send('get-budgets');
+  const clientSettings: Record<string, string> = {};
+  const keys = [
+    'actual-mobile-fab-position',
+    ...budgets.flatMap(budget =>
+      backupLocalPrefKeys.map(key => `${budget.id}-${key}`),
+    ),
+  ];
+  for (const key of keys) {
+    const value = localStorage.getItem(key);
+    if (value !== null) clientSettings[key] = value;
   }
-  if (!exported.data) {
-    return false;
-  }
-  if (exported.warnings?.includes('exceeds-import-size-limit')) {
-    throw new Error('backup-too-large');
-  }
-
-  const data = new Uint8Array(exported.data);
+  const data = new Uint8Array(
+    await send('export-full-backup', { clientSettings }),
+  );
   const hash = await getSha256(data);
-  const hashKey = `actual-google-backup:${account.id}:${budgetId}`;
-  const timestampKey = `actual-google-backup:last:${account.id}:${budgetId}`;
+  const hashKey = `actual-google-backup:${account.id}:${fullBackupId}`;
+  const timestampKey = `actual-google-backup:last:${account.id}:${fullBackupId}`;
   let accessToken: string | null = null;
   let folderId: string | null = null;
   let backupFile: DriveFile | null = null;
@@ -134,12 +156,12 @@ export async function backupBudgetToGoogleDrive(
     accessToken = (await GoogleAuth.authorizeDrive({ email: account.email }))
       .accessToken;
     folderId = await getOrCreateBackupsFolder(accessToken);
-    backupFile = await findBackupFile(accessToken, folderId, budgetId);
+    backupFile = await findBackupFile(accessToken, folderId, fullBackupId);
 
     if (backupFile?.modifiedTime) {
       const timestamp = Date.parse(backupFile.modifiedTime);
       if (Number.isFinite(timestamp)) {
-        saveGoogleDriveBackupTimestamp(account.id, budgetId, timestamp);
+        saveGoogleDriveBackupTimestamp(account.id, fullBackupId, timestamp);
         return false;
       }
     }
@@ -159,11 +181,20 @@ export async function backupBudgetToGoogleDrive(
     folderId = await getOrCreateBackupsFolder(accessToken);
   }
   if (!backupFile) {
-    backupFile = await findBackupFile(accessToken, folderId, budgetId);
+    backupFile = await findBackupFile(accessToken, folderId, fullBackupId);
   }
+  if (backupFile && !localStorage.getItem(hashKey)) {
+    throw new Error(existingFullBackupError);
+  }
+  const isNewFile = !backupFile;
   const fileId =
     backupFile?.id ??
-    (await createBackupFile(accessToken, folderId, budgetId, budgetName));
+    (await createBackupFile(
+      accessToken,
+      folderId,
+      'actual-incomplete-backup',
+      'Backup completo',
+    ));
 
   const sessionResponse = await fetch(
     `${driveUploadUrl}/${encodeURIComponent(fileId)}?uploadType=resumable`,
@@ -193,10 +224,85 @@ export async function backupBudgetToGoogleDrive(
   if (!uploadResponse.ok) {
     throw new Error(`Google Drive upload failed (${uploadResponse.status}).`);
   }
+  if (isNewFile) {
+    const publish = await fetch(
+      `${driveApiUrl}/${encodeURIComponent(fileId)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          appProperties: { actualBudgetId: fullBackupId },
+        }),
+      },
+    );
+    if (!publish.ok) {
+      throw new Error(`Google Drive publish failed (${publish.status}).`);
+    }
+  }
 
   localStorage.setItem(hashKey, hash);
-  saveGoogleDriveBackupTimestamp(account.id, budgetId, Date.now());
+  saveGoogleDriveBackupTimestamp(account.id, fullBackupId, Date.now());
   return true;
+}
+
+export async function restoreGoogleDriveBackup(): Promise<{
+  budgetId: string;
+  budgetCount: number;
+}> {
+  if (backupOperationInProgress) {
+    throw new Error('A backup operation is already in progress.');
+  }
+  backupOperationInProgress = true;
+  try {
+    const account = getGoogleAccount();
+    if (!account) {
+      throw new Error('A Google account is required for Drive backups.');
+    }
+    const { accessToken } = await GoogleAuth.authorizeDrive({
+      email: account.email,
+    });
+    const folderId = await findBackupsFolder(accessToken);
+    if (!folderId) throw new Error('No Google Drive backup was found.');
+    const backup = await findBackupFile(accessToken, folderId, fullBackupId);
+    if (!backup) throw new Error('No complete Google Drive backup was found.');
+    const response = await fetch(
+      `${driveApiUrl}/${encodeURIComponent(backup.id)}?alt=media`,
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+    if (!response.ok) {
+      throw new Error(`Google Drive download failed (${response.status}).`);
+    }
+    const buffer = await response.arrayBuffer();
+    const restored = await send('import-full-backup', { buffer });
+    const ids = Object.entries(restored.budgetIds);
+    for (const [oldId, newId] of ids) {
+      for (const pref of backupLocalPrefKeys) {
+        const value = restored.clientSettings[`${oldId}-${pref}`];
+        if (value !== undefined) {
+          localStorage.setItem(`${newId}-${pref}`, value);
+        }
+      }
+    }
+    const fabPosition = restored.clientSettings['actual-mobile-fab-position'];
+    if (fabPosition !== undefined) {
+      localStorage.setItem('actual-mobile-fab-position', fabPosition);
+    }
+    const budgetId =
+      ids.find(([id]) => id === restored.activeBudgetId)?.[1] ?? ids[0]?.[1];
+    if (!budgetId) throw new Error('The backup did not contain a budget.');
+    localStorage.setItem(
+      `actual-google-backup:${account.id}:${fullBackupId}`,
+      await getSha256(new Uint8Array(buffer)),
+    );
+    return { budgetId, budgetCount: ids.length };
+  } finally {
+    backupOperationInProgress = false;
+  }
 }
 
 function saveGoogleDriveBackupTimestamp(
@@ -255,12 +361,15 @@ async function getSha256(data: Uint8Array): Promise<string> {
     .join('');
 }
 
-async function getOrCreateBackupsFolder(accessToken: string): Promise<string> {
+async function findBackupsFolder(accessToken: string): Promise<string | null> {
   const query = `name = '${escapeDriveQuery(backupsFolderName)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
   const folders = await listDriveFiles(accessToken, query);
-  if (folders[0]) {
-    return folders[0].id;
-  }
+  return folders[0]?.id ?? null;
+}
+
+async function getOrCreateBackupsFolder(accessToken: string): Promise<string> {
+  const folderId = await findBackupsFolder(accessToken);
+  if (folderId) return folderId;
 
   const response = await fetch(`${driveApiUrl}?fields=id,name`, {
     method: 'POST',
@@ -319,20 +428,28 @@ async function listDriveFiles(
   const url = new URL(driveApiUrl);
   url.searchParams.set('q', query);
   url.searchParams.set('spaces', 'drive');
-  url.searchParams.set('fields', 'files(id,name,modifiedTime)');
+  url.searchParams.set('fields', 'nextPageToken,files(id,name,modifiedTime)');
+  url.searchParams.set('orderBy', 'modifiedTime desc');
+  url.searchParams.set('pageSize', '100');
 
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!response.ok) {
-    throw new Error(`Google Drive request failed (${response.status}).`);
-  }
-
-  const result: unknown = await response.json();
-  if (!isDriveFileList(result)) {
-    throw new Error('Google Drive returned an invalid file list.');
-  }
-  return result.files;
+  const files: DriveFile[] = [];
+  let pageToken: string | undefined;
+  do {
+    if (pageToken) url.searchParams.set('pageToken', pageToken);
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!response.ok) {
+      throw new Error(`Google Drive request failed (${response.status}).`);
+    }
+    const result: unknown = await response.json();
+    if (!isDriveFileList(result)) {
+      throw new Error('Google Drive returned an invalid file list.');
+    }
+    files.push(...result.files);
+    pageToken = result.nextPageToken;
+  } while (pageToken);
+  return files;
 }
 
 async function readDriveFile(response: Response): Promise<DriveFile> {
@@ -359,13 +476,16 @@ function isDriveFile(value: unknown): value is DriveFile {
   );
 }
 
-function isDriveFileList(value: unknown): value is { files: DriveFile[] } {
+function isDriveFileList(
+  value: unknown,
+): value is { files: DriveFile[]; nextPageToken?: string } {
   return (
     typeof value === 'object' &&
     value !== null &&
     'files' in value &&
     Array.isArray(value.files) &&
-    value.files.every(isDriveFile)
+    value.files.every(isDriveFile) &&
+    (!('nextPageToken' in value) || typeof value.nextPageToken === 'string')
   );
 }
 

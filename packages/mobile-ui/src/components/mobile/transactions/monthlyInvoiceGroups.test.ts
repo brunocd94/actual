@@ -68,4 +68,48 @@ describe('buildMonthlyInvoiceGroups', () => {
       buildMonthlyInvoiceGroups(cards, invoices, [transactions[0]]),
     ).toMatchObject([{ transaction: { amount: -10000 } }]);
   });
+
+  it('includes the full value of paid invoices only for the all-time history', () => {
+    const cards: CreditCardEntity[] = [
+      {
+        id: 'card',
+        name: 'Visa',
+        account_id: 'bank',
+        card_account_id: 'ledger',
+        institution: null,
+        limit_amount: 100000,
+        closing_day: 10,
+        due_day: 20,
+        color: null,
+        tombstone: false,
+      },
+    ];
+    const invoices: CreditCardInvoice[] = [
+      {
+        id: 'invoice',
+        card_id: 'card',
+        period_start: '2025-12-11',
+        closing_date: '2026-01-10',
+        due_date: '2026-01-20',
+        total_amount: 10000,
+        paid_amount: 10000,
+        remaining_amount: 0,
+      },
+    ];
+    const purchases: TransactionEntity[] = [
+      {
+        id: 'purchase',
+        account: 'ledger',
+        date: '2025-12-20',
+        amount: -10000,
+      },
+    ];
+
+    expect(buildMonthlyInvoiceGroups(cards, invoices, purchases)).toEqual([]);
+    expect(
+      buildMonthlyInvoiceGroups(cards, invoices, purchases, {
+        includePaid: true,
+      }),
+    ).toMatchObject([{ transaction: { date: '2026-01-20', amount: -10000 } }]);
+  });
 });

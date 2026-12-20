@@ -9,12 +9,12 @@ import * as memory from '#platform/server/memory';
 import * as sqlite from '#platform/server/sqlite';
 import * as monthUtils from '#shared/months';
 
-import * as encryption from './encryption';
 import {
   APP_CONFIG_ENTRY,
   exportAppConfig,
   importAppConfig,
 } from './app-config';
+import * as encryption from './encryption';
 import {
   FileDownloadError,
   FileUploadError,
@@ -147,13 +147,21 @@ export async function resetSyncState(newKeyState) {
   return {};
 }
 
-export async function exportBuffer() {
-  const { id, budgetName } = prefs.getPrefs();
+export async function exportBuffer(budgetId?: string) {
+  const currentPrefs = prefs.getPrefs();
+  const id = budgetId ?? currentPrefs?.id;
+  if (!id) {
+    return null;
+  }
+  const budgetDir = fs.getBudgetDir(id);
+  const budgetName =
+    id === currentPrefs?.id
+      ? currentPrefs.budgetName
+      : JSON.parse(await fs.readFile(fs.join(budgetDir, 'metadata.json')))
+          .budgetName;
   if (!budgetName) {
     return null;
   }
-
-  const budgetDir = fs.getBudgetDir(id);
 
   // We run this in a mutator even though its not mutating anything
   // because we are reading the sqlite file from disk. We want to make

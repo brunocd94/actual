@@ -14,10 +14,14 @@ export function buildMonthlyInvoiceGroups(
   cards: CreditCardEntity[],
   invoices: CreditCardInvoice[],
   transactions: readonly TransactionEntity[],
+  { includePaid = false }: { includePaid?: boolean } = {},
 ): MonthlyInvoiceGroup[] {
   return invoices.flatMap(invoice => {
     const card = cards.find(item => item.id === invoice.card_id);
-    if (!card?.card_account_id || invoice.remaining_amount <= 0) {
+    const amount = includePaid
+      ? invoice.total_amount
+      : invoice.remaining_amount;
+    if (!card?.card_account_id || amount <= 0) {
       return [];
     }
 
@@ -40,7 +44,7 @@ export function buildMonthlyInvoiceGroups(
           id: `invoice/${invoice.id}`,
           account: card.card_account_id,
           date: invoice.due_date,
-          amount: -invoice.remaining_amount,
+          amount: -amount,
         },
       },
     ];

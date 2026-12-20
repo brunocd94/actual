@@ -8,6 +8,11 @@ const BACKUP_GLOBAL_PREF_KEYS = [
   'language',
   'theme',
   'preferred-dark-theme',
+  'installed-custom-theme',
+  'installed-custom-dark-theme',
+  'custom-css-override',
+  'plugin-theme',
+  'plugins',
   'notifyWhenUpdateIsAvailable',
   'lastSeenNewsDate',
   'showNewsFeed',
@@ -65,11 +70,13 @@ export async function importAppConfig(contents: Uint8Array): Promise<void> {
     return;
   }
 
-  const keyValues = getAppConfigKeyValues(parsed);
-
-  for (const [key, value] of keyValues) {
+  const keyValues: Array<
+    [(typeof BACKUP_GLOBAL_PREF_KEYS)[number], string | boolean]
+  > = [];
+  for (const [key, value] of getAppConfigKeyValues(parsed)) {
     if (typeof value === 'string' || typeof value === 'boolean') {
-      await asyncStorage.setItem(key, value as never);
+      keyValues.push([key, value]);
     }
   }
+  await asyncStorage.multiSet(keyValues);
 }

@@ -4,6 +4,7 @@ import {
   backupBudgetToGoogleDrive,
   getGoogleAccount,
   getLastGoogleDriveBackupAt,
+  restoreGoogleDriveBackup,
   signInWithGoogle,
 } from './googleDriveBackup';
 
@@ -21,12 +22,14 @@ vi.mock('@actual-app/core/platform/client/connection', () => ({ send }));
 
 const storage = new Map<string, string>();
 let existingBackupModifiedTime: string | null;
+let hasFolder: boolean;
 
 describe('backupBudgetToGoogleDrive', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     storage.clear();
     existingBackupModifiedTime = null;
+    hasFolder = false;
     storage.set(
       'actual-google-account',
       JSON.stringify({
@@ -41,7 +44,18 @@ describe('backupBudgetToGoogleDrive', () => {
       removeItem: (key: string) => storage.delete(key),
     });
 
-    send.mockResolvedValue({ data: new Uint8Array([1, 2, 3]) });
+    send.mockImplementation(async (name: string) => {
+      if (name === 'get-budgets') return [{ id: 'budget-id' }];
+      if (name === 'export-full-backup') return new Uint8Array([1, 2, 3]);
+      if (name === 'import-full-backup') {
+        return {
+          budgetIds: { 'budget-id': 'new-id' },
+          activeBudgetId: 'budget-id',
+          clientSettings: { 'budget-id-ui.accountSort': '"name-asc"' },
+        };
+      }
+      throw new Error(`Unexpected method ${name}`);
+    });
     authorizeDrive.mockResolvedValue({ accessToken: 'drive-token' });
     vi.stubGlobal(
       'fetch',
@@ -50,6 +64,9 @@ describe('backupBudgetToGoogleDrive', () => {
         const method = init?.method ?? 'GET';
 
         if (method === 'GET') {
+          if (url.includes('alt=media')) {
+            return new Response(new Uint8Array([1, 2, 3]));
+          }
           const query = new URL(url).searchParams.get('q') ?? '';
           const files =
             query.includes('actualBudgetId') && existingBackupModifiedTime
@@ -60,7 +77,9 @@ describe('backupBudgetToGoogleDrive', () => {
                     modifiedTime: existingBackupModifiedTime,
                   },
                 ]
-              : [];
+              : query.includes('mimeType') && hasFolder
+                ? [{ id: 'folder-id', name: 'Actual Budget Backups' }]
+                : [];
           return new Response(JSON.stringify({ files }), { status: 200 });
         }
         if (method === 'POST') {
@@ -90,6 +109,9 @@ describe('backupBudgetToGoogleDrive', () => {
         if (url === 'https://upload.example/session') {
           return new Response(null, { status: 200 });
         }
+        if (method === 'PATCH') {
+          return new Response(null, { status: 200 });
+        }
 
         throw new Error(`Unexpected Google Drive request: ${method} ${url}`);
       }),
@@ -110,7 +132,7 @@ describe('backupBudgetToGoogleDrive', () => {
 
     expect(authorizeDrive).toHaveBeenCalledOnce();
     expect(authorizeDrive).toHaveBeenCalledWith({ email: 'user@example.com' });
-    expect(send).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledTimes(4);
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining('?uploadType=resumable'),
       expect.objectContaining({ method: 'PATCH' }),
@@ -122,9 +144,9 @@ describe('backupBudgetToGoogleDrive', () => {
   });
 
   it('does not upload a budget that exceeds the safe import size', async () => {
-    send.mockResolvedValue({
-      data: new Uint8Array([1, 2, 3]),
-      warnings: ['exceeds-import-size-limit'],
+    send.mockImplementation(async (name: string) => {
+      if (name === 'get-budgets') return [{ id: 'budget-id' }];
+      throw new Error('backup-too-large');
     });
 
     await expect(
@@ -137,6 +159,9 @@ describe('backupBudgetToGoogleDrive', () => {
 
   it('reads the Drive modification time for backups made before timestamps were saved', async () => {
     await backupBudgetToGoogleDrive('budget-id', 'Home budget');
+    storage.delete(
+      'actual-google-backup:last:google-user:actual-complete-backup',
+    );
     storage.delete('actual-google-backup:last:google-user:budget-id');
     existingBackupModifiedTime = '2026-12-05T20:30:00.000Z';
 
@@ -147,6 +172,58 @@ describe('backupBudgetToGoogleDrive', () => {
     expect(getLastGoogleDriveBackupAt('budget-id')).toBe(
       Date.parse(existingBackupModifiedTime),
     );
+  });
+
+  it('restores a full backup and remaps local preferences to new budget IDs', async () => {
+    hasFolder = true;
+    existingBackupModifiedTime = '2026-12-05T20:30:00.000Z';
+    await expect(restoreGoogleDriveBackup()).resolves.toEqual({
+      budgetId: 'new-id',
+      budgetCount: 1,
+    });
+    expect(storage.get('new-id-ui.accountSort')).toBe('"name-asc"');
+    expect(send).toHaveBeenCalledWith(
+      'import-full-backup',
+      expect.objectContaining({ buffer: expect.any(ArrayBuffer) }),
+    );
+  });
+
+  it('reports a missing backup without importing anything', async () => {
+    await expect(restoreGoogleDriveBackup()).rejects.toThrow(
+      'No Google Drive backup',
+    );
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('does not replace a complete backup before it has been restored on this device', async () => {
+    hasFolder = true;
+    existingBackupModifiedTime = '2026-12-05T20:30:00.000Z';
+    await expect(
+      backupBudgetToGoogleDrive('budget-id', 'Home', true),
+    ).rejects.toThrow('Restore it before replacing it');
+    expect(fetch).not.toHaveBeenCalledWith(
+      expect.stringContaining('?uploadType=resumable'),
+      expect.anything(),
+    );
+  });
+
+  it('does not publish an incomplete upload', async () => {
+    const fetchImpl = vi.mocked(fetch).getMockImplementation();
+    if (!fetchImpl) throw new Error('Missing fetch mock');
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      if (String(input) === 'https://upload.example/session') {
+        return new Response(null, { status: 500 });
+      }
+      return fetchImpl(input, init);
+    });
+    await expect(
+      backupBudgetToGoogleDrive('budget-id', 'Home'),
+    ).rejects.toThrow('Google Drive upload failed');
+    expect(fetch).not.toHaveBeenCalledWith(
+      expect.stringMatching(/drive\/v3\/files\/backup-file-id$/),
+      expect.objectContaining({ method: 'PATCH' }),
+    );
+    expect(getLastGoogleDriveBackupAt('budget-id')).toBeNull();
   });
 
   it('stores the Google profile picture for the connected account', async () => {

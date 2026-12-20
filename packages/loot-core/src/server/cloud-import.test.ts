@@ -2,15 +2,17 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import * as asyncStorage from '#platform/server/asyncStorage';
 import * as fs from '#platform/server/fs';
 import * as sqlite from '#platform/server/sqlite';
 import type { ServerHandlers } from '#types/server-handlers';
 
 import { installAPI } from './api';
 import { app as budgetFilesApp } from './budgetfiles/app';
+import { exportFullBackup, importFullBackup } from './budgetfiles/full-backup';
 import { download, importBuffer } from './cloud-storage';
 import * as prefs from './prefs';
-import { safeZip } from './util/zip';
+import { safeUnzip, safeZip } from './util/zip';
 
 // Install only the handlers used here rather than bootstrapping the whole app.
 vi.mock('#server/main', () => ({ handlers: {} }));
@@ -19,22 +21,121 @@ let directory: string;
 let databaseBytes: Buffer;
 
 beforeEach(async () => {
+  const actualStorage = await vi.importActual<typeof asyncStorage>(
+    '#platform/server/asyncStorage',
+  );
+  vi.mocked(asyncStorage.init).mockImplementation(actualStorage.init);
+  vi.mocked(asyncStorage.getItem).mockImplementation(actualStorage.getItem);
+  vi.mocked(asyncStorage.setItem).mockImplementation(actualStorage.setItem);
+  vi.mocked(asyncStorage.multiGet).mockImplementation(actualStorage.multiGet);
+  vi.mocked(asyncStorage.multiSet).mockImplementation(actualStorage.multiSet);
   vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 8, 27));
   directory = mkdtempSync(join(tmpdir(), 'actual-import-'));
+  vi.stubEnv('ACTUAL_DATA_DIR', directory);
+  asyncStorage.init({ persist: false });
   fs._setDocumentDir(directory);
   const filename = join(directory, 'source.sqlite');
   const database = await sqlite.openDatabase(filename);
   sqlite.execQuery(
     database,
-    "CREATE TABLE accounts (id TEXT PRIMARY KEY, name TEXT); INSERT INTO accounts VALUES ('account', 'Incoming account')",
+    "CREATE TABLE accounts (id TEXT PRIMARY KEY, name TEXT); INSERT INTO accounts VALUES ('account', 'Incoming account'); CREATE TABLE transactions (id TEXT); CREATE TABLE categories (id TEXT); CREATE TABLE messages_crdt (id TEXT); CREATE TABLE __migrations__ (id INT); CREATE TABLE kvcache (key TEXT); CREATE TABLE kvcache_key (key TEXT)",
   );
   sqlite.closeDatabase(database);
   databaseBytes = readFileSync(filename);
 });
 
+it('round-trips multiple budgets and preferences without replacing existing budgets', async () => {
+  asyncStorage.init({ persist: false });
+  await asyncStorage.setItem('theme', 'midnight');
+  await createLocal('first');
+  await createLocal('second');
+  await prefs.loadPrefs('first');
+  const archive = await exportFullBackup('first', {
+    'first-ui.accountSort': JSON.stringify('name-asc'),
+  });
+  await asyncStorage.setItem('theme', 'light');
+
+  const result = await importFullBackup(Uint8Array.from(archive).buffer);
+  expect(Object.keys(result.budgetIds)).toEqual(
+    expect.arrayContaining(['first', 'second']),
+  );
+  expect(result.budgetIds.first).not.toBe('first');
+  expect(result.budgetIds.second).not.toBe('second');
+  expect(result.activeBudgetId).toBe('first');
+  expect(result.clientSettings['first-ui.accountSort']).toBe('"name-asc"');
+  expect(await asyncStorage.getItem('theme')).toBe('midnight');
+  for (const id of Object.values(result.budgetIds)) {
+    const db = await sqlite.openDatabase(
+      join(fs.getBudgetDir(id), 'db.sqlite'),
+    );
+    try {
+      expect(
+        sqlite.runQuery(db, 'SELECT name FROM accounts', [], true),
+      ).toEqual([{ name: 'Original account' }]);
+    } finally {
+      sqlite.closeDatabase(db);
+    }
+  }
+  expect(readFileSync(join(fs.getBudgetDir('first'), 'db.sqlite'))).toEqual(
+    readFileSync(join(fs.getBudgetDir('second'), 'db.sqlite')),
+  );
+  prefs.unloadPrefs();
+});
+
+it('rejects invalid client preferences before creating budgets', async () => {
+  asyncStorage.init({ persist: false });
+  await createLocal('first');
+  await prefs.loadPrefs('first');
+  const backup = safeUnzip(await exportFullBackup('first', {}));
+  const manifest = JSON.parse(
+    Buffer.from(backup['manifest.json']).toString('utf8'),
+  );
+  manifest.clientSettings = { 'first-ui.accountSort': '"invalid"' };
+  backup['manifest.json'] = Buffer.from(JSON.stringify(manifest));
+  const archive = safeZip(backup);
+  const before = await fs.listDir(directory);
+  await expect(
+    importFullBackup(Uint8Array.from(archive).buffer),
+  ).rejects.toThrow('Invalid client setting');
+  expect(await fs.listDir(directory)).toEqual(before);
+  prefs.unloadPrefs();
+});
+
+it('rejects a corrupt database before creating any restored budgets', async () => {
+  await createLocal('first');
+  await createLocal('second');
+  await prefs.loadPrefs('first');
+  const backup = safeUnzip(await exportFullBackup('first', {}));
+  backup['budgets/1/db.sqlite'] = Buffer.from('not a database');
+  const before = await fs.listDir(directory);
+  await expect(
+    importFullBackup(Uint8Array.from(safeZip(backup)).buffer),
+  ).rejects.toThrow();
+  expect(await fs.listDir(directory)).toEqual(before);
+  prefs.unloadPrefs();
+});
+
+it('removes newly created budgets if a restore write fails', async () => {
+  await createLocal('first');
+  await prefs.loadPrefs('first');
+  const archive = await exportFullBackup('first', {});
+  const before = await fs.listDir(directory);
+  const writeFile = fs.writeFile;
+  vi.spyOn(fs, 'writeFile').mockImplementation(async (path, data) => {
+    if (path.endsWith('metadata.json')) throw new Error('disk full');
+    return writeFile(path, data);
+  });
+  await expect(
+    importFullBackup(Uint8Array.from(archive).buffer),
+  ).rejects.toThrow('disk full');
+  expect(await fs.listDir(directory)).toEqual(before);
+  prefs.unloadPrefs();
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   rmSync(directory, { recursive: true, force: true });
 });
 

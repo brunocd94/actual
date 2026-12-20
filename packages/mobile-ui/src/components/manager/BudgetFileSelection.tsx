@@ -29,6 +29,7 @@ import { tokens } from '@actual-app/components/tokens';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 import { isElectron } from '@actual-app/core/shared/environment';
+import * as Platform from '@actual-app/core/shared/platform';
 import type {
   File,
   LocalFile,
@@ -53,6 +54,8 @@ import { useSyncServerStatus } from '#hooks/useSyncServerStatus';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch, useSelector } from '#redux';
 import { getUserData } from '#users/usersSlice';
+
+import { RestoreGoogleDrive } from './RestoreGoogleDrive';
 
 function getFileDescription(file: File, t: (key: string) => string) {
   if (file.state === 'unknown') {
@@ -698,9 +701,12 @@ export function BudgetFileSelection({
           >
             <Trans>Create new file</Trans>
           </Button>
-
         </View>
       )}
+      {!quickSwitchMode &&
+        !id &&
+        Platform.isNativeMobileApp &&
+        Platform.isAndroid && <RestoreGoogleDrive />}
     </View>
   );
 }

@@ -90,6 +90,11 @@ export const multiSet: T.MultiSet = async function (keyValues) {
 
   const transaction = db.transaction(['asyncStorage'], 'readwrite');
   const objectStore = transaction.objectStore('asyncStorage');
+  const completed = new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
+    transaction.onerror = () => reject(transaction.error);
+  });
 
   const promise = Promise.all(
     keyValues.map(([key, value]) => {
@@ -102,7 +107,7 @@ export const multiSet: T.MultiSet = async function (keyValues) {
   );
 
   transaction.commit();
-  await promise;
+  await Promise.all([promise, completed]);
 };
 
 export const multiRemove: T.MultiRemove = async function (keys) {
