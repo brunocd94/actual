@@ -220,9 +220,7 @@ export function TransactionList({
               overflow: 'auto',
               // Lets the last rows scroll up from under the floating action bar.
               paddingBottom:
-                selectedTransactions.size > 0
-                  ? NOTIFICATION_BOTTOM_INSET
-                  : 72,
+                selectedTransactions.size > 0 ? NOTIFICATION_BOTTOM_INSET : 72,
             }}
             selectedKeys={selectedTransactions}
             dependencies={[
@@ -592,7 +590,14 @@ function SelectedTransactionsFloatingActionBar({
                     }
 
                     showUndoNotification({
-                      message: `Successfully updated ${name} of ${ids.length} transaction${ids.length > 1 ? 's' : ''} to [${String(displayValue)}](#${String(displayValue)}).`,
+                      message: t(
+                        'Successfully updated {{field}} of {{count}} transactions to {{value}}.',
+                        {
+                          field: t(name),
+                          count: ids.length,
+                          value: `[${String(displayValue)}](#${String(displayValue)})`,
+                        },
+                      ),
                       messageActions: {
                         [String(displayValue)]: () => {
                           switch (name) {

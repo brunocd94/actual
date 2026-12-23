@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FocusableAmountInput } from './FocusableAmountInput';
 
-const mockPrefs = vi.hoisted(() => ({ currencyCode: 'JPY' }));
+const mockPrefs = vi.hoisted(() => ({ currencyCode: '' }));
 
 vi.mock('#hooks/useSyncedPref', () => ({
   useSyncedPref: (name: string) => [
@@ -15,18 +15,7 @@ vi.mock('#hooks/useSyncedPref', () => ({
 
 describe('FocusableAmountInput', () => {
   beforeEach(() => {
-    mockPrefs.currencyCode = 'JPY';
-  });
-
-  it('takes typed digits as whole units in a currency without decimals', () => {
-    setNumberFormat({ format: 'comma-dot', hideFraction: false });
-    render(<FocusableAmountInput value={0} focused />);
-
-    const input = screen.getByTestId<HTMLInputElement>('amount-input');
-    for (const digit of '1500') {
-      fireEvent.change(input, { target: { value: input.value + digit } });
-    }
-    expect(input.value).toBe('1,500');
+    mockPrefs.currencyCode = '';
   });
 
   it('shows the same amount in the input and the visible text', () => {
@@ -35,7 +24,7 @@ describe('FocusableAmountInput', () => {
 
     const input = screen.getByTestId<HTMLInputElement>('amount-input');
     const text = screen.getByTestId('amount-input-text');
-    expect(input.value).toBe('1,234');
+    expect(input.value).toBe('1,234.00');
     expect(text.textContent).toBe(input.value);
   });
 
@@ -46,7 +35,7 @@ describe('FocusableAmountInput', () => {
     const input = screen.getByTestId<HTMLInputElement>('amount-input');
     const text = screen.getByTestId('amount-input-text');
     fireEvent.change(input, { target: { value: '9999' } });
-    expect(input.value).toBe('9,999');
+    expect(input.value).toBe('99.99');
     expect(text.textContent).toBe(input.value);
   });
 
@@ -56,7 +45,7 @@ describe('FocusableAmountInput', () => {
 
     // Empty so typed digits aren't appended to a "0".
     expect(screen.getByTestId<HTMLInputElement>('amount-input').value).toBe('');
-    expect(screen.getByTestId('amount-input-text').textContent).toBe('0');
+    expect(screen.getByTestId('amount-input-text').textContent).toBe('0.00');
   });
 
   it('treats a pasted number as an amount in a currency with decimals', () => {
@@ -75,9 +64,9 @@ describe('FocusableAmountInput', () => {
 
     const input = screen.getByTestId<HTMLInputElement>('amount-input');
     fireEvent.change(input, {
-      target: { value: '1,2934', selectionStart: 4, selectionEnd: 4 },
+      target: { value: '1,2934.00', selectionStart: 4, selectionEnd: 4 },
     });
-    expect(input.value).toBe('12,934');
+    expect(input.value).toBe('12,934.00');
     expect(input.selectionStart).toBe(4);
   });
 

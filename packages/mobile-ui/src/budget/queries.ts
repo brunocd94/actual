@@ -26,7 +26,8 @@ export const categoryQueries = {
   lists: () => [...categoryQueries.all(), 'lists'],
   list: () =>
     queryOptions<CategoryViews>({
-      queryKey: [...categoryQueries.lists()],
+      // Names are translated on fetch, so each language has its own entry
+      queryKey: [...categoryQueries.lists(), i18n.language],
       queryFn: async () => {
         const categories = await send('get-categories');
         return translateStartingBalances(categories);

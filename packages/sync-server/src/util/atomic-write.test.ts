@@ -5,6 +5,19 @@ import path from 'node:path';
 
 import { atomicWriteFile } from './atomic-write';
 
+// Windows only lets privileged users create symlinks
+function canSymlink() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'symlink-check-'));
+  try {
+    fs.symlinkSync('target', path.join(dir, 'link'));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 describe('atomicWriteFile', () => {
   let dir: string;
 
@@ -45,7 +58,8 @@ describe('atomicWriteFile', () => {
     expect(tempFiles()).toEqual([]);
   });
 
-  it('writes through a symlink instead of replacing it', async () => {
+  it('writes through a symlink instead of replacing it', async ({ skip }) => {
+    skip(!canSymlink());
     const realTarget = path.join(dir, 'real.blob');
     const symlinkPath = path.join(dir, 'file-abc.blob');
     fs.writeFileSync(realTarget, 'original');
@@ -57,7 +71,10 @@ describe('atomicWriteFile', () => {
     expect(fs.readFileSync(realTarget, 'utf8')).toBe('new');
   });
 
-  it('creates the target of a dangling symlink instead of replacing it', async () => {
+  it('creates the target of a dangling symlink instead of replacing it', async ({
+    skip,
+  }) => {
+    skip(!canSymlink());
     // A relative link reached through a symlinked directory, so `..` must
     // resolve from the real directory.
     const realDir = path.join(dir, 'actual', 'nested');

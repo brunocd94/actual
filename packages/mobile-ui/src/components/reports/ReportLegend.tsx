@@ -4,6 +4,7 @@ import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import { t } from 'i18next';
 
 import { LegendItem } from './LegendItem';
 import { ReportOptions } from './ReportOptions';
@@ -34,8 +35,8 @@ export function ReportLegend({ legend, groupBy, interval }: ReportLegendProps) {
         }}
       >
         {groupBy === 'Interval'
-          ? ReportOptions.intervalMap.get(interval)
-          : groupBy}
+          ? t(ReportOptions.intervalMap.get(interval) ?? interval)
+          : t(groupBy)}
       </Text>
       <View>
         {legend &&

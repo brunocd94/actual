@@ -36,6 +36,7 @@ import type {
   CreditCardInvoice,
 } from '@actual-app/core/types/models';
 import { css } from '@emotion/css';
+import i18n from 'i18next';
 
 import { MODAL_Z_INDEX } from '#components/common/Modal';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
@@ -271,7 +272,7 @@ export function MobileCreditCardsPage() {
                       style={{
                         ...styles.largeText,
                         fontWeight: 700,
-                        color: '#ffffff',
+                        color: theme.mobileContentText,
                       }}
                     >
                       {formatInvoiceDate(nextInvoice.due_date)}
@@ -310,7 +311,12 @@ export function MobileCreditCardsPage() {
                     <Text style={{ color: theme.pageTextLight }}>
                       <Trans>Limite disponível</Trans>
                     </Text>
-                    <Text style={{ fontWeight: 700, color: '#ffffff' }}>
+                    <Text
+                      style={{
+                        fontWeight: 700,
+                        color: theme.mobileContentText,
+                      }}
+                    >
                       {formatAccountAmount(Math.max(limit - total, 0), format)}
                     </Text>
                   </View>
@@ -318,7 +324,12 @@ export function MobileCreditCardsPage() {
                     <Text style={{ color: theme.pageTextLight }}>
                       <Trans>Valor total</Trans>
                     </Text>
-                    <Text style={{ fontWeight: 700, color: '#ffffff' }}>
+                    <Text
+                      style={{
+                        fontWeight: 700,
+                        color: theme.mobileContentText,
+                      }}
+                    >
                       {formatAccountAmount(total, format)}
                     </Text>
                   </View>
@@ -527,7 +538,7 @@ function CreditCardRow({
               color: theme.mobileHeaderText,
             }}
           >
-            <CardBrandLogo brand={card.brand} />
+            <CardBrandLogo brand={card.brand ?? null} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ ...styles.mediumText, fontWeight: 600 }}>
@@ -564,7 +575,11 @@ function CreditCardRow({
             <Trans>Valor parcial</Trans>
           </Text>
           <Text
-            style={{ ...styles.largeText, fontWeight: 700, color: '#ff6b6b' }}
+            style={{
+              ...styles.largeText,
+              fontWeight: 700,
+              color: theme.mobileDebtText,
+            }}
           >
             {formatAccountAmount(invoiceAmount, format)}
           </Text>
@@ -582,7 +597,7 @@ function CreditCardRow({
               <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
                 <Trans>Fechamento</Trans>
               </Text>
-              <Text style={{ color: '#ffffff', fontWeight: 700 }}>
+              <Text style={{ color: theme.mobileContentText, fontWeight: 700 }}>
                 {formatInvoiceDate(invoice.closing_date)}
               </Text>
             </View>
@@ -597,7 +612,7 @@ function CreditCardRow({
               <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
                 <Trans>Vencimento</Trans>
               </Text>
-              <Text style={{ color: '#ffffff', fontWeight: 700 }}>
+              <Text style={{ color: theme.mobileContentText, fontWeight: 700 }}>
                 {formatInvoiceDate(invoice.due_date)}
               </Text>
             </View>
@@ -628,7 +643,7 @@ function CreditCardRow({
                   style={{
                     width: `${usedPercent}%`,
                     height: '100%',
-                    backgroundColor: '#12bfe8',
+                    backgroundColor: theme.mobileHighlightBackground,
                   }}
                 />
               </View>
@@ -639,7 +654,7 @@ function CreditCardRow({
                   marginTop: spacing.xs,
                 }}
               >
-                <Text style={{ color: '#ffffff', fontSize: 12 }}>
+                <Text style={{ color: theme.mobileContentText, fontSize: 12 }}>
                   {formatAccountAmount(invoiceAmount, format)} de{' '}
                   {formatAccountAmount(card.limit_amount, format)}
                 </Text>
@@ -1020,7 +1035,7 @@ function CardBrandLogo({ brand }: { brand: string | null }) {
   return (
     <Text
       style={{
-        color: '#ffffff',
+        color: theme.mobileContentText,
         fontSize: normalized.includes('american') ? 8 : 10,
         fontWeight: 900,
         letterSpacing: 0.2,
@@ -1032,7 +1047,7 @@ function CardBrandLogo({ brand }: { brand: string | null }) {
 }
 
 function formatInvoiceDate(date: string) {
-  return new Intl.DateTimeFormat('pt-BR', {
+  return new Intl.DateTimeFormat(i18n.language, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

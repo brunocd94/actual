@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   addInstallmentMarker,
   getInstallmentLabel,
+  getInstallmentScheduleDates,
   getPurchaseInvoiceDates,
   parseInstallmentInfo,
-  getInstallmentScheduleDates,
   splitInstallmentAmounts,
   stripInstallmentMetadata,
 } from './installments';
@@ -70,12 +70,7 @@ describe('credit card installments', () => {
   });
 
   it('preserves an individual sibling marker when editing only one installment', () => {
-    const original = addInstallmentMarker(
-      'Notebook',
-      'group-2',
-      2,
-      4,
-    );
+    const original = addInstallmentMarker('Notebook', 'group-2', 2, 4);
     expect(parseInstallmentInfo(original)).toEqual({
       groupId: 'group-2',
       current: 2,

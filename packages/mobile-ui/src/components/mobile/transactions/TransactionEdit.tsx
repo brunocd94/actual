@@ -19,7 +19,6 @@ import {
   SvgCalendar,
   SvgCheveronDown,
   SvgCreditCard,
-  SvgLocation,
   SvgPiggyBank,
   SvgTag,
   SvgTrash,
@@ -71,6 +70,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { NoteInsertHashButton } from '#components/autocomplete/NoteInsertHashButton';
 import { NoteTagAutocomplete } from '#components/autocomplete/NoteTagAutocomplete';
+import { suggestCategoryFromHistory } from '#components/mobile/insights/helpers';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import {
   FieldLabel,
@@ -105,6 +105,7 @@ import {
 } from '#hooks/useSingleActiveEditForm';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { pushModal } from '#modals/modalsSlice';
+import { parseNotes } from '#notes/linkParser';
 import { addNotification } from '#notifications/notificationsSlice';
 import { useSavePayeeLocationMutation } from '#payees';
 import { locationService } from '#payees/location';
@@ -117,15 +118,13 @@ import {
   createSingleTimeScheduleFromTransaction,
   isFutureTransaction,
 } from '#util/schedule-actions';
-import { parseNotes } from '../../../notes/linkParser';
-import { suggestCategoryFromHistory } from '../insights/helpers';
 
 import { AmountInput } from './AmountInput';
 import {
   addInstallmentMarker,
   formatInvoiceDateBR,
-  getPurchaseInvoiceDates,
   getInstallmentScheduleDates,
+  getPurchaseInvoiceDates,
   parseInstallmentInfo,
   splitInstallmentAmounts,
   stripInstallmentMetadata,
@@ -758,11 +757,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     onDelete,
     onSplit,
     onAddSplit,
-    shouldShowSaveLocation,
-    onSaveLocation,
-    onSelectNearestPayee,
-    onRequestLocation,
-    nearestPayee,
   }) {
     const { t } = useTranslation();
     const { showSuccess } = useQuickStatus();
@@ -1131,6 +1125,8 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       navigate,
       onSave,
       unserializedTransactions,
+      isCardPurchase,
+      creditCards,
     ]);
 
     const onSchedule = useCallback(async () => {
@@ -1245,7 +1241,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       async <Field extends keyof TransactionEntity>(
         serializedTransaction: TransactionEntity,
         name: Field,
-        value: TransactionEntity[Field],
+        value: TransactionEntity[Field] | null,
       ) => {
         const newTransaction = { ...serializedTransaction, [name]: value };
         onUpdate(newTransaction, name);
@@ -1504,6 +1500,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
         onDelete,
         unserializedTransactions,
         t,
+        showSuccess,
       ],
     );
 
@@ -1682,8 +1679,9 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
               }
               onBlur={() => onClearActiveEdit()}
               onChange={event => {
-                if (event.currentTarget.value.trim())
+                if (event.currentTarget.value.trim()) {
                   setDescriptionError(false);
+                }
                 const tags = formatTags(tagRef.current?.value ?? '');
                 void onUpdateInner(
                   transaction,
@@ -2014,8 +2012,8 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                       color: theme.pageTextSubdued,
                     }}
                   >
-                    {t('Compra')} {formatInvoiceDateBR(purchaseDate)} ·{' '}
-                    {t('Fatura')} {formatInvoiceDateBR(closingDate)} ·{' '}
+                    <Trans>Compra</Trans> {formatInvoiceDateBR(purchaseDate)} ·{' '}
+                    <Trans>Fatura</Trans> {formatInvoiceDateBR(closingDate)} ·{' '}
                     {t('vence')} {formatInvoiceDateBR(dueDate)}
                   </Text>
                 );
@@ -2521,7 +2519,14 @@ function TransactionEditUnconnected({
         dispatch(setLastTransaction({ transaction: newTransactions[0] }));
       }
     },
-    [dispatch, fetchedTransactions, isLearnCategoriesEnabled],
+    [
+      dispatch,
+      fetchedTransactions,
+      isLearnCategoriesEnabled,
+      showError,
+      showSuccess,
+      t,
+    ],
   );
 
   const onDelete = useCallback(

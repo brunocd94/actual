@@ -10,6 +10,8 @@ vi.mock('./useSyncedPref', () => ({
   ],
 }));
 
+vi.unmock('#util/regionalDefaults');
+
 describe('useFormat', () => {
   it('reads and shows amounts ×100 in a currency without decimals', () => {
     const format = renderHook(() => useFormat()).result.current;

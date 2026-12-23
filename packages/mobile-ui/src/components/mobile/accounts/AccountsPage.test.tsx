@@ -5,8 +5,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { createTestAppStore, TestProviders } from '#mocks';
+import { withPortuguese } from '#testing/withPortuguese';
 
 import { AccountsPage } from './AccountsPage';
+
+withPortuguese();
 
 const { accounts, navigate } = vi.hoisted(() => ({
   accounts: [] as ReturnType<typeof generateAccount>[],

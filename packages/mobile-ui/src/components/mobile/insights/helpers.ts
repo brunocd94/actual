@@ -3,6 +3,7 @@ import type {
   ScheduleEntity,
   TransactionEntity,
 } from '@actual-app/core/types/models';
+import { t } from 'i18next';
 
 export type ForecastPoint = {
   days: number;
@@ -64,8 +65,11 @@ export function findTransactionInconsistencies(
       findings.push({
         id: `uncategorized:${transaction.id}`,
         severity: 'low',
-        title: 'Despesa sem categoria',
-        description: `${transaction.date} · valor ${transaction.amount / 100}`,
+        title: t('Uncategorized expense'),
+        description: t('{{date}} · amount {{amount}}', {
+          date: transaction.date,
+          amount: transaction.amount / 100,
+        }),
         transactionId: transaction.id,
       });
     }
@@ -76,8 +80,11 @@ export function findTransactionInconsistencies(
       findings.push({
         id: `duplicate:${signature}`,
         severity: 'medium',
-        title: 'Possível lançamento duplicado',
-        description: `${duplicates.length} lançamentos iguais em ${duplicates[0].date}`,
+        title: t('Possible duplicate transaction'),
+        description: t('{{count}} identical transactions on {{date}}', {
+          count: duplicates.length,
+          date: duplicates[0].date,
+        }),
         transactionId: duplicates[0].id,
       });
     }
@@ -88,8 +95,13 @@ export function findTransactionInconsistencies(
       findings.push({
         id: `transfer:${transaction.id}`,
         severity: 'high',
-        title: 'Transferência incompleta',
-        description: `A transação ${transaction.id} possui vínculo parcial de transferência.`,
+        title: t('Incomplete transfer'),
+        description: t(
+          'Transaction {{id}} is only partially linked as a transfer.',
+          {
+            id: transaction.id,
+          },
+        ),
         transactionId: transaction.id,
       });
     }
@@ -112,8 +124,11 @@ export function findTransactionInconsistencies(
         findings.push({
           id: `unusual:${transaction.id}`,
           severity: 'medium',
-          title: 'Valor financeiro atípico',
-          description: `O gasto de ${Math.abs(transaction.amount) / 100} está muito acima da mediana dos maiores gastos.`,
+          title: t('Unusual amount'),
+          description: t(
+            'The expense of {{amount}} is far above the median of the largest expenses.',
+            { amount: Math.abs(transaction.amount) / 100 },
+          ),
           transactionId: transaction.id,
         });
       }
@@ -126,8 +141,10 @@ export function findTransactionInconsistencies(
       findings.push({
         id: `account:${transaction.id}`,
         severity: 'high',
-        title: 'Conta inexistente ou inativa',
-        description: `O lançamento aponta para uma conta que não está disponível.`,
+        title: t('Missing or inactive account'),
+        description: t(
+          'The transaction points to an account that is not available.',
+        ),
         transactionId: transaction.id,
       });
     }
@@ -138,8 +155,8 @@ export function findTransactionInconsistencies(
       findings.push({
         id: `schedule:${schedule.id}`,
         severity: 'low',
-        title: 'Agendamento sem próxima data',
-        description: schedule.name || 'Agendamento sem nome',
+        title: t('Schedule without a next date'),
+        description: schedule.name || t('Unnamed schedule'),
       });
     }
   }

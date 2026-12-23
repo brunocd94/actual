@@ -150,7 +150,7 @@ describe('Input size', () => {
     const input = screen.getByPlaceholderText('Default');
     const computed = getComputedStyle(input);
 
-    expect(computed.padding).toBe('5px');
+    expect(computed.padding).toBe('11px 12px');
     expect(computed.fontSize).toBe('13px');
   });
 

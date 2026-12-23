@@ -2,7 +2,7 @@ import React from 'react';
 import type { CSSProperties } from 'react';
 import { mergeProps } from 'react-aria';
 import type { ListBoxItemRenderProps } from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { SvgCreditCard } from '@actual-app/components/icons/v1';
@@ -33,8 +33,8 @@ import { useCategories } from '#hooks/useCategories';
 import { useDisplayPayee } from '#hooks/useDisplayPayee';
 import { useFormat } from '#hooks/useFormat';
 import { usePayeesById } from '#hooks/usePayees';
+import { parseNotes } from '#notes/linkParser';
 import { formatAccountAmount } from '#util/formatAccountAmount';
-import { parseNotes } from '../../../notes/linkParser';
 
 import {
   getInstallmentLabel,
@@ -60,13 +60,6 @@ const getTextStyle = ({
     : {}),
 });
 
-const getScheduleIconStyle = ({ isPreview }: { isPreview: boolean }) => ({
-  width: 12,
-  height: 12,
-  marginRight: 5,
-  color: isPreview ? theme.pageTextLight : theme.menuItemText,
-});
-
 type TransactionListItemProps = ListBoxItemRenderProps & {
   transaction?: TransactionEntity;
   showRunningBalance?: boolean;
@@ -87,7 +80,7 @@ export function TransactionListItem({
   onLongPress,
   onToggleCleared,
   invoiceName,
-  showAccountName = false,
+  showAccountName: _showAccountName,
   transaction,
   ...itemProps
 }: TransactionListItemProps) {
@@ -275,7 +268,7 @@ export function TransactionListItem({
                 <TextOneLine
                   style={{ fontSize: 11, color: theme.pageTextSubdued }}
                 >
-                  {t('Credit card invoice')}
+                  <Trans>Credit card invoice</Trans>
                 </TextOneLine>
               ) : isPreview ? (
                 <Status status={previewStatus} isSplit={isParent || isChild} />

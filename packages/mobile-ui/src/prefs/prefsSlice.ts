@@ -17,6 +17,10 @@ import { DEFAULT_LANGUAGE, setI18NextLanguage } from '#i18n';
 import { closeModal } from '#modals/modalsSlice';
 import { createAppAsyncThunk } from '#redux';
 import { getUserData } from '#users/usersSlice';
+import {
+  DEFAULT_DATE_FORMAT,
+  DEFAULT_NUMBER_FORMAT,
+} from '#util/regionalDefaults';
 
 const sliceName = 'prefs';
 
@@ -64,9 +68,9 @@ export const loadPrefs = createAppAsyncThunk(
         global: globalPrefs,
         synced: {
           ...syncedPrefs,
-          numberFormat: 'dot-comma',
+          numberFormat: DEFAULT_NUMBER_FORMAT,
           hideFraction: 'false',
-          dateFormat: 'dd/MM/yyyy HH:mm',
+          dateFormat: DEFAULT_DATE_FORMAT,
           firstDayOfWeekIdx: '0',
         },
       }),
@@ -75,7 +79,7 @@ export const loadPrefs = createAppAsyncThunk(
     // Certain loot-core utils depend on state outside of the React tree, update them
     setNumberFormat(
       parseNumberFormat({
-        format: 'dot-comma',
+        format: DEFAULT_NUMBER_FORMAT,
         hideFraction: false,
       }),
     );

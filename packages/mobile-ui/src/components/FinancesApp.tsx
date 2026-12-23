@@ -397,7 +397,6 @@ export function FinancesApp() {
                       </SidebarMenuRoute>
                     }
                   />
-                  <Route path="/notifications" element={<PendingPage />} />
                   <Route path="/pending" element={<PendingPage />} />
                   <Route path="/calendar" element={<FinancialCalendarPage />} />
                   <Route path="/expense-chart" element={<ExpenseChartPage />} />
@@ -619,7 +618,6 @@ export function FinancesApp() {
                 <Route path="/calculator" element={<MobileNavTabs />} />
                 <Route path="/monthly-balance" element={<MobileNavTabs />} />
                 <Route path="/settings/*" element={<MobileNavTabs />} />
-                <Route path="/notifications" element={<MobileNavTabs />} />
                 <Route path="/reports" element={<MobileNavTabs />} />
                 <Route
                   path="/reports/:dashboardId"

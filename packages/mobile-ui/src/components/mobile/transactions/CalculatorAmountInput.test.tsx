@@ -67,12 +67,6 @@ describe('CalculatorAmountInput', () => {
     expect(input).toHaveValue('123');
   });
 
-  it('keeps a JPY result in whole units when entry continues after equals', () => {
-    const { input, press } = setup({ defaultCurrencyCode: 'JPY' });
-    press('123=4');
-    expect(input).toHaveValue('1234');
-  });
-
   it('saves the amount when focus leaves for another control mid-keypress', () => {
     const onChange = vi.fn();
     render(

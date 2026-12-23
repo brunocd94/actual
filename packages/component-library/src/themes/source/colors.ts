@@ -601,4 +601,27 @@ export const colors = {
   chartQual7: { all: 'chartQual7' },
   chartQual8: { all: 'chartQual8' },
   chartQual9: { all: 'chartQual9' },
+
+  // Fixed colors of the mobile screens. Colors the user picks (categories,
+  // accounts, cards) are data and do not belong here.
+  mobileContentText: {
+    all: 'white',
+    description: 'Text and icons on mobile cards, sheets and color fills.',
+  },
+  mobileDebtText: {
+    all: { raw: '#ff6b6b' },
+    description: 'The partial amount of a credit card invoice.',
+  },
+  mobileHighlightBackground: {
+    all: { raw: '#12bfe8' },
+    description: 'Card limit bar and account creation icon.',
+  },
+  mobileBadgeBackground: {
+    all: { raw: '#5865f2' },
+    description: 'Round badge in the account type picker.',
+  },
+  mobileToastShadow: {
+    all: { raw: 'rgba(0, 0, 0, 0.28)' },
+    description: 'Shadow under the quick status message.',
+  },
 } satisfies Record<string, TokenDefinition>;

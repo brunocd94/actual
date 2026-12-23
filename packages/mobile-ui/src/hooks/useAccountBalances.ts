@@ -64,7 +64,7 @@ export function useAccountBalances(
         unbind();
       }
     };
-  }, [spreadsheet, bindingKey]);
+  }, [spreadsheet, bindingKey, month]);
 
   return balances;
 }

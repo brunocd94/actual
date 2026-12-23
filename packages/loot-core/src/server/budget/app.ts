@@ -487,13 +487,16 @@ async function createCategoryGroup({
     name,
     is_income: isIncome ? 1 : 0,
     hidden: hidden ? 1 : 0,
-    color,
-    icon,
+    // The database rejects undefined
+    color: color ?? null,
+    icon: icon ?? null,
   });
 }
 
 async function updateCategoryGroup(group: CategoryGroupEntity) {
-  await db.updateCategoryGroup(categoryGroupModel.toDb(group));
+  await db.updateCategoryGroup(
+    categoryGroupModel.toDb(group, { update: true }),
+  );
 }
 
 async function moveCategoryGroup({

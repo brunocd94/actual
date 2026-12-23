@@ -10,6 +10,7 @@ import { q } from '@actual-app/core/shared/query';
 import { getScheduledAmount } from '@actual-app/core/shared/schedules';
 
 import { FinancialText } from '#components/FinancialText';
+import { calculateBalanceForecast } from '#components/mobile/insights/helpers';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MobilePageHeader, Page } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
@@ -18,7 +19,6 @@ import { useFormat } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSchedules } from '#hooks/useSchedules';
 import { formatAccountAmount } from '#util/formatAccountAmount';
-import { calculateBalanceForecast } from '../insights/helpers';
 
 export function BalanceForecastPage() {
   const { t } = useTranslation();

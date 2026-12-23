@@ -1,6 +1,8 @@
+import { DEFAULT_DATE_FORMAT } from '#util/regionalDefaults';
+
 import { useSyncedPref } from './useSyncedPref';
 
 export function useDateFormat() {
-  useSyncedPref('dateFormat');
-  return 'dd/MM/yyyy HH:mm';
+  const [dateFormat] = useSyncedPref('dateFormat');
+  return dateFormat || DEFAULT_DATE_FORMAT;
 }

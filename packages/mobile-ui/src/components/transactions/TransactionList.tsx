@@ -1,5 +1,3 @@
-// @ts-strict-ignore
-// TODO: remove strict
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -25,6 +23,9 @@ import type {
   TransactionEntity,
   TransactionFilterEntity,
 } from '@actual-app/core/types/models';
+// @ts-strict-ignore
+// TODO: remove strict
+import { t } from 'i18next';
 
 import { FeatureErrorFallback } from '#components/FeatureErrorFallback';
 import type { TableHandleRef } from '#components/table';
@@ -280,7 +281,7 @@ export function TransactionList({
           addNotification({
             notification: {
               type: 'error',
-              message: `Formula errors in rules:\n${afterRules._ruleErrors.join('\n')}`,
+              message: `${t('Formula errors in rules:')}\n${afterRules._ruleErrors.join('\n')}`,
               sticky: true,
             },
           }),

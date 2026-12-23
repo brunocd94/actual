@@ -1,7 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { withPortuguese } from '#testing/withPortuguese';
+
 import { RestoreGoogleDrive } from './RestoreGoogleDrive';
+
+withPortuguese();
 
 const mocks = vi.hoisted(() => ({
   dispatch: vi.fn(() => ({ unwrap: () => Promise.resolve() })),

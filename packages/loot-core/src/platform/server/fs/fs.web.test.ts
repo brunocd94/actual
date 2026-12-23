@@ -87,11 +87,11 @@ describe('web filesystem (sqlite-wasm storage)', () => {
     await init({ storage: 'memory-idb' });
     _setDocumentDir('/documents/Actual');
     await writeFile(
-      '/documents/Actual/b1/backups/2026-03-05_12-30-45.zip',
+      '/documents/Actual/backup-list/backups/2026-03-05_12-30-45.zip',
       new Uint8Array([1]),
     );
 
-    expect(await getAvailableBackups('b1')).toEqual([
+    expect(await getAvailableBackups('backup-list')).toEqual([
       { id: '2026-03-05_12-30-45.zip', date: '2026-03-05 12:30' },
     ]);
   });

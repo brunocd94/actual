@@ -13,8 +13,11 @@ import {
   TestProviders,
 } from '#mocks';
 import { mergeSyncedPrefs } from '#prefs/prefsSlice';
+import { withPortuguese } from '#testing/withPortuguese';
 
 import { TransactionFilter } from './TransactionFilter';
+
+withPortuguese();
 
 function LocationDisplay() {
   const { search } = useLocation();

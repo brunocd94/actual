@@ -8,6 +8,7 @@ import type { View } from '@actual-app/components/view';
 import { extractTagsForFilter } from '@actual-app/core/shared/tags';
 import type { TagEntity } from '@actual-app/core/types/models';
 import { css } from '@emotion/css';
+import { t } from 'i18next';
 
 import { useTagCSS } from '#hooks/useTagCSS';
 import { filterTags, useTags } from '#hooks/useTags';
@@ -63,7 +64,7 @@ export function TagMultiAutocomplete(props: TagMultiAutocompleteProps) {
         />
       )}
       renderMultiItem={TagMultiItem}
-      inputProps={{ placeholder: 'Choose tags', ...inputProps }}
+      inputProps={{ placeholder: t('Choose tags'), ...inputProps }}
     />
   );
 }

@@ -47,14 +47,12 @@ export function EncryptionSettings() {
     <SettingsRow
       title={t('End-to-end encryption')}
       description={
-        <>
-          <Trans>
-            Enable this to encrypt your budget data with a key that only you
-            have before it is sent to the server. Local data stays unencrypted,
-            so you can re-encrypt it if you forget your password. Bank sync
-            operations and secrets stored on the server are not covered.
-          </Trans>
-        </>
+        <Trans>
+          Enable this to encrypt your budget data with a key that only you have
+          before it is sent to the server. Local data stays unencrypted, so you
+          can re-encrypt it if you forget your password. Bank sync operations
+          and secrets stored on the server are not covered.
+        </Trans>
       }
       control={
         encryptKeyId ? (

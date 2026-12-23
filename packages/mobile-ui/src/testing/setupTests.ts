@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import type { ReactNode } from 'react';
 
-import { resetTestProviders } from '../mocks';
+import { resetTestProviders } from '#mocks';
 
 global.IS_TESTING = true;
 global.Actual = {} as typeof global.Actual;
@@ -40,6 +40,10 @@ vi.mock('react-virtualized-auto-sizer', () => {
   };
 });
 
+declare global {
+  var __resetWorld: () => void;
+}
+
 global.Date.now = () => 123456789;
 
 global.__resetWorld = () => {
@@ -49,6 +53,16 @@ global.__resetWorld = () => {
 process.on('unhandledRejection', (reason: unknown) => {
   console.error('REJECTION', reason);
 });
+
+// Tests assert on translation keys; locales.test.ts covers the translations
+vi.mock('#locale/pt-BR.json', () => ({ default: {} }));
+
+// Suites are written against English number, date and month formats
+vi.mock('#util/regionalDefaults', () => ({
+  DEFAULT_LOCALE: 'en-US',
+  DEFAULT_NUMBER_FORMAT: 'comma-dot',
+  DEFAULT_DATE_FORMAT: 'MM/dd/yyyy',
+}));
 
 afterEach(() => {
   global.__resetWorld();

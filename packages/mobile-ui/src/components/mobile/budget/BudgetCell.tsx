@@ -89,7 +89,10 @@ export function BudgetCell<
           amount,
         });
         showUndoNotification({
-          message: `${category.name} budget has been updated to ${format(amount, 'financial')}.`,
+          message: t('{{name}} budget has been updated to {{amount}}.', {
+            name: category.name,
+            amount: format(amount, 'financial'),
+          }),
         });
       },
       onCopyLastMonthAverage: () => {
@@ -97,7 +100,10 @@ export function BudgetCell<
           category: category.id,
         });
         showUndoNotification({
-          message: `${category.name} budget has been set to last month's budgeted amount.`,
+          message: t(
+            "{{name}} budget has been set to last month's budgeted amount.",
+            { name: category.name },
+          ),
         });
       },
       onSetMonthsAverage: (numberOfMonths: number) => {
@@ -112,7 +118,15 @@ export function BudgetCell<
           category: category.id,
         });
         showUndoNotification({
-          message: `${category.name} budget has been set to ${numberOfMonths === 12 ? 'yearly' : `${numberOfMonths} month`} average.`,
+          message:
+            numberOfMonths === 12
+              ? t('{{name}} budget has been set to yearly average.', {
+                  name: category.name,
+                })
+              : t('{{name}} budget has been set to {{months}} month average.', {
+                  name: category.name,
+                  months: numberOfMonths,
+                }),
         });
       },
       onApplyBudgetTemplate: () => {
@@ -120,7 +134,9 @@ export function BudgetCell<
           category: category.id,
         });
         showUndoNotification({
-          message: `${category.name} budget templates have been applied.`,
+          message: t('{{name}} budget templates have been applied.', {
+            name: category.name,
+          }),
           pre: categoryNotes ?? undefined,
         });
       },

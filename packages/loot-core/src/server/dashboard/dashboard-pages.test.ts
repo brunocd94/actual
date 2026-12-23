@@ -53,7 +53,7 @@ describe('dashboard page ordering', () => {
     await createPage('Third');
 
     expect((await getPages()).map(({ name }) => name)).toEqual([
-      'Main',
+      'Visão geral',
       'Second',
       'Third',
     ]);
@@ -69,7 +69,7 @@ describe('dashboard page ordering', () => {
     ]);
 
     expect((await getPages()).map(({ name }) => name)).toEqual([
-      'Main',
+      'Visão geral',
       'Older',
     ]);
   });
@@ -83,7 +83,7 @@ describe('dashboard page ordering', () => {
     );
 
     expect((await getPages()).map(({ name }) => name)).toEqual([
-      'Main',
+      'Visão geral',
       'Third',
     ]);
   });

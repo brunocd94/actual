@@ -58,7 +58,7 @@ export function TagsListItem({
             aria-label={t('Delete')}
             onPress={onDelete}
             style={{
-              color: '#ffffff',
+              color: theme.mobileContentText,
               flex: 1,
               padding: 0,
               borderRadius: 0,

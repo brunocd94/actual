@@ -5,12 +5,12 @@ import {
 import * as Platform from '@actual-app/core/shared/platform';
 import { registerSW } from 'virtual:pwa-register';
 
-// oxlint-disable-next-line typescript-paths/absolute-parent-import
+import { RELOAD_FROM_SERVER_SEARCH } from '#util/reloadFromServer';
+import { computeClientVersion } from '#util/versions';
+// oxlint-disable-next-line typescript-paths/absolute-parent-import, actual/enforce-boundaries
 import packageJson from '../../package.json';
 
 import SharedBrowserServerWorker from './shared-browser-server.ts?sharedworker';
-import { RELOAD_FROM_SERVER_SEARCH } from '../util/reloadFromServer';
-import { computeClientVersion } from '../util/versions';
 
 const backendWorkerUrl = new URL('./browser-server.js', import.meta.url);
 

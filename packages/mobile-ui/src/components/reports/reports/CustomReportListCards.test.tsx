@@ -107,14 +107,14 @@ describe('CustomReportListCards header', () => {
   it('shows the resolved dates of a live month range, not its name', async () => {
     renderCard(makeReport());
 
-    expect(await screen.findByText('Oct 2016 - Jan 2017')).toBeInTheDocument();
+    expect(await screen.findByText('Oct/2016 - Jan/2017')).toBeInTheDocument();
     expect(screen.queryByText('Last 3 months')).not.toBeInTheDocument();
   });
 
   it('shows the saved dates of a static range', async () => {
     renderCard(makeReport({ isDateStatic: true }));
 
-    expect(await screen.findByText('Jan 2026 - Mar 2026')).toBeInTheDocument();
+    expect(await screen.findByText('Jan/2026 - Mar/2026')).toBeInTheDocument();
   });
 
   it('shows a valid range for a budget with no transactions', async () => {
@@ -122,7 +122,7 @@ describe('CustomReportListCards header', () => {
 
     renderCard(makeReport({ dateRange: 'All time' }));
 
-    expect(await screen.findByText('January 2017')).toBeInTheDocument();
+    expect(await screen.findByText('January/2017')).toBeInTheDocument();
     expect(
       screen.queryByText('There was a problem loading your date range'),
     ).not.toBeInTheDocument();

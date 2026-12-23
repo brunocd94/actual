@@ -72,7 +72,6 @@ describe('SettingsNav', () => {
       '/settings/general',
       '/settings/categories',
       '/settings/google-drive',
-      '/settings/schedules',
       '/settings/rules',
       '/settings/bank-sync',
     ]);

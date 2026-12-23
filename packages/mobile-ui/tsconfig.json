@@ -31,7 +31,8 @@
   ],
   "include": [
     "app-version.json",
-    "src/data/news.json",
+    "locale/en.json",
+    "locale/pt-BR.json",
     "**/*.ts",
     "src/**/*.tsx",
     "src/**/*.js"

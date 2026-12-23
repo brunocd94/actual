@@ -219,13 +219,15 @@ function AccountListItem({
           }}
           onTouchMoveCapture={event => {
             const touch = event.touches[0];
-            if (touch && moveSwipe(touch.clientX, touch.clientY))
+            if (touch && moveSwipe(touch.clientX, touch.clientY)) {
               event.stopPropagation();
+            }
           }}
           onTouchEndCapture={event => {
             const touch = event.changedTouches[0];
-            if (touch && moveSwipe(touch.clientX, touch.clientY, true))
+            if (touch && moveSwipe(touch.clientX, touch.clientY, true)) {
               event.stopPropagation();
+            }
             swipeStart.current = null;
           }}
           onTouchCancelCapture={() => {
@@ -240,13 +242,15 @@ function AccountListItem({
             if (
               event.pointerType === 'mouse' &&
               moveSwipe(event.clientX, event.clientY)
-            )
+            ) {
               event.stopPropagation();
+            }
           }}
           onPointerUpCapture={event => {
             if (event.pointerType !== 'mouse') return;
-            if (moveSwipe(event.clientX, event.clientY, true))
+            if (moveSwipe(event.clientX, event.clientY, true)) {
               event.stopPropagation();
+            }
             swipeStart.current = null;
           }}
         >

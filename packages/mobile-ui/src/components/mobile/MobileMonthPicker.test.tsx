@@ -3,8 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
 import { TestProviders } from '#mocks';
+import { withPortuguese } from '#testing/withPortuguese';
 
 import { MobileMonthPicker } from './MobileMonthPicker';
+
+withPortuguese();
 
 it('limits selectable months and reports the selected month', async () => {
   const user = userEvent.setup();

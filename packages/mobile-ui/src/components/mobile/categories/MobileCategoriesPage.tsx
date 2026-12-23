@@ -46,6 +46,8 @@ import { MODAL_Z_INDEX } from '#components/common/Modal';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { FieldLabel, InputField } from '#components/mobile/MobileForms';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { TagsList } from '#components/mobile/tags/TagsList';
+import { getTagTransactionsLocationState } from '#components/mobile/tags/utils';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useCategories } from '#hooks/useCategories';
 import { useNavigate } from '#hooks/useNavigate';
@@ -53,8 +55,6 @@ import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useTags } from '#hooks/useTags';
 import { useUndo } from '#hooks/useUndo';
 import { useDeleteTagMutation } from '#tags';
-import { TagsList } from '../tags/TagsList';
-import { getTagTransactionsLocationState } from '../tags/utils';
 
 type CategoryIcon = {
   id: string;
@@ -271,7 +271,7 @@ export function MobileCategoriesPage() {
               color: theme.pageTextLight,
             }}
           >
-            <Text style={{ color: '#ffffff' }}>
+            <Text style={{ color: theme.mobileContentText }}>
               <Trans>No categories yet</Trans>
             </Text>
           </View>
@@ -315,7 +315,7 @@ export function MobileCategoriesPage() {
                       style={{
                         ...styles.mediumText,
                         fontWeight: 600,
-                        color: '#ffffff',
+                        color: theme.mobileContentText,
                       }}
                     >
                       {group.name}
@@ -341,7 +341,7 @@ export function MobileCategoriesPage() {
                       height: 32,
                       padding: 0,
                       backgroundColor: 'transparent',
-                      color: '#ffffff',
+                      color: theme.mobileContentText,
                     }}
                   >
                     <SvgTrash width={16} height={16} />
@@ -368,7 +368,7 @@ export function MobileCategoriesPage() {
                         backgroundColor: getCategoryColor(group.color),
                       }}
                     />
-                    <Text style={{ flex: 1, color: '#ffffff' }}>
+                    <Text style={{ flex: 1, color: theme.mobileContentText }}>
                       {category.name}
                     </Text>
                     <Button
@@ -382,7 +382,7 @@ export function MobileCategoriesPage() {
                         height: 32,
                         padding: 0,
                         backgroundColor: 'transparent',
-                        color: '#ffffff',
+                        color: theme.mobileContentText,
                       }}
                     >
                       <SvgTrash width={16} height={16} />
@@ -425,7 +425,7 @@ function CategoryTab({
         minWidth: 0,
         minHeight: 40,
         borderRadius: radius.pill,
-        color: isSelected ? '#ffffff' : theme.pageTextLight,
+        color: isSelected ? theme.mobileContentText : theme.pageTextLight,
         backgroundColor: isSelected
           ? theme.buttonPrimaryBackground
           : 'transparent',
@@ -537,7 +537,7 @@ function CategoryEditorSheet({
               ...styles.largeText,
               display: 'block',
               marginBottom: spacing.lg,
-              color: '#ffffff',
+              color: theme.mobileContentText,
             }}
           >
             {title}
@@ -561,7 +561,7 @@ function CategoryEditorSheet({
                   borderBottom: `1px solid ${theme.tableBorder}`,
                 }}
               >
-                <Text style={{ color: '#ffffff' }}>
+                <Text style={{ color: theme.mobileContentText }}>
                   <Trans>Color</Trans>
                 </Text>
                 <ColorPicker
@@ -621,7 +621,9 @@ function CategoryEditorSheet({
                           backgroundColor: selected
                             ? theme.buttonPrimaryBackground
                             : theme.settingsCardBackground,
-                          color: selected ? theme.buttonPrimaryText : '#ffffff',
+                          color: selected
+                            ? theme.buttonPrimaryText
+                            : theme.mobileContentText,
                         }}
                       >
                         <Icon width={20} height={20} />
@@ -672,66 +674,6 @@ function CategoryEditorSheet({
               }
             >
               <SvgAdd width={26} height={26} />
-            </Button>
-          </View>
-        </Dialog>
-      </AriaModal>
-    </ModalOverlay>
-  );
-}
-
-function CategoryActionsSheet({
-  group,
-  onClose,
-  onDelete,
-  onEdit,
-}: {
-  group: CategoryGroupEntity;
-  onClose: () => void;
-  onDelete: () => void;
-  onEdit: () => void;
-}) {
-  const { t } = useTranslation();
-
-  return (
-    <ModalOverlay
-      isOpen
-      isDismissable
-      onOpenChange={isOpen => {
-        if (!isOpen) onClose();
-      }}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: MODAL_Z_INDEX,
-        display: 'flex',
-        alignItems: 'flex-end',
-        backgroundColor: theme.overlayBackground,
-      }}
-    >
-      <AriaModal
-        style={{
-          width: '100%',
-          borderRadius: `${radius.sheet}px ${radius.sheet}px 0 0`,
-          backgroundColor: theme.modalBackground,
-          paddingBottom: 'env(safe-area-inset-bottom)',
-        }}
-      >
-        <Dialog
-          aria-label={t('Category options for {{name}}', {
-            name: group.name,
-          })}
-        >
-          <View style={{ padding: spacing.lg, gap: spacing.sm }}>
-            <Button variant="normal" onPress={onEdit}>
-              <Trans>Edit category</Trans>
-            </Button>
-            <Button variant="normal" onPress={onDelete}>
-              <SvgTrash width={14} height={14} />
-              <Text>{t('Delete category {{name}}', { name: group.name })}</Text>
-            </Button>
-            <Button variant="bare" onPress={onClose}>
-              <Trans>Cancel</Trans>
             </Button>
           </View>
         </Dialog>

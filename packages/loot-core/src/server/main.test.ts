@@ -58,6 +58,8 @@ async function createTestBudget(name) {
 
 describe('Budgets', () => {
   afterEach(async () => {
+    // Windows cannot delete files that are still open
+    await runHandler(handlers['close-budget']);
     fs._setDocumentDir(null);
     const budgetPath = fs.join(
       __dirname,

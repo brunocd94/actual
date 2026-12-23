@@ -8,22 +8,22 @@ import * as undo from '@actual-app/core/platform/client/undo';
 import type { QueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
 
-import { accountQueries } from '../accounts';
-import { categoryQueries } from '../budget';
-import { closeBudgetUI } from '../budgetfiles/budgetfilesSlice';
-import { creditCardInvoiceQueries } from '../credit-cards';
-import { closeModal, pushModal, replaceModal } from '../modals/modalsSlice';
-import type { Modal } from '../modals/modalsSlice';
+import { accountQueries } from '#accounts';
+import { categoryQueries } from '#budget';
+import { closeBudgetUI } from '#budgetfiles/budgetfilesSlice';
+import { creditCardInvoiceQueries } from '#credit-cards';
+import { closeModal, pushModal, replaceModal } from '#modals/modalsSlice';
+import type { Modal } from '#modals/modalsSlice';
 import {
   addGenericErrorNotification,
   addNotification,
-} from '../notifications/notificationsSlice';
-import { payeeQueries } from '../payees';
-import { loadPrefs } from '../prefs/prefsSlice';
-import type { AppStore } from '../redux/store';
-import { dashboardQueries, reportQueries } from '../reports';
-import * as syncEvents from '../sync-events';
-import { tagQueries } from '../tags';
+} from '#notifications/notificationsSlice';
+import { payeeQueries } from '#payees';
+import { loadPrefs } from '#prefs/prefsSlice';
+import type { AppStore } from '#redux/store';
+import { dashboardQueries, reportQueries } from '#reports';
+import * as syncEvents from '#sync-events';
+import { tagQueries } from '#tags';
 
 import { setAppState } from './appSlice';
 
@@ -176,12 +176,11 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
       addNotification({
         notification: {
           type: 'error',
-          title: 'Unable to save changes',
+          title: t('Unable to save changes'),
           sticky: true,
-          message:
-            'This browser only supports using the app in one tab at a time, ' +
-            'and another tab has opened the app. No changes will be saved ' +
-            'from this tab; please close it and continue working in the other one.',
+          message: t(
+            'This browser only supports using the app in one tab at a time, and another tab has opened the app. No changes will be saved from this tab; please close it and continue working in the other one.',
+          ),
         },
       }),
     );

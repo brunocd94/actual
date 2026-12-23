@@ -423,7 +423,7 @@ export function ImportTransactionsModal({
       if (errors.length > 0) {
         setError({
           parsed: true,
-          message: errors[0].message || 'Internal error',
+          message: errors[0].message || t('Internal error'),
         });
       } else {
         if (
@@ -477,7 +477,7 @@ export function ImportTransactionsModal({
       setLoadingState(null);
     },
     // We use some state variables from the component, but do not want to re-parse when they change
-    [accountId, prefs],
+    [accountId, prefs, t],
   );
 
   function onMultiplierChange(e) {
@@ -1044,7 +1044,10 @@ export function ImportTransactionsModal({
               }}
             >
               <Text style={{ maxWidth: 450, marginBottom: 15 }}>
-                <strong>Error:</strong> {error.message}
+                <strong>
+                  <Trans>Error:</Trans>
+                </strong>{' '}
+                {error.message}
               </Text>
               {error.parsed && (
                 <Button onPress={() => onNewFile()}>

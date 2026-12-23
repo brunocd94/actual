@@ -1,10 +1,15 @@
 import { Trans } from 'react-i18next';
 
 import { render } from '@testing-library/react';
+import i18n from 'i18next';
 
 import '#i18n';
 
 import { FormattedList } from './FormattedList';
+
+beforeAll(async () => {
+  await i18n.changeLanguage('en');
+});
 
 describe('FormattedList', () => {
   it('renders element items as a localized list inside <Trans>', () => {

@@ -11,12 +11,12 @@ import type {
   TransactionEntity,
 } from '@actual-app/core/types/models';
 
+import { findTransactionInconsistencies } from '#components/mobile/insights/helpers';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useAccounts } from '#hooks/useAccounts';
 import { useNavigate } from '#hooks/useNavigate';
 import { aqlQuery } from '#queries/aqlQuery';
-import { findTransactionInconsistencies } from '../insights/helpers';
 
 export function DiagnosticsPage() {
   const { t } = useTranslation();

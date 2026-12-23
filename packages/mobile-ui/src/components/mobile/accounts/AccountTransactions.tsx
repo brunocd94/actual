@@ -25,6 +25,7 @@ import { markAccountRead } from '#accounts/accountsSlice';
 import * as reconciliation from '#accounts/reconciliation';
 import { ReconcilingBanner } from '#components/mobile/accounts/ReconcilingBanner';
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
+import { useOpenMobileTransaction } from '#components/mobile/transactions/useOpenMobileTransaction';
 import { useAccountPreviewTransactions } from '#hooks/useAccountPreviewTransactions';
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
@@ -44,7 +45,6 @@ import { pushModal } from '#modals/modalsSlice';
 import * as queries from '#queries';
 import { useDispatch } from '#redux';
 import * as bindings from '#spreadsheet/bindings';
-import { useOpenMobileTransaction } from '../transactions/useOpenMobileTransaction';
 
 import { getCategoryFilterValues } from './categoryFilterUtils';
 import {

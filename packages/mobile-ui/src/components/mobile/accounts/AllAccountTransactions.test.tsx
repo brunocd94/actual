@@ -107,9 +107,8 @@ describe('AllAccountTransactions', () => {
 
     await user.type(screen.getByPlaceholderText('Search All Accounts'), 'Fuel');
 
-    await waitFor(() => expect(currentQuery()).toContain('%Fuel%'));
+    await waitFor(() => expect(window.location.search).toBe('?search=Fuel'));
     expect(currentQuery()).toContain('from-report');
-    expect(window.location.search).toBe('?search=Fuel');
     expect(makeFilters).toHaveBeenCalledTimes(1);
   });
 

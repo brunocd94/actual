@@ -6,8 +6,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TestProviders } from '#mocks';
+import { withPortuguese } from '#testing/withPortuguese';
 
 import { MonthlyTransactions } from './MonthlyTransactions';
+
+withPortuguese();
 
 const historyQueries = vi.hoisted(() => [] as string[]);
 
@@ -96,6 +99,9 @@ vi.mock('#components/mobile/transactions/TransactionListWithBalances', () => ({
     </>
   ),
 }));
+
+// This screen shows amounts in reais
+vi.unmock('#util/regionalDefaults');
 
 it('loads unfiltered history in pages without changing the full-history total', async () => {
   const user = userEvent.setup();

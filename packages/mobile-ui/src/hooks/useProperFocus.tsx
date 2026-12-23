@@ -35,7 +35,8 @@ function focusElement(
   }
 
   if (el instanceof HTMLInputElement) {
-    el.setSelectionRange(0, 10000);
+    // Unlike setSelectionRange, select() does not throw on date inputs
+    el.select();
   }
 }
 

@@ -53,7 +53,6 @@ import { useServerURL } from '#components/ServerContext';
 import { Cell, Row, TableHeader } from '#components/table';
 import { useAppLockStatus } from '#hooks/useAppLockStatus';
 import { useCategories } from '#hooks/useCategories';
-import { useGlobalPref } from '#hooks/useGlobalPref';
 import { useMetadataPref } from '#hooks/useMetadataPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { loadPrefs } from '#prefs/prefsSlice';

@@ -52,6 +52,19 @@ import {
   useAmountColumnWidths,
 } from './TransactionsTable';
 
+// The app is always narrow; this suite covers the wide layout
+vi.mock('@actual-app/components/hooks/useResponsive', () => ({
+  useResponsive: () => ({
+    atLeastMediumWidth: true,
+    isNarrowWidth: false,
+    isSmallWidth: false,
+    isMediumWidth: false,
+    isWideWidth: true,
+    height: 900,
+    width: 1400,
+  }),
+}));
+
 const queryClient = createTestQueryClient();
 
 vi.mock(
@@ -423,7 +436,7 @@ expect.extend({
     validPayeeListWithFavorite.forEach(payeeItem => {
       const shouldHaveFavorite = payeeItem != null;
       let found = false;
-      if (container[0].querySelectorAll('svg').length === 1) {
+      if (container[0].querySelectorAll('i.fi').length === 1) {
         found = true;
         foundStarList.push(payeeItem);
       }
@@ -1596,7 +1609,7 @@ describe('Transactions', () => {
 
     await userEvent.click(selectCell);
     // The header is is selected as well as the single transaction
-    expect(container.querySelectorAll('[data-testid=select] svg').length).toBe(
+    expect(container.querySelectorAll('[data-testid=select] i.fi').length).toBe(
       2,
     );
   });

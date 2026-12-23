@@ -1,8 +1,11 @@
 import { render, screen } from '@testing-library/react';
 
 import { TestProviders } from '#mocks';
+import { withPortuguese } from '#testing/withPortuguese';
 
 import { Backups } from './Backups';
+
+withPortuguese();
 
 it('shows only the backup frequency', () => {
   render(<Backups />, { wrapper: TestProviders });

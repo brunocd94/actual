@@ -21,7 +21,6 @@ import { AccountSyncCheck } from './accounts/AccountSyncCheck';
 import { MonthCountSelector } from './budget/MonthCountSelector';
 import { Link } from './common/Link';
 import { LoggedInUser } from './LoggedInUser';
-import { NotificationsButton } from './news/NotificationsButton';
 import { useSidebar } from './sidebar/SidebarProvider';
 
 function UncategorizedButton() {
@@ -133,7 +132,6 @@ export function Titlebar({ style }: TitlebarProps) {
       <View style={{ flex: 1 }} />
       <SpaceBetween gap={10}>
         <UncategorizedButton />
-        <NotificationsButton />
         <TitlebarWarnings />
         <LoggedInUser />
       </SpaceBetween>

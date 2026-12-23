@@ -729,6 +729,17 @@
             flutuante de 56px no canto inferior direito. O botão pode ser
             arrastado pela tela e fica sempre 16px acima da barra inferior.
           </p>
+          <p>
+            As cores fixas das telas ficam no tema, em
+            <code>component-library/src/themes/source/colors.ts</code>:
+            <code>mobileContentText</code> (#FFFFFF),
+            <code>mobileDebtText</code> (#FF6B6B),
+            <code>mobileHighlightBackground</code> (#12BFE8),
+            <code>mobileBadgeBackground</code> (#5865F2) e
+            <code>mobileToastShadow</code> (preto a 28%). As cores escolhidas
+            pelo usuário (categorias, contas e cartões) são dados e não entram
+            no tema.
+          </p>
           <h3>Tema claro</h3>
           <div class="swatches">
             <div class="swatch" style="background: #edf3fb">Fundo #EDF3FB</div>
@@ -1803,10 +1814,6 @@
                 >/schedules e /schedules/:id — recorrências e parcelas
                 futuras.</span
               >
-            </div>
-            <div class="mapping">
-              <strong>Notificações</strong
-              ><span>/notifications — novidades e avisos do app.</span>
             </div>
             <div class="mapping">
               <strong>Tags</strong

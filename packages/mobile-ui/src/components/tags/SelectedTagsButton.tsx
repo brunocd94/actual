@@ -53,7 +53,6 @@ export function SelectedTagsButton({ onRename }: SelectedTagsButtonProps) {
     }
   }
 
-  const enabled = !!selectedItems.size;
   // Renaming edits a single row, so it is only offered for one selected tag
   const isSingleSelection = selectedItems.size === 1;
   return (

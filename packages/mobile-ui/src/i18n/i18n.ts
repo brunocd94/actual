@@ -4,31 +4,22 @@ import * as Platform from '@actual-app/core/shared/platform';
 import i18n from 'i18next';
 import resourcesToBackend from 'i18next-resources-to-backend';
 
+import ptBR from '#locale/pt-BR.json';
+
 import { languages } from './languages';
-import {
-  portugueseOverrides,
-  updatePortugueseTransactionTerms,
-} from './portugueseOverrides';
 
 export const DEFAULT_LANGUAGE = Platform.isPlaywright ? 'en' : 'pt-BR';
 
 export const availableLanguages = Platform.isPlaywright ? [] : ['pt-BR', 'en'];
 
 const isLanguageAvailable = (language: string) =>
-  language === 'pt-BR' || Object.hasOwn(languages, `/locale/${language}.json`);
+  Object.hasOwn(languages, `/locale/${language}.json`);
 
 const loadLanguage = async (language: string) => {
   if (!isLanguageAvailable(language)) {
     throw new Error(`Unknown locale ${language}`);
   }
-  const load = languages[`/locale/${language}.json`];
-  const translations = load ? (await load()).default : {};
-  return language === 'pt-BR'
-    ? {
-        ...updatePortugueseTransactionTerms(translations),
-        ...portugueseOverrides,
-      }
-    : translations;
+  return (await languages[`/locale/${language}.json`]()).default;
 };
 
 void i18n
@@ -36,6 +27,12 @@ void i18n
   .use(resourcesToBackend(loadLanguage))
   .init({
     lng: DEFAULT_LANGUAGE,
+
+    // The default language ships with the app so it never renders untranslated
+    resources: { 'pt-BR': { translation: ptBR } },
+    partialBundledLanguages: true,
+    // There is no bare `pt` file to fall back to
+    load: 'currentOnly',
 
     // allow keys to be phrases having `:`, `.`
     nsSeparator: false,

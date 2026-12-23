@@ -145,9 +145,13 @@ export function MonthlyComparisonPage() {
               }}
             >
               <Text style={{ fontWeight: 700 }}>{row.label}</Text>
-              <Text>Atual: {formatAccountAmount(row.current, format)}</Text>
+              <Text>
+                <Trans>Current:</Trans>{' '}
+                {formatAccountAmount(row.current, format)}
+              </Text>
               <Text style={{ color: theme.pageTextSubdued }}>
-                Anterior: {formatAccountAmount(row.previous, format)}
+                <Trans>Previous:</Trans>{' '}
+                {formatAccountAmount(row.previous, format)}
               </Text>
               <Text
                 style={{
@@ -160,7 +164,7 @@ export function MonthlyComparisonPage() {
                   fontWeight: 700,
                 }}
               >
-                Diferença: {difference >= 0 ? '+' : ''}
+                <Trans>Difference:</Trans> {difference >= 0 ? '+' : ''}
                 {formatAccountAmount(difference, format)}
               </Text>
             </View>

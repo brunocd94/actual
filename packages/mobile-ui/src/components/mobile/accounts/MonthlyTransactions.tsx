@@ -13,7 +13,9 @@ import { useQuery } from '@tanstack/react-query';
 
 import { FinancialText } from '#components/FinancialText';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
+import { buildMonthlyInvoiceGroups } from '#components/mobile/transactions/monthlyInvoiceGroups';
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
+import { useOpenMobileTransaction } from '#components/mobile/transactions/useOpenMobileTransaction';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import {
   creditCardInvoiceQueries,
@@ -36,8 +38,6 @@ import * as queries from '#queries';
 import { aqlQuery } from '#queries/aqlQuery';
 import * as bindings from '#spreadsheet/bindings';
 import { formatAccountAmount } from '#util/formatAccountAmount';
-import { buildMonthlyInvoiceGroups } from '../transactions/monthlyInvoiceGroups';
-import { useOpenMobileTransaction } from '../transactions/useOpenMobileTransaction';
 
 import { getCategoryFilterValues } from './categoryFilterUtils';
 import {

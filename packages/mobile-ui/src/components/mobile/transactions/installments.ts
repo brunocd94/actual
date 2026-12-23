@@ -68,7 +68,7 @@ export function getPurchaseInvoiceDates(
   closingDay: number,
   dueDay: number,
 ) {
-  const [year, month, day] = purchaseDate.split('-').map(Number);
+  const [year, month] = purchaseDate.split('-').map(Number);
   let closingDate = dateForMonth(year, month, closingDay);
   if (closingDate < purchaseDate) {
     closingDate = dateForMonth(year, month + 1, closingDay);

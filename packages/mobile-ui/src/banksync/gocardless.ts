@@ -5,8 +5,8 @@ import type {
   GoCardlessToken,
 } from '@actual-app/core/types/models';
 
-import { pushModal } from '../modals/modalsSlice';
-import type { AppDispatch } from '../redux/store';
+import { pushModal } from '#modals/modalsSlice';
+import type { AppDispatch } from '#redux/store';
 
 function _authorize(
   dispatch: AppDispatch,

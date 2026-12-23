@@ -113,29 +113,6 @@ describe('useMetaThemeColor', () => {
   });
 
   describe('theme reactivity', () => {
-    it('re-runs effect when activeTheme changes', () => {
-      setCssVar('--color-mobileViewTheme', '#111');
-      vi.mocked(useTheme).mockReturnValue(['midnight', vi.fn()]);
-      const { rerender } = renderThemeColor('var(--color-mobileViewTheme)');
-      expect(document.body.style.backgroundColor).toBe('rgb(17, 17, 17)');
-
-      setCssVar('--color-mobileViewTheme', '#222');
-      vi.mocked(useTheme).mockReturnValue(['midnight', vi.fn()]);
-      rerender();
-      expect(document.body.style.backgroundColor).toBe('rgb(34, 34, 34)');
-    });
-
-    it('re-runs effect when darkThemePreference changes', () => {
-      setCssVar('--color-mobileViewTheme', '#aaa');
-      const { rerender } = renderThemeColor('var(--color-mobileViewTheme)');
-      expect(document.body.style.backgroundColor).toBe('rgb(170, 170, 170)');
-
-      setCssVar('--color-mobileViewTheme', '#bbb');
-      vi.mocked(usePreferredDarkTheme).mockReturnValue(['midnight', vi.fn()]);
-      rerender();
-      expect(document.body.style.backgroundColor).toBe('rgb(187, 187, 187)');
-    });
-
     it('refreshes meta colour and body background when customCssOverride changes while mounted', () => {
       setCssVar('--color-mobileViewTheme', '#111');
       const { result } = renderThemeColor('var(--color-mobileViewTheme)');

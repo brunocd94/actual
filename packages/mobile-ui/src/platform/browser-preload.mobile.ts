@@ -5,6 +5,6 @@
 // The apps run the same web app, so this starts from the browser preload and
 // replaces only what has to go through the native shell.
 import './browser-preload.js';
-import { saveFileInNativeApp } from '../util/saveFileInNativeApp';
+import { saveFileInNativeApp } from '#util/saveFileInNativeApp';
 
 window.Actual.saveFile = saveFileInNativeApp;

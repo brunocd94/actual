@@ -11,11 +11,20 @@ import userEvent from '@testing-library/user-event';
 import { accountQueries } from '#accounts';
 import { creditCardInvoiceQueries, creditCardQueries } from '#credit-cards';
 import { createTestQueryClient, TestProviders } from '#mocks';
+import { withPortuguese } from '#testing/withPortuguese';
 
 import {
   CREDIT_CARD_BRANDS,
   MobileCreditCardsPage,
 } from './MobileCreditCardsPage';
+
+withPortuguese([
+  'Add credit card',
+  'Drag {{name}}',
+  'Pay invoice',
+  'Select month',
+  'View credit card {{name}} transactions',
+]);
 
 function LocationDisplay() {
   const location = useLocation();

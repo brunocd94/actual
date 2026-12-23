@@ -40,13 +40,13 @@ describe('credit cards app', () => {
 
     const ledgerAccount = await db.first<Pick<db.DbAccount, 'name'>>(
       'SELECT name FROM accounts WHERE id = ?',
-      [card?.card_account_id],
+      [card?.card_account_id ?? null],
     );
     expect(ledgerAccount?.name).toBe('Cartão principal');
 
     const transferPayee = await db.first<Pick<db.DbPayee, 'transfer_acct'>>(
       'SELECT transfer_acct FROM payees WHERE transfer_acct = ?',
-      [card?.card_account_id],
+      [card?.card_account_id ?? null],
     );
     expect(transferPayee?.transfer_acct).toBe(card?.card_account_id);
   });

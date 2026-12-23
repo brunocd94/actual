@@ -42,7 +42,8 @@ export function InitialFocus<T extends HTMLElement = HTMLElement>({
             ref.current instanceof HTMLInputElement ||
             ref.current instanceof HTMLTextAreaElement
           ) {
-            ref.current.setSelectionRange(0, 10000);
+            // Unlike setSelectionRange, select() does not throw on date inputs
+            ref.current.select();
           }
         }
       }, 0);

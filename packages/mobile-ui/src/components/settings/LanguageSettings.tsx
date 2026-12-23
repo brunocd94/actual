@@ -5,7 +5,11 @@ import { Select } from '@actual-app/components/select';
 import type { SelectOption } from '@actual-app/components/select';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
-import { availableLanguages, setI18NextLanguage } from '#i18n';
+import {
+  availableLanguages,
+  DEFAULT_LANGUAGE,
+  setI18NextLanguage,
+} from '#i18n';
 
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsRow } from './SettingsRow';
@@ -37,7 +41,7 @@ export function LanguageSettings() {
           <Select
             aria-label={t('Select language')}
             options={languageOptions()}
-            value={isEnabled ? (language ?? '') : 'not-available'}
+            value={isEnabled ? language || DEFAULT_LANGUAGE : 'not-available'}
             defaultLabel={
               isEnabled ? t('Select language') : t('No languages available')
             }

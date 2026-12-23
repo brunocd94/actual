@@ -120,7 +120,7 @@ export function CreateLocalAccountModal({
   const [nameError, setNameError] = useState(null);
   const [balanceError, setBalanceError] = useState(false);
   const [accountType, setAccountType] = useState('checking');
-  const [includeInHome, setIncludeInHome] = useState(true);
+  const [includeInHome] = useState(true);
   const [showAccountTypes, setShowAccountTypes] = useState(false);
 
   const validateBalance = balance => !isNaN(parseFloat(balance));
@@ -509,7 +509,7 @@ export function CreateLocalAccountModal({
                         borderRadius: radius.pill,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: '#12bfe8',
+                        backgroundColor: theme.mobileHighlightBackground,
                       }}
                     >
                       <Icon width={22} height={22} />
@@ -527,10 +527,15 @@ export function CreateLocalAccountModal({
                           borderRadius: radius.pill,
                           alignItems: 'center',
                           justifyContent: 'center',
-                          backgroundColor: '#5865f2',
+                          backgroundColor: theme.mobileBadgeBackground,
                         }}
                       >
-                        <Text style={{ color: '#ffffff', fontWeight: 800 }}>
+                        <Text
+                          style={{
+                            color: theme.mobileContentText,
+                            fontWeight: 800,
+                          }}
+                        >
                           ✓
                         </Text>
                       </View>
@@ -559,7 +564,11 @@ export function CreateLocalAccountModal({
                 }}
               >
                 <Text
-                  style={{ color: '#ffffff', fontSize: 34, fontWeight: 700 }}
+                  style={{
+                    color: theme.mobileContentText,
+                    fontSize: 34,
+                    fontWeight: 700,
+                  }}
                 >
                   ✓
                 </Text>

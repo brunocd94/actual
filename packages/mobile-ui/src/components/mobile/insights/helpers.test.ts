@@ -40,9 +40,7 @@ describe('financial insights helpers', () => {
     ] as TransactionEntity[];
 
     const findings = findTransactionInconsistencies(transactions, [account]);
-    expect(
-      findings.some(item => item.title === 'Possível lançamento duplicado'),
-    ).toBe(true);
+    expect(findings.some(item => item.id.startsWith('duplicate:'))).toBe(true);
   });
 
   it('suggests the category used most often for a payee', () => {

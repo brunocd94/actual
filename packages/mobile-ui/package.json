@@ -12,6 +12,8 @@
   ],
   "imports": {
     "#app-version": "./app-version.json",
+    "#locale/*": "./locale/*",
+    "#testing/*": "./src/testing/*.ts",
     "#browser-preload": {
       "electron-renderer": "./src/platform/browser-preload.electron.ts",
       "mobile": "./src/platform/browser-preload.mobile.ts",
@@ -34,6 +36,7 @@
     "#tags": "./src/tags/index.ts",
     "#transactions": "./src/transactions/index.ts",
     "#undo": "./src/undo/index.ts",
+    "#sync-events": "./src/sync-events.ts",
     "#global-events": "./src/app/global-events.ts",
     "#enablebanking": "./src/banksync/enablebanking.ts",
     "#gocardless": "./src/banksync/gocardless.ts",
@@ -63,6 +66,10 @@
     "#components/formula/queryTimeFrame": "./src/components/formula/queryTimeFrame.ts",
     "#components/mobile/utils": "./src/components/mobile/utils.ts",
     "#components/modals/BudgetAutomationsModal/migrateTemplatesToAutomations": "./src/components/modals/BudgetAutomationsModal/migrateTemplatesToAutomations.ts",
+    "#components/mobile/insights/helpers": "./src/components/mobile/insights/helpers.ts",
+    "#components/mobile/tags/utils": "./src/components/mobile/tags/utils.ts",
+    "#components/mobile/transactions/monthlyInvoiceGroups": "./src/components/mobile/transactions/monthlyInvoiceGroups.ts",
+    "#components/mobile/transactions/useOpenMobileTransaction": "./src/components/mobile/transactions/useOpenMobileTransaction.ts",
     "#components/reports/chart-theme": "./src/components/reports/chart-theme.ts",
     "#components/reports/constants": "./src/components/reports/constants.ts",
     "#components/reports/disabledList": "./src/components/reports/disabledList.ts",
@@ -88,7 +95,6 @@
     "#components/reports/spendingAverageRange": "./src/components/reports/spendingAverageRange.ts",
     "#components/reports/spreadsheets/cash-flow-spreadsheet": "./src/components/reports/spreadsheets/cash-flow-spreadsheet.tsx",
     "#components/reports/spreadsheets/*": "./src/components/reports/spreadsheets/*.ts",
-    "#components/reports/useDashboardWidgetCopyMenu": "./src/components/reports/useDashboardWidgetCopyMenu.ts",
     "#components/reports/useReport": "./src/components/reports/useReport.ts",
     "#components/reports/util": "./src/components/reports/util.ts",
     "#components/schedules": "./src/components/schedules/index.tsx",
@@ -121,13 +127,13 @@
     "#contextmenu/*": "./src/contextmenu/*.ts",
     "#style/theme": "./src/style/theme.tsx",
     "#style/*": "./src/style/*.ts",
+    "#notes/linkParser": "./src/notes/linkParser.ts",
     "#notes/*": "./src/notes/*.tsx",
     "#accounts/*": "./src/accounts/*.ts",
     "#app/*": "./src/app/*.ts",
     "#budget/*": "./src/budget/*.ts",
     "#budgetfiles/*": "./src/budgetfiles/*.ts",
     "#modals/*": "./src/modals/*.ts",
-    "#news/*": "./src/news/*.ts",
     "#notifications/*": "./src/notifications/*.ts",
     "#payees/*": "./src/payees/*.ts",
     "#prefs/*": "./src/prefs/*.ts",
@@ -148,7 +154,6 @@
     "build:mobile": "vite build --mode=mobile",
     "generate:i18n": "i18next-cli extract",
     "test": "vitest --run",
-    "validate:theme-catalog": "node --import=extensionless/register --experimental-strip-types bin/validate-theme-catalog.mts",
     "typecheck": "tsgo -b && tsc-strict"
   },
   "dependencies": {
@@ -194,11 +199,9 @@
     "auto-text-size": "^0.2.3",
     "babel-plugin-react-compiler": "^1.0.0",
     "cross-env": "^10.1.0",
-    "csv-stringify": "^6.9.0",
     "date-fns": "^4.4.0",
     "downshift": "9.4.0",
     "es-toolkit": "^1.52.0",
-    "extensionless": "^2.0.6",
     "fzf": "^0.5.2",
     "hyperformula": "^3.5.0",
     "i18next": "^27.2.11",
@@ -237,10 +240,5 @@
     "vite": "^8.3.4",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.0.4"
-  },
-  "extensionless": {
-    "lookFor": [
-      "ts"
-    ]
   }
 }

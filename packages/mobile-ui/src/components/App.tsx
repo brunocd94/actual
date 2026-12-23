@@ -122,6 +122,9 @@ function AppInner() {
       googleDriveBackupIntervalMs,
     );
     return () => window.clearInterval(interval);
+    // Restart the timer only when the budget changes; the React Compiler
+    // memoizes backupCurrentBudget
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [budgetId, isAppInitialized, isDemo]);
 
   useOnVisible(backupCurrentBudget, {

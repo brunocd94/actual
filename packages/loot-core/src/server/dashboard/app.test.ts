@@ -141,14 +141,14 @@ describe('dashboard page order', () => {
     await createPage('Second');
     await createPage('Third');
 
-    expect(await getPageNames()).toEqual(['Main', 'Second', 'Third']);
+    expect(await getPageNames()).toEqual(['Visão geral', 'Second', 'Third']);
   });
 
   it('moves a dashboard before the target', async () => {
     await createPage('Second');
     const thirdId = await createPage('Third');
     const [main] = await db.all<Pick<db.DbDashboardPage, 'id'>>(
-      "SELECT id FROM dashboard_pages WHERE name = 'Main'",
+      "SELECT id FROM dashboard_pages WHERE name = 'Visão geral'",
     );
 
     await runMutator(() =>
@@ -158,7 +158,7 @@ describe('dashboard page order', () => {
       }),
     );
 
-    expect(await getPageNames()).toEqual(['Third', 'Main', 'Second']);
+    expect(await getPageNames()).toEqual(['Third', 'Visão geral', 'Second']);
   });
 
   it('moves a dashboard to the end when there is no target', async () => {
@@ -172,7 +172,7 @@ describe('dashboard page order', () => {
       }),
     );
 
-    expect(await getPageNames()).toEqual(['Main', 'Third', 'Second']);
+    expect(await getPageNames()).toEqual(['Visão geral', 'Third', 'Second']);
   });
 
   it('shoves dashboards that have the same sort order', async () => {
@@ -192,7 +192,7 @@ describe('dashboard page order', () => {
       dashboardApp.handlers['dashboard-move']({ id: 'b', targetId: 'a' }),
     );
 
-    expect(await getPageNames()).toEqual(['Main', 'B', 'A']);
+    expect(await getPageNames()).toEqual(['Visão geral', 'B', 'A']);
   });
 
   it('moves a dashboard into the middle of dashboards with the same sort order', async () => {
@@ -209,13 +209,13 @@ describe('dashboard page order', () => {
         sort_order: id === 'a' ? 2000000000 : 1000000000,
       });
     }
-    expect(await getPageNames()).toEqual(['Main', 'M', 'Z', 'A']);
+    expect(await getPageNames()).toEqual(['Visão geral', 'M', 'Z', 'A']);
 
     await runMutator(() =>
       dashboardApp.handlers['dashboard-move']({ id: 'a', targetId: 'z' }),
     );
 
-    expect(await getPageNames()).toEqual(['Main', 'M', 'A', 'Z']);
+    expect(await getPageNames()).toEqual(['Visão geral', 'M', 'A', 'Z']);
   });
 
   it('syncs the sort order of every dashboard on a move', async () => {
@@ -264,7 +264,7 @@ describe('dashboard page order', () => {
       }),
     );
 
-    expect(await getPageNames()).toEqual(['Main', 'Second', 'Third']);
+    expect(await getPageNames()).toEqual(['Visão geral', 'Second', 'Third']);
   });
 
   it('rejects a dashboard that does not exist', async () => {
@@ -290,7 +290,7 @@ describe('dashboard page order', () => {
         }),
       ),
     ).rejects.toThrow('Dashboard page not found: missing');
-    expect(await getPageNames()).toEqual(['Main', 'Second', 'Third']);
+    expect(await getPageNames()).toEqual(['Visão geral', 'Second', 'Third']);
   });
 });
 

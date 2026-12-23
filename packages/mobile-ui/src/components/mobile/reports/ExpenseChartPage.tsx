@@ -11,6 +11,7 @@ import type {
   CategoryEntity,
   TransactionEntity,
 } from '@actual-app/core/types/models';
+import { t } from 'i18next';
 
 import { FinancialText } from '#components/FinancialText';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
@@ -55,7 +56,7 @@ export function groupExpenseByCategory(
       categoryId,
       name:
         categories.find(category => category.id === categoryId)?.name ??
-        'Sem categoria',
+        t('Uncategorized'),
       amount,
     }))
     .sort((left, right) => right.amount - left.amount);

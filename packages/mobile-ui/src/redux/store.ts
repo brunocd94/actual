@@ -5,6 +5,7 @@ import {
   isRejected,
 } from '@reduxjs/toolkit';
 import type { QueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 
 import {
   name as accountsSliceName,
@@ -66,7 +67,7 @@ notifyOnRejectedActionsMiddleware.startListening({
         notification: {
           id: action.type,
           type: 'error',
-          message: action.error.message || 'An unexpected error occurred.',
+          message: action.error.message || t('An unexpected error occurred.'),
         },
       }),
     );

@@ -387,7 +387,7 @@ export function Notifications({ style }: { style?: CSSProperties }) {
       dispatch(removeNotification({ id: quickStatus.id }));
     }, 1000);
     return () => clearTimeout(timer);
-  }, [dispatch, quickStatus?.id]);
+  }, [dispatch, quickStatus]);
   const visibleNotifications = notifications
     .filter(note => !note.internal?.startsWith('quick-status-'))
     .slice(-MAX_VISIBLE_NOTIFICATIONS)
@@ -423,7 +423,7 @@ export function Notifications({ style }: { style?: CSSProperties }) {
               quickStatus.internal === 'quick-status-error'
                 ? theme.errorText
                 : theme.noticeText,
-            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.28)',
+            boxShadow: `0 12px 32px ${theme.mobileToastShadow}`,
             padding: '10px 14px',
             fontWeight: 700,
             textAlign: 'center',

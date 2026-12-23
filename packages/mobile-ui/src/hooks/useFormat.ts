@@ -14,6 +14,8 @@ import {
 } from '@actual-app/core/shared/util';
 import type { IntegerAmount } from '@actual-app/core/shared/util';
 
+import { DEFAULT_NUMBER_FORMAT } from '#util/regionalDefaults';
+
 import { useSyncedPref } from './useSyncedPref';
 
 export type FormatType =
@@ -108,6 +110,8 @@ export function useFormat(): UseFormatResult {
   const [spaceEnabledPref] = useSyncedPref(
     'currencySpaceBetweenAmountAndSymbol',
   );
+  const [numberFormatPref] = useSyncedPref('numberFormat');
+  const [hideFractionPref] = useSyncedPref('hideFraction');
 
   const activeCurrency = useMemo(() => {
     return getCurrency(defaultCurrencyCodePref || '');
@@ -116,10 +120,10 @@ export function useFormat(): UseFormatResult {
   const numberFormatConfig = useMemo(
     () =>
       parseNumberFormat({
-        format: 'dot-comma',
-        hideFraction: false,
+        format: numberFormatPref || DEFAULT_NUMBER_FORMAT,
+        hideFraction: hideFractionPref === 'true',
       }),
-    [],
+    [numberFormatPref, hideFractionPref],
   );
 
   // Hack: keep the global number format in sync - update the settings when
@@ -197,11 +201,7 @@ export function useFormat(): UseFormatResult {
       }
       return styledValue;
     },
-    [
-      activeCurrency,
-      numberFormatConfig,
-      applyCurrencyStyling,
-    ],
+    [activeCurrency, numberFormatConfig, applyCurrencyStyling],
   );
 
   const forEdit = useCallback(

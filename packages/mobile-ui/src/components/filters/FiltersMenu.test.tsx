@@ -7,6 +7,19 @@ import { TestProviders } from '#mocks';
 
 import { FilterEditor } from './FiltersMenu';
 
+// The app is always narrow; this suite covers the wide layout
+vi.mock('@actual-app/components/hooks/useResponsive', () => ({
+  useResponsive: () => ({
+    atLeastMediumWidth: true,
+    isNarrowWidth: false,
+    isSmallWidth: false,
+    isMediumWidth: false,
+    isWideWidth: true,
+    height: 900,
+    width: 1400,
+  }),
+}));
+
 describe('FilterEditor amount sign', () => {
   const renderEditor = (
     props: Partial<ComponentProps<typeof FilterEditor>> = {},

@@ -30,7 +30,6 @@ import { sync } from '#app/appSlice';
 import {
   budgetBoundsQueries,
   useBudgetActions,
-  useCreateCategoryGroupMutation,
   useCreateCategoryMutation,
   useDeleteCategoryGroupMutation,
   useDeleteCategoryMutation,
@@ -38,7 +37,6 @@ import {
   useSaveCategoryMutation,
   useSortCategoriesMutation,
 } from '#budget';
-import { closeBudget } from '#budgetfiles/budgetfilesSlice';
 import { clampMonth } from '#components/budget/MonthsContext';
 import { prewarmMonth } from '#components/budget/util';
 import { FinancialText } from '#components/FinancialText';
@@ -103,7 +101,6 @@ export function BudgetPage() {
   const createCategory = useCreateCategoryMutation();
   const saveCategory = useSaveCategoryMutation();
   const deleteCategory = useDeleteCategoryMutation();
-  const createCategoryGroup = useCreateCategoryGroupMutation();
   const saveCategoryGroup = useSaveCategoryGroupMutation();
   const deleteCategoryGroup = useDeleteCategoryGroupMutation();
   const sortCategories = useSortCategoriesMutation();
@@ -161,31 +158,6 @@ export function BudgetPage() {
       );
     }
   }, [budgetType, dispatch, onBudgetAction, startMonth]);
-
-  const onOpenNewCategoryGroupModal = useCallback(() => {
-    dispatch(
-      pushModal({
-        modal: {
-          name: 'new-category-group',
-          options: {
-            onValidate: name => (!name ? 'Name is required.' : null),
-            onSubmit: async name => {
-              createCategoryGroup.mutate(
-                { name },
-                {
-                  onSettled: () => {
-                    dispatch(
-                      collapseModals({ rootModalName: 'budget-page-menu' }),
-                    );
-                  },
-                },
-              );
-            },
-          },
-        },
-      }),
-    );
-  }, [dispatch, createCategoryGroup]);
 
   const onOpenNewCategoryModal = useCallback(
     (groupId, isIncome) => {
@@ -442,14 +414,6 @@ export function BudgetPage() {
     ],
   );
 
-  const [showHiddenCategories, setShowHiddenCategoriesPref] = useLocalPref(
-    'budget.showHiddenCategories',
-  );
-
-  const onToggleHiddenCategories = useCallback(() => {
-    setShowHiddenCategoriesPref(!showHiddenCategories);
-  }, [setShowHiddenCategoriesPref, showHiddenCategories]);
-
   const onOpenBudgetMonthNotesModal = useCallback(
     month => {
       dispatch(
@@ -467,10 +431,6 @@ export function BudgetPage() {
     },
     [dispatch, onSaveNotes, locale],
   );
-
-  const onSwitchBudgetFile = useCallback(() => {
-    void dispatch(closeBudget());
-  }, [dispatch]);
 
   const onOpenBudgetMonthMenu = useCallback(
     month => {

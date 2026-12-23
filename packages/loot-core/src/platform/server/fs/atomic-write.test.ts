@@ -18,6 +18,19 @@ async function settle(promise: Promise<void>) {
   return promise;
 }
 
+// Windows only lets privileged users create symlinks
+function canSymlink() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'symlink-check-'));
+  try {
+    fs.symlinkSync('target', path.join(dir, 'link'));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 describe('atomicWriteFile', () => {
   let dir: string;
 
@@ -72,7 +85,8 @@ describe('atomicWriteFile', () => {
     expect(fs.readFileSync(target, 'utf8')).toBe('new');
   });
 
-  test('writes through a symlink instead of replacing it', async () => {
+  test('writes through a symlink instead of replacing it', async ({ skip }) => {
+    skip(!canSymlink());
     const realTarget = path.join(dir, 'real-metadata.json');
     const symlinkPath = path.join(dir, 'metadata.json');
     fs.writeFileSync(realTarget, 'original');
@@ -84,7 +98,10 @@ describe('atomicWriteFile', () => {
     expect(fs.readFileSync(realTarget, 'utf8')).toBe('new');
   });
 
-  test('creates the target of a dangling symlink instead of replacing it', async () => {
+  test('creates the target of a dangling symlink instead of replacing it', async ({
+    skip,
+  }) => {
+    skip(!canSymlink());
     // A relative link reached through a symlinked directory, so `..` must
     // resolve from the real directory.
     const realDir = path.join(dir, 'actual', 'nested');

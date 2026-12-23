@@ -14,6 +14,7 @@ import type { Query } from '@actual-app/core/shared/query';
 import type { RuleConditionEntity } from '@actual-app/core/types/models';
 
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
+import { useOpenMobileTransaction } from '#components/mobile/transactions/useOpenMobileTransaction';
 import { useAccounts } from '#hooks/useAccounts';
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
@@ -26,7 +27,6 @@ import { useSyncedPref } from '#hooks/useSyncedPref';
 import { useTransactions } from '#hooks/useTransactions';
 import * as queries from '#queries';
 import * as bindings from '#spreadsheet/bindings';
-import { useOpenMobileTransaction } from '../transactions/useOpenMobileTransaction';
 
 export function AllAccountTransactions() {
   const schedulesQuery = useMemo(() => getSchedulesQuery(), []);
