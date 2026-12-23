@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   setup:
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -32,20 +32,16 @@ jobs:
           persist-credentials: false
       - name: Set up environment
         uses: ./.github/actions/setup
-        with:
-          download-translations: 'false'
 
   api:
     needs: setup
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
       - name: Set up environment
         uses: ./.github/actions/setup
-        with:
-          download-translations: 'false'
       - name: Build API
         run: yarn build:api
       - name: Create package tgz
@@ -65,15 +61,13 @@ jobs:
 
   crdt:
     needs: setup
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
       - name: Set up environment
         uses: ./.github/actions/setup
-        with:
-          download-translations: 'false'
       - name: Build CRDT
         run: cd packages/crdt && yarn build
       - name: Create package tgz
@@ -93,7 +87,7 @@ jobs:
 
   web:
     needs: setup
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -101,34 +95,36 @@ jobs:
       - name: Set up environment
         uses: ./.github/actions/setup
       - name: Build Web
-        run: yarn build:browser
+        run: |
+          yarn build:plugins-service
+          yarn workspace @actual-app/mobile-ui build:mobile
       - name: Upload Build
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: actual-web
-          path: packages/desktop-client/build
+          path: packages/mobile-ui/build-mobile
       - name: Upload Build Stats
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: build-stats
-          path: packages/desktop-client/build-stats
+          path: packages/mobile-ui/build-stats
 
-  mobile:
+  android:
     needs: setup
-    runs-on: depot-macos-latest
-    env:
-      ANDROID_HOME: /Users/runner/Library/Android/sdk
-      ANDROID_SDK_ROOT: /Users/runner/Library/Android/sdk
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
       - name: Set up environment
         uses: ./.github/actions/setup
-      - name: Cache CocoaPods
-        uses: ./.github/actions/cache-cocoapods
-      # The native dependency downloads (CocoaPods, Gradle) occasionally fail.
-      - name: Build Mobile Apps
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      # The native dependency downloads (Gradle) occasionally fail.
+      - name: Build Android App
         uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
         with:
           timeout_minutes: 45
@@ -143,15 +139,13 @@ jobs:
 
   cli:
     needs: setup
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
       - name: Set up environment
         uses: ./.github/actions/setup
-        with:
-          download-translations: 'false'
       - name: Build CLI
         run: yarn build:cli
       - name: Create package tgz
@@ -171,15 +165,13 @@ jobs:
 
   server:
     needs: setup
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
       - name: Set up environment
         uses: ./.github/actions/setup
-        with:
-          download-translations: 'false'
       - name: Build Server
         run: yarn workspace @actual-app/sync-server build
       - name: Upload Build

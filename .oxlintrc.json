@@ -29,7 +29,7 @@
       }
     ],
 
-    // Actual rules
+    // My Finances rules
     "actual/typography": "error",
     "actual/no-untranslated-strings": "error",
     "actual/prefer-trans-over-t": "error",
@@ -363,22 +363,22 @@
           {
             "name": "react-router",
             "importNames": ["useNavigate"],
-            "message": "Please import Actual's useNavigate() hook from `src/hooks` instead."
+            "message": "Please import My Finances' useNavigate() hook from `src/hooks` instead."
           },
           {
             "name": "react-redux",
             "importNames": ["useDispatch"],
-            "message": "Please import Actual's useDispatch() hook from `src/redux` instead."
+            "message": "Please import My Finances' useDispatch() hook from `src/redux` instead."
           },
           {
             "name": "react-redux",
             "importNames": ["useSelector"],
-            "message": "Please import Actual's useSelector() hook from `src/redux` instead."
+            "message": "Please import My Finances' useSelector() hook from `src/redux` instead."
           },
           {
             "name": "react-redux",
             "importNames": ["useStore"],
-            "message": "Please import Actual's useStore() hook from `src/redux` instead."
+            "message": "Please import My Finances' useStore() hook from `src/redux` instead."
           }
         ],
         "patterns": [
@@ -433,7 +433,7 @@
       }
     },
     {
-      "files": ["**/*.test.{js,ts,jsx,tsx}", "packages/docs/**/*"],
+      "files": ["**/*.test.{js,ts,jsx,tsx}"],
       "rules": {
         "actual/no-untranslated-strings": "off",
         "actual/prefer-logger-over-console": "off",
@@ -456,12 +456,6 @@
       ],
       "rules": {
         "import/no-default-export": "off"
-      }
-    },
-    {
-      "files": ["packages/docs/**/*"],
-      "rules": {
-        "actual/no-anchor-tag": "off"
       }
     },
     {

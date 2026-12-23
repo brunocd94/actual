@@ -19,7 +19,7 @@ const REQUIRED_SECTIONS = [
 // is a deny-list on purpose: a new package needs proof until it is added here.
 const SOURCE_FILE = /^packages\/.*\.([cm]?[jt]sx?|s?css|sql|pegjs|html)$/;
 const TOOLING_PACKAGE =
-  /^packages\/(docs|ci-actions|eslint-plugin-actual|vite-plugin-peggy)\//;
+  /^packages\/(ci-actions|eslint-plugin-actual|vite-plugin-peggy)\//;
 const TEST_OR_CONFIG =
   /\.(test|spec|stories|config)\.|\/(e2e|tests|__tests__|mocks|__mocks__)\//;
 const IMAGE = /!\[[^\]]*\]\([^)]*\)|<img\b[^>]*>/gi;

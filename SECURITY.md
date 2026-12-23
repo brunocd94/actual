@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through GitHub: open the
-[Security tab](https://github.com/actualbudget/actual/security) of this
+[Security tab](https://github.com/brunocd94/actual/security) of this
 repository and choose **Report a vulnerability**. Do not open a public issue
 for security problems.
 
@@ -16,9 +16,9 @@ Only the latest release receives security fixes.
 
 ## Threat model
 
-Actual is a self-hosted personal finance app. Each sync server is run by its
+My Finances is a self-hosted personal finance app. Each sync server is run by its
 owner for themselves, or shared with people they trust, such as family members.
-Running Actual as a hosted or managed service for untrusted users is not a
+Running My Finances as a hosted or managed service for untrusted users is not a
 supported deployment.
 
 In a multi-user (OpenID) setup, user roles (Basic / Admin) and budget

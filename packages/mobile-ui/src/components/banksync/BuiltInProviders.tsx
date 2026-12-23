@@ -83,7 +83,7 @@ export function BuiltInProviders({
           <Paragraph style={{ fontSize: 15, color: theme.pageTextSubdued }}>
             <Trans>
               Set up a bank sync provider, then link new accounts or connect an
-              existing Actual account.
+              existing My Finances account.
             </Trans>
           </Paragraph>
         </View>
@@ -103,7 +103,7 @@ export function BuiltInProviders({
           </Button>
           <Paragraph style={{ fontSize: 15, marginTop: spacing.sm }}>
             <Trans>
-              Connect to an Actual server to set up automatic syncing .
+              Connect to a My Finances server to set up automatic syncing .
             </Trans>
           </Paragraph>
         </View>

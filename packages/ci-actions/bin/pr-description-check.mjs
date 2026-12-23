@@ -22,7 +22,7 @@ for (const error of errors) {
 if (errors.length > 0) {
   if (!isAgent) {
     console.error(
-      'Edit the pull request description to fix this; the check re-runs automatically. See https://actualbudget.org/docs/contributing/ai-usage-policy',
+      'Edit the pull request description to fix this; the check re-runs automatically. See https://github.com/brunocd94/actual/blob/master/.github/agents/pr-and-commit-rules.md',
     );
   }
   process.exit(1);

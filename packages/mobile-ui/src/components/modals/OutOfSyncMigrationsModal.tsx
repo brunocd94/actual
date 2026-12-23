@@ -7,7 +7,6 @@ import { Text } from '@actual-app/components/text';
 import { View } from '@actual-app/components/view';
 
 import { closeBudget } from '#budgetfiles/budgetfilesSlice';
-import { Link } from '#components/common/Link';
 import { Modal, ModalHeader, ModalTitle } from '#components/common/Modal';
 import { useDispatch } from '#redux';
 
@@ -26,7 +25,7 @@ export function OutOfSyncMigrationsModal() {
       {({ state }) => (
         <>
           <ModalHeader
-            title={<ModalTitle title={t('Please update Actual!')} />}
+            title={<ModalTitle title={t('Please update My Finances!')} />}
           />
           <View
             style={{
@@ -41,28 +40,14 @@ export function OutOfSyncMigrationsModal() {
             <Text>
               <Paragraph style={{ fontSize: 16 }}>
                 <Trans>
-                  It looks like you&apos;re using an outdated version of the
-                  Actual client. Your budget data has been updated by another
+                  It looks like you&apos;re using an outdated version of the My
+                  Finances client. Your budget data has been updated by another
                   client, but this client is still on the old version. For the
-                  best experience, please update Actual to the latest version.
+                  best experience, please update My Finances to the latest
+                  version.
                 </Trans>
               </Paragraph>
             </Text>
-
-            <Paragraph
-              style={{
-                fontSize: 16,
-              }}
-            >
-              <Trans>
-                If you can&apos;t update Actual at this time you can find the
-                latest release at{' '}
-                <Link variant="external" to="https://app.actualbudget.org">
-                  app.actualbudget.org
-                </Link>
-                . You can use it until your client is updated.
-              </Trans>
-            </Paragraph>
 
             <View
               style={{

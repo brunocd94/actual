@@ -1462,7 +1462,7 @@ function handleSyncError(
   return {
     accountId: acct.id,
     message:
-      'There was an internal error. Please get in touch https://actualbudget.org/contact for support.',
+      'There was an internal error. Please get in touch https://github.com/brunocd94/actual/issues for support.',
     internal: err.stack,
   };
 }

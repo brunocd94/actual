@@ -219,7 +219,7 @@ budgetTypes.forEach(budgetType => {
 
     // Page Header Tests
 
-    test('checks that clicking the Actual logo in the page header opens the budget page menu', async () => {
+    test('checks that clicking the My Finances logo in the page header opens the budget page menu', async () => {
       const budgetPage = await navigation.goToBudgetPage();
 
       await budgetPage.openBudgetPageMenu();

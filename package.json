@@ -3,14 +3,14 @@
   "version": "0.0.1",
   "private": true,
   "description": "A local-first personal finance system",
-  "homepage": "https://github.com/actualbudget/actual/",
+  "homepage": "https://github.com/brunocd94/actual",
   "bugs": {
-    "url": "https://github.com/actualbudget/actual/issues/"
+    "url": "https://github.com/brunocd94/actual/issues/"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git@github.com:actualbudget/actual.git"
+    "url": "git@github.com:brunocd94/actual.git"
   },
   "workspaces": {
     "packages": [
@@ -22,24 +22,20 @@
     "start:server": "yarn workspace @actual-app/sync-server start",
     "start:server-monitor": "yarn workspace @actual-app/sync-server start-monitor",
     "start:server-dev": "NODE_ENV=development BROWSER_OPEN=localhost:5006 yarn npm-run-all --parallel 'start:server-monitor' 'start'",
-    "start:docs": "yarn workspace docs start",
     "start:service-plugins": "yarn workspace plugins-service watch",
     "start:storybook": "yarn workspace @actual-app/components start:storybook",
     "start:android": "yarn workspace @actual-app/mobile-ui build:mobile && yarn workspace mobile-client start:android",
     "prepare:android": "yarn workspace @actual-app/mobile-ui build:mobile && yarn workspace mobile-client sync:android",
-    "build:server": "yarn workspace @actual-app/mobile-ui build:mobile && yarn workspace @actual-app/sync-server build",
+    "build:server": "yarn build:plugins-service && yarn workspace @actual-app/mobile-ui build:mobile && yarn workspace @actual-app/sync-server build",
     "build:plugins-service": "yarn workspace plugins-service build",
+    "build": "lage build",
     "build:api": "yarn build --scope=@actual-app/api",
     "build:mobile": "yarn build --scope=mobile-client",
     "release:android": "yarn workspace @actual-app/mobile-ui build:mobile && yarn workspace mobile-client release:android",
     "build:cli": "yarn build --scope=@actual-app/cli",
-    "build:docs": "yarn workspace docs build",
     "build:storybook": "yarn workspace @actual-app/components build:storybook",
-    "deploy:docs": "yarn workspace docs deploy",
     "generate:i18n": "yarn workspace @actual-app/mobile-ui generate:i18n",
     "generate:release-notes": "node ./bin/release-note-generator.mts",
-    "generate:news-feed": "yarn workspace @actual-app/ci-actions tsx bin/generate-news-feed.ts",
-    "generate:theme-reference": "yarn workspace @actual-app/ci-actions tsx bin/generate-theme-reference.ts && oxfmt packages/docs/docs/custom-themes-variables.md",
     "test": "lage test --continue",
     "test:debug": "lage test --no-cache --continue",
     "rebuild-node": "yarn workspace @actual-app/core rebuild",

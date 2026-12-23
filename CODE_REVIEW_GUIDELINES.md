@@ -1,16 +1,16 @@
 # CODE_REVIEW_GUIDELINES.md - Guidelines for LLM Agents Performing Code Reviews
 
-This document provides specific guidelines for LLM agents performing code reviews on the Actual Budget codebase. These guidelines help maintain code quality, consistency, and follow the project's design principles.
+This document provides specific guidelines for LLM agents performing code reviews on the My Finances codebase. These guidelines help maintain code quality, consistency, and follow the project's design principles.
 
 ## Settings Proliferation
 
 **Do NOT add new settings for every little UI tweak.**
 
-Actual Budget follows a design philosophy that prioritizes simplicity and avoids settings bloat. Before introducing code that adds new settings:
+My Finances follows a design philosophy that prioritizes simplicity and avoids settings bloat. Before introducing code that adds new settings:
 
 - Consider if the UI tweak can be achieved through existing theme/design tokens
 - Evaluate whether the setting provides meaningful value to users
-- Check if the change aligns with Actual's design guidelines
+- Check if the change aligns with My Finances' design guidelines
 - Prefer hardcoded values or theme-based solutions over adding user-facing settings
 
 ## TypeScript Strict Mode Suppressions
@@ -91,4 +91,3 @@ Standalone financial numbers should have tabular number styles applied.
 
 - See [AGENTS.md](./AGENTS.md) for general development guidelines
 - See [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines
-- Community documentation: [https://actualbudget.org/docs/contributing/](https://actualbudget.org/docs/contributing/)

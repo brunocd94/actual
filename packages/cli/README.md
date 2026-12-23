@@ -1,8 +1,8 @@
 # @actual-app/cli
 
-Command-line interface for [Actual Budget](https://actualbudget.org). Query and modify your budget data from the terminal — accounts, transactions, categories, payees, rules, schedules, and more.
+Command-line interface for My Finances. Query and modify your budget data from the terminal — accounts, transactions, categories, payees, rules, schedules, and more.
 
-> **Note:** This CLI connects to a running [Actual sync server](https://actualbudget.org/docs/install/). It does not operate on local budget files directly.
+> **Note:** This CLI connects to a running [My Finances sync server](../sync-server). It does not operate on local budget files directly.
 
 ## Installation
 
@@ -43,7 +43,7 @@ Configuration is resolved in this order (highest priority first):
 
 | Variable                     | Description                                           |
 | ---------------------------- | ----------------------------------------------------- |
-| `ACTUAL_SERVER_URL`          | URL of the Actual sync server (required)              |
+| `ACTUAL_SERVER_URL`          | URL of the My Finances sync server (required)         |
 | `ACTUAL_PASSWORD`            | Server password (required unless using token)         |
 | `ACTUAL_SESSION_TOKEN`       | Session token (alternative to password)               |
 | `ACTUAL_SYNC_ID`             | Budget Sync ID (required for most commands)           |

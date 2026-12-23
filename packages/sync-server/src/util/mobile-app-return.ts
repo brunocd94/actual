@@ -8,14 +8,14 @@ export const MOBILE_APP_RETURN_PAGE_HTML = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Actual</title>
+    <title>My Finances</title>
   </head>
   <body>
     <script>
       window.location.replace('${MOBILE_APP_URL}');
     </script>
 
-    <p>All done. You can now return to the Actual app.</p>
-    <p><a href="${MOBILE_APP_URL}">Return to Actual</a></p>
+    <p>All done. You can now return to the My Finances app.</p>
+    <p><a href="${MOBILE_APP_URL}">Return to My Finances</a></p>
   </body>
 </html>`;

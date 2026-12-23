@@ -217,7 +217,7 @@ export function cleanRemittanceArray(arr: string[]): string[] {
 }
 
 // Some banks send neither `entry_reference` nor `transaction_id`. Without an
-// id Actual can only recognise a transaction by amount and date, so a deleted
+// id My Finances can only recognise a transaction by amount and date, so a deleted
 // one is imported again on every sync. Derive an id from the transaction's own
 // content instead.
 //
@@ -235,7 +235,7 @@ export function cleanRemittanceArray(arr: string[]): string[] {
 // tickets), so repeats of the same content within one response get a counter
 // suffix. Nothing the bank sends tells them apart, so only their number
 // matters: if one of them stops being returned, the rest are renumbered and
-// the last transaction in Actual is the one left without a match, exactly as
+// the last transaction in My Finances is the one left without a match, exactly as
 // if that had been the one to go.
 function deriveTransactionId(
   tx: EnableBankingTransaction,
@@ -259,7 +259,7 @@ function deriveTransactionId(
 
 // Normalizes one response, in the bank's order, and derives the ids the bank
 // did not send (see `deriveTransactionId`). Booked postings are numbered
-// before pending ones, and postings Actual cannot import are left without an
+// before pending ones, and postings My Finances cannot import are left without an
 // id so they never take a number.
 export function normalizeTransactions(
   transactions: EnableBankingTransaction[],
@@ -293,7 +293,7 @@ export function normalizeTransaction(
 
 const IMPORTABLE_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-// Actual's client imports a transaction by inserting it into a local SQLite
+// My Finances' client imports a transaction by inserting it into a local SQLite
 // database: the `date` column is a required integer derived from an ISO date,
 // and the amount must be numeric. A record with an empty / non-ISO date or a
 // non-numeric amount makes that insert throw, which aborts the whole account

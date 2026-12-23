@@ -11,6 +11,6 @@ it('shows only the backup frequency', () => {
     screen.getByText('Backups são feitos a cada 15 minutos.', { exact: true }),
   ).toBeInTheDocument();
   expect(
-    screen.queryByText(/Actual retains a maximum/),
+    screen.queryByText(/My Finances retains a maximum/),
   ).not.toBeInTheDocument();
 });

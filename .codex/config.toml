@@ -1,4 +1,4 @@
-# Codex project hooks for actualbudget/actual.
+# Codex project hooks for brunocd94/actual.
 #
 # Codex discovers project config by walking up to the .git root, so this file
 # applies to the whole repo — and to every Codex surface: the Codex CLI, the

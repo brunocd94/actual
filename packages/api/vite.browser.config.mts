@@ -38,7 +38,7 @@ function embeddedAssets(): Plugin {
 // `self.location.href` is that script. Rewriting it before Vite's own
 // analysis also stops Vite from inlining a base64 copy of the wasm and
 // from bundling the glue's helper workers (the Worker1 API and the
-// SharedArrayBuffer OPFS proxy), which Actual never starts; anything still
+// SharedArrayBuffer OPFS proxy), which My Finances never starts; anything still
 // emitted for them is dropped so the package stays a single file.
 function sqliteWasmInWorker(): Plugin {
   return {

@@ -11,7 +11,7 @@ export default {
 
     //Merchant transactions all have the same transactionId of 'NOTPROVIDED'.
     //For booked transactions, this can be set to the internalTransactionId
-    //For pending transactions, this needs to be removed for them to show up in Actual
+    //For pending transactions, this needs to be removed for them to show up in My Finances
 
     //For deduplication to work better, payeeName needs to be standardized
     //and converted from a pending transaction form ("payeeName":"Card no: xxxxxxxxxxxx1111"') to a booked transaction form ("payeeName":"Card no: Xxxx Xxxx Xxxx 1111")

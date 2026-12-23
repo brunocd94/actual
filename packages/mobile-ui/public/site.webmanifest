@@ -1,6 +1,6 @@
 {
-  "name": "Actual Budget",
-  "short_name": "Actual",
+  "name": "My Finances",
+  "short_name": "My Finances",
   "description": "Local-first personal finance",
   "icons": [
     {
@@ -70,14 +70,14 @@
     {
       "src": "/screenshot_wide.png",
       "form_factor": "wide",
-      "label": "Actual Budget home page",
+      "label": "My Finances home page",
       "type": "image/png",
       "sizes": "1280x720"
     },
     {
       "src": "/screenshot_narrow.png",
       "form_factor": "narrow",
-      "label": "Actual Budget mobile home page",
+      "label": "My Finances mobile home page",
       "type": "image/png",
       "sizes": "350x600"
     }

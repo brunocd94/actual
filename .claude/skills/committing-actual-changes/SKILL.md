@@ -1,9 +1,9 @@
 ---
 name: committing-actual-changes
-description: Use when creating or amending a git commit or a pull request in the Actual Budget repo (actualbudget/actual) ("commit this", "open a PR", "push these changes", "ship it"), when finishing work where committing or opening a PR is the natural next step, or when the user mentions the PR template, git hooks, or `--no-verify`.
+description: Use when creating or amending a git commit or a pull request in the My Finances repo (brunocd94/actual) ("commit this", "open a PR", "push these changes", "ship it"), when finishing work where committing or opening a PR is the natural next step, or when the user mentions the PR template, git hooks, or `--no-verify`.
 ---
 
-# Committing Changes in actualbudget/actual
+# Committing Changes in brunocd94/actual
 
 The repo enforces strict, non-obvious rules for AI-generated contributions: a fixed PR description format with a human-only summary, never skipping hooks, specific git-safety constraints and a pre-commit quality checklist. Commits and PRs that ignore them have to be redone or fixed by hand by a maintainer.
 

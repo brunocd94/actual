@@ -32,7 +32,9 @@ const GoogleAuth = registerPlugin<GoogleAuthPlugin>('GoogleAuth');
 const googleAccountStorageKey = 'actual-google-account';
 const driveApiUrl = 'https://www.googleapis.com/drive/v3/files';
 const driveUploadUrl = 'https://www.googleapis.com/upload/drive/v3/files';
-const backupsFolderName = 'Actual Budget Backups';
+const backupsFolderName = 'My Finances Backups';
+// Backups made before the app was renamed live here and must stay restorable.
+const legacyBackupsFolderName = 'Actual Budget Backups';
 const fullBackupId = 'actual-complete-backup';
 export const existingFullBackupError =
   'A complete backup already exists. Restore it before replacing it.';
@@ -362,9 +364,12 @@ async function getSha256(data: Uint8Array): Promise<string> {
 }
 
 async function findBackupsFolder(accessToken: string): Promise<string | null> {
-  const query = `name = '${escapeDriveQuery(backupsFolderName)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
-  const folders = await listDriveFiles(accessToken, query);
-  return folders[0]?.id ?? null;
+  for (const name of [backupsFolderName, legacyBackupsFolderName]) {
+    const query = `name = '${escapeDriveQuery(name)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+    const folders = await listDriveFiles(accessToken, query);
+    if (folders[0]) return folders[0].id;
+  }
+  return null;
 }
 
 async function getOrCreateBackupsFolder(accessToken: string): Promise<string> {
@@ -411,7 +416,7 @@ async function createBackupFile(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      name: `Actual - ${safeBudgetName}.zip`,
+      name: `My Finances - ${safeBudgetName}.zip`,
       mimeType: 'application/zip',
       parents: [folderId],
       appProperties: { actualBudgetId: budgetId },

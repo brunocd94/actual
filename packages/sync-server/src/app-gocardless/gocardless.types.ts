@@ -38,7 +38,7 @@ export type NormalizedAccountDetails = {
   iban: string | null;
 
   /**
-   * Name displayed on the UI of Actual app
+   * Name displayed on the UI of My Finances app
    */
   name: string;
 

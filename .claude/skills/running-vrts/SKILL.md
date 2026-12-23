@@ -1,18 +1,18 @@
 ---
 name: running-vrts
-description: Use whenever adding, updating, regenerating, running, or debugging visual regression tests (VRTs) / screenshot tests in the Actual Budget repo — including phrases like "add a VRT", "add a screenshot test", "update the snapshots", "regenerate the VRT screenshots", "the VRT is failing", "yarn vrt", "vrt:docker", or "/update-vrt", and any time a UI change needs screenshot coverage. VRT snapshots must be generated inside the Linux docker image (never on the host) and snapshot updates must be scoped to the changed test only — getting either wrong produces snapshots CI ignores or rewrites every screenshot in the repo.
+description: Use whenever adding, updating, regenerating, running, or debugging visual regression tests (VRTs) / screenshot tests in the My Finances repo — including phrases like "add a VRT", "add a screenshot test", "update the snapshots", "regenerate the VRT screenshots", "the VRT is failing", "yarn vrt", "vrt:docker", or "/update-vrt", and any time a UI change needs screenshot coverage. VRT snapshots must be generated inside the Linux docker image (never on the host) and snapshot updates must be scoped to the changed test only — getting either wrong produces snapshots CI ignores or rewrites every screenshot in the repo.
 ---
 
-# Running VRTs (Visual Regression Tests) in actualbudget/actual
+# Running VRTs (Visual Regression Tests) in brunocd94/actual
 
-VRTs are ordinary Playwright e2e tests in `packages/desktop-client/e2e/*.test.ts` that call:
+VRTs are ordinary Playwright e2e tests in `packages/mobile-ui/e2e/*.test.ts` that call:
 
 ```ts
 await expect(target).toMatchThemeScreenshots();
 ```
 
 `toMatchThemeScreenshots()` is a custom matcher defined in
-`packages/desktop-client/e2e/fixtures.ts`. `target` is a `Page` or a `Locator` —
+`packages/mobile-ui/e2e/fixtures.ts`. `target` is a `Page` or a `Locator` —
 **prefer a tight locator** (e.g. a popover or panel) over the whole page to
 reduce noise from charts and data.
 
@@ -29,7 +29,7 @@ reduce noise from charts and data.
 - **Masking:** elements with `data-vrt-mask="true"` are masked out of
   screenshots. Use it for volatile content (real dates, version numbers).
 - **Diff tolerance is strict:** `maxDiffPixels: 5`, `threshold: 0.05`
-  (`packages/desktop-client/playwright.config.ts`).
+  (`packages/mobile-ui/playwright.config.ts`).
 - **Snapshots are Linux-only.** Committed snapshots end in
   `-chromium-linux.png` and must be generated inside the Playwright docker
   image. A host run on macOS writes `-chromium-darwin.png`, which CI ignores.
@@ -80,7 +80,7 @@ Run all yarn commands from the repo root.
    ```
 
    Pin the image tag to the repo's Playwright version (`@playwright/test` in
-   `packages/desktop-client/package.json` — currently 1.61.1 →
+   `packages/mobile-ui/package.json` — currently 1.61.1 →
    `v1.61.1-jammy`). The equivalent user-facing wrapper is
    `yarn vrt:docker --e2e-start-url https://<HOST>:3001 --update-snapshots`.
 
@@ -96,5 +96,5 @@ Run all yarn commands from the repo root.
 
 ## Fallback without docker
 
-Commit only the test file; CI generates the snapshots when someone comments
-`/update-vrt` on the PR (`.github/workflows/vrt-update-generate.yml`).
+There is no CI job that generates snapshots. Commit only the test file and
+generate the PNGs later on a machine with docker.

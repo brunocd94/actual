@@ -12,7 +12,7 @@
 //    written to migration-warnings.json so the migration-warnings-comment
 //    workflow can surface them as a PR comment.
 //
-// See https://actualbudget.org/docs/contributing/project-details/migrations
+// See https://github.com/brunocd94/actual/blob/master/packages/loot-core/migrations/README.md
 
 import { spawnSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
@@ -28,7 +28,7 @@ import {
 } from '../src/migrations/check';
 
 const POLICY_URL =
-  'https://actualbudget.org/docs/contributing/project-details/migrations';
+  'https://github.com/brunocd94/actual/blob/master/packages/loot-core/migrations/README.md';
 
 const migrationsDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),

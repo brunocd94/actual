@@ -89,7 +89,9 @@ describe('DeleteFileModal', () => {
 
     // Nothing was deleted: the dialog says why and stays open
     expect(
-      await screen.findByText(/not letting Actual use its private file system/),
+      await screen.findByText(
+        /not letting My Finances use its private file system/,
+      ),
     ).toBeVisible();
     expect(
       screen.getByText('The browser reported: SecurityError: refused'),

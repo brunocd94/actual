@@ -4,40 +4,31 @@ import { newsFeedFixture } from './fixtures';
 import { NEWS_FEED_SCHEMA_VERSION } from './types';
 import type { NewsEntry, NewsFeed } from './types';
 
-// Released builds read the file committed on `master`, the same way the custom
-// theme catalog is fetched (hooks/useThemeCatalog.ts).
 /**
  * Message of the error thrown when the feed loaded but isn't in a format this
  * version understands, so callers can tell it apart from a failed download.
  */
 export const UNSUPPORTED_NEWS_FEED_FORMAT = 'Unsupported news feed format';
 
-const REPO_NEWS_FEED_URL =
-  'https://raw.githubusercontent.com/actualbudget/actual/master/packages/mobile-ui/src/data/news.json';
-
 /**
- * Where to load `news.json` from, in priority order:
- *
- * 1. `REACT_APP_NEWS_FEED_URL` - explicit override, e.g. in a local `.env`
- *    file in `packages/mobile-ui`.
- * 2. Netlify PR previews (`REACT_APP_REVIEW_ID` is set) serve the copy in
- *    their own build, i.e. exactly the file committed on the PR branch. This
- *    also works for PRs from forks, whose branches aren't on GitHub upstream.
- * 3. The committed file on `master`.
+ * Explicit feed location, e.g. from a local `.env` file in
+ * `packages/mobile-ui`. Without it the feed bundled with the app is used.
  */
-export async function getNewsFeedUrl(): Promise<string> {
-  const override = import.meta.env.REACT_APP_NEWS_FEED_URL;
-  if (override) {
-    return override;
+export function getNewsFeedUrl(): string | undefined {
+  return import.meta.env.REACT_APP_NEWS_FEED_URL || undefined;
+}
+
+async function loadNewsFeed(): Promise<unknown> {
+  const url = getNewsFeedUrl();
+  if (!url) {
+    return (await import('../data/news.json')).default;
   }
 
-  if (import.meta.env.REACT_APP_REVIEW_ID) {
-    // `?url` makes Vite emit the file as a static asset and hand back its URL.
-    const { default: bundledUrl } = await import('../data/news.json?url');
-    return bundledUrl;
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to load news feed (HTTP ${response.status})`);
   }
-
-  return REPO_NEWS_FEED_URL;
+  return response.json();
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -62,7 +53,7 @@ function isNewsEntry(value: unknown): value is NewsEntry {
   );
 }
 
-/** Runtime shape check on the untrusted JSON we fetched. */
+/** Runtime shape check on the JSON we loaded. */
 function isNewsFeed(value: unknown): value is NewsFeed {
   return (
     isRecord(value) &&
@@ -77,12 +68,7 @@ export async function fetchNewsFeed(): Promise<NewsFeed> {
     return newsFeedFixture;
   }
 
-  const response = await fetch(await getNewsFeedUrl());
-  if (!response.ok) {
-    throw new Error(`Failed to load news feed (HTTP ${response.status})`);
-  }
-
-  const json: unknown = await response.json();
+  const json = await loadNewsFeed();
   if (!isNewsFeed(json)) {
     throw new Error(UNSUPPORTED_NEWS_FEED_FORMAT);
   }

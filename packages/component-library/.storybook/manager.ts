@@ -1,7 +1,7 @@
 import { addons } from 'storybook/manager-api';
 import { create } from 'storybook/theming/create';
 
-// Colors from the Actual Budget light theme palette
+// Colors from the My Finances light theme palette
 const purple500 = '#8719e0';
 const purple400 = '#9a3de8';
 const navy900 = '#102a43';
@@ -11,11 +11,11 @@ const navy150 = '#d9e2ec';
 const navy100 = '#e8ecf0';
 const white = '#ffffff';
 
-// Create a custom Storybook theme matching Actual Budget's light theme
+// Create a custom Storybook theme matching My Finances's light theme
 const theme = create({
   base: 'light',
-  brandTitle: 'Actual Budget',
-  brandUrl: 'https://actualbudget.org',
+  brandTitle: 'My Finances',
+  brandUrl: 'https://github.com/brunocd94/actual',
   brandTarget: '_blank',
 
   // UI colors

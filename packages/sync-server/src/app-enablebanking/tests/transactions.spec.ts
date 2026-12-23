@@ -85,7 +85,7 @@ describe('POST /transactions', () => {
 
   it('skips a date-less pending transaction while keeping valid booked and pending ones', async () => {
     // mockPendingTransactionNoDate normalizes to date '' — the record that would
-    // otherwise abort the whole sync when Actual's client tries to insert it.
+    // otherwise abort the whole sync when My Finances' client tries to insert it.
     vi.spyOn(enableBankingService, 'getAllTransactions').mockResolvedValue([
       mockDebitTransaction,
       mockPendingTransaction,

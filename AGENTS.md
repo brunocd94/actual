@@ -1,21 +1,20 @@
-# AGENTS.md - Guide for AI Agents Working with Actual Budget
+# AGENTS.md - Guide for AI Agents Working with My Finances
 
 ## Visual master documentation
 
 Before creating or changing an app screen, use and update
-[visual.html](./packages/desktop-client/visual.html). It is the source of truth
+[visual.html](./packages/mobile-ui/docs/visual.html). It is the source of truth
 for screens, routes, colors, typography, fields, menus, icons, spacing and
 interaction patterns. After documenting a screen in that HTML, apply the same
 change in the React implementation.
 
-This guide provides comprehensive information for AI agents (like Cursor) working with the Actual Budget codebase.
+This guide provides comprehensive information for AI agents (like Cursor) working with the My Finances codebase.
 
 ## Project Overview
 
-**Actual Budget** is a local-first personal finance tool written in TypeScript/JavaScript. It's 100% free and open-source with synchronization capabilities across devices.
+**My Finances** is a local-first personal finance tool written in TypeScript/JavaScript. It's 100% free and open-source with synchronization capabilities across devices.
 
-- **Repository**: https://github.com/actualbudget/actual
-- **Community Docs**: Documentation is part of the monorepo at `packages/docs/`. Published at https://actualbudget.org/docs
+- **Repository**: https://github.com/brunocd94/actual
 - **License**: MIT
 - **Primary Language**: TypeScript (with React)
 - **Build System**: Yarn 4 workspaces (monorepo)
@@ -40,8 +39,8 @@ yarn start
 # Start with sync server
 yarn start:server-dev
 
-# Start desktop app development
-yarn start:desktop
+# Build and run the Android app
+yarn start:android
 ```
 
 ### Important Rules
@@ -92,39 +91,32 @@ The core application logic that runs on any platform.
   yarn test
   ```
 
-#### 2. **desktop-client** (`packages/desktop-client/` - aliased as `@actual-app/web`)
+#### 2. **mobile-ui** (`packages/mobile-ui/` - aliased as `@actual-app/mobile-ui`)
 
-The React-based UI for web and desktop.
+The React-based mobile UI.
 
 - React components using functional programming patterns
-- E2E tests using Playwright
 - Vite for bundling
 - Commands:
 
   ```bash
   # Development
-  yarn workspace @actual-app/web start:browser
+  yarn workspace @actual-app/mobile-ui start
 
   # Build
-  yarn workspace @actual-app/web build
+  yarn workspace @actual-app/mobile-ui build:mobile
 
-  # E2E tests
-  yarn workspace @actual-app/web e2e
-
-  # Visual regression tests
-  yarn workspace @actual-app/web vrt
+  # Unit tests
+  yarn workspace @actual-app/mobile-ui run test
   ```
 
-#### 3. **desktop-electron** (`packages/desktop-electron/`)
+#### 3. **mobile-client** (`packages/mobile-client/`)
 
-Electron wrapper for the desktop application.
-
-- Window management and native OS integration
-- E2E tests for Electron-specific features
+Capacitor wrapper that packages `mobile-ui` as the Android app.
 
 #### 4. **api** (`packages/api/` - aliased as `@actual-app/api`)
 
-Public API for programmatic access to Actual.
+Public API for programmatic access to My Finances.
 
 - Node.js API
 - Designed for integrations and automation
@@ -173,7 +165,7 @@ Service for handling plugins/extensions.
 
 #### 9. **eslint-plugin-actual** (`packages/eslint-plugin-actual/`)
 
-Custom ESLint rules specific to Actual.
+Custom ESLint rules specific to My Finances.
 
 - `no-untranslated-strings`: Enforces i18n usage
 - `prefer-trans-over-t`: Prefers Trans component over t() function
@@ -182,19 +174,6 @@ Custom ESLint rules specific to Actual.
 - `prefer-if-statement`: Prefers explicit if statements
 - `no-color-literals`, `no-raw-color-variables`, `theme-token-roles`: Keep colors
   on theme tokens used for their role
-
-#### 10. **docs** (`packages/docs/`)
-
-Documentation website built with Docusaurus.
-
-- Documentation is part of the monorepo
-- Built with Docusaurus 3
-- Commands:
-  ```bash
-  yarn workspace docs start
-  yarn workspace docs build
-  yarn start:docs  # From root
-  ```
 
 ## Development Workflow
 
@@ -224,21 +203,11 @@ yarn workspace @actual-app/core run test
 
 **E2E Tests (Playwright)**
 
+Playwright specs live in `packages/mobile-ui/e2e/`. There is no yarn script for
+them; run them directly:
+
 ```bash
-# Run E2E tests for web
-yarn e2e
-
-# Desktop Electron E2E (includes full build)
-yarn e2e:desktop
-
-# Visual regression tests
-yarn vrt
-
-# Visual regression in Docker (consistent environment)
-yarn vrt:docker
-
-# Run E2E tests for a specific package
-yarn workspace @actual-app/web e2e
+yarn workspace @actual-app/mobile-ui exec playwright test --browser=chromium
 ```
 
 **Testing Best Practices:**
@@ -301,7 +270,7 @@ directory (e.g. `.claude/skills/impeccable/`) is missing, install it with
 
 **React Patterns:**
 
-- The project uses **React Compiler** (`babel-plugin-react-compiler`) in all app packages with React code (desktop-client, component-library). The compiler auto-memoizes component bodies, so you can omit manual `useCallback`, `useMemo`, and `React.memo` when adding or refactoring code; prefer inline callbacks and values unless a stable identity is required by a non-compiled dependency.
+- The project uses **React Compiler** (`babel-plugin-react-compiler`) in all app packages with React code (mobile-ui, component-library). The compiler auto-memoizes component bodies, so you can omit manual `useCallback`, `useMemo`, and `React.memo` when adding or refactoring code; prefer inline callbacks and values unless a stable identity is required by a non-compiled dependency.
 - Avoid unstable nested components
 
 **JSX Style:**
@@ -381,17 +350,16 @@ describe('ComponentName', () => {
   with a short, descriptive slug (e.g. `add-payee-autocomplete.md`) — the PR link
   is resolved automatically at release time, so you don't need the PR number.
   Numeric filenames like `1234.md` also remain valid. See the release-note
-  template and rules in `packages/docs/docs/contributing/index.md`.
+  rules in `upcoming-release-notes/README.md`.
 - `/CODEOWNERS` - Code ownership definitions
-- `/packages/docs/` - Documentation website (Docusaurus)
 
 ### Build Artifacts (Don't Edit)
 
 - `packages/*/lib-dist/` - Built output
 - `packages/*/dist/` - Built output
 - `packages/*/build/` - Built output
-- `packages/desktop-client/playwright-report/` - Test reports
-- `packages/desktop-client/test-results/` - Test results
+- `packages/mobile-ui/playwright-report/` - Test reports
+- `packages/mobile-ui/test-results/` - Test results
 - `.lage/` - Lage task runner cache (improves test performance)
 
 ### Key Source Directories
@@ -400,13 +368,11 @@ describe('ComponentName', () => {
 - `packages/loot-core/src/server/` - Server-side core logic
 - `packages/loot-core/src/shared/` - Shared utilities
 - `packages/loot-core/src/types/` - Type definitions
-- `packages/desktop-client/src/components/` - React components
-- `packages/desktop-client/src/hooks/` - Custom React hooks
-- `packages/desktop-client/e2e/` - End-to-end tests
+- `packages/mobile-ui/src/components/` - React components
+- `packages/mobile-ui/src/hooks/` - Custom React hooks
+- `packages/mobile-ui/e2e/` - End-to-end tests
 - `packages/component-library/src/` - Reusable components
 - `packages/component-library/src/icons/` - Icon components (auto-generated, don't edit)
-- `packages/docs/docs/` - Documentation source files (Markdown)
-- `packages/docs/docs/contributing/` - Developer documentation
 
 ## Common Development Tasks
 
@@ -417,17 +383,17 @@ describe('ComponentName', () => {
 yarn test
 
 # E2E test for a specific file
-yarn workspace @actual-app/web run playwright test accounts.test.ts --browser=chromium
+yarn workspace @actual-app/mobile-ui exec playwright test accounts.test.ts --browser=chromium
 ```
 
 ### Building for Production
 
 ```bash
-# Browser build
-yarn build:browser
+# Mobile UI build
+yarn workspace @actual-app/mobile-ui build:mobile
 
-# Desktop build
-yarn build:desktop
+# Android build
+yarn build:mobile
 
 # API build
 yarn build:api
@@ -447,7 +413,7 @@ TypeScript uses project references. Run `yarn typecheck` from root to check all 
 yarn test:debug
 
 # Run specific E2E test with headed browser
-yarn workspace @actual-app/web run playwright test --headed --debug accounts.test.ts
+yarn workspace @actual-app/mobile-ui exec playwright test --headed --debug accounts.test.ts
 ```
 
 ### Working with Icons
@@ -483,7 +449,7 @@ Run `yarn lint` to check. All rules — including the custom `actual/*` rules
 1. Check `tsconfig.json` for path mappings
 2. Check package.json `exports` field (especially for loot-core)
 3. Verify platform-specific imports (`.electron`, `.api`)
-4. Use absolute imports in `desktop-client`
+4. Use absolute imports in `mobile-ui`
 
 ### Build Failures
 
@@ -503,7 +469,7 @@ Run `yarn lint` to check. All rules — including the custom `actual/*` rules
 
 ### E2E Tests
 
-- Located in `packages/desktop-client/e2e/`
+- Located in `packages/mobile-ui/e2e/`
 - Use Playwright test runner
 - Visual regression snapshots in `*-snapshots/` directories
 - Page models in `e2e/page-models/` for reusable page interactions
@@ -516,10 +482,7 @@ Run `yarn lint` to check. All rules — including the custom `actual/*` rules
 
 ## Additional Resources
 
-- **Community Documentation**: https://actualbudget.org/docs/contributing/
-- **Discord Community**: https://discord.gg/pRYNYr4W5A
-- **GitHub Issues**: https://github.com/actualbudget/actual/issues
-- **Feature Requests**: Label "needs votes" sorted by reactions
+- **GitHub Issues**: https://github.com/brunocd94/actual/issues
 
 ## Code Quality Checklist
 
@@ -590,7 +553,7 @@ All storage is **SQLite** (file-based via `better-sqlite3`). No external databas
 
 - `yarn start` builds the plugins-service worker, loot-core browser backend, and starts the Vite dev server on port **3001**.
 - `yarn start:server-dev` starts both the sync server (port 5006) and the web frontend together.
-- The Vite HMR dev server serves many unbundled modules. In constrained environments, the browser may hit `ERR_INSUFFICIENT_RESOURCES`. If that happens, use `yarn build:browser` followed by serving the built output from `packages/desktop-client/build/` with proper COOP/COEP headers (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`).
+- The Vite HMR dev server serves many unbundled modules. In constrained environments, the browser may hit `ERR_INSUFFICIENT_RESOURCES`. If that happens, use `yarn workspace @actual-app/mobile-ui build:mobile` followed by serving the built output from `packages/mobile-ui/build-mobile/` with proper COOP/COEP headers (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`).
 
 ### Lint, test, typecheck
 

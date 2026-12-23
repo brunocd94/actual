@@ -5,7 +5,7 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/actualbudget/actual.git",
+    "url": "git+https://github.com/brunocd94/actual.git",
     "directory": "packages/loot-core"
   },
   "files": [

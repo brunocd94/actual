@@ -53,8 +53,8 @@ const postEntry: NewsEntry = {
   type: 'post',
   title: 'Hello world',
   date: '2026-07-01',
-  url: 'https://actualbudget.org/blog/hello',
-  body: 'An announcement with [documentation](https://actualbudget.org/docs/help).',
+  url: 'https://example.com/hello',
+  body: 'An announcement with [details](https://example.com/help).',
 };
 
 function renderPage() {
@@ -93,15 +93,9 @@ describe('NotificationsPage', () => {
     );
     expect(screen.getByText('freezes')).toBeInTheDocument();
     expect(
-      screen.queryByRole('link', { name: 'View on actualbudget.org' }),
-    ).not.toBeInTheDocument();
-    expect(
       screen.queryByRole('link', { name: 'Read the full post' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('documentation')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('link', { name: 'documentation' }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'details' })).toBeInTheDocument();
 
     // Only the release is newer than the last seen date.
     expect(screen.getAllByText('Unread')).toHaveLength(1);
@@ -152,10 +146,6 @@ describe('NotificationsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(mockRetry).toHaveBeenCalled();
-
-    expect(
-      screen.getByRole('link', { name: 'Community (Discord)' }),
-    ).toHaveAttribute('href', 'https://discord.gg/pRYNYr4W5A');
   });
 
   it('asks the user to update when the feed format is not understood', () => {
@@ -163,7 +153,7 @@ describe('NotificationsPage', () => {
     renderPage();
 
     expect(
-      screen.getByText('Update Actual to see the latest notifications.'),
+      screen.getByText('Update My Finances to see the latest notifications.'),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Try again' }),

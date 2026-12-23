@@ -71,7 +71,7 @@ function findIdByName<T extends { id: string; name: string }>(
 }
 
 function amountFromYnab(amount: number) {
-  // YNAB multiplies amount by 1000 and Actual by 100
+  // YNAB multiplies amount by 1000 and My Finances by 100
   // so, this function divides by 10
   return Math.round(amount / 10);
 }
@@ -93,7 +93,7 @@ function getYnabMonthlyPatterns(dateFirst: string): RecurPattern[] {
   ];
 }
 
-// Use Actual's "specific days" to avoid drifting every 15 days.
+// Use My Finances' "specific days" to avoid drifting every 15 days.
 // This approximates YNAB's "second occurrence is 15 days after the chosen day"
 // by locking to two day-of-month values.
 function getYnabTwiceMonthlyPatterns(dateFirst: string): RecurPattern[] {
@@ -511,7 +511,7 @@ async function importPayeeLocations(
     }
 
     try {
-      // Create the payee location in Actual
+      // Create the payee location in My Finances
       await send('payee-location-create', {
         payeeId: actualPayeeId,
         latitude,
@@ -1134,9 +1134,9 @@ async function importBudgets(
   tick: ImportTick,
 ) {
   // There should be info in the docs to deal with
-  // no credit card category and how YNAB and Actual
+  // no credit card category and how YNAB and My Finances
   // handle differently the amount To be Budgeted
-  // i.e. Actual considers the cc debt while YNAB doesn't
+  // i.e. My Finances considers the cc debt while YNAB doesn't
   //
   // Also, there could be a way to set rollover using
   // Deferred Income Subcat and Immediate Income Subcat

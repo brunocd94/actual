@@ -15,7 +15,7 @@ From the PR title, body, and any linked issue, write a short ordered list of ste
 ```bash
 # extract issue number from "Fixes #1234" / "Closes #1234"
 ISSUE_NUM=...
-gh issue view $ISSUE_NUM --repo actualbudget/actual --json title,body,labels
+gh issue view $ISSUE_NUM --repo brunocd94/actual --json title,body,labels
 ```
 
 If after reading the linked issue you still don't have a clear repro, **stop the testing phase and tell the user**. Don't make one up.

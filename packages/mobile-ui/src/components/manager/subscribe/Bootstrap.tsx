@@ -59,11 +59,12 @@ export function Bootstrap() {
 
   return (
     <View style={{ maxWidth: 450 }}>
-      <Title text={t('Welcome to Actual!')} />
+      <Title text={t('Welcome to My Finances!')} />
       <Paragraph style={{ fontSize: 16, color: theme.pageTextDark }}>
         <Trans>
-          Actual is a super fast privacy-focused app for managing your finances.
-          To secure your data, you'll need to set a password for your server.
+          My Finances is a super fast privacy-focused app for managing your
+          finances. To secure your data, you'll need to set a password for your
+          server.
         </Trans>
       </Paragraph>
 
@@ -80,10 +81,7 @@ export function Bootstrap() {
         </Text>
       )}
 
-      <ConfirmPasswordForm
-        onSetPassword={onSetPassword}
-        onError={setError}
-      />
+      <ConfirmPasswordForm onSetPassword={onSetPassword} onError={setError} />
     </View>
   );
 }

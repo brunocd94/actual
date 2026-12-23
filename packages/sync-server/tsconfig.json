@@ -22,7 +22,7 @@
       "path": "../crdt"
     },
     {
-      "path": "../desktop-client"
+      "path": "../mobile-ui"
     }
   ],
   "include": [

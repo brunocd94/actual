@@ -47,6 +47,7 @@ describe('useNewsNotification', () => {
     store = createTestAppStore();
     mockLastSeenNewsDate = '2025-01-01';
     mockShowNewsFeed = true;
+    vi.stubEnv('REACT_APP_NEWS_FEED_URL', 'http://localhost:3000/news.json');
     vi.stubGlobal('fetch', fetchMock);
     fetchMock.mockResolvedValue({
       ok: true,
@@ -57,6 +58,7 @@ describe('useNewsNotification', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
@@ -68,7 +70,7 @@ describe('useNewsNotification', () => {
     );
     expect(store.getState().notifications.notifications[0]).toMatchObject({
       id: 'news-release-notification',
-      title: "What's new in Actual 99.9.9",
+      title: "What's new in My Finances 99.9.9",
       sticky: true,
     });
   });
@@ -97,7 +99,7 @@ describe('useNewsNotification', () => {
       expect(store.getState().notifications.notifications).toHaveLength(1),
     );
     const notification = store.getState().notifications.notifications[0];
-    expect(notification.title).toBe("What's new in Actual 99.9.9");
+    expect(notification.title).toBe("What's new in My Finances 99.9.9");
 
     notification.onClose?.();
 

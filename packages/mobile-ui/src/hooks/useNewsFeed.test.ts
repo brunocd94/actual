@@ -3,7 +3,6 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetTestProviders, TestProviders } from '#mocks';
-import { getNewsFeedUrl } from '#news/fetchNewsFeed';
 import { newsFeedFixture } from '#news/fixtures';
 
 import { useNewsFeed } from './useNewsFeed';
@@ -35,6 +34,7 @@ describe('useNewsFeed', () => {
     resetTestProviders();
     mockLastSeenNewsDate = undefined;
     mockShowNewsFeed = true;
+    vi.stubEnv('REACT_APP_NEWS_FEED_URL', 'http://localhost:3000/news.json');
     vi.stubGlobal('fetch', fetchMock);
     fetchMock.mockResolvedValue({
       ok: true,
@@ -44,6 +44,7 @@ describe('useNewsFeed', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
@@ -55,7 +56,7 @@ describe('useNewsFeed', () => {
     });
 
     await waitFor(() => expect(result.current.entries).toHaveLength(2));
-    expect(fetchMock).toHaveBeenCalledWith(await getNewsFeedUrl());
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:3000/news.json');
     expect(result.current.unseenCount).toBe(1);
 
     result.current.markAllSeen();

@@ -1,5 +1,4 @@
 export const portugueseOverrides: Record<string, string> = {
-  'My Finances': 'Actual Budget',
   Pendências: 'Pendências',
   Atrasadas: 'Atrasadas',
   'Vencem hoje': 'Vencem hoje',

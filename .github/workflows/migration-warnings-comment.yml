@@ -22,7 +22,7 @@ permissions: {}
 jobs:
   comment:
     if: github.event.workflow_run.event == 'pull_request'
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-latest
     permissions:
       actions: read
       pull-requests: write
@@ -88,7 +88,7 @@ jobs:
 
           $(jq -r '.[] | . as $m | .risks[] | "- `\($m.name)` \(.)."' "$JSON")
 
-          Migrations must be additive-only: removing or renaming tables or columns breaks older clients that sync the same budget file. See the [migration guidelines](https://actualbudget.org/docs/contributing/project-details/migrations).
+          Migrations must be additive-only: removing or renaming tables or columns breaks older clients that sync the same budget file. See the [migration guidelines](https://github.com/brunocd94/actual/blob/master/packages/loot-core/migrations/README.md).
 
           <sub>This is an automated advisory check — it may be a false positive and does not block the PR.</sub>"
 

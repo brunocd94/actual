@@ -1,11 +1,11 @@
 {
   "name": "@actual-app/crdt",
   "version": "3.1.4",
-  "description": "CRDT layer of Actual",
+  "description": "CRDT layer of My Finances",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/actualbudget/actual.git",
+    "url": "git+https://github.com/brunocd94/actual.git",
     "directory": "packages/crdt"
   },
   "files": [

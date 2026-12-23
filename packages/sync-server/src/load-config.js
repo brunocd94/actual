@@ -28,7 +28,7 @@ const actualAppMobileBuildPath = path.join(
   path.dirname(require.resolve('@actual-app/mobile-ui/package.json')),
   'build-mobile',
 );
-debug(`Actual mobile build path: '${actualAppMobileBuildPath}'`);
+debug(`My Finances mobile build path: '${actualAppMobileBuildPath}'`);
 
 // Custom formats
 convict.addFormat({

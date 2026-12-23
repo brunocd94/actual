@@ -1,4 +1,4 @@
-# Code review rubric for actualbudget/actual
+# Code review rubric for brunocd94/actual
 
 A condensed checklist distilled from `CODE_REVIEW_GUIDELINES.md`, `AGENTS.md`, and `.github/agents/pr-and-commit-rules.md` so the reviewer can stay in flow without re-reading hundreds of lines mid-review. When a finding fires, cite the rule by section name (e.g., "Type assertions") so the user can trace it back.
 
@@ -6,7 +6,7 @@ A condensed checklist distilled from `CODE_REVIEW_GUIDELINES.md`, `AGENTS.md`, a
 
 These come from `CODE_REVIEW_GUIDELINES.md` and are non-negotiable unless the PR contains a documented justification.
 
-- **New settings for UI tweaks.** Actual deliberately resists settings bloat. If the PR adds a user-facing toggle/preference for something a theme/design token could express, flag as Important and propose the theme-based alternative.
+- **New settings for UI tweaks.** My Finances deliberately resists settings bloat. If the PR adds a user-facing toggle/preference for something a theme/design token could express, flag as Important and propose the theme-based alternative.
 - **New `@ts-strict-ignore` comments.** Strict checking exists for a reason; suppressions undermine it. Suggest fixing the underlying types instead. Mark as Important (Critical if it's hiding a real type error).
 - **New `eslint-disable` or `oxlint-disable` comments.** Same logic. Propose the fix that satisfies the rule.
 - **Secrets / credentials in code.** Critical. Always.
@@ -21,7 +21,7 @@ These come from `CODE_REVIEW_GUIDELINES.md` and are non-negotiable unless the PR
 
 ## React patterns
 
-- React Compiler is on in `desktop-client`. Don't add manual `useCallback` / `useMemo` / `React.memo` unless a non-compiled dependency genuinely needs a stable identity. Flag unnecessary memoization as a Suggestion.
+- React Compiler is on in `mobile-ui`. Don't add manual `useCallback` / `useMemo` / `React.memo` unless a non-compiled dependency genuinely needs a stable identity. Flag unnecessary memoization as a Suggestion.
 - Use `<Link>` from the router, not `<a>` tags.
 - Hooks must come from the project's wrappers:
   - `useNavigate`, etc. from `src/hooks` (not `react-router-dom`).
@@ -48,7 +48,7 @@ These come from `CODE_REVIEW_GUIDELINES.md` and are non-negotiable unless the PR
 
 - Minimize mocks. Real implementations > stubs for unit and component tests. Only mock genuinely impractical dependencies (external network, filesystem in unit context).
 - Vitest globals (`describe`, `it`, `expect`, `beforeEach`) are fine — no need to import them.
-- E2E lives in `packages/desktop-client/e2e/`. Page models in `e2e/page-models/` should be reused, not duplicated.
+- E2E lives in `packages/mobile-ui/e2e/`. Page models in `e2e/page-models/` should be reused, not duplicated.
 
 ## Platform-specific code
 
@@ -65,9 +65,9 @@ Verify and flag misses as Important.
 
 - `packages/loot-core/src/server/migrations/` — schema migrations. Must be idempotent; flag any that aren't, and any that drop or rewrite data without a backfill story. **Critical** by default.
 - `packages/loot-core/src/server/budget/` — budget math. Off-by-one or rounding errors here directly cost users money in their reports. Read carefully.
-- `packages/desktop-client/src/components/budget/` — main UI surface. Re-render patterns and selector usage matter here.
+- `packages/mobile-ui/src/components/budget/` — main UI surface. Re-render patterns and selector usage matter here.
 - `packages/sync-server/` — server-side; review CRDT / sync changes carefully for ordering and race conditions.
-- `packages/desktop-client/e2e/*-snapshots/` — VRT snapshots. If the PR updates these, the diff itself is the review: open the new PNG, confirm the visual change matches the PR's stated intent.
+- `packages/mobile-ui/e2e/*-snapshots/` — VRT snapshots. If the PR updates these, the diff itself is the review: open the new PNG, confirm the visual change matches the PR's stated intent.
 
 ## What to skip
 

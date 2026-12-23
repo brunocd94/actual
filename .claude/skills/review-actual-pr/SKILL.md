@@ -1,12 +1,12 @@
 ---
 name: review-actual-pr
-description: Comprehensive review of a pull request in the actualbudget/actual repo. Performs an offline code review against the repo's CODE_REVIEW_GUIDELINES.md and AGENTS.md (no GitHub comments are ever posted), then browser-tests the change with playwright-cli. For bug PRs, reproduces the issue on edge.actualbudget.org first and verifies the fix on the Netlify preview; for feature/enhancement PRs, exercises the change on the preview and captures annotated screenshots highlighting the new functionality. Use whenever the user asks to review, test, validate, vet, sanity-check, QA, or otherwise look at a PR / pull request in the Actual Budget repo — including phrases like "review #1234", "check this PR", "test the fix in 1234", "does PR 1234 work", "validate PR 1234", or when given a github.com/actualbudget/actual/pull/N URL. Trigger even when the user doesn't explicitly say "review".
+description: Comprehensive review of a pull request in the brunocd94/actual repo. Performs an offline code review against the repo's CODE_REVIEW_GUIDELINES.md and AGENTS.md (no GitHub comments are ever posted), then browser-tests the change with playwright-cli. For bug PRs, reproduces the issue on edge.actualbudget.org first and verifies the fix on the Netlify preview; for feature/enhancement PRs, exercises the change on the preview and captures annotated screenshots highlighting the new functionality. Use whenever the user asks to review, test, validate, vet, sanity-check, QA, or otherwise look at a PR / pull request in the My Finances repo — including phrases like "review #1234", "check this PR", "test the fix in 1234", "does PR 1234 work", "validate PR 1234", or when given a github.com/brunocd94/actual/pull/N URL. Trigger even when the user doesn't explicitly say "review".
 allowed-tools: Bash(gh:*) Bash(playwright-cli:*) Bash(npx:*) Bash(mkdir:*) Bash(ls:*) Bash(git:*) Bash(cat:*) Bash(mv:*) Read Edit Write
 ---
 
-# Review an Actual Budget PR
+# Review a My Finances PR
 
-This skill reviews a pull request in `actualbudget/actual` end-to-end: a thorough code review against the repo's documented rules, plus a browser-based functional test using `playwright-cli`. **It never posts anything back to GitHub.** All findings come back to the chat as suggested changes the user can apply themselves.
+This skill reviews a pull request in `brunocd94/actual` end-to-end: a thorough code review against the repo's documented rules, plus a browser-based functional test using `playwright-cli`. **It never posts anything back to GitHub.** All findings come back to the chat as suggested changes the user can apply themselves.
 
 ## Why this skill exists
 
@@ -25,16 +25,16 @@ These rules exist because violating them defeats the purpose of an offline revie
 
 ### 1. Resolve input → PR number
 
-Accept any of: `7756`, `#7756`, `actualbudget/actual#7756`, or a full `https://github.com/actualbudget/actual/pull/7756` URL. Strip to the integer PR number. The repo is always `actualbudget/actual`.
+Accept any of: `7756`, `#7756`, `brunocd94/actual#7756`, or a full `https://github.com/brunocd94/actual/pull/7756` URL. Strip to the integer PR number. The repo is always `brunocd94/actual`.
 
 ### 2. Fetch metadata + diff
 
 ```bash
 mkdir -p ~/Downloads/pr-review-<num>
-gh pr view <num> --repo actualbudget/actual \
+gh pr view <num> --repo brunocd94/actual \
   --json number,title,body,labels,state,isDraft,headRefName,headRepository,baseRefName,files,url,author,additions,deletions \
   > ~/Downloads/pr-review-<num>/pr.json
-gh pr diff <num> --repo actualbudget/actual \
+gh pr diff <num> --repo brunocd94/actual \
   > ~/Downloads/pr-review-<num>/diff.patch
 ```
 
@@ -43,7 +43,7 @@ If the PR is `closed` or `merged`, tell the user and ask whether to continue (th
 **Re-runs.** If `~/Downloads/pr-review-<num>/review.md` already exists from a previous run, read it before doing anything else. Compare its `head SHA` (recorded in the report header — see step 6) against the current PR head:
 
 ```bash
-gh pr view <num> --repo actualbudget/actual --json headRefOid -q .headRefOid
+gh pr view <num> --repo brunocd94/actual --json headRefOid -q .headRefOid
 ```
 
 - If the SHA matches, the previous review is still valid — surface a one-paragraph summary of what changed since (nothing, in this case) and ask the user whether to re-run testing, re-run code review, or just reprint the prior report. Don't redo work the user didn't ask for.
@@ -205,7 +205,7 @@ If you can't find a stable selector for the new UI, use a CSS selector that matc
 
 ## Tooling assumptions
 
-- `gh` is authenticated for read access to `actualbudget/actual`. A read-only identity (bot, CI, or personal account) is fine — see the hard rule above about not writing back.
+- `gh` is authenticated for read access to `brunocd94/actual`. A read-only identity (bot, CI, or personal account) is fine — see the hard rule above about not writing back.
 - `playwright-cli` is on PATH (typically installed via the `playwright-cli` skill). If it isn't, fall back to `npx --no-install playwright-cli`; if that also fails, surface it and stop the browser-testing phase rather than guessing at an alternative tool.
 - Output goes to `~/Downloads/pr-review-<num>/` (exists on macOS, Linux, and Windows). If a contributor prefers a different location, they can override it — but keep everything for one run in a single directory so the report and its screenshots stay together.
 

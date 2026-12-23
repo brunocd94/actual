@@ -9,7 +9,6 @@ import type { QueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
 
 import { accountQueries } from '../accounts';
-import { setAppState } from './appSlice';
 import { categoryQueries } from '../budget';
 import { closeBudgetUI } from '../budgetfiles/budgetfilesSlice';
 import { creditCardInvoiceQueries } from '../credit-cards';
@@ -25,6 +24,8 @@ import type { AppStore } from '../redux/store';
 import { dashboardQueries, reportQueries } from '../reports';
 import * as syncEvents from '../sync-events';
 import { tagQueries } from '../tags';
+
+import { setAppState } from './appSlice';
 
 export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
   const unlistenServerError = listen('server-error', () => {
@@ -218,7 +219,7 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
           title: t('Local data was discarded'),
           sticky: true,
           message: t(
-            'This browser has discarded the data Actual keeps on this device, which can happen in private windows. Changes can no longer be saved in this tab. Reload the page; a budget on a sync server can then be downloaded again.',
+            'This browser has discarded the data My Finances keeps on this device, which can happen in private windows. Changes can no longer be saved in this tab. Reload the page; a budget on a sync server can then be downloaded again.',
           ),
         },
       }),
@@ -228,7 +229,7 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
   const unlistenIndexeddbQuotaError = listen('indexeddb-quota-error', () => {
     alert(
       t(
-        'We hit a limit on the local storage available. Edits may not be saved. Please get in touch https://actualbudget.org/contact/ so we can help debug this.',
+        'We hit a limit on the local storage available. Edits may not be saved. Please get in touch https://github.com/brunocd94/actual/issues so we can help debug this.',
       ),
     );
   });

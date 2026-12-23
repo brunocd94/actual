@@ -1,3 +1,3 @@
-Please review the contributing documentation on our website: https://actualbudget.org/docs/contributing/
-
-If you plan to use AI tools when contributing, please also read our [AI Usage Policy](https://actualbudget.org/docs/contributing/ai-usage-policy).
+See [AGENTS.md](./AGENTS.md) for the project structure, commands and conventions,
+and [PR and Commit Rules](./.github/agents/pr-and-commit-rules.md) before opening
+a pull request.

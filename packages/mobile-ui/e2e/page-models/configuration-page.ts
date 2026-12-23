@@ -21,9 +21,7 @@ export class ConfigurationPage {
       })
       .click();
 
-    await this.page
-      .getByRole('link', { name: /^(Home|Principal)$/ })
-      .waitFor();
+    await this.page.getByRole('link', { name: /^(Home|Principal)$/ }).waitFor();
     await this.page.goto('/budget');
 
     const budgetPage = new BudgetPage(this.page);
@@ -43,9 +41,7 @@ export class ConfigurationPage {
 
   async startFresh() {
     await this.page.getByRole('button', { name: 'Set up my finances' }).click();
-    await this.page
-      .getByRole('link', { name: /^(Home|Principal)$/ })
-      .waitFor();
+    await this.page.getByRole('link', { name: /^(Home|Principal)$/ }).waitFor();
     await this.page.goto('/budget');
 
     const budgetPage = new BudgetPage(this.page);
@@ -79,7 +75,7 @@ export class ConfigurationPage {
       case 'Actual':
         await this.page
           .getByRole('button', {
-            name: 'Actual Import a file exported from Actual',
+            name: 'My Finances Import a file exported from My Finances',
           })
           .click();
         await this.page.getByRole('button', { name: 'Select file...' }).click();

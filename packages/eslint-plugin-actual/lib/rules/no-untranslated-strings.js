@@ -17,7 +17,7 @@ module.exports = {
   },
   createOnce(context) {
     const whitelist = [
-      'Actual',
+      'My Finances',
       'GoCardless',
       'SimpleFIN',
       'Pluggy.ai',

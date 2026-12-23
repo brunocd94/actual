@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <title>Actual Budget</title>
+    <title>My Finances</title>
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -69,8 +69,7 @@
         --app-radius-lg: 18px;
         --app-radius-pill: 999px;
         --app-shadow-card:
-          0 8px 24px rgba(0, 0, 0, 0.10),
-          0 2px 8px rgba(0, 0, 0, 0.06);
+          0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
         --app-shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.22);
       }
 
@@ -104,7 +103,7 @@
         @keyframes quick-status-enter {
           from {
             opacity: 0;
-            transform: translateY(-12px) scale(.98);
+            transform: translateY(-12px) scale(0.98);
           }
           to {
             opacity: 1;
@@ -148,7 +147,8 @@
         -webkit-appearance: none;
         min-height: 44px;
         padding: 10px 42px 10px 14px;
-        border: 1px solid var(--color-formInputBorder, rgba(255, 255, 255, 0.14));
+        border: 1px solid
+          var(--color-formInputBorder, rgba(255, 255, 255, 0.14));
         background-color: var(--color-formInputBackground, #1f2937);
         background-image:
           linear-gradient(45deg, transparent 50%, currentColor 50%),
@@ -156,7 +156,9 @@
         background-position:
           calc(100% - 18px) 50%,
           calc(100% - 13px) 50%;
-        background-size: 5px 5px, 5px 5px;
+        background-size:
+          5px 5px,
+          5px 5px;
         background-repeat: no-repeat;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         color: var(--color-formInputText, inherit);

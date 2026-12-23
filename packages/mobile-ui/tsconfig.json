@@ -29,6 +29,12 @@
       "path": "../plugins-service"
     }
   ],
-  "include": ["app-version.json", "**/*.ts", "src/**/*.tsx", "src/**/*.js"],
+  "include": [
+    "app-version.json",
+    "src/data/news.json",
+    "**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.js"
+  ],
   "exclude": ["node_modules", "build", "**/service-worker/**", "e2e"]
 }

@@ -8,8 +8,6 @@ import {
 } from './fetchNewsFeed';
 import { newsFeedFixture } from './fixtures';
 
-vi.mock('../data/news.json?url', () => ({ default: '/assets/news.json' }));
-
 vi.mock('@actual-app/core/shared/platform', async () => {
   const actual = await vi.importActual<typeof PlatformModule>(
     '@actual-app/core/shared/platform',
@@ -22,31 +20,20 @@ describe('getNewsFeedUrl', () => {
     vi.unstubAllEnvs();
   });
 
-  it('defaults to the committed file on master', async () => {
+  it('has no URL by default', () => {
     vi.stubEnv('REACT_APP_NEWS_FEED_URL', '');
-    vi.stubEnv('REACT_APP_REVIEW_ID', '');
-    await expect(getNewsFeedUrl()).resolves.toBe(
-      'https://raw.githubusercontent.com/actualbudget/actual/master/packages/mobile-ui/src/data/news.json',
-    );
+    expect(getNewsFeedUrl()).toBeUndefined();
   });
 
-  it('serves the bundled copy on PR previews', async () => {
-    vi.stubEnv('REACT_APP_NEWS_FEED_URL', '');
-    vi.stubEnv('REACT_APP_REVIEW_ID', '8802');
-    await expect(getNewsFeedUrl()).resolves.toBe('/assets/news.json');
-  });
-
-  it('prefers an explicit override', async () => {
+  it('uses an explicit override', () => {
     vi.stubEnv('REACT_APP_NEWS_FEED_URL', 'http://localhost:3000/news.json');
-    vi.stubEnv('REACT_APP_REVIEW_ID', '8802');
-    await expect(getNewsFeedUrl()).resolves.toBe(
-      'http://localhost:3000/news.json',
-    );
+    expect(getNewsFeedUrl()).toBe('http://localhost:3000/news.json');
   });
 });
 
 describe('fetchNewsFeed', () => {
   function stubResponse(body: unknown, ok = true) {
+    vi.stubEnv('REACT_APP_NEWS_FEED_URL', 'http://localhost:3000/news.json');
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -58,7 +45,16 @@ describe('fetchNewsFeed', () => {
   }
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  it('loads the bundled feed without touching the network', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubEnv('REACT_APP_NEWS_FEED_URL', '');
+    await expect(fetchNewsFeed()).resolves.toMatchObject({ schemaVersion: 1 });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('returns a well-formed feed', async () => {

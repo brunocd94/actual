@@ -107,7 +107,6 @@ describe('checkPrDescription', () => {
     for (const doc of [
       template,
       read('.github/agents/pr-and-commit-rules.md'),
-      read('packages/docs/docs/contributing/ai-usage-policy.md'),
     ]) {
       expect(doc).toContain(`${MAX_WORDS} words`);
     }
@@ -135,7 +134,6 @@ describe('checkPrDescription', () => {
       expect(check(fill(summary), [appFile])).toEqual(noProof);
     }
     for (const exempt of [
-      'packages/docs/src/a.tsx',
       'packages/mobile-ui/src/Foo.test.tsx',
       'packages/mobile-ui/e2e/page-models/a.ts',
       'packages/loot-core/vitest.config.ts',

@@ -1,1 +1,1 @@
-Full release notes: https://actualbudget.org/docs/releases
+Full release notes: https://github.com/brunocd94/actual/releases

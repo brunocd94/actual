@@ -122,8 +122,8 @@ export function CreateEncryptionKeyModal({
                     <li>
                       <Trans>
                         If you've already downloaded your data on other devices,
-                        you will need to reset them. Actual will automatically
-                        take you through this process.
+                        you will need to reset them. My Finances will
+                        automatically take you through this process.
                       </Trans>
                     </li>
                     <li>
@@ -142,8 +142,9 @@ export function CreateEncryptionKeyModal({
                   <Trans>
                     This will generate a new key for encrypting your data.{' '}
                     <strong>This requires a sync reset</strong> and all other
-                    devices will have to revert to this version of your data.
-                    Actual will take you through that process on those devices.
+                    devices will have to revert to this version of your data. My
+                    Finances will take you through that process on those
+                    devices.
                   </Trans>
                 </Paragraph>
                 <Paragraph>

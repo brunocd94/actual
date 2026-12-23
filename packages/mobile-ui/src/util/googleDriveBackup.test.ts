@@ -78,7 +78,7 @@ describe('backupBudgetToGoogleDrive', () => {
                   },
                 ]
               : query.includes('mimeType') && hasFolder
-                ? [{ id: 'folder-id', name: 'Actual Budget Backups' }]
+                ? [{ id: 'folder-id', name: 'My Finances Backups' }]
                 : [];
           return new Response(JSON.stringify({ files }), { status: 200 });
         }
@@ -186,6 +186,25 @@ describe('backupBudgetToGoogleDrive', () => {
       'import-full-backup',
       expect.objectContaining({ buffer: expect.any(ArrayBuffer) }),
     );
+  });
+
+  it('restores from the folder used before the app was renamed', async () => {
+    hasFolder = true;
+    existingBackupModifiedTime = '2026-12-05T20:30:00.000Z';
+    const fetchImpl = vi.mocked(fetch).getMockImplementation();
+    if (!fetchImpl) throw new Error('Missing fetch mock');
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const query = new URL(String(input)).searchParams.get('q') ?? '';
+      if (query.includes("name = 'My Finances Backups'")) {
+        return new Response(JSON.stringify({ files: [] }), { status: 200 });
+      }
+      return fetchImpl(input, init);
+    });
+
+    await expect(restoreGoogleDriveBackup()).resolves.toEqual({
+      budgetId: 'new-id',
+      budgetCount: 1,
+    });
   });
 
   it('reports a missing backup without importing anything', async () => {

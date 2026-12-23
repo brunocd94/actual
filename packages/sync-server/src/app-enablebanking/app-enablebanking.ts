@@ -141,7 +141,7 @@ async function buildSessionResult(
 // that can carry this through the bank redirect.
 const APP_STATE_SUFFIX = '-app';
 
-// The bank redirect callback does not require an Actual session,
+// The bank redirect callback does not require a My Finances session,
 // since the bank redirects here directly (no auth token available)
 app.get('/auth_callback', async (req: Request, res: Response) => {
   const code = typeof req.query.code === 'string' ? req.query.code : undefined;
@@ -663,7 +663,7 @@ bankSync.post(
       const pending: ReturnType<typeof normalizeTransactions> = [];
 
       for (const normalized of normalizeTransactions(rawTransactions, aspsp)) {
-        // Drop records Actual's client can't insert (empty/non-ISO date or
+        // Drop records My Finances' client can't insert (empty/non-ISO date or
         // non-numeric amount) — one of them would otherwise abort the entire
         // account sync. Pending transactions that carry a date are unaffected.
         if (!isImportableTransaction(normalized)) {

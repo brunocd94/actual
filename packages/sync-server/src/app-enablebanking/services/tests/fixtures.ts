@@ -109,7 +109,7 @@ export const mockTransactionMinimal = {
 
 // A pending transaction with no booking/value/transaction date. Enable Banking
 // returns these for some pending entries; normalizeTransaction maps it to
-// date: '', which Actual's client cannot insert.
+// date: '', which My Finances' client cannot insert.
 export const mockPendingTransactionNoDate = {
   transaction_id: 'tx-no-date',
   transaction_amount: { currency: 'EUR', amount: '-7.50' },

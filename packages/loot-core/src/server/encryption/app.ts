@@ -72,7 +72,7 @@ type KeyTestContent = {
     iv: string;
     authTag: string;
   };
-  // `null` when this version of Actual cannot derive the key
+  // `null` when this version of My Finances cannot derive the key
   kdf: KeyDerivation | null;
 };
 

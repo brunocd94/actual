@@ -4,7 +4,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/actualbudget/actual.git",
+    "url": "git+https://github.com/brunocd94/actual.git",
     "directory": "packages/mobile-ui"
   },
   "files": [
@@ -151,6 +151,10 @@
     "validate:theme-catalog": "node --import=extensionless/register --experimental-strip-types bin/validate-theme-catalog.mts",
     "typecheck": "tsgo -b && tsc-strict"
   },
+  "dependencies": {
+    "@flaticon/flaticon-uicons": "^3.3.1",
+    "@fontsource-variable/roboto": "^5.3.0"
+  },
   "devDependencies": {
     "@actual-app/components": "workspace:*",
     "@actual-app/core": "workspace:*",
@@ -238,9 +242,5 @@
     "lookFor": [
       "ts"
     ]
-  },
-  "dependencies": {
-    "@flaticon/flaticon-uicons": "^3.3.1",
-    "@fontsource-variable/roboto": "^5.3.0"
   }
 }

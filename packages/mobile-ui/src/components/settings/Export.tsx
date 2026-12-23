@@ -75,8 +75,8 @@ export function ExportBudget() {
       {warnings.includes('exceeds-import-size-limit') && (
         <Text style={{ color: theme.warningText }}>
           <Trans>
-            This export is larger than Actual can safely re-import. You may not
-            be able to restore this backup.
+            This export is larger than My Finances can safely re-import. You may
+            not be able to restore this backup.
           </Trans>
         </Text>
       )}

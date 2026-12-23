@@ -24,7 +24,7 @@ export function getGoogleDriveBackupErrorNotification(
             'This budget is too large to safely restore from a backup. It is still saved on this device.',
           )
         : t(
-            'Your budget is still saved on this device. Check your internet connection and Google Drive access; Actual Budget will try again next time.',
+            'Your budget is still saved on this device. Check your internet connection and Google Drive access; My Finances will try again next time.',
           ),
     sticky: true,
   };

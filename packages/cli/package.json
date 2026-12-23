@@ -1,11 +1,11 @@
 {
   "name": "@actual-app/cli",
   "version": "26.12.0",
-  "description": "CLI for Actual Budget",
+  "description": "CLI for My Finances",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/actualbudget/actual.git",
+    "url": "git+https://github.com/brunocd94/actual.git",
     "directory": "packages/cli"
   },
   "bin": {

@@ -1,9 +1,9 @@
 ---
 name: proving-actual-changes
-description: Use when opening a PR that changes Actual app code, or when a PR's Proof section is missing or fails the PR description check ("add proof", "before and after", "record a video"). Covers capturing before and after screenshots or a video in a real browser (Playwright via `playwright-cli`, headless is fine) and attaching them, including from a fork.
+description: Use when opening a PR that changes My Finances app code, or when a PR's Proof section is missing or fails the PR description check ("add proof", "before and after", "record a video"). Covers capturing before and after screenshots or a video in a real browser (Playwright via `playwright-cli`, headless is fine) and attaching them, including from a fork.
 ---
 
-# Proving a change works in actualbudget/actual
+# Proving a change works in brunocd94/actual
 
 Proof is the change working in a real browser: **a before AND an after screenshot, or a video**, in the PR's "Proof" section. Passing tests are not proof. When nothing is user-visible (a refactor, types, tests), tick the Proof checkbox instead. Never tick it to skip verifying.
 
@@ -84,7 +84,7 @@ An attachment that the body does not reference is appended to the end of the des
 
 ### From a fork
 
-Without push access to `actualbudget/actual`, `--attach` is refused there. Upload to your own fork instead and reuse the links, which are readable by everyone and survive deletion of the comment they were uploaded with:
+Without push access to `brunocd94/actual`, `--attach` is refused there. Upload to your own fork instead and reuse the links, which are readable by everyone and survive deletion of the comment they were uploaded with:
 
 ```bash
 FORK=<your-username>/actual

@@ -18,12 +18,12 @@ export function DevelopmentTopBar() {
         flexShrink: 0,
       }}
     >
-      <View>This is a demo build of Actual.</View>
+      <View>This is a demo build of My Finances.</View>
       <View>
         <Link
           variant="external"
           linkColor="purple"
-          to={`https://github.com/actualbudget/actual/pull/${import.meta.env.REACT_APP_REVIEW_ID}`}
+          to={`https://github.com/brunocd94/actual/pull/${import.meta.env.REACT_APP_REVIEW_ID}`}
         >
           Open the PR: #{import.meta.env.REACT_APP_REVIEW_ID}
         </Link>

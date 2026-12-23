@@ -1,7 +1,7 @@
 {
   "name": "plugins-service",
   "version": "0.0.1",
-  "description": "Plugin service worker for Actual",
+  "description": "Plugin service worker for My Finances",
   "license": "ISC",
   "author": "",
   "main": "plugin-sw.js",

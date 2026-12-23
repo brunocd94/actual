@@ -9,17 +9,17 @@ WORKDIR /app
 COPY .yarn ./.yarn
 COPY .gitignore yarn.lock package.json .yarnrc.yml tsconfig.json lage.config.js ./
 COPY packages/api/package.json packages/api/package.json
+COPY packages/ci-actions/package.json packages/ci-actions/package.json
+COPY packages/cli/package.json packages/cli/package.json
 COPY packages/component-library/package.json packages/component-library/package.json
 COPY packages/crdt/package.json packages/crdt/package.json
-COPY packages/desktop-client/package.json packages/desktop-client/package.json
-COPY packages/desktop-electron/package.json packages/desktop-electron/package.json
 COPY packages/eslint-plugin-actual/package.json packages/eslint-plugin-actual/package.json
 COPY packages/loot-core/package.json packages/loot-core/package.json
-COPY packages/sync-server/package.json packages/sync-server/package.json
+COPY packages/mobile-client/package.json packages/mobile-client/package.json
+COPY packages/mobile-ui/package.json packages/mobile-ui/package.json
 COPY packages/plugins-service/package.json packages/plugins-service/package.json
+COPY packages/sync-server/package.json packages/sync-server/package.json
 COPY packages/vite-plugin-peggy/package.json packages/vite-plugin-peggy/package.json
-
-COPY ./bin/package-browser ./bin/package-browser
 
 RUN yarn install
 
@@ -41,15 +41,17 @@ RUN git -c init.defaultBranch=master init -q \
 
 RUN yarn build:server
 
-# Focus the workspaces in production mode (including @actual-app/web you just built)
+# Focus the workspaces in production mode
 RUN yarn workspaces focus @actual-app/sync-server --production
 
-# Remove symbolic links for @actual-app/web and @actual-app/sync-server
-RUN rm -rf ./node_modules/@actual-app/web ./node_modules/@actual-app/sync-server
+# Remove symbolic links for @actual-app/mobile-ui and @actual-app/sync-server
+RUN rm -rf ./node_modules/@actual-app/mobile-ui ./node_modules/@actual-app/sync-server
 
-# Copy in the @actual-app/web artifacts manually, so we don't need the entire packages folder
-COPY ./packages/desktop-client/package.json ./node_modules/@actual-app/web/package.json
-RUN cp -r ./packages/desktop-client/build ./node_modules/@actual-app/web/build
+# Copy in the web app artifacts manually, so we don't need the entire packages folder.
+# The server serves them from @actual-app/mobile-ui/build-mobile.
+RUN mkdir -p ./node_modules/@actual-app/mobile-ui \
+    && cp ./packages/mobile-ui/package.json ./node_modules/@actual-app/mobile-ui/package.json \
+    && cp -r ./packages/mobile-ui/build-mobile ./node_modules/@actual-app/mobile-ui/build-mobile
 
 FROM node:24.22.1-bookworm-slim AS prod
 

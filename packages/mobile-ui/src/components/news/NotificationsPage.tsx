@@ -8,7 +8,6 @@ import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
-import { Link } from '#components/common/Link';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { Page } from '#components/Page';
 import { Setting } from '#components/settings/UI';
@@ -16,9 +15,6 @@ import { useNewsFeed } from '#hooks/useNewsFeed';
 import { getUnseenEntries } from '#news/utils';
 
 import { NewsEntryCard } from './NewsEntryCard';
-
-const BLOG_URL = 'https://actualbudget.org/blog';
-const DISCORD_URL = 'https://discord.gg/pRYNYr4W5A';
 
 export function NotificationsPage() {
   const { t } = useTranslation();
@@ -82,8 +78,8 @@ export function NotificationsPage() {
           >
             <Text>
               <Trans>
-                <strong>Notifications aren't available right now.</strong>{' '}
-                Actual couldn't load them, which usually means you're offline.
+                <strong>Notifications aren't available right now.</strong> My
+                Finances couldn't load them, which usually means you're offline.
                 Everything else keeps working, and they'll load next time you're
                 connected.
               </Trans>
@@ -95,7 +91,9 @@ export function NotificationsPage() {
           <Setting>
             <Text>
               <Trans>
-                <strong>Update Actual to see the latest notifications.</strong>{' '}
+                <strong>
+                  Update My Finances to see the latest notifications.
+                </strong>{' '}
                 This version can't read the newest notifications format.
               </Trans>
             </Text>
@@ -117,22 +115,6 @@ export function NotificationsPage() {
             isUnread={unseenOnOpen.has(entry.id)}
           />
         ))}
-
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: 16,
-            flexWrap: 'wrap',
-            fontSize: 13,
-          }}
-        >
-          <Link variant="external" to={BLOG_URL} linkColor="purple">
-            <Trans>Blog</Trans>
-          </Link>
-          <Link variant="external" to={DISCORD_URL} linkColor="purple">
-            <Trans>Community (Discord)</Trans>
-          </Link>
-        </View>
       </View>
     </Page>
   );
