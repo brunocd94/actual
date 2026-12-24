@@ -9,10 +9,13 @@ import { formatAccountAmount } from '#util/formatAccountAmount';
 export function Money({
   value,
   isColored = false,
+  isRounded = false,
   style,
 }: {
   value: number;
   isColored?: boolean;
+  // Whole amounts only, without the cents.
+  isRounded?: boolean;
   style?: CSSProperties;
 }) {
   const format = useFormat();
@@ -29,7 +32,12 @@ export function Money({
           ...style,
         }}
       >
-        {formatAccountAmount(value, format)}
+        {isRounded
+          ? formatAccountAmount(Math.round(value / 100) * 100, format).replace(
+              /[.,]00(?=\D*$)/,
+              '',
+            )
+          : formatAccountAmount(value, format)}
       </FinancialText>
     </PrivacyFilter>
   );

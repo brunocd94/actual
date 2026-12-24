@@ -126,7 +126,13 @@ export function FixedEntryForm({
   }
 
   async function save() {
-    const description = name.trim();
+    const description =
+      name.trim() ||
+      (type === 'transfer'
+        ? ''
+        : (groups
+            .flatMap(group => group.categories)
+            .find(category => category.id === categoryId)?.name ?? ''));
     const value = Math.abs(format.fromEdit(amount) ?? 0);
 
     if (!description) {

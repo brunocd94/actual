@@ -29,6 +29,10 @@ import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { send } from '@actual-app/core/platform/client/connection';
 import { DEFAULT_MAX_DISTANCE_METERS } from '@actual-app/core/shared/constants';
+import {
+  hasPartialPaymentTag,
+  setPartialPaymentTag,
+} from '@actual-app/core/shared/credit-cards';
 import { calculateDistance } from '@actual-app/core/shared/location-utils';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { q } from '@actual-app/core/shared/query';
@@ -49,7 +53,6 @@ import {
   getChangedValues,
   groupById,
   integerToAmount,
-  integerToCurrency,
   titleFirst,
 } from '@actual-app/core/shared/util';
 import type {
@@ -93,6 +96,7 @@ import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
+import { useFormat } from '#hooks/useFormat';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useLocationPermission } from '#hooks/useLocationPermission';
 import { useNavigate } from '#hooks/useNavigate';
@@ -226,6 +230,43 @@ export function lookupName(items: CategoryEntity[], id?: CategoryEntity['id']) {
   return items.find(item => item.id === id)?.name;
 }
 
+// What the person typed, without tags or installment markers.
+function getDescriptionText(notes: TransactionEntity['notes']) {
+  return parseNotes(stripInstallmentMetadata(notes ?? ''))
+    .filter(segment => segment.type !== 'tag')
+    .map(segment =>
+      segment.type === 'link'
+        ? segment.displayText || segment.content
+        : segment.content,
+    )
+    .join('')
+    .trim();
+}
+
+// A blank description takes the subcategory name, or the fallback. A split without its own
+// subcategory takes the description of the transaction it belongs to.
+function fillBlankDescriptions(
+  transactions: TransactionEntity[],
+  categories: CategoryEntity[],
+  fallback: string,
+) {
+  const [parent] = transactions;
+  return transactions.map(transaction => {
+    if (getDescriptionText(transaction.notes)) {
+      return transaction;
+    }
+    const description =
+      lookupName(categories, transaction.category) ??
+      (transaction.is_child ? getDescriptionText(parent.notes) : fallback);
+    return description
+      ? {
+          ...transaction,
+          notes: [description, transaction.notes].filter(Boolean).join(' '),
+        }
+      : transaction;
+  });
+}
+
 const dropdownChevron = (
   <SvgCheveronDown
     width={14}
@@ -314,6 +355,7 @@ function Footer({
   isTransfer,
 }: FooterProps) {
   const { t } = useTranslation();
+  const format = useFormat();
   const [transaction, ...childTransactions] = transactions;
   const emptySplitTransaction = childTransactions.find(t => t.amount === 0);
   const onClickRemainingSplit = () => {
@@ -376,10 +418,11 @@ function Footer({
               <Trans>
                 Add new split -{' '}
                 {{
-                  amount: integerToCurrency(
+                  amount: format(
                     transaction.amount > 0
                       ? transaction.error.difference
                       : -transaction.error.difference,
+                    'financial',
                   ),
                 }}{' '}
                 left
@@ -388,10 +431,11 @@ function Footer({
               <Trans>
                 Amount left:{' '}
                 {{
-                  amount: integerToCurrency(
+                  amount: format(
                     transaction.amount > 0
                       ? transaction.error.difference
                       : -transaction.error.difference,
+                    'financial',
                   ),
                 }}
               </Trans>
@@ -790,6 +834,10 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const tagRef = useRef<HTMLInputElement | null>(null);
     const [installments, setInstallments] = useState(1);
     const [descriptionError, setDescriptionError] = useState(false);
+    // New entries are cleared unless dated ahead, until the user says otherwise.
+    const [clearedChoice, setClearedChoice] = useState<boolean | null>(null);
+    // Null until the user picks, so an existing payment keeps what it has.
+    const [partialChoice, setPartialChoice] = useState<boolean | null>(null);
 
     useEffect(() => {
       if (window.history.length === 1) {
@@ -807,18 +855,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const initialTags = parseNotes(transaction.notes ?? '').filter(
       segment => segment.type === 'tag',
     );
-    const descriptionWithoutTags = stripInstallmentMetadata(
-      transaction.notes ?? '',
-    );
-    const initialDescription = parseNotes(descriptionWithoutTags)
-      .filter(segment => segment.type !== 'tag')
-      .map(segment =>
-        segment.type === 'link'
-          ? segment.displayText || segment.content
-          : segment.content,
-      )
-      .join('')
-      .trim();
+    const initialDescription = getDescriptionText(transaction.notes);
     const currentCard = creditCards.find(
       card => card.card_account_id === transaction.account,
     );
@@ -828,6 +865,8 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       fetchedTransactions ?? unserializedTransactions,
     );
 
+    const isNotFutureDated =
+      (unserializedTransactions[0]?.date ?? '') <= monthUtils.currentDay();
     const isFuture =
       unserializedTransactions.length > 0 &&
       isFutureTransaction(unserializedTransactions[0]);
@@ -887,12 +926,41 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       [categories, isBudgetTransfer, t],
     );
 
+    const transferAccount = getTransferAccount(transaction);
+    // A positive entry on a card that is not a payment is a refund.
+    const [searchParams] = useSearchParams();
+    const isRefund =
+      isIncome &&
+      !transferAccount &&
+      (searchParams.get('type') === 'refund' || !!currentCard);
+    const isCardPayment =
+      !!transferAccount &&
+      (!!currentCard ||
+        creditCards.some(card => card.card_account_id === transferAccount.id));
+    const isPartial = partialChoice ?? hasPartialPaymentTag(transaction.notes);
+    const paymentCard = isCardPayment
+      ? (creditCards.find(
+          card => card.card_account_id === transferAccount?.id,
+        ) ?? currentCard)
+      : undefined;
+    // Coming from "pay invoice", where the card is already known.
+    const isInvoicePayment =
+      isTransfer && isCardPayment && !!searchParams.get('card');
+
+    // Transfers have a ready-made description that can be edited.
+    const transferDescription = paymentCard
+      ? t('Pagamento fatura cartão {{name}}', {
+          name: paymentCard.name.replace(/^cart[aã]o\s+/i, ''),
+        })
+      : isTransfer || getTransferAccount(transaction)
+        ? t('Transferência entre contas')
+        : '';
+
     const onSaveInner = useCallback(async () => {
       if (
-        isAdding &&
-        !isIncome &&
-        !isTransfer &&
-        !(noteRef.current?.value ?? initialDescription).trim()
+        !transferDescription &&
+        !(noteRef.current?.value ?? initialDescription).trim() &&
+        !lookupName(categories, transaction.category)
       ) {
         setDescriptionError(true);
         noteRef.current?.focus();
@@ -911,11 +979,26 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       }
 
       const onConfirmSave = (scope: 'one' | 'all' = 'one') => {
-        let transactionsToSave = unserializedTransactions;
+        let transactionsToSave = fillBlankDescriptions(
+          unserializedTransactions,
+          categories,
+          transferDescription,
+        );
         if (isAdding) {
-          transactionsToSave = realizeTempTransactions(
-            unserializedTransactions,
-          );
+          const isCleared = clearedChoice ?? isNotFutureDated;
+          transactionsToSave = transactionsToSave.map(item => ({
+            ...item,
+            cleared: isCleared,
+          }));
+        }
+        if (partialChoice != null) {
+          transactionsToSave = transactionsToSave.map(item => ({
+            ...item,
+            notes: setPartialPaymentTag(item.notes, partialChoice),
+          }));
+        }
+        if (isAdding) {
+          transactionsToSave = realizeTempTransactions(transactionsToSave);
         }
 
         const base = transactionsToSave[0];
@@ -1129,8 +1212,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       }
     }, [
       isAdding,
-      isIncome,
-      isTransfer,
       initialDescription,
       currentCard,
       installments,
@@ -1142,6 +1223,12 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       unserializedTransactions,
       isCardPurchase,
       creditCards,
+      categories,
+      transaction.category,
+      transferDescription,
+      partialChoice,
+      clearedChoice,
+      isNotFutureDated,
     ]);
 
     const onSchedule = useCallback(async () => {
@@ -1553,15 +1640,19 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
         header={
           <MobilePageHeader
             title={
-              isTransfer
-                ? t('Nova transferência')
-                : isCardPurchase
-                  ? t('Nova despesa cartão')
-                  : isIncome
-                    ? t('Nova receita')
-                    : isAdding
-                      ? t('Nova despesa')
-                      : t('Transaction')
+              isInvoicePayment
+                ? t('Pagamento de fatura')
+                : isTransfer
+                  ? t('Nova transferência')
+                  : isRefund
+                    ? t('Estorno no cartão')
+                    : isCardPurchase
+                      ? t('Nova despesa cartão')
+                      : isIncome
+                        ? t('Nova receita')
+                        : isAdding
+                          ? t('Nova despesa')
+                          : t('Transaction')
             }
             leftContent={<MobileBackButton />}
           />
@@ -1594,13 +1685,15 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
           <View>
             <FieldLabel
               title={
-                isTransfer
-                  ? t('Valor da transferência')
-                  : isIncome
-                    ? t('Valor da receita')
-                    : isCardPurchase
-                      ? t('Valor da despesa cartão')
-                      : t('Valor da despesa')
+                isInvoicePayment
+                  ? t('Valor do pagamento')
+                  : isTransfer
+                    ? t('Valor da transferência')
+                    : isIncome
+                      ? t('Valor da receita')
+                      : isCardPurchase
+                        ? t('Valor da despesa cartão')
+                        : t('Valor da despesa')
               }
             />
             <View
@@ -1648,7 +1741,11 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             <FieldLabel title={t('Description')} style={{ marginTop: 10 }} />
             <InputField
               ref={noteRef}
-              required={isAdding && !isIncome && !isTransfer}
+              key={transferDescription || 'entry'}
+              required={
+                !transferDescription &&
+                !lookupName(categories, transaction.category)
+              }
               aria-invalid={descriptionError}
               aria-label={t('Description')}
               placeholder={t('Add a description')}
@@ -1656,7 +1753,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 !!editingField &&
                 editingField !== getFieldName(transaction.id, 'notes')
               }
-              defaultValue={initialDescription}
+              defaultValue={initialDescription || transferDescription}
               onFocus={() =>
                 onRequestActiveEdit(getFieldName(transaction.id, 'notes'))
               }
@@ -1678,7 +1775,13 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 role="alert"
                 style={{ color: theme.errorText, margin: '4px 8px' }}
               >
-                <Trans>Descrição obrigatória</Trans>
+                {transaction.is_parent ? (
+                  <Trans>Descrição obrigatória</Trans>
+                ) : (
+                  <Trans>
+                    Informe uma descrição ou escolha uma subcategoria
+                  </Trans>
+                )}
               </Text>
             )}
           </View>
@@ -1704,7 +1807,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 <Trans>Select an account</Trans>
               </option>
               <optgroup label={t('Accounts')}>
-                {accounts
+                {(isRefund ? [] : accounts)
                   .filter(
                     item =>
                       (!item.closed || item.id === transaction.account) &&
@@ -1718,7 +1821,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                     </option>
                   ))}
               </optgroup>
-              {!isIncome &&
+              {(!isIncome || isRefund) &&
                 !isTransfer &&
                 creditCards.filter(
                   card =>
@@ -1739,14 +1842,14 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                           key={card.id}
                           value={card.card_account_id ?? ''}
                         >
-                          {card.brand ? `${card.brand} · ` : ''}
                           {card.name}
+                          {card.brand ? ` - ${card.brand}` : ''}
                         </option>
                       ))}
                   </optgroup>
                 )}
             </select>
-            {isTransfer && (
+            {isTransfer && !isInvoicePayment && (
               <>
                 <FieldLabel
                   title={t('Conta de destino')}
@@ -1781,7 +1884,39 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 </select>
               </>
             )}
+            {isCardPayment && (
+              <View
+                data-testid="card-payment-kind"
+                style={{ gap: 4, marginTop: 10 }}
+              >
+                <FieldLabel
+                  title={t('Se sobrar valor na fatura')}
+                  style={{ padding: 0 }}
+                />
+                {[
+                  {
+                    value: false,
+                    label: t('Adiantamento: o resto fica nesta fatura'),
+                  },
+                  {
+                    value: true,
+                    label: t('Parcial: o resto vai para a próxima fatura'),
+                  },
+                ].map(option => (
+                  <Button
+                    key={String(option.value)}
+                    variant={option.value === isPartial ? 'primary' : 'normal'}
+                    aria-pressed={option.value === isPartial}
+                    onPress={() => setPartialChoice(option.value)}
+                    style={{ minHeight: 40 }}
+                  >
+                    {option.label}
+                  </Button>
+                ))}
+              </View>
+            )}
             {currentCard &&
+              !isRefund &&
               !transaction.is_parent &&
               (() => {
                 const purchaseDate =
@@ -1834,7 +1969,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             </View>
           )}
 
-          {isCardPurchase && isAdding && (
+          {isCardPurchase && isAdding && !isRefund && (
             <View data-transaction-details>
               <View
                 style={{
@@ -1982,8 +2117,15 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 <FieldLabel title={t('Cleared')} style={{ marginTop: 10 }} />
                 <ToggleField
                   id="cleared"
-                  isOn={!!transaction.cleared}
-                  onToggle={on => onUpdateInner(transaction, 'cleared', on)}
+                  isOn={
+                    isAdding
+                      ? (clearedChoice ?? isNotFutureDated)
+                      : !!transaction.cleared
+                  }
+                  onToggle={on => {
+                    setClearedChoice(on);
+                    void onUpdateInner(transaction, 'cleared', on);
+                  }}
                 />
               </View>
             )}
@@ -2196,7 +2338,7 @@ function TransactionEditUnconnected({
           payee: searchParamPayee,
           account: (() => {
             const selectedAccount =
-              (searchParams.get('type') === 'card'
+              (['card', 'refund'].includes(searchParams.get('type') ?? '')
                 ? searchParamCard?.card_account_id
                 : searchParamAccount ||
                   locationState?.accountId ||
@@ -2212,7 +2354,9 @@ function TransactionEditUnconnected({
             searchParams.get('type') === 'transfer'
               ? null
               : searchParamCategory || locationState?.categoryId || null,
-          amount: searchParams.get('type') === 'income' ? amount : -amount,
+          amount: ['income', 'refund'].includes(searchParams.get('type') ?? '')
+            ? amount
+            : -amount,
           cleared: searchParams.get('cleared') === 'true',
           notes: searchParams.get('notes') || '',
         },
@@ -2652,7 +2796,8 @@ function TransactionEditUnconnected({
         fetchedTransactions={fetchedTransactions}
         isAdding={isAdding.current}
         isIncome={
-          (isAdding.current && searchParams.get('type') === 'income') ||
+          (isAdding.current &&
+            ['income', 'refund'].includes(searchParams.get('type') ?? '')) ||
           (!isAdding.current && !isCardPurchase && transactions[0].amount > 0)
         }
         isTransfer={isTransfer}

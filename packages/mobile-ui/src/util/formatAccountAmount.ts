@@ -1,7 +1,8 @@
 import type { UseFormatResult } from '#hooks/useFormat';
 
 export function formatAccountAmount(value: number, format: UseFormatResult) {
-  if (format.currency.code) {
+  // With the default currency, `format` already writes the symbol.
+  if (format.currency.code || format(0, 'financial').includes('R$')) {
     return format(value, 'financial');
   }
   const sign = value < 0 ? '-' : '';

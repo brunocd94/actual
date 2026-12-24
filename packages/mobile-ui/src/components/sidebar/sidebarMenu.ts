@@ -13,11 +13,7 @@ export type SidebarMenuItem = {
   hidden: boolean;
 };
 
-const SETTINGS_SECTION_IDS = [
-  'schedules',
-  'rules',
-  'bank-sync',
-] as const;
+const SETTINGS_SECTION_IDS = ['schedules', 'rules', 'bank-sync'] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number];
 

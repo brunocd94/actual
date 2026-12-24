@@ -104,7 +104,10 @@ export function AccountPage() {
           rightContent={
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               {(accountIdParam === 'all' || account) && !hasReportFilters && (
-                <TransactionFilter showAccounts={accountIdParam === 'all'} />
+                <TransactionFilter
+                  showAccounts={accountIdParam === 'all'}
+                  showType={accountIdParam !== 'all'}
+                />
               )}
               <AddTransactionButton accountId={account?.id} />
             </View>

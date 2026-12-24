@@ -96,4 +96,48 @@ describe('calculateCreditCardInvoices', () => {
       }),
     );
   });
+
+  it('moves what is left of a partial payment to the next invoice', () => {
+    const invoices = calculateCreditCardInvoices(
+      card,
+      [
+        { date: '2026-01-05', amount: -10000, isPayment: false },
+        {
+          date: '2026-01-15',
+          amount: 4000,
+          isPayment: true,
+          carriesOver: true,
+        },
+        { date: '2026-01-20', amount: -2000, isPayment: false },
+      ],
+      '2026-01-25',
+    );
+
+    expect(invoices[0]).toMatchObject({
+      paid_amount: 4000,
+      carried_out: 6000,
+      remaining_amount: 0,
+    });
+    expect(invoices[1]).toMatchObject({
+      total_amount: 8000,
+      carried_in: 6000,
+      remaining_amount: 8000,
+    });
+  });
+
+  it('keeps what is left on the same invoice after an advance payment', () => {
+    const invoices = calculateCreditCardInvoices(
+      card,
+      [
+        { date: '2026-01-05', amount: -10000, isPayment: false },
+        { date: '2026-01-08', amount: 4000, isPayment: true },
+      ],
+      '2026-01-09',
+    );
+
+    expect(invoices[0]).toMatchObject({
+      paid_amount: 4000,
+      remaining_amount: 6000,
+    });
+  });
 });

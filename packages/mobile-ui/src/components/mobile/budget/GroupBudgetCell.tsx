@@ -112,7 +112,7 @@ export function GroupBudgetCell({
               mode="oneline"
               style={{
                 ...styles.tnum,
-                maxWidth: columnWidth,
+                maxWidth: `calc(${columnWidth} - 14px)`,
                 textAlign: 'right',
                 fontSize: 12,
                 fontWeight: '500',

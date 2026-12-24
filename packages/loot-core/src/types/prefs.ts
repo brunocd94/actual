@@ -66,6 +66,8 @@ export type SyncedPrefs = Partial<
     | `flip-amount-${string}-${'csv' | 'qif'}`
     | `flags.${FeatureFlag}`
     | `learn-categories`
+    | 'diagnostics-ignored'
+    | 'home-layout'
     | `show-hidden-tags`,
     string
   >

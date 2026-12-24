@@ -77,7 +77,7 @@ export const AppBulletListIcon = createIcon('0 0 24 24', [
 
 export const AppFlagIcon = createIcon('0 0 24 24', [
   {
-    d: 'M8,12V5.54A1.52,1.52 0,0 1,9.5 4h9A1.52,1.52 0,0 1,20 5.54v4.92A1.52,1.52 0,0 1,18.5 12H8Z',
+    d: 'M4,4h14.5A1.52,1.52 0,0 1,20 5.54v4.92A1.52,1.52 0,0 1,18.5 12H4Z',
     stroked: true,
     strokeWidth: 1,
     cap: 'round',
@@ -87,19 +87,49 @@ export const AppFlagIcon = createIcon('0 0 24 24', [
 ]);
 
 export const AppSyncVariantIcon = createIcon('0 0 24 24', [
-  { d: 'M7.5,9.3 L3.91,5.71 7.5,2.11', stroked: true, strokeWidth: 1, cap: 'round' },
-  { d: 'M3.91,5.71H16.5A3.59,3.59 0,0 1,20.09 9.3v1.8', stroked: true, strokeWidth: 1, cap: 'round' },
-  { d: 'M16.5,14.7l3.59,3.59 -3.59,3.6', stroked: true, strokeWidth: 1, cap: 'round' },
-  { d: 'M20.09,18.29H7.5A3.59,3.59 0,0 1,3.91 14.7V12.9', stroked: true, strokeWidth: 1, cap: 'round' },
+  {
+    d: 'M7.5,9.3 L3.91,5.71 7.5,2.11',
+    stroked: true,
+    strokeWidth: 1,
+    cap: 'round',
+  },
+  {
+    d: 'M3.91,5.71H16.5A3.59,3.59 0,0 1,20.09 9.3v1.8',
+    stroked: true,
+    strokeWidth: 1,
+    cap: 'round',
+  },
+  {
+    d: 'M16.5,14.7l3.59,3.59 -3.59,3.6',
+    stroked: true,
+    strokeWidth: 1,
+    cap: 'round',
+  },
+  {
+    d: 'M20.09,18.29H7.5A3.59,3.59 0,0 1,3.91 14.7V12.9',
+    stroked: true,
+    strokeWidth: 1,
+    cap: 'round',
+  },
 ]);
 
 export const AppTrendingUpIcon = createIcon('0 0 24 24', [
-  { d: 'M19.12,8.12 L13,14.27 9.73,11 4.88,15.88', stroked: true, strokeWidth: 1, cap: 'round' },
+  {
+    d: 'M19.12,8.12 L13,14.27 9.73,11 4.88,15.88',
+    stroked: true,
+    strokeWidth: 1,
+    cap: 'round',
+  },
   { d: 'M15.24,8.12h3.88V12', stroked: true, strokeWidth: 1, cap: 'round' },
 ]);
 
 export const AppTrendingDownIcon = createIcon('0 0 24 24', [
-  { d: 'M19.12,15.88 L13,9.73 9.73,13 4.88,8.12', stroked: true, strokeWidth: 1, cap: 'round' },
+  {
+    d: 'M19.12,15.88 L13,9.73 9.73,13 4.88,8.12',
+    stroked: true,
+    strokeWidth: 1,
+    cap: 'round',
+  },
   { d: 'M15.24,15.88h3.88V12', stroked: true, strokeWidth: 1, cap: 'round' },
 ]);
 
@@ -121,8 +151,26 @@ export const AppAddIcon = createIcon('0 0 24 24', [
 ]);
 
 export const AppWalletIcon = createIcon('0 0 24 24', [
-  { d: 'M4.5,7.5H18.5A2.5,2.5 0,0 1,21 10V18A2.5,2.5 0,0 1,18.5 20.5H4.5A2.5,2.5 0,0 1,2 18V7.5A2.5,2.5 0,0 1,4.5 5H17.5', stroked: true, strokeWidth: 1, cap: 'round', join: 'round' },
-  { d: 'M2,7.5L16.5,3.5A2.5,2.5 0,0 1,19.5 5.91V7.5', stroked: true, strokeWidth: 1, cap: 'round', join: 'round' },
-  { d: 'M16.5,12.5h4.5v4H16.5A2,2 0,0 1,16.5 12.5z', stroked: true, strokeWidth: 1, cap: 'round', join: 'round' },
+  {
+    d: 'M4.5,7.5H18.5A2.5,2.5 0,0 1,21 10V18A2.5,2.5 0,0 1,18.5 20.5H4.5A2.5,2.5 0,0 1,2 18V7.5A2.5,2.5 0,0 1,4.5 5H17.5',
+    stroked: true,
+    strokeWidth: 1,
+    cap: 'round',
+    join: 'round',
+  },
+  {
+    d: 'M2,7.5L16.5,3.5A2.5,2.5 0,0 1,19.5 5.91V7.5',
+    stroked: true,
+    strokeWidth: 1,
+    cap: 'round',
+    join: 'round',
+  },
+  {
+    d: 'M16.5,12.5h4.5v4H16.5A2,2 0,0 1,16.5 12.5z',
+    stroked: true,
+    strokeWidth: 1,
+    cap: 'round',
+    join: 'round',
+  },
   { d: 'M18.5,14.5m-0.5,0a0.5,0.5 0,1 1,1 0a0.5,0.5 0,1 1,-1 0', filled: true },
 ]);

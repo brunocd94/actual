@@ -58,19 +58,4 @@ test.describe('Mobile Planning Tools', () => {
       page.getByTestId('calendar-day').filter({ hasText: '04 Jan' }),
     ).toHaveCount(0);
   });
-
-  test('opens the calculator from the settings menu', async () => {
-    await page.goto('/settings');
-    await page.getByRole('link', { name: 'Financial calculator' }).click();
-
-    await page.getByRole('textbox', { name: 'Total amount' }).fill('1.000,01');
-    await page.getByRole('textbox', { name: 'Installments' }).fill('2');
-    await expect(page.getByText('500,01')).toBeVisible();
-
-    // The last button stays reachable above the navigation.
-    await page.getByRole('button', { name: 'Clear' }).click();
-    await expect(
-      page.getByRole('textbox', { name: 'Total amount' }),
-    ).toHaveValue('0');
-  });
 });

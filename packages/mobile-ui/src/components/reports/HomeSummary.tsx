@@ -14,10 +14,11 @@ import { useAccountBalances } from '#hooks/useAccountBalances';
 import { useAccountBalanceSummary } from '#hooks/useAccountBalanceSummary';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
-import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSheetValue } from '#hooks/useSheetValue';
 import { formatAccountAmount } from '#util/formatAccountAmount';
+
+import { HomeInvoiceSection } from './HomeInvoiceSection';
 
 const ACCOUNT_COLORS = [
   '#26a69a',
@@ -122,9 +123,41 @@ export function getOpenAndPastInvoices<
   return { openByCard, pastByCard };
 }
 
+// The invoice after the current one, holding installments already registered.
+export function getFutureInvoices<
+  TCard extends { id: string },
+  TInvoice extends {
+    card_id: string;
+    due_date: string;
+    remaining_amount: number;
+  },
+>(
+  cards: TCard[],
+  invoices: TInvoice[],
+  openByCard: Array<{ card: TCard; invoice: { due_date: string } }>,
+  month: string,
+) {
+  const monthEnd = monthUtils.lastDayOfMonth(month);
+
+  return cards.flatMap(card => {
+    const open = openByCard.find(item => item.card.id === card.id)?.invoice;
+    const after =
+      open && open.due_date > monthEnd ? open.due_date : String(monthEnd);
+    const future = invoices
+      .filter(
+        invoice =>
+          invoice.card_id === card.id &&
+          invoice.remaining_amount > 0 &&
+          invoice.due_date > after,
+      )
+      .sort((left, right) => left.due_date.localeCompare(right.due_date))[0];
+
+    return future ? [{ card, invoice: future }] : [];
+  });
+}
+
 export function HomeSummary({ month }: { month: string }) {
   const format = useFormat();
-  const locale = useLocale();
   const navigate = useNavigate();
   const { cleared: accountBalance } = useAccountBalanceSummary(month);
   const { data: accounts = [], isPending: accountsPending } = useAccounts();
@@ -132,6 +165,10 @@ export function HomeSummary({ month }: { month: string }) {
   const endOfMonth = monthUtils.lastDayOfMonth(month);
   const { data: invoices = [], isPending: invoicesPending } =
     useCreditCardInvoices(endOfMonth);
+  // Looks ahead far enough to include installments of later months.
+  const { data: laterInvoices = [] } = useCreditCardInvoices(
+    monthUtils.lastDayOfMonth(monthUtils.addMonths(month, 3)),
+  );
   const cardAccountIds = cards
     .map(card => card.card_account_id)
     .filter((id): id is string => id != null);
@@ -233,14 +270,11 @@ export function HomeSummary({ month }: { month: string }) {
   const pastInvoiceItems = pastByCard.filter(
     item => (item.invoice.total_amount ?? item.invoice.remaining_amount) > 0,
   );
-  const currentInvoiceTotal = currentInvoiceItems.reduce(
-    (sum, item) => sum + (item.invoice?.remaining_amount ?? 0),
-    0,
-  );
-  const pastInvoiceTotal = pastInvoiceItems.reduce(
-    (sum, item) =>
-      sum + (item.invoice?.total_amount ?? item.invoice?.remaining_amount ?? 0),
-    0,
+  const futureInvoiceItems = getFutureInvoices(
+    cards,
+    laterInvoices,
+    openByCard,
+    month,
   );
   const isLoading =
     [
@@ -320,9 +354,7 @@ export function HomeSummary({ month }: { month: string }) {
               footer={
                 <Button
                   variant="bare"
-                  onPress={() =>
-                    void navigate(`/expense-chart?month=${month}`)
-                  }
+                  onPress={() => void navigate(`/expense-chart?month=${month}`)}
                   style={{ fontSize: 12, color: theme.pageTextLink }}
                 >
                   <Trans>Ver por categoria</Trans>
@@ -330,174 +362,22 @@ export function HomeSummary({ month }: { month: string }) {
               }
             />
           </View>
-          <View
-            data-testid="home-invoices"
-            style={{
-              gap: 4,
-              paddingTop: 6,
-              borderTop: `1px solid ${theme.settingsCardBorder}`,
-            }}
-          >
-            <View
-              data-testid="home-current-invoice"
-              style={{
-                flexDirection: 'row',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                gap: 8,
-              }}
-            >
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <View style={{ fontSize: 13, fontWeight: 700 }}>
-                  <Trans>Fatura atual</Trans>
-                </View>
-                {currentInvoiceItems.map(({ card, invoice }) => (
-                  <Button
-                    key={card.id}
-                    variant="bare"
-                    onPress={() => {
-                      if (
-                        !card.card_account_id ||
-                        !invoice.period_start ||
-                        !invoice.closing_date
-                      ) {
-                        return;
-                      }
-                      const params = new URLSearchParams({
-                        invoiceStart: invoice.period_start,
-                        invoiceEnd: invoice.closing_date,
-                        invoiceDue: invoice.due_date,
-                      });
-                      void navigate(
-                        `/accounts/${card.card_account_id}?${params.toString()}`,
-                      );
-                    }}
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      gap: 8,
-                      fontSize: 11,
-                      color: theme.pageTextSubdued,
-                      width: '100%',
-                      minHeight: 22,
-                      padding: '2px 0',
-                      borderRadius: 6,
-                    }}
-                  >
-                    <View style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                      {card.name} venc{' '}
-                      {monthUtils.format(invoice.due_date, 'dd/MMM', locale)}
-                    </View>
-                    <PrivacyFilter>
-                      <FinancialText
-                        style={{
-                          color: theme.pageText,
-                          fontWeight: 600,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {formatAccountAmount(invoice.remaining_amount, format)}
-                      </FinancialText>
-                    </PrivacyFilter>
-                  </Button>
-                ))}
-              </View>
-              <PrivacyFilter>
-                <FinancialText
-                  style={{
-                    fontSize: 16,
-                    fontWeight: 800,
-                    color: theme.reportsNumberNegative,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {formatAccountAmount(currentInvoiceTotal, format)}
-                </FinancialText>
-              </PrivacyFilter>
-            </View>
-            <View
-              data-testid="home-past-invoice"
-              style={{
-                flexDirection: 'row',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                gap: 8,
-                borderTop: `1px solid ${theme.settingsCardBorder}`,
-                paddingTop: 4,
-              }}
-            >
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <View style={{ fontSize: 13, fontWeight: 700 }}>
-                  <Trans>Fatura passada</Trans>
-                </View>
-                {pastInvoiceItems.map(({ card, invoice }) => (
-                  <Button
-                    key={card.id}
-                    variant="bare"
-                    onPress={() => {
-                      if (
-                        !card.card_account_id ||
-                        !invoice.period_start ||
-                        !invoice.closing_date
-                      ) {
-                        return;
-                      }
-                      const params = new URLSearchParams({
-                        invoiceStart: invoice.period_start,
-                        invoiceEnd: invoice.closing_date,
-                        invoiceDue: invoice.due_date,
-                      });
-                      void navigate(
-                        `/accounts/${card.card_account_id}?${params.toString()}`,
-                      );
-                    }}
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      gap: 8,
-                      fontSize: 11,
-                      color: theme.pageTextSubdued,
-                      width: '100%',
-                      minHeight: 22,
-                      padding: '2px 0',
-                      borderRadius: 6,
-                    }}
-                  >
-                    <View style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                      {card.name} venc{' '}
-                      {monthUtils.format(invoice.due_date, 'dd/MMM', locale)}
-                    </View>
-                    <PrivacyFilter>
-                      <FinancialText
-                        style={{
-                          color: theme.pageText,
-                          fontWeight: 600,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {formatAccountAmount(
-                          invoice.total_amount ?? invoice.remaining_amount,
-                          format,
-                        )}
-                      </FinancialText>
-                    </PrivacyFilter>
-                  </Button>
-                ))}
-              </View>
-              <PrivacyFilter>
-                <FinancialText
-                  style={{
-                    fontSize: 16,
-                    fontWeight: 800,
-                    color: theme.reportsNumberNegative,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {formatAccountAmount(pastInvoiceTotal, format)}
-                </FinancialText>
-              </PrivacyFilter>
-            </View>
-          </View>
+          <HomeInvoiceSection
+            past={pastInvoiceItems.reduce(
+              (sum, item) =>
+                sum +
+                (item.invoice.total_amount ?? item.invoice.remaining_amount),
+              0,
+            )}
+            current={currentInvoiceItems.reduce(
+              (sum, item) => sum + item.invoice.remaining_amount,
+              0,
+            )}
+            future={futureInvoiceItems.reduce(
+              (sum, item) => sum + item.invoice.remaining_amount,
+              0,
+            )}
+          />
           {accounts.length > 0 && (
             <View
               data-testid="home-accounts"
@@ -548,7 +428,10 @@ export function HomeSummary({ month }: { month: string }) {
                     <PrivacyFilter>
                       <FinancialText
                         style={{
-                          color: theme.reportsNumberPositive,
+                          color:
+                            (accountBalances[account.id] ?? 0) < 0
+                              ? theme.reportsNumberNegative
+                              : theme.reportsNumberPositive,
                           fontWeight: 700,
                         }}
                       >

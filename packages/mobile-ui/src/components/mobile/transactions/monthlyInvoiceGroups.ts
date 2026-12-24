@@ -39,7 +39,13 @@ export function buildMonthlyInvoiceGroups(
         !transaction.is_parent,
     );
     const listed = matchesSearch ? purchases.filter(matchesSearch) : purchases;
-    if (listed.length === 0) {
+    // An invoice can owe only what a partial payment left from the last one.
+    const isOnlyCarried =
+      !!invoice.carried_in &&
+      purchases.length === 0 &&
+      !matchesSearch &&
+      !onlyListedPurchases;
+    if (listed.length === 0 && !isOnlyCarried) {
       return [];
     }
 

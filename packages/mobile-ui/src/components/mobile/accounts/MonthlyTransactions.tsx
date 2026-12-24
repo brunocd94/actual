@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
+import { Button } from '@actual-app/components/button';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
@@ -13,6 +14,8 @@ import { useQuery } from '@tanstack/react-query';
 
 import { FinancialText } from '#components/FinancialText';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
+import { CardMarker } from '#components/mobile/transactions/CardMarker';
+import { stripInstallmentMetadata } from '#components/mobile/transactions/installments';
 import { buildMonthlyInvoiceGroups } from '#components/mobile/transactions/monthlyInvoiceGroups';
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
 import { useOpenMobileTransaction } from '#components/mobile/transactions/useOpenMobileTransaction';
@@ -23,7 +26,10 @@ import {
   useCreditCards,
 } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
-import { SchedulesProvider } from '#hooks/useCachedSchedules';
+import {
+  SchedulesProvider,
+  useCachedSchedules,
+} from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
@@ -82,6 +88,7 @@ function MonthlyTransactionsContent() {
   const firstDay = monthUtils.firstDayOfMonth(month);
   const lastDay = monthUtils.lastDayOfMonth(month);
   const dateFormat = useDateFormat() || 'MM/dd/yyyy';
+  const { schedules } = useCachedSchedules();
   const currencySymbol = useFormat().currency.symbol;
   const [hideReconciled] = useSyncedPref('hide-reconciled-all');
   const { data: accounts = [], isPending: accountsPending } = useAccounts();
@@ -340,9 +347,29 @@ function MonthlyTransactionsContent() {
       return allMonths || matchesSearch(transaction);
     })
     .sort((a, b) => b.date.localeCompare(a.date));
+  // What is not cleared yet stays in its own block above the list, the oldest
+  // first. A search shows everything in the list instead.
+  const today = monthUtils.currentDay();
+  const pending =
+    allMonths || search
+      ? filteredPreviews
+      : [
+          ...new Map(
+            [
+              ...transactions.filter(
+                transaction =>
+                  !invoiceNames.has(transaction.id) && !transaction.cleared,
+              ),
+              ...filteredPreviews,
+            ].map(transaction => [transaction.id, transaction]),
+          ).values(),
+        ].sort((a, b) => a.date.localeCompare(b.date));
+  const pendingIds = new Set(
+    allMonths || search ? [] : pending.map(transaction => transaction.id),
+  );
   const displayedTransactions = allMonths
     ? transactions.slice(0, historyLimit)
-    : transactions;
+    : transactions.filter(transaction => !pendingIds.has(transaction.id));
   const visibleTransactions = transactions.filter(
     transaction => !transaction.is_parent,
   );
@@ -528,61 +555,145 @@ function MonthlyTransactionsContent() {
               </PrivacyFilter>
             </View>
           </View>
-          {filteredPreviews.length > 0 && (
+          {pending.length > 0 && (
             <View
               data-testid="monthly-pending"
               style={{
                 width: '100%',
-                gap: 6,
+                gap: 3,
                 marginBottom: 8,
               }}
             >
               <Text style={{ fontSize: 17, fontWeight: 700 }}>
                 <Trans>Pendentes</Trans>
               </Text>
-              {filteredPreviews.slice(0, 3).map(transaction => (
-                <View
-                  key={transaction.id}
-                  style={{
-                    minHeight: 54,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '8px 12px',
-                    borderWidth: 1,
-                    borderColor: theme.tableBorder,
-                    borderRadius: 12,
-                    backgroundColor: theme.tableRowHeaderBackground,
-                  }}
-                >
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ fontWeight: 700 }}>
-                      {transaction.notes || t('Scheduled transaction')}
-                    </Text>
-                    <Text
-                      style={{ color: theme.pageTextSubdued, fontSize: 11 }}
-                    >
-                      {transaction.date}
-                    </Text>
-                  </View>
-                  <Text
+              {pending.map(transaction => {
+                const isLate = transaction.date < today;
+                const isDueToday = transaction.date === today;
+                const tone = isLate
+                  ? theme.errorText
+                  : isDueToday
+                    ? theme.warningText
+                    : theme.pageTextSubdued;
+                return (
+                  <Button
+                    key={transaction.id}
+                    variant="bare"
+                    onPress={() => onOpenTransaction(transaction)}
                     style={{
-                      color:
-                        transaction.amount >= 0
-                          ? theme.numberPositive
-                          : theme.numberNegative,
-                      fontWeight: 700,
+                      minHeight: 40,
+                      flexShrink: 0,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      padding: '3px 10px',
+                      textAlign: 'left',
+                      border: `1px solid ${isLate || isDueToday ? tone : theme.tableBorder}`,
+                      borderLeftWidth: 4,
+                      borderRadius: 8,
+                      backgroundColor: isLate
+                        ? theme.errorBackground
+                        : theme.tableRowHeaderBackground,
                     }}
                   >
-                    {formatAccountAmount(transaction.amount, format)}
-                  </Text>
-                </View>
-              ))}
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <View
+                        style={{ flexDirection: 'row', alignItems: 'center' }}
+                      >
+                        <CardMarker accountIds={[transaction.account]} />
+                        <Text
+                          style={{
+                            fontSize: 13,
+                            fontWeight: 700,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {schedules.find(
+                            item => item.id === transaction.schedule,
+                          )?.name ||
+                            stripInstallmentMetadata(transaction.notes ?? '') ||
+                            payees.find(item => item.id === transaction.payee)
+                              ?.name ||
+                            t('Scheduled transaction')}
+                        </Text>
+                      </View>
+                      <Text
+                        style={{ color: tone, fontSize: 10, fontWeight: 700 }}
+                      >
+                        {monthUtils.format(transaction.date, dateFormat)} ·{' '}
+                        {isLate ? (
+                          <Trans>Vencido</Trans>
+                        ) : isDueToday ? (
+                          <Trans>Vence hoje</Trans>
+                        ) : (
+                          <Trans>Não efetivado</Trans>
+                        )}
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        color:
+                          transaction.amount >= 0
+                            ? theme.numberPositive
+                            : theme.numberNegative,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {formatAccountAmount(transaction.amount, format)}
+                    </Text>
+                  </Button>
+                );
+              })}
             </View>
           )}
         </View>
       }
       searchPlaceholder={t('Search All Accounts')}
+      searchAtTop
+      belowSearch={
+        <View
+          data-testid="transaction-type-filter"
+          style={{ flexDirection: 'row', gap: 4, padding: '0 10px 4px' }}
+        >
+          {(
+            [
+              { value: null, label: t('All') },
+              { value: 'income', label: t('Income') },
+              { value: 'expense', label: t('Expenses') },
+              { value: 'transfer', label: t('Transferências') },
+            ] as const
+          ).map(option => (
+            <Button
+              key={option.value ?? 'all'}
+              variant={option.value === typeFilter ? 'primary' : 'normal'}
+              aria-pressed={option.value === typeFilter}
+              onPress={() =>
+                setParams(
+                  previous => {
+                    if (option.value) previous.set('type', option.value);
+                    else previous.delete('type');
+                    return previous;
+                  },
+                  { replace: true },
+                )
+              }
+              style={{
+                flex: 1,
+                minWidth: 0,
+                height: 32,
+                padding: '0 2px',
+                borderRadius: 16,
+                fontSize: 12,
+              }}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </View>
+      }
       onSearch={setSearch}
       isLoadingMore={allMonths && history.isFetchingNextPage}
       onLoadMore={() => {

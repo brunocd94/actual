@@ -66,7 +66,7 @@ export function groupExpenseByCategory(
 }
 
 export function ExpenseChartPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const format = useFormat();
   const locale = useLocale();
@@ -393,7 +393,11 @@ export function ExpenseChartPage() {
                   />
                 </View>
                 <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
-                  {percent.toFixed(1)}%
+                  {percent.toLocaleString(i18n.language, {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}
+                  %
                 </Text>
               </View>
             );

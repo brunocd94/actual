@@ -9,8 +9,8 @@ import { useAccount } from '#hooks/useAccount';
 import { useAccounts } from '#hooks/useAccounts';
 import { useNotes } from '#hooks/useNotes';
 import { useSyncedPref } from '#hooks/useSyncedPref';
-import type { Modal as ModalType } from '#modals/modalsSlice';
 import { pushModal } from '#modals/modalsSlice';
+import type { Modal as ModalType } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
 
 type AccountMenuModalProps = Extract<

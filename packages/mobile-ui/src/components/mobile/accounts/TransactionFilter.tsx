@@ -22,8 +22,11 @@ type FilterSection = 'root' | 'account' | 'category' | 'type';
 
 export function TransactionFilter({
   showAccounts = true,
+  showType = true,
 }: {
   showAccounts?: boolean;
+  // Off where the screen already offers the types next to the search.
+  showType?: boolean;
 }) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
@@ -176,7 +179,9 @@ export function TransactionFilter({
                 ? [{ name: 'account', text: t('Accounts') }]
                 : []),
               { name: 'category', text: t('Categories') },
-              { name: 'type', text: t('Tipo de transação') },
+              ...(showType
+                ? [{ name: 'type', text: t('Tipo de transação') }]
+                : []),
               ...((showAccounts && account) || hasCategories || type
                 ? [{ name: 'clear', text: t('Clear all filters') }]
                 : []),

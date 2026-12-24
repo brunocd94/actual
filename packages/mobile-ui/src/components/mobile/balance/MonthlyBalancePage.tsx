@@ -16,10 +16,10 @@ import { MobilePageHeader, Page } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { HomeMonthPicker } from '#components/reports/HomeMonthPicker';
 import { useFormat } from '#hooks/useFormat';
+import type { UseFormatResult } from '#hooks/useFormat';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSheetValue } from '#hooks/useSheetValue';
-import type { UseFormatResult } from '#hooks/useFormat';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
 export type MonthlyBalance = {

@@ -4,6 +4,8 @@ export type CreditCardLedgerTransaction = {
   date: string;
   amount: number;
   isPayment: boolean;
+  // A partial payment: what is left of the invoice goes to the next one.
+  carriesOver?: boolean;
 };
 
 type InvoiceState = Omit<
@@ -70,17 +72,45 @@ export function calculateCreditCardInvoices(
     }
 
     if (transaction.isPayment && transaction.amount > 0) {
+      // The invoice this payment is settling: the oldest one still open.
+      const paidIndex = invoiceStates.findIndex(
+        item => getOpenAmount(item) > 0,
+      );
       let payment = transaction.amount;
 
       for (const openInvoice of invoiceStates) {
-        const remaining = openInvoice.total_amount - openInvoice.paid_amount;
-        const applied = Math.min(Math.max(remaining, 0), payment);
+        const applied = Math.min(
+          Math.max(getOpenAmount(openInvoice), 0),
+          payment,
+        );
         openInvoice.paid_amount += applied;
         payment -= applied;
         if (payment === 0) break;
       }
 
       creditBalance += payment;
+
+      const paid = invoiceStates[paidIndex];
+      if (transaction.carriesOver && paid && getOpenAmount(paid) > 0) {
+        const amount = getOpenAmount(paid);
+        if (paidIndex === invoiceStates.length - 1) {
+          const closingDate = nextClosingDate(
+            paid.closing_date,
+            card.closing_day,
+          );
+          invoiceStates.push({
+            period_start: addDays(paid.closing_date, 1),
+            closing_date: closingDate,
+            due_date: dueDate(closingDate, card.due_day),
+            total_amount: 0,
+            paid_amount: 0,
+          });
+        }
+        const next = invoiceStates[paidIndex + 1];
+        paid.carried_out = (paid.carried_out ?? 0) + amount;
+        next.carried_in = (next.carried_in ?? 0) + amount;
+        next.total_amount += amount;
+      }
     } else if (transaction.amount < 0) {
       const charge = -transaction.amount;
       invoice.total_amount += charge;
@@ -93,9 +123,10 @@ export function calculateCreditCardInvoices(
       invoice.total_amount -= appliedRefund;
       creditBalance += refund - appliedRefund;
 
-      if (invoice.paid_amount > invoice.total_amount) {
-        creditBalance += invoice.paid_amount - invoice.total_amount;
-        invoice.paid_amount = invoice.total_amount;
+      const owed = invoice.total_amount - (invoice.carried_out ?? 0);
+      if (invoice.paid_amount > owed) {
+        creditBalance += invoice.paid_amount - owed;
+        invoice.paid_amount = owed;
       }
     }
   }
@@ -116,8 +147,16 @@ export function calculateCreditCardInvoices(
       due_date: invoice.due_date,
       total_amount: invoice.total_amount,
       paid_amount: invoice.paid_amount,
-      remaining_amount: Math.max(0, invoice.total_amount - invoice.paid_amount),
+      remaining_amount: Math.max(0, getOpenAmount(invoice)),
+      ...(invoice.carried_in && { carried_in: invoice.carried_in }),
+      ...(invoice.carried_out && { carried_out: invoice.carried_out }),
     }));
+}
+
+function getOpenAmount(invoice: InvoiceState) {
+  return (
+    invoice.total_amount - invoice.paid_amount - (invoice.carried_out ?? 0)
+  );
 }
 
 function closingDateOnOrAfter(date: string, closingDay: number) {

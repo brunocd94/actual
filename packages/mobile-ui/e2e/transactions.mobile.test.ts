@@ -95,7 +95,9 @@ test.describe('Mobile Transactions', () => {
     await page
       .getByRole('button', { name: /Adicionar despesa|Add expense/i })
       .click();
-    await expect(form.getByRole('alert')).toHaveText(/Description is required/);
+    await expect(form.getByRole('alert')).toHaveText(
+      /Enter a description or choose a subcategory/,
+    );
     await description.fill('Mercado');
     await expect(form.getByRole('alert')).toHaveCount(0);
     await form.getByTestId('category-field').click();
@@ -104,6 +106,22 @@ test.describe('Mobile Transactions', () => {
     await expect(form.getByTestId('category-field')).toContainText(
       'Mercado simples',
     );
+
+    // Saving with a blank description copies the subcategory name.
+    await description.fill('');
+    await page
+      .getByRole('button', { name: /Adicionar despesa|Add expense/i })
+      .click();
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const { data } = await window.$query(
+            window.$q('transactions').select('notes'),
+          );
+          return data.map(row => row.notes);
+        }),
+      )
+      .toContain('Mercado simples');
   });
 
   test('keeps the last transaction above mobile navigation', async () => {
@@ -295,7 +313,7 @@ test.describe('Mobile Transactions', () => {
     );
 
     await transactionEntryPage.createTransaction();
-    await expect(page.getByLabel('Transaction list')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/accounts\/all$/);
   });
 
   test('prefills a new transaction with URL search params', async () => {

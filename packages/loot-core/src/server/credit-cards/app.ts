@@ -6,6 +6,7 @@ import * as db from '#server/db';
 import { APIError } from '#server/errors';
 import { mutator } from '#server/mutators';
 import { batchMessages } from '#server/sync';
+import { hasPartialPaymentTag } from '#shared/credit-cards';
 import { currentDay } from '#shared/months';
 import type {
   AccountEntity,
@@ -63,8 +64,9 @@ async function getCreditCardInvoices(
             date: number;
             amount: number;
             transfer_acct: string | null;
+            notes: string | null;
           }>(
-            `SELECT t.date, t.amount, p.transfer_acct
+            `SELECT t.date, t.amount, t.notes, p.transfer_acct
              FROM v_transactions_internal_alive t
              LEFT JOIN payees p ON p.id = t.payee
              WHERE t.account = ? AND t.is_parent = 0
@@ -80,6 +82,7 @@ async function getCreditCardInvoices(
           amount: transaction.amount,
           isPayment:
             transaction.transfer_acct != null && transaction.amount > 0,
+          carriesOver: hasPartialPaymentTag(transaction.notes),
         })),
         asOf,
         { includeEmpty: options.includeEmpty },

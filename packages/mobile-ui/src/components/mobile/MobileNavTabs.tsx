@@ -42,6 +42,11 @@ export function MobileNavTabs() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  // These screens don't add entries, and the button would cover their content.
+  const isFabHidden =
+    /^\/(settings|move-transactions|diagnostics|monthly-balance)(\/|$)/.test(
+      pathname,
+    );
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
   const [fabPosition, setFabPosition] = useState<{
     left: number;
@@ -374,7 +379,7 @@ export function MobileNavTabs() {
           color: theme.buttonPrimaryText,
           boxShadow: styles.shadowLarge.boxShadow,
           transform: isQuickActionsOpen ? 'rotate(45deg)' : undefined,
-          ...(!isNarrowWidth && { display: 'none' }),
+          ...((!isNarrowWidth || isFabHidden) && { display: 'none' }),
         }}
       >
         <AppAddIcon size={24} />

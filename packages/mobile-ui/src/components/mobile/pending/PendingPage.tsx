@@ -18,6 +18,8 @@ import type {
 
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { CardMarker } from '#components/mobile/transactions/CardMarker';
+import { stripInstallmentMetadata } from '#components/mobile/transactions/installments';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useCreditCardInvoices, useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
@@ -25,6 +27,7 @@ import { useFormat } from '#hooks/useFormat';
 import type { UseFormatResult } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
+import { useQuery } from '#hooks/useQuery';
 import { useSchedules } from '#hooks/useSchedules';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
@@ -33,35 +36,77 @@ export type PendingSchedule = {
   status: ScheduleStatusType;
 };
 
+// How far ahead something counts as about to be due.
+const DAYS_AHEAD = 5;
+
+// Late, or due in the next few days.
 export function getPendingSchedules(
   schedules: readonly ScheduleEntity[],
   statuses: Map<string, ScheduleStatusType>,
+  today: string,
 ): PendingSchedule[] {
+  const limit = monthUtils.addDays(today, DAYS_AHEAD);
   return schedules
     .filter(schedule => {
-      if (schedule.completed) {
-        return false;
-      }
       const status = statuses.get(schedule.id);
-      return status === 'missed' || status === 'due' || status === 'upcoming';
+      return (
+        !schedule.completed &&
+        status !== 'paid' &&
+        status !== 'completed' &&
+        schedule.next_date != null &&
+        schedule.next_date <= limit
+      );
     })
     .map(schedule => ({
       schedule,
       status: statuses.get(schedule.id) ?? 'scheduled',
     }))
-    .sort((left, right) => {
-      const leftDate = left.schedule.next_date ?? '9999-12-31';
-      const rightDate = right.schedule.next_date ?? '9999-12-31';
-      return leftDate.localeCompare(rightDate);
-    });
+    .sort((left, right) =>
+      left.schedule.next_date.localeCompare(right.schedule.next_date),
+    );
 }
 
 export function getPendingInvoices(
   invoices: readonly CreditCardInvoice[],
+  today: string,
 ): CreditCardInvoice[] {
+  const limit = monthUtils.addDays(today, DAYS_AHEAD);
   return invoices
-    .filter(invoice => invoice.remaining_amount > 0)
+    .filter(
+      invoice => invoice.remaining_amount > 0 && invoice.due_date <= limit,
+    )
     .sort((left, right) => left.due_date.localeCompare(right.due_date));
+}
+
+type UnclearedTransaction = {
+  id: string;
+  date: string;
+  amount: number;
+  account: string;
+  notes: string | null;
+  transfer_id: string | null;
+  payee_name: string | null;
+};
+
+// Card purchases are settled by their invoice, and a transfer between two
+// listed accounts shows only once, on the side the money leaves.
+export function getUnclearedToReview<
+  T extends Pick<UnclearedTransaction, 'id' | 'account' | 'transfer_id'>,
+>(transactions: readonly T[], cardAccountIds: readonly string[]) {
+  const listed = transactions.filter(
+    transaction => !cardAccountIds.includes(transaction.account),
+  );
+  const ids = new Set(listed.map(transaction => transaction.id));
+  const shown = new Set<string>();
+  return listed.filter(transaction => {
+    if (transaction.transfer_id && ids.has(transaction.transfer_id)) {
+      if (shown.has(transaction.transfer_id)) {
+        return false;
+      }
+    }
+    shown.add(transaction.id);
+    return true;
+  });
 }
 
 export function PendingPage() {
@@ -75,12 +120,40 @@ export function PendingPage() {
   const { data: accounts = [] } = useAccounts();
   const { data: payees = [] } = usePayees();
   const { data: cards = [] } = useCreditCards();
-  const { data: invoices = [], isPending: invoicesPending } =
-    useCreditCardInvoices();
-
-  const pendingSchedules = getPendingSchedules(schedules, statuses);
-  const pendingInvoices = getPendingInvoices(invoices);
   const today = monthUtils.currentDay();
+  const { data: invoices = [], isPending: invoicesPending } =
+    useCreditCardInvoices(
+      monthUtils.lastDayOfMonth(monthUtils.addMonths(today, 2)),
+    );
+  const { data: uncleared } = useQuery<UnclearedTransaction>(
+    () =>
+      q('transactions')
+        .filter({
+          cleared: false,
+          date: { $lte: today },
+          'account.closed': false,
+          starting_balance_flag: false,
+        })
+        .options({ splits: 'none' })
+        .orderBy({ date: 'asc' })
+        .select([
+          'id',
+          'date',
+          'amount',
+          'account',
+          'notes',
+          'transfer_id',
+          { payee_name: 'payee.name' },
+        ]),
+    [today],
+  );
+
+  const pendingSchedules = getPendingSchedules(schedules, statuses, today);
+  const pendingInvoices = getPendingInvoices(invoices, today);
+  const toReview = getUnclearedToReview(
+    uncleared ?? [],
+    cards.flatMap(card => (card.card_account_id ? [card.card_account_id] : [])),
+  );
 
   // Recurring schedules are fixed entries; one-off ones use the full editor.
   function openSchedule(schedule: ScheduleEntity) {
@@ -88,14 +161,11 @@ export function PendingPage() {
     void navigate(`/${base}/${schedule.id}`);
   }
 
-  const missed = pendingSchedules.filter(item => item.status === 'missed');
-  const dueToday = pendingSchedules.filter(
-    item =>
-      item.status === 'due' ||
-      (item.schedule.next_date === today && item.status !== 'missed'),
+  const missed = pendingSchedules.filter(
+    item => item.schedule.next_date < today,
   );
-  const upcoming = pendingSchedules.filter(
-    item => item.status === 'upcoming' && item.schedule.next_date !== today,
+  const dueSoon = pendingSchedules.filter(
+    item => item.schedule.next_date >= today,
   );
 
   return (
@@ -123,7 +193,7 @@ export function PendingPage() {
         ) : (
           <>
             <PendingSection
-              title={t('Atrasadas')}
+              title={t('Vencidas')}
               items={missed}
               emptyMessage={t('Nenhuma pendência atrasada')}
               tone="error"
@@ -133,24 +203,20 @@ export function PendingPage() {
               onOpen={openSchedule}
             />
             <PendingSection
-              title={t('Vencem hoje')}
-              items={dueToday}
-              emptyMessage={t('Nada vence hoje')}
+              title={t('Vencem nos próximos 5 dias')}
+              items={dueSoon}
+              emptyMessage={t('Nada vence nos próximos 5 dias')}
               tone="warning"
               accounts={accounts}
               payees={payees}
               format={format}
               onOpen={openSchedule}
             />
-            <PendingSection
-              title={t('Próximas')}
-              items={upcoming}
-              emptyMessage={t('Nenhuma pendência próxima')}
-              tone="info"
+            <UnclearedSection
+              transactions={toReview}
               accounts={accounts}
-              payees={payees}
               format={format}
-              onOpen={openSchedule}
+              onOpen={id => void navigate(`/transactions/${id}`)}
             />
             <PendingInvoiceSection
               invoices={pendingInvoices}
@@ -219,6 +285,7 @@ function PendingSection({
   return (
     <View
       style={{
+        flexShrink: 0,
         borderWidth: 1,
         borderColor: theme.settingsCardBorder,
         borderRadius: 14,
@@ -276,7 +343,15 @@ function PendingSection({
                 padding: '8px 12px',
               }}
             >
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <View
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  gap: 2,
+                  alignItems: 'flex-start',
+                  textAlign: 'left',
+                }}
+              >
                 <Text style={{ fontWeight: 700 }}>
                   {schedule.name || payee?.name || account?.name || (
                     <Trans>Scheduled transaction</Trans>
@@ -303,6 +378,107 @@ function PendingSection({
             </Button>
           );
         })
+      )}
+    </View>
+  );
+}
+
+function UnclearedSection({
+  transactions,
+  accounts,
+  format,
+  onOpen,
+}: {
+  transactions: readonly UnclearedTransaction[];
+  accounts: readonly AccountItem[];
+  format: UseFormatResult;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <View
+      data-testid="pending-uncleared"
+      style={{
+        flexShrink: 0,
+        borderWidth: 1,
+        borderColor: theme.settingsCardBorder,
+        borderRadius: 14,
+        backgroundColor: theme.settingsCardBackground,
+        overflow: 'hidden',
+      }}
+    >
+      <View
+        style={{
+          padding: '12px',
+          borderBottomWidth: 1,
+          borderBottomColor: theme.settingsCardBorder,
+        }}
+      >
+        <Text style={{ fontWeight: 700 }}>{t('Não efetivadas')}</Text>
+      </View>
+      {transactions.length === 0 ? (
+        <Text
+          style={{
+            padding: 12,
+            color: theme.pageTextSubdued,
+            fontSize: 13,
+          }}
+        >
+          <Trans>Tudo efetivado até hoje</Trans>
+        </Text>
+      ) : (
+        transactions.map(transaction => (
+          <Button
+            key={transaction.id}
+            variant="bare"
+            onPress={() => onOpen(transaction.id)}
+            style={{
+              width: '100%',
+              minHeight: 56,
+              justifyContent: 'space-between',
+              gap: 8,
+              borderRadius: 0,
+              borderBottomWidth: 1,
+              borderBottomColor: theme.settingsCardBorder,
+              padding: '8px 12px',
+            }}
+          >
+            <View
+              style={{
+                flex: 1,
+                minWidth: 0,
+                gap: 2,
+                alignItems: 'flex-start',
+                textAlign: 'left',
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <CardMarker accountIds={[transaction.account]} />
+                <Text style={{ fontWeight: 700 }}>
+                  {stripInstallmentMetadata(transaction.notes ?? '') ||
+                    transaction.payee_name}
+                </Text>
+              </View>
+              <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
+                {monthUtils.format(transaction.date, 'dd/MM/yyyy')} ·{' '}
+                {accounts.find(item => item.id === transaction.account)?.name}
+              </Text>
+            </View>
+            <Text
+              style={{
+                ...styles.tnum,
+                color:
+                  transaction.amount >= 0
+                    ? theme.numberPositive
+                    : theme.numberNegative,
+                fontWeight: 700,
+              }}
+            >
+              {formatAccountAmount(transaction.amount, format)}
+            </Text>
+          </Button>
+        ))
       )}
     </View>
   );
@@ -336,6 +512,7 @@ function PendingInvoiceSection({
   return (
     <View
       style={{
+        flexShrink: 0,
         borderWidth: 1,
         borderColor: theme.settingsCardBorder,
         borderRadius: 14,

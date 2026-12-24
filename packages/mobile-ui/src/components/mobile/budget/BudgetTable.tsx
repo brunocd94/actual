@@ -435,6 +435,8 @@ function BudgetTableHeader({
     textAlign: 'right',
     fontSize: 12,
     fontWeight: '500',
+    // Long totals shrink instead of touching the next column.
+    maxWidth: `calc(${columnWidth} - 6px)`,
   };
 
   return (

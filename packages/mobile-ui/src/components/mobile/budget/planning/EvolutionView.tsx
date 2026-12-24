@@ -1,7 +1,13 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
+import {
+  SvgCheveronDown,
+  SvgCheveronLeft,
+  SvgCheveronRight,
+} from '@actual-app/components/icons/v1';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
@@ -11,28 +17,30 @@ import { useQuery } from '@tanstack/react-query';
 import { budgetBoundsQueries } from '#budget';
 import { useCategories } from '#hooks/useCategories';
 import { useLocale } from '#hooks/useLocale';
-import { getSavingsRate } from '#util/planning';
 
 import { Money } from './Money';
 import { planningCardStyle, planningViewStyle } from './styles';
 import { useMonthTotals } from './useMonthTotals';
-import type { MonthTotals } from './useMonthTotals';
 
-const CHART_HEIGHT = 110;
+const VALUE_WIDTH = 62;
+const ARROW_WIDTH = 24;
 
+// What was spent in each category group over three months, the current one
+// first shown, with the subcategories under each group.
 export function EvolutionView() {
-  const [monthCount, setMonthCount] = useState(6);
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const { data: bounds } = useQuery(budgetBoundsQueries.bounds());
+  const { t } = useTranslation();
+  const locale = useLocale();
   const currentMonth = monthUtils.currentMonth();
-  const months = bounds
-    ? Array.from({ length: monthCount }, (_, index) =>
-        monthUtils.subMonths(currentMonth, monthCount - 1 - index),
-      ).filter(month => month >= bounds.start)
-    : [];
+  const [lastMonth, setLastMonth] = useState(currentMonth);
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
+  const { data: bounds } = useQuery(budgetBoundsQueries.bounds());
+  const months = [2, 1, 0].map(offset =>
+    monthUtils.subMonths(lastMonth, offset),
+  );
   const totals = useMonthTotals(months);
+  const { data: { grouped } = { grouped: [] } } = useCategories();
 
-  if (!bounds || totals.isPending) {
+  if (totals.isPending) {
     return (
       <View style={planningViewStyle}>
         <Trans>Loading...</Trans>
@@ -40,246 +48,215 @@ export function EvolutionView() {
     );
   }
 
+  const data = totals.data ?? [];
+  const groups = grouped
+    .filter(group => !group.is_income)
+    .map(group => {
+      const categories = (group.categories ?? [])
+        .map(category => ({
+          id: category.id,
+          name: category.name,
+          values: data.map(total => total.categories[category.id] ?? 0),
+        }))
+        .filter(row => row.values.some(value => value !== 0))
+        .sort((left, right) =>
+          left.name.localeCompare(right.name, locale.code),
+        );
+      return {
+        id: group.id,
+        name: group.name,
+        categories,
+        values: data.map((_, index) =>
+          categories.reduce((sum, row) => sum + row.values[index], 0),
+        ),
+      };
+    })
+    .filter(group => group.categories.length > 0)
+    .sort((left, right) => left.name.localeCompare(right.name, locale.code));
+  const sums = data.map((_, index) =>
+    groups.reduce((sum, group) => sum + group.values[index], 0),
+  );
+  const canGoBack = !bounds || months[0] > bounds.start;
+  const canGoForward = lastMonth < currentMonth;
+
+  function toggle(id: string) {
+    setOpenGroups(current =>
+      current.includes(id)
+        ? current.filter(item => item !== id)
+        : [...current, id],
+    );
+  }
+
+  function toCells(values: number[], isStrong = false) {
+    return values.map((value, index) => (
+      <Money
+        key={data[index].month}
+        value={value}
+        isRounded
+        style={{ fontSize: 12, fontWeight: isStrong ? 700 : 400 }}
+      />
+    ));
+  }
+
   return (
     <View style={planningViewStyle} data-testid="planning-evolution">
-      <View style={{ flexDirection: 'row', flexShrink: 0, gap: 8 }}>
-        {[6, 12].map(count => (
-          <Button
-            key={count}
-            variant={count === monthCount ? 'primary' : 'normal'}
-            aria-pressed={count === monthCount}
-            onPress={() => setMonthCount(count)}
-            style={{ flex: 1 }}
-          >
-            <Trans count={count}>{{ count }} meses</Trans>
-          </Button>
-        ))}
-      </View>
-      <PlannedVersusSpent totals={totals.data ?? []} />
-      <CategoryChanges
-        totals={totals.data ?? []}
-        selectedId={categoryId}
-        onSelect={id => setCategoryId(id === categoryId ? null : id)}
-      />
-    </View>
-  );
-}
-
-function Bars({
-  months,
-  series,
-}: {
-  months: string[];
-  series: { id: string; color: string; values: number[] }[];
-}) {
-  const locale = useLocale();
-  const max = Math.max(1, ...series.flatMap(item => item.values));
-
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
-      {months.map((month, index) => (
-        <View
-          key={month}
-          style={{ flex: 1, minWidth: 0, alignItems: 'center' }}
-        >
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'flex-end',
-              justifyContent: 'center',
-              alignSelf: 'stretch',
-              height: CHART_HEIGHT,
-              gap: 2,
-            }}
-          >
-            {series.map(item => (
-              <View
-                key={item.id}
-                style={{
-                  flex: 1,
-                  maxWidth: 14,
-                  height: Math.max(
-                    2,
-                    Math.round(
-                      (Math.max(0, item.values[index]) / max) * CHART_HEIGHT,
-                    ),
-                  ),
-                  borderRadius: '3px 3px 0 0',
-                  backgroundColor: item.color,
-                }}
-              />
-            ))}
-          </View>
-          <Text style={{ fontSize: 9, color: theme.pageTextSubdued }}>
-            {monthUtils.format(month, 'MMM', locale)}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-function PlannedVersusSpent({ totals }: { totals: MonthTotals[] }) {
-  const { t } = useTranslation();
-  const income = totals.reduce((sum, item) => sum + item.income, 0);
-  const spent = totals.reduce((sum, item) => sum + item.spent, 0);
-  const rate = getSavingsRate(income, spent);
-  const legend = [
-    { id: 'planned', label: t('Planejado'), color: theme.pageTextSubdued },
-    { id: 'spent', label: t('Gasto'), color: theme.reportsNumberNegative },
-  ];
-
-  return (
-    <View style={planningCardStyle}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ fontWeight: 700 }}>
-          <Trans>Planejado × gasto</Trans>
+      <View style={{ ...planningCardStyle, gap: 0 }}>
+        <Text style={{ fontWeight: 700, marginBottom: 6 }}>
+          <Trans>Gastos por categoria</Trans>
         </Text>
-        <View style={{ flexDirection: 'row', gap: 10, fontSize: 11 }}>
-          {legend.map(item => (
-            <View
-              key={item.id}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+        <Row
+          name=""
+          before={
+            <Button
+              variant="bare"
+              aria-label={t('Mês anterior')}
+              isDisabled={!canGoBack}
+              onPress={() => setLastMonth(monthUtils.subMonths(lastMonth, 1))}
+              style={{ width: ARROW_WIDTH, height: 32, padding: 0 }}
             >
-              <View
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: 2,
-                  backgroundColor: item.color,
-                }}
-              />
-              <Text>{item.label}</Text>
-            </View>
+              <SvgCheveronLeft width={14} height={14} />
+            </Button>
+          }
+          after={
+            <Button
+              variant="bare"
+              aria-label={t('Próximo mês')}
+              isDisabled={!canGoForward}
+              onPress={() => setLastMonth(monthUtils.addMonths(lastMonth, 1))}
+              style={{ width: ARROW_WIDTH, height: 32, padding: 0 }}
+            >
+              <SvgCheveronRight width={14} height={14} />
+            </Button>
+          }
+          cells={data.map(total => (
+            <Text
+              key={total.month}
+              style={{ fontSize: 12, color: theme.pageTextSubdued }}
+            >
+              {monthUtils.format(total.month, 'MMM yy', locale)}
+            </Text>
           ))}
-        </View>
-      </View>
-      <Bars
-        months={totals.map(item => item.month)}
-        series={[
-          {
-            id: 'planned',
-            color: theme.pageTextSubdued,
-            values: totals.map(item => item.budgeted),
-          },
-          {
-            id: 'spent',
-            color: theme.reportsNumberNegative,
-            values: totals.map(item => item.spent),
-          },
-        ]}
-      />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text>
-          <Trans>Poupado no período</Trans>
-        </Text>
-        <Text style={{ fontWeight: 700 }}>
-          {rate == null ? t('Sem receitas') : `${rate}%`}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function CategoryChanges({
-  totals,
-  selectedId,
-  onSelect,
-}: {
-  totals: MonthTotals[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-}) {
-  const { t } = useTranslation();
-  const { data: { list: categories } = { list: [] } } = useCategories();
-  const current = totals.at(-1);
-  const previous = totals.at(-2);
-
-  const changes = categories
-    .filter(category => !category.is_income)
-    .map(category => ({
-      id: category.id,
-      name: category.name,
-      change:
-        (current?.categories[category.id] ?? 0) -
-        (previous?.categories[category.id] ?? 0),
-    }))
-    .filter(item => item.change !== 0)
-    .sort((left, right) => right.change - left.change);
-  const groups = [
-    {
-      id: 'up',
-      title: t('Mais subiram'),
-      items: changes.filter(item => item.change > 0).slice(0, 3),
-    },
-    {
-      id: 'down',
-      title: t('Mais caíram'),
-      items: changes
-        .filter(item => item.change < 0)
-        .slice(-3)
-        .reverse(),
-    },
-  ];
-
-  return (
-    <View style={planningCardStyle}>
-      <Text style={{ fontWeight: 700 }}>
-        <Trans>Categorias: este mês × mês anterior</Trans>
-      </Text>
-      {!previous || changes.length === 0 ? (
-        <Text style={{ color: theme.pageTextSubdued }}>
-          <Trans>Ainda não há meses suficientes para comparar.</Trans>
-        </Text>
-      ) : (
-        groups
-          .filter(group => group.items.length > 0)
-          .map(group => (
-            <View key={group.id} style={{ gap: 6 }}>
-              <Text style={{ fontSize: 12, color: theme.pageTextSubdued }}>
-                {group.title}
-              </Text>
-              {group.items.map(item => (
-                <View key={item.id} style={{ gap: 6 }}>
+        />
+        {groups.length === 0 ? (
+          <Text style={{ color: theme.pageTextSubdued }}>
+            <Trans>Nenhum gasto nestes meses.</Trans>
+          </Text>
+        ) : (
+          <>
+            {groups.map(group => {
+              const isOpen = openGroups.includes(group.id);
+              return (
+                <View
+                  key={group.id}
+                  data-testid="category-group-spending"
+                  style={{ borderTop: `1px solid ${theme.tableBorder}` }}
+                >
                   <Button
                     variant="bare"
-                    aria-expanded={selectedId === item.id}
-                    onPress={() => onSelect(item.id)}
+                    aria-expanded={isOpen}
+                    onPress={() => toggle(group.id)}
                     style={{
-                      padding: '0 2px',
-                      justifyContent: 'space-between',
+                      padding: 0,
+                      minHeight: 40,
+                      borderRadius: 0,
+                      color: theme.pageText,
+                      textAlign: 'left',
                     }}
                   >
-                    <Text>{item.name}</Text>
-                    <Money
-                      value={item.change}
-                      style={{
-                        color:
-                          item.change > 0
-                            ? theme.reportsNumberNegative
-                            : theme.reportsNumberPositive,
-                      }}
+                    <Row
+                      name={
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 4,
+                            fontWeight: 700,
+                          }}
+                        >
+                          <SvgCheveronDown
+                            width={10}
+                            height={10}
+                            style={{
+                              flexShrink: 0,
+                              transform: isOpen ? undefined : 'rotate(-90deg)',
+                            }}
+                          />
+                          <Text>{group.name}</Text>
+                        </View>
+                      }
+                      cells={toCells(group.values, true)}
                     />
                   </Button>
-                  {selectedId === item.id && (
-                    <Bars
-                      months={totals.map(total => total.month)}
-                      series={[
-                        {
-                          id: item.id,
-                          color: theme.reportsNumberNegative,
-                          values: totals.map(
-                            total => total.categories[item.id] ?? 0,
-                          ),
-                        },
-                      ]}
-                    />
-                  )}
+                  {isOpen &&
+                    group.categories.map(category => (
+                      <Row
+                        key={category.id}
+                        name={
+                          <Text
+                            style={{
+                              paddingLeft: 14,
+                              color: theme.pageTextSubdued,
+                            }}
+                          >
+                            {category.name}
+                          </Text>
+                        }
+                        cells={toCells(category.values)}
+                      />
+                    ))}
                 </View>
-              ))}
+              );
+            })}
+            <View style={{ borderTop: `2px solid ${theme.tableBorder}` }}>
+              <Row
+                name={
+                  <Text style={{ fontWeight: 700 }}>
+                    <Trans>Total</Trans>
+                  </Text>
+                }
+                cells={toCells(sums, true)}
+              />
             </View>
-          ))
-      )}
+          </>
+        )}
+      </View>
+    </View>
+  );
+}
+
+function Row({
+  name,
+  cells,
+  before,
+  after,
+}: {
+  name: ReactNode;
+  cells: ReactNode[];
+  before?: ReactNode;
+  after?: ReactNode;
+}) {
+  return (
+    <View
+      style={{
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: '5px 0',
+      }}
+    >
+      <View style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+        {name}
+      </View>
+      <View style={{ width: ARROW_WIDTH }}>{before}</View>
+      {cells.map((cell, index) => (
+        <View
+          key={index}
+          style={{ width: VALUE_WIDTH, alignItems: 'flex-end' }}
+        >
+          {cell}
+        </View>
+      ))}
+      <View style={{ width: ARROW_WIDTH }}>{after}</View>
     </View>
   );
 }

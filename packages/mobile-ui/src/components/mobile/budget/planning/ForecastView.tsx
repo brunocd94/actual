@@ -28,18 +28,22 @@ export function ForecastView() {
     monthUtils.addMonths(monthUtils.getMonth(today), MONTH_COUNT),
   );
   const cashIds = getCashAccountIds(data.accounts, data.cards);
+  // The same money as the balance on the home screen: what is cleared up to the
+  // end of this month. Everything else is still ahead.
+  const monthEnd = monthUtils.lastDayOfMonth(today);
   const past = useTransactionRows(
     `past:${cashIds.join()}`,
     transactionsQuery().filter({
       account: { $oneof: cashIds },
-      date: { $lte: today },
+      cleared: true,
+      date: { $lte: monthEnd },
     }),
   );
   const future = useTransactionRows(
     `future:${cashIds.join()}`,
     transactionsQuery().filter({
       account: { $oneof: cashIds },
-      date: { $gt: today },
+      $or: [{ cleared: false }, { date: { $gt: monthEnd } }],
     }),
   );
   const [openMonth, setOpenMonth] = useState<string | null>(null);
@@ -58,7 +62,10 @@ export function ForecastView() {
     today,
     monthCount: MONTH_COUNT,
     balance,
-    futureTransactions: future.data ?? [],
+    // What is late and still uncleared counts from today.
+    futureTransactions: (future.data ?? []).map(transaction =>
+      transaction.date < today ? { ...transaction, date: today } : transaction,
+    ),
   });
 
   return (

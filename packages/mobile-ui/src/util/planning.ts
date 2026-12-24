@@ -42,10 +42,7 @@ export function getCashAccountIds(
 ): string[] {
   const ledgers = new Set(cards.map(card => card.card_account_id));
   return accounts
-    .filter(
-      account =>
-        !account.offbudget && !account.closed && !ledgers.has(account.id),
-    )
+    .filter(account => !account.closed && !ledgers.has(account.id))
     .map(account => account.id);
 }
 

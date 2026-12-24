@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import {
-  SvgCalculator,
   SvgCalendar,
   SvgCloud,
   SvgCog,
@@ -36,7 +35,9 @@ export function SettingsNav() {
         item =>
           isSettingsSection(item.id) &&
           isSettingsSectionOnMobile(item.id) &&
-          isItemAvailable(item.id),
+          isItemAvailable(item.id) &&
+          // The rules screen is hidden for now; its route still works.
+          item.id !== 'rules',
       )
     : settingsItems;
 
@@ -81,12 +82,7 @@ export function SettingsNav() {
         to="/move-transactions"
       />
       <SettingsNavLink
-        title={t('Calculadora financeira')}
-        Icon={SvgCalculator}
-        to="/calculator"
-      />
-      <SettingsNavLink
-        title={t('Diagnósticos')}
+        title={t('Inconsistências')}
         Icon={SvgSearch}
         to="/diagnostics"
       />

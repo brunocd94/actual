@@ -78,7 +78,7 @@ export function SpentCell({
                 style={{
                   ...styles.tnum,
                   ...makeAmountGrey(value),
-                  maxWidth: columnWidth,
+                  maxWidth: `calc(${columnWidth} - 14px)`,
                   textAlign: 'right',
                   fontSize: 12,
                 }}

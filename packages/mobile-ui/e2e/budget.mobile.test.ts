@@ -300,7 +300,9 @@ budgetTypes.forEach(budgetType => {
       const budgetedButton =
         await budgetPage.getButtonForBudgeted(categoryName);
 
-      await expect(budgetedButton).toHaveText(amountToCurrency(budgetAmount));
+      await expect(budgetedButton).toHaveText(
+        `R$ ${amountToCurrency(budgetAmount)}`,
+      );
     });
 
     test(`copies last month's budget`, async () => {
@@ -341,7 +343,7 @@ budgetTypes.forEach(budgetType => {
         await budgetPage.getButtonForBudgeted(categoryName);
 
       await expect(budgetedButton).toHaveText(
-        amountToCurrency(Math.abs(averageSpent)),
+        `R$ ${amountToCurrency(Math.abs(averageSpent))}`,
       );
     });
 

@@ -132,10 +132,6 @@ export function MobileScheduleEditPage() {
     void navigate('/schedules');
   }
 
-  async function onEditRule(ruleId: string) {
-    void navigate(`/rules/${ruleId}`);
-  }
-
   async function onLinkTransactions(ids: string[], scheduleId?: string) {
     await send('transactions-batch-update', {
       updated: ids.map(id => ({
@@ -264,7 +260,6 @@ export function MobileScheduleEditPage() {
         schedule={schedule}
         adding={adding}
         isCustom={state.isCustom ?? false}
-        onEditRule={onEditRule}
         transactions={state.transactions}
         transactionsMode={state.transactionsMode}
         error={state.error}

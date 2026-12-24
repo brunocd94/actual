@@ -80,8 +80,8 @@ describe('MobileCategoriesPage', () => {
     expect(
       screen.getByRole('dialog', { name: 'Add subcategory' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('textbox', { name: 'Category name' }),
-    ).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: 'Category name' })).toHaveValue(
+      '',
+    );
   });
 });

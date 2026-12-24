@@ -54,9 +54,7 @@ describe('SettingsNav', () => {
       '/settings/google-drive',
       '/fixed',
       '/move-transactions',
-      '/calculator',
       '/diagnostics',
-      '/settings/rules',
       '/settings/bank-sync',
     ]);
   });
@@ -78,9 +76,7 @@ describe('SettingsNav', () => {
       '/settings/google-drive',
       '/fixed',
       '/move-transactions',
-      '/calculator',
       '/diagnostics',
-      '/settings/rules',
       '/settings/bank-sync',
     ]);
   });
@@ -104,9 +100,9 @@ describe('SettingsNav', () => {
   });
 
   it('marks the current section as active', () => {
-    renderNav('/settings/rules');
+    renderNav('/settings/categories');
 
-    expect(screen.getByRole('link', { name: 'Rules' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Categories' })).toHaveAttribute(
       'aria-current',
       'page',
     );

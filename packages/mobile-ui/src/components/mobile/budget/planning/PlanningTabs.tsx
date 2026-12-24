@@ -4,10 +4,10 @@ import { Button } from '@actual-app/components/button';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
-export type PlanningViewId = 'month' | 'forecast' | 'timeline' | 'evolution';
+export type PlanningViewId = 'forecast' | 'timeline' | 'evolution';
 
 export function isPlanningView(value: string | null): value is PlanningViewId {
-  return ['month', 'forecast', 'timeline', 'evolution'].includes(value ?? '');
+  return ['forecast', 'timeline', 'evolution'].includes(value ?? '');
 }
 
 export function PlanningTabs({
@@ -19,7 +19,6 @@ export function PlanningTabs({
 }) {
   const { t } = useTranslation();
   const tabs: { id: PlanningViewId; label: string }[] = [
-    { id: 'month', label: t('Mês') },
     { id: 'forecast', label: t('Previsão') },
     { id: 'timeline', label: t('Calendário') },
     { id: 'evolution', label: t('Evolução') },

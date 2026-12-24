@@ -1,181 +1,145 @@
-import { Trans, useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
+import { Trans } from 'react-i18next';
 
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
 
-import { FinancialText } from '#components/FinancialText';
-import { PrivacyFilter } from '#components/PrivacyFilter';
-import { useFormat } from '#hooks/useFormat';
+import { useMonthTotals } from '#components/mobile/budget/planning/useMonthTotals';
 import { useLocale } from '#hooks/useLocale';
-import { useSheetValue } from '#hooks/useSheetValue';
-import { formatAccountAmount } from '#util/formatAccountAmount';
+
+import { Amount } from './home/Amount';
+import { HomeCard } from './home/HomeCard';
 
 const CHART_HEIGHT = 90;
+const DELTA_HEIGHT = 18;
 
-// Transfers only move money around, and the starting balance is not income.
-function monthQuery(month: string) {
-  return q('transactions').filter({
-    $and: [
-      { date: { $gte: monthUtils.firstDayOfMonth(month) } },
-      { date: { $lte: monthUtils.lastDayOfMonth(month) } },
-    ],
-    'account.offbudget': false,
-    'payee.transfer_acct': null,
-    starting_balance_flag: false,
-  });
-}
-
+// Income and expenses side by side for the last three months.
 export function HomeMonthlyComparison({ month }: { month: string }) {
-  const { t } = useTranslation();
-  const format = useFormat();
   const locale = useLocale();
-  const previousMonth = monthUtils.subMonths(month, 1);
-
-  const income = useSheetValue<'balance', 'selected-balance-comparison-income'>(
-    {
-      name: 'selected-balance-comparison-income',
-      query: monthQuery(month)
-        .filter({ amount: { $gt: 0 } })
-        .calculate({ $sum: '$amount' }),
-    },
-  );
-  const previousIncome = useSheetValue<
-    'balance',
-    'selected-balance-comparison-previous-income'
-  >({
-    name: 'selected-balance-comparison-previous-income',
-    query: monthQuery(previousMonth)
-      .filter({ amount: { $gt: 0 } })
-      .calculate({ $sum: '$amount' }),
-  });
-  const expenses = useSheetValue<
-    'balance',
-    'selected-balance-comparison-expenses'
-  >({
-    name: 'selected-balance-comparison-expenses',
-    query: monthQuery(month)
-      .filter({ amount: { $lt: 0 } })
-      .calculate({ $sum: '$amount' }),
-  });
-  const previousExpenses = useSheetValue<
-    'balance',
-    'selected-balance-comparison-previous-expenses'
-  >({
-    name: 'selected-balance-comparison-previous-expenses',
-    query: monthQuery(previousMonth)
-      .filter({ amount: { $lt: 0 } })
-      .calculate({ $sum: '$amount' }),
-  });
-
-  const groups = [
-    {
-      id: 'income',
-      label: t('Receitas'),
-      color: theme.reportsNumberPositive,
-      current: Math.abs(income ?? 0),
-      previous: Math.abs(previousIncome ?? 0),
-    },
-    {
-      id: 'expenses',
-      label: t('Despesas'),
-      color: theme.reportsNumberNegative,
-      current: Math.abs(expenses ?? 0),
-      previous: Math.abs(previousExpenses ?? 0),
-    },
-  ];
+  const months = [2, 1, 0].map(offset => monthUtils.subMonths(month, offset));
+  const { data: totals = [] } = useMonthTotals(months);
   const max = Math.max(
     1,
-    ...groups.flatMap(group => [group.current, group.previous]),
+    ...totals.flatMap(total => [total.income, total.spent]),
   );
-  const monthName = (value: string) => monthUtils.format(value, 'MMM', locale);
 
   return (
-    <View
-      data-testid="home-monthly-comparison"
-      style={{
-        flexShrink: 0,
-        gap: 8,
-        padding: 12,
-        margin: '4px 0',
-        border: `1px solid ${theme.settingsCardBorder}`,
-        borderRadius: 10,
-        backgroundColor: theme.settingsCardBackground,
-      }}
+    <HomeCard
+      testId="home-monthly-comparison"
+      title={<Trans>Comparação mensal</Trans>}
     >
-      <View style={{ fontWeight: 700 }}>
-        <Trans>Comparação mensal</Trans>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'center',
+          gap: 16,
+          fontSize: 11,
+          color: theme.pageTextSubdued,
+        }}
+      >
+        <Legend color={theme.reportsNumberPositive}>
+          <Trans>Receitas</Trans>
+        </Legend>
+        <Legend color={theme.reportsNumberNegative}>
+          <Trans>Despesas</Trans>
+        </Legend>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
-        {groups.map(group => {
-          const difference = group.current - group.previous;
-          return (
+      <View style={{ flexDirection: 'row', gap: 4 }}>
+        {totals.map(total => (
+          <View
+            key={total.month}
+            data-testid="home-comparison-month"
+            style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 2 }}
+          >
             <View
-              key={group.id}
-              style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 4 }}
+              style={{
+                height: CHART_HEIGHT + DELTA_HEIGHT,
+                justifyContent: 'flex-end',
+                alignItems: 'center',
+                gap: 2,
+              }}
             >
+              <Delta value={total.income - total.spent} />
               <View
                 style={{
                   flexDirection: 'row',
-                  justifyContent: 'center',
                   alignItems: 'flex-end',
-                  alignSelf: 'stretch',
-                  gap: 8,
+                  gap: 4,
                 }}
               >
-                {[
-                  {
-                    month: previousMonth,
-                    value: group.previous,
-                    opacity: 0.45,
-                  },
-                  { month, value: group.current, opacity: 1 },
-                ].map(bar => (
-                  <View
-                    key={bar.month}
-                    style={{ flex: 1, minWidth: 0, alignItems: 'center' }}
-                  >
-                    <PrivacyFilter>
-                      <FinancialText style={{ fontSize: 10 }}>
-                        {formatAccountAmount(bar.value, format)}
-                      </FinancialText>
-                    </PrivacyFilter>
-                    <View
-                      style={{
-                        width: 28,
-                        height: Math.max(
-                          2,
-                          Math.round((bar.value / max) * CHART_HEIGHT),
-                        ),
-                        borderRadius: '4px 4px 0 0',
-                        backgroundColor: group.color,
-                        opacity: bar.opacity,
-                      }}
-                    />
-                    <View
-                      style={{ fontSize: 10, color: theme.pageTextSubdued }}
-                    >
-                      {monthName(bar.month)}
-                    </View>
-                  </View>
-                ))}
+                <Bar
+                  height={total.income / max}
+                  color={theme.reportsNumberPositive}
+                />
+                <Bar
+                  height={total.spent / max}
+                  color={theme.reportsNumberNegative}
+                />
               </View>
-              <View style={{ fontSize: 12, fontWeight: 700 }}>
-                {group.label}
-              </View>
-              <PrivacyFilter>
-                <FinancialText
-                  style={{ fontSize: 11, color: theme.pageTextSubdued }}
-                >
-                  {difference > 0 ? '+' : ''}
-                  {formatAccountAmount(difference, format)}
-                </FinancialText>
-              </PrivacyFilter>
             </View>
-          );
-        })}
+            <View style={{ fontSize: 12, fontWeight: 700 }}>
+              {monthUtils.format(total.month, 'MMM', locale)}
+            </View>
+            <Amount
+              value={total.income}
+              style={{ fontSize: 11, color: theme.reportsNumberPositive }}
+            />
+            <Amount
+              value={total.spent}
+              style={{ fontSize: 11, color: theme.reportsNumberNegative }}
+            />
+          </View>
+        ))}
       </View>
+    </HomeCard>
+  );
+}
+
+// Income minus expenses of the month, above its bars.
+function Delta({ value }: { value: number }) {
+  return (
+    <View data-testid="home-comparison-delta">
+      <Amount
+        value={value}
+        style={{
+          fontSize: 11,
+          fontWeight: 700,
+          color:
+            value < 0
+              ? theme.reportsNumberNegative
+              : theme.reportsNumberPositive,
+        }}
+      />
+    </View>
+  );
+}
+
+function Bar({ height, color }: { height: number; color: string }) {
+  return (
+    <View
+      style={{
+        width: 24,
+        height: Math.max(2, Math.round(height * CHART_HEIGHT)),
+        borderRadius: '4px 4px 0 0',
+        backgroundColor: color,
+      }}
+    />
+  );
+}
+
+function Legend({ color, children }: { color: string; children: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <View
+        style={{
+          width: 8,
+          height: 8,
+          borderRadius: 8,
+          backgroundColor: color,
+        }}
+      />
+      {children}
     </View>
   );
 }

@@ -1,38 +1,9 @@
-import type {
-  AccountEntity,
-  TransactionEntity,
-} from '@actual-app/core/types/models';
+import type { TransactionEntity } from '@actual-app/core/types/models';
 import { describe, expect, it } from 'vitest';
 
-import {
-  findTransactionInconsistencies,
-  suggestCategoryFromHistory,
-} from './helpers';
+import { suggestCategoryFromHistory } from './helpers';
 
 describe('financial insights helpers', () => {
-  it('finds duplicates and uncategorized expenses', () => {
-    const account = { id: 'account', name: 'Conta' } as AccountEntity;
-    const transactions = [
-      {
-        id: '1',
-        account: 'account',
-        date: '2026-12-13',
-        amount: -1000,
-        notes: 'Mercado',
-      },
-      {
-        id: '2',
-        account: 'account',
-        date: '2026-12-13',
-        amount: -1000,
-        notes: 'Mercado',
-      },
-    ] as TransactionEntity[];
-
-    const findings = findTransactionInconsistencies(transactions, [account]);
-    expect(findings.some(item => item.id.startsWith('duplicate:'))).toBe(true);
-  });
-
   it('suggests the category used most often for a payee', () => {
     const transactions = [
       { id: '1', payee: 'market', category: 'food' },

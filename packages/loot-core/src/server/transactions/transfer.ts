@@ -66,7 +66,7 @@ export async function addTransfer(transaction, transferredAccount) {
     transfer_id: transaction.id,
     notes: transaction.notes || null,
     schedule: transaction.schedule,
-    cleared: false,
+    cleared: !!transaction.cleared,
   };
   const { notes, cleared, schedule } = await runRules(transferTransaction);
   const matchedSchedule = schedule ?? transaction.schedule;

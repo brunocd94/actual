@@ -370,22 +370,33 @@ test.describe('Mobile Reports', () => {
     },
   );
 
-  test('organizes dashboard views from a narrow viewport', async () => {
+  test('arranges the home views from a narrow viewport', async () => {
     await page.setViewportSize({ width: 350, height: 700 });
     await page.goto('/home');
 
-    const dashboard = page.getByTestId('reports-overview');
-    await page.getByRole('button', { name: 'Organize views' }).click();
+    const views = page.getByTestId('home-view');
+    await page.getByRole('button', { name: 'Arrange layout' }).click();
 
-    const moveDownButtons = page.getByRole('button', {
-      name: 'Move view down',
-    });
-    await expect(moveDownButtons).toHaveCount(3);
-    await moveDownButtons.first().click();
+    await expect(views).toHaveCount(5);
+    await page.getByRole('button', { name: 'Move view down' }).first().click();
+    await expect(views.nth(1)).toContainText('Monthly comparison');
 
-    await expect(
-      dashboard.getByRole('heading', { level: 2 }).first(),
-    ).toHaveText('Expenses by category');
+    await page
+      .getByRole('button', { name: 'Remove Monthly comparison' })
+      .click();
+    await expect(views).toHaveCount(4);
+    await page
+      .getByRole('button', { name: 'Add Largest expenses of the month' })
+      .click();
+    await expect(views.last()).toContainText('Largest expenses of the month');
+    await page.getByRole('button', { name: 'Finish layout' }).click();
+
+    // The layout is kept after leaving the screen.
+    await page.goto('/settings');
+    await page.goto('/home');
+    await expect(views).toHaveCount(5);
+    await expect(page.getByTestId('home-monthly-comparison')).toHaveCount(0);
+    await expect(page.getByTestId('home-top-expenses')).toBeVisible();
   });
 
   // The narrow-width branch of the calendar report renders the mobile

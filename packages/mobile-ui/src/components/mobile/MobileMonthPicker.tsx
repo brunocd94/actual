@@ -24,7 +24,7 @@ export function MobileMonthPicker({
         minHeight: 48,
         alignItems: 'center',
         justifyContent: 'center',
-        '& > button': {
+        '& > div > button': {
           minHeight: 48,
           padding: '0 12px',
         },

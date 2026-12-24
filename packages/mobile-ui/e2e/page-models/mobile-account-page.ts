@@ -56,7 +56,8 @@ export class MobileAccountPage {
     if (!balanceText) {
       throw new Error('Failed to get balance.');
     }
-    return parseInt(balanceText, 10);
+    // Drop the currency symbol before reading the number.
+    return parseInt(balanceText.replace(/R\$\s*/, ''), 10);
   }
 
   /**

@@ -5,7 +5,6 @@ import type { ListBoxItemRenderProps } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { SvgCreditCard } from '@actual-app/components/icons/v1';
 import {
   SvgCheckCircle1,
   SvgLockClosed,
@@ -38,6 +37,7 @@ import { usePayeesById } from '#hooks/usePayees';
 import { parseNotes } from '#notes/linkParser';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
+import { CardMarker } from './CardMarker';
 import {
   getInstallmentLabel,
   parseInstallmentInfo,
@@ -247,18 +247,15 @@ export function TransactionListItem({
           >
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {invoiceName && (
-                  <SvgCreditCard
-                    width={16}
-                    height={16}
-                    style={{ marginRight: 6, color: theme.pageText }}
-                  />
-                )}
+                <CardMarker
+                  accountIds={[transaction.account, transferAccount?.id]}
+                />
                 <TextOneLine
                   style={{
                     ...textStyle,
                     fontSize: 15,
                     fontWeight: '700',
+                    textAlign: 'left',
                     ...(!description && !isPreview && !invoiceName
                       ? {
                           color: theme.pageTextLight,
@@ -272,7 +269,11 @@ export function TransactionListItem({
               </View>
               {invoiceName ? (
                 <TextOneLine
-                  style={{ fontSize: 11, color: theme.pageTextSubdued }}
+                  style={{
+                    fontSize: 11,
+                    color: theme.pageTextSubdued,
+                    textAlign: 'left',
+                  }}
                 >
                   <Trans>Credit card invoice</Trans>
                 </TextOneLine>

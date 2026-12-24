@@ -14,7 +14,10 @@ import {
 } from '@actual-app/core/shared/util';
 import type { IntegerAmount } from '@actual-app/core/shared/util';
 
-import { DEFAULT_NUMBER_FORMAT } from '#util/regionalDefaults';
+import {
+  DEFAULT_CURRENCY_SYMBOL,
+  DEFAULT_NUMBER_FORMAT,
+} from '#util/regionalDefaults';
 
 import { useSyncedPref } from './useSyncedPref';
 
@@ -189,6 +192,12 @@ export function useFormat(): UseFormatResult {
         styledValue = applyCurrencyStyling(
           formattedString,
           activeCurrency.symbol,
+        );
+      } else if (isFinancialType && DEFAULT_CURRENCY_SYMBOL) {
+        // A non-breaking space keeps the symbol on the same line as the amount.
+        styledValue = formattedString.replace(
+          /^([-\u2212]?)/,
+          `$1${DEFAULT_CURRENCY_SYMBOL}\u00A0`,
         );
       }
 

@@ -37,10 +37,8 @@ test.describe('Mobile Settings', () => {
       mainNavigation.getByRole('link', { name: 'More' }),
     ).toHaveCount(0);
     await expect(
-      settingsPage.settingsNav
-        .getByRole('link', { name: 'Rules' })
-        .locator('i.fi-rr-settings-sliders'),
-    ).toBeVisible();
+      settingsPage.settingsNav.getByRole('link', { name: 'Rules' }),
+    ).toHaveCount(0);
     const heading = page.getByRole('heading', { name: 'Settings' });
     const back = page.getByRole('button', { name: 'Back' });
     const headingBox = await heading.boundingBox();
@@ -74,20 +72,6 @@ test.describe('Mobile Settings', () => {
     await navigation.goToSettingsPage();
     await page.getByRole('link', { name: 'General', exact: true }).click();
     await page.getByRole('button', { name: 'Back' }).click();
-    await expect(page).toHaveURL(/\/settings$/);
-    await page.getByRole('link', { name: 'Rules', exact: true }).click();
-    await expect(
-      page.getByRole('button', { name: 'Add new rule' }),
-    ).toBeVisible();
-    const ruleHeading = page.getByRole('heading', { name: 'Rules' });
-    const ruleBack = page.getByRole('button', { name: 'Back' });
-    const ruleHeadingBox = await ruleHeading.boundingBox();
-    const ruleBackBox = await ruleBack.boundingBox();
-    if (!ruleHeadingBox || !ruleBackBox) {
-      throw new Error('Expected the rules header and back button');
-    }
-    expect(ruleBackBox.x + ruleBackBox.width).toBeLessThan(ruleHeadingBox.x);
-    await ruleBack.click();
     await expect(page).toHaveURL(/\/settings$/);
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByTestId('home-summary')).toBeVisible();

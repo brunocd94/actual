@@ -640,6 +640,8 @@ export async function postTransactionForSchedule({
   const transaction = {
     payee: schedule._payee,
     account: schedule._account,
+    // The schedule's name is the description of what it posts.
+    notes: schedule.name || undefined,
     amount: getScheduledAmount(schedule._amount),
     date: today ? postDay : schedule.next_date,
     schedule: schedule.id,

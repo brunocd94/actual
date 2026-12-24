@@ -1,59 +1,31 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { Dialog, DialogTrigger } from 'react-aria-components';
 import { ErrorBoundary } from 'react-error-boundary';
-import ReactGridLayout from 'react-grid-layout';
-import type { Layout } from 'react-grid-layout';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import {
-  SvgAdd,
-  SvgDotsHorizontalTriple,
-  SvgMenu,
-} from '@actual-app/components/icons/v1';
-import { Menu } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
-import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import type {
-  CustomReportWidget,
   DashboardPageEntity,
   DashboardWidgetEntity,
-  ExportImportDashboard,
-  MarkdownWidget,
 } from '@actual-app/core/types/models';
 
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useAccounts } from '#hooks/useAccounts';
 import { useDashboardPageWidgets } from '#hooks/useDashboardPages';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useLocalPref } from '#hooks/useLocalPref';
-import { useNavigate } from '#hooks/useNavigate';
 import { useReports } from '#hooks/useReports';
-import { useResizeObserver } from '#hooks/useResizeObserver';
 import { useSyncedPref } from '#hooks/useSyncedPref';
-import { useUndo } from '#hooks/useUndo';
-import {
-  addNotification,
-  removeNotification,
-} from '#notifications/notificationsSlice';
-import { useDispatch } from '#redux';
-import {
-  useAddDashboardWidgetMutation,
-  useImportDashboardPageMutation,
-  useResetDashboardPageMutation,
-  useUpdateDashboardWidgetMutation,
-  useUpdateDashboardWidgetsMutation,
-} from '#reports/mutations';
+import { useUpdateDashboardWidgetMutation } from '#reports/mutations';
 
-import { NON_DRAGGABLE_AREA_CLASS_NAME } from './constants';
 import './overview.scss';
+import { BalanceTrendView } from './home/BalanceTrendView';
+import { HomeViews } from './home/HomeViews';
+import type { HomeViewDefinition } from './home/HomeViews';
+import { SavingsView } from './home/SavingsView';
+import { TopExpensesView } from './home/TopExpensesView';
+import { UpcomingView } from './home/UpcomingView';
 import {
-  HomeMonthlyBalanceButton,
   HomePendingButton,
   HomeProfileButton,
   HomeSettingsButton,
@@ -75,29 +47,8 @@ import { SankeyCard } from './reports/SankeyCard';
 import { SpendingCard } from './reports/SpendingCard';
 import { SummaryCard } from './reports/SummaryCard';
 
-function getWidgetMinHeight(widget: DashboardWidgetEntity) {
-  switch (widget.type) {
-    case 'custom-report':
-    case 'markdown-card':
-      return 1;
-    case 'sankey-card':
-      return 3;
-    default:
-      return 2;
-  }
-}
-
-function getWidgetMinWidth(widget: DashboardWidgetEntity) {
-  switch (widget.type) {
-    case 'custom-report':
-    case 'markdown-card':
-    case 'cash-flow-card':
-    case 'summary-card':
-      return 2;
-    default:
-      return 3;
-  }
-}
+// Height of one row of a saved dashboard view, in pixels.
+const ROW_HEIGHT = 110;
 
 type OverviewProps = {
   dashboard: DashboardPageEntity;
@@ -105,906 +56,242 @@ type OverviewProps = {
 
 export function Overview({ dashboard }: OverviewProps) {
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const [_firstDayOfWeekIdx] = useSyncedPref('firstDayOfWeekIdx');
   const firstDayOfWeekIdx = _firstDayOfWeekIdx || '0';
-
-  const [isImporting, setIsImporting] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
   const [balanceMonth, setSelectedMonth] = useLocalPref('ui.balanceMonth');
   const selectedMonth = balanceMonth ?? monthUtils.currentMonth();
-  const { isNarrowWidth } = useResponsive();
-  const currentBreakpoint: 'mobile' | 'desktop' = isNarrowWidth
-    ? 'mobile'
-    : 'desktop';
 
   const { data: customReports = [], isPending: isCustomReportsLoading } =
     useReports();
-
   const sankeyFeatureFlag = useFeatureFlag('sankeyReport');
-
-  const customReportMap = useMemo(
-    () => new Map(customReports.map(report => [report.id, report])),
-    [customReports],
-  );
   const { data: dashboardWidgets = [], isPending: isWidgetsLoading } =
     useDashboardPageWidgets(dashboard.id);
-  const widgets = dashboardWidgets.filter(
-    widget =>
-      widget.type !== 'balance-forecast-card' &&
-      widget.type !== 'budget-analysis-card',
-  );
-
-  const isLoading = isCustomReportsLoading || isWidgetsLoading;
-
-  const navigate = useNavigate();
+  const { data: accounts = [] } = useAccounts();
 
   const location = useLocation();
   sessionStorage.setItem('url', location.pathname);
 
-  const [containerWidth, setContainerWidth] = useState(0);
-  // While dragging, lock the overview's min-height so a shorter layout can't
-  // collapse the scroll container and jump the pointer (#9377).
-  const [dragLockMinHeight, setDragLockMinHeight] = useState<number | null>(
-    null,
-  );
-  const overviewElRef = useRef<HTMLDivElement | null>(null);
-  const handleResize = useCallback((contentRect: DOMRectReadOnly) => {
-    setContainerWidth(Math.floor(contentRect.width));
-  }, []);
-  const resizeObserverRef = useResizeObserver<HTMLDivElement>(handleResize);
-  const containerRef = useCallback(
-    (el: HTMLDivElement | null) => {
-      overviewElRef.current = el;
-      // Disconnect when unmounted; the observer callback ignores a falsy node.
-      resizeObserverRef(el);
-    },
-    [resizeObserverRef],
-  );
-  const isMounted = containerWidth > 0;
-
-  const unlockDragMinHeight = useCallback(() => {
-    setDragLockMinHeight(null);
-  }, []);
-
-  const lockDragMinHeight = useCallback(() => {
-    const el = overviewElRef.current;
-    if (!el) {
-      return;
-    }
-    setDragLockMinHeight(el.offsetHeight);
-  }, []);
-
-  const mobileLayout = useMemo(() => {
-    if (!widgets || widgets.length === 0) {
-      return [];
-    }
-
-    const sortedDesktopItems = [...widgets];
-
-    // Sort to ensure that items are ordered top-to-bottom, and for items on the same row, left-to-right
-    sortedDesktopItems.sort((a, b) => {
-      if (a.y < b.y) return -1;
-      if (a.y > b.y) return 1;
-      if (a.x < b.x) return -1;
-      if (a.x > b.x) return 1;
-      return 0;
-    });
-
-    let currentY = 0;
-    return sortedDesktopItems.map(widget => {
-      const itemY = currentY;
-      currentY += widget.height;
-
-      return {
-        i: widget.id,
-        x: 0,
-        y: itemY, // Calculate correct y co-ordinate to prevent react-grid-layout's auto-compacting behaviour
-        w: 1,
-        h: widget.height,
-      };
-    });
-  }, [widgets]);
-
-  const desktopLayout = useMemo(() => {
-    if (!widgets) return [];
-    return widgets.map(widget => ({
-      i: widget.id,
-      x: widget.x,
-      y: widget.y,
-      w: widget.width,
-      h: widget.height,
-      minW: getWidgetMinWidth(widget),
-      minH: getWidgetMinHeight(widget),
-    }));
-  }, [widgets]);
-
-  const currentLayout = useMemo(
-    () => (currentBreakpoint === 'desktop' ? desktopLayout : mobileLayout),
-    [currentBreakpoint, desktopLayout, mobileLayout],
-  );
-
-  const widgetMap = useMemo(
-    () => new Map((widgets ?? []).map(widget => [widget.id, widget])),
-    [widgets],
-  );
-
-  const closeNotifications = () => {
-    dispatch(removeNotification({ id: 'import' }));
-  };
-
-  const { undo } = useUndo();
-
-  const onDispatchSucessNotification = (message: string) => {
-    dispatch(
-      addNotification({
-        notification: {
-          id: 'import',
-          type: 'message',
-          sticky: true,
-          timeout: 30_000, // 30s
-          message,
-          messageActions: {
-            undo: () => {
-              closeNotifications();
-              undo();
-            },
-          },
-        },
-      }),
-    );
-  };
-
-  const resetDashboardPageMutation = useResetDashboardPageMutation();
-
-  const onResetDashboard = async () => {
-    setIsImporting(true);
-
-    resetDashboardPageMutation.mutate(
-      {
-        id: dashboard.id,
-      },
-      {
-        onSettled: () => {
-          setIsImporting(false);
-        },
-        onSuccess: () => {
-          onDispatchSucessNotification(
-            t(
-              'Dashboard has been reset to the default view. [Undo](#undo) to restore the previous dashboard.',
-            ),
-          );
-        },
-      },
-    );
-  };
-
-  const updateDashboardWidgetsMutation = useUpdateDashboardWidgetsMutation();
-
-  const onLayoutChange = (newLayout: Layout) => {
-    if (!isEditing) {
-      return;
-    }
-
-    updateDashboardWidgetsMutation.mutate({
-      widgets: newLayout.map(item => ({
-        id: item.i,
-        width: item.w,
-        height: item.h,
-        x: item.x,
-        y: item.y,
-      })),
-    });
-  };
-
-  const addDashboardWidgetMutation = useAddDashboardWidgetMutation();
-
-  const onAddWidget = <T extends DashboardWidgetEntity>(
-    type: T['type'],
-    meta: T['meta'] = null,
-  ) => {
-    addDashboardWidgetMutation.mutate({
-      widget: {
-        type,
-        width: 6,
-        height: type === 'sankey-card' ? 3 : 2,
-        meta,
-        dashboard_page_id: dashboard.id,
-      },
-    });
-  };
-
-  const onMoveMobileWidget = (widgetId: string, direction: -1 | 1) => {
-    const orderedWidgets = [...widgets].sort((a, b) => {
-      if (a.y !== b.y) return a.y - b.y;
-      return a.x - b.x;
-    });
-    const currentIndex = orderedWidgets.findIndex(
-      widget => widget.id === widgetId,
-    );
-    const targetIndex = currentIndex + direction;
-    if (
-      currentIndex === -1 ||
-      targetIndex < 0 ||
-      targetIndex >= orderedWidgets.length
-    ) {
-      return;
-    }
-
-    orderedWidgets.splice(
-      targetIndex,
-      0,
-      orderedWidgets.splice(currentIndex, 1)[0],
-    );
-
-    let x = 0;
-    let y = 0;
-    let rowHeight = 0;
-    const positions = orderedWidgets.map(widget => {
-      const width = Math.min(widget.width, 6);
-      if (x + width > 12) {
-        x = 0;
-        y += rowHeight;
-        rowHeight = 0;
-      }
-
-      const position = {
-        id: widget.id,
-        x,
-        y,
-        width,
-        height: widget.height,
-      };
-      x += width;
-      rowHeight = Math.max(rowHeight, widget.height);
-
-      if (x >= 12) {
-        x = 0;
-        y += rowHeight;
-        rowHeight = 0;
-      }
-
-      return position;
-    });
-
-    updateDashboardWidgetsMutation.mutate({ widgets: positions });
-  };
-
-  const onExport = async () => {
-    const data = {
-      version: 1,
-      widgets: desktopLayout.map(item => {
-        const widget = widgetMap.get(item.i);
-
-        if (!widget) {
-          throw new Error(`Unable to query widget: ${item.i}`);
-        }
-
-        if (widget.type === 'custom-report') {
-          const customReport = customReportMap.get(widget.meta.id);
-
-          if (!customReport) {
-            throw new Error(`Custom report not found for widget: ${item.i}`);
-          }
-
-          return {
-            ...widget,
-            meta: customReport,
-            id: undefined,
-            tombstone: undefined,
-          };
-        }
-
-        return { ...widget, id: undefined, tombstone: undefined };
-      }),
-    } satisfies ExportImportDashboard;
-
-    try {
-      await window.Actual.saveFile(
-        JSON.stringify(data, null, 2),
-        'dashboard.json',
-        t('Export Dashboard'),
-      );
-    } catch {
-      dispatch(
-        addNotification({
-          notification: {
-            type: 'error',
-            message: t('Failed to export the dashboard file.'),
-          },
-        }),
-      );
-    }
-  };
-
-  const importDashboardPageMutation = useImportDashboardPageMutation();
-
-  const onImport = async () => {
-    const openFileDialog = window.Actual.openFileDialog;
-
-    if (!openFileDialog) {
-      dispatch(
-        addNotification({
-          notification: {
-            type: 'error',
-            message: t(
-              'Fatal error occurred: unable to open import file dialog.',
-            ),
-          },
-        }),
-      );
-      return;
-    }
-
-    const [filePath] = await openFileDialog({
-      properties: ['openFile'],
-      filters: [
-        {
-          name: 'JSON files',
-          extensions: ['json'],
-        },
-      ],
-    });
-
-    closeNotifications();
-    setIsImporting(true);
-
-    importDashboardPageMutation.mutate(
-      {
-        filePath,
-        dashboardPageId: dashboard.id,
-      },
-      {
-        onSettled: () => {
-          setIsImporting(false);
-        },
-        onSuccess: () => {
-          onDispatchSucessNotification(
-            t(
-              'Dashboard has been imported. [Undo](#undo) to restore the previous dashboard.',
-            ),
-          );
-        },
-        onError: error => {
-          const originalError = error.cause;
-          if (originalError instanceof Error) {
-            switch (originalError.cause) {
-              case 'json-parse-error':
-                dispatch(
-                  addNotification({
-                    notification: {
-                      id: 'import',
-                      type: 'error',
-                      message: t('Failed parsing the imported JSON.'),
-                    },
-                  }),
-                );
-                break;
-
-              case 'validation-error':
-                dispatch(
-                  addNotification({
-                    notification: {
-                      id: 'import',
-                      type: 'error',
-                      message: error.message,
-                    },
-                  }),
-                );
-                break;
-
-              default:
-                dispatch(
-                  addNotification({
-                    notification: {
-                      id: 'import',
-                      type: 'error',
-                      message: t('Failed importing the dashboard file.'),
-                    },
-                  }),
-                );
-                break;
-            }
-          }
-        },
-      },
-    );
-  };
-
   const updateDashboardWidgetMutation = useUpdateDashboardWidgetMutation();
-
-  const onMetaChange = (
-    widget: { i: string },
-    newMeta: DashboardWidgetEntity['meta'],
-  ) => {
-    updateDashboardWidgetMutation.mutate({
-      widget: {
-        id: widget.i,
-        meta: newMeta,
-      },
-    });
+  const onMetaChange = (id: string, meta: DashboardWidgetEntity['meta']) => {
+    updateDashboardWidgetMutation.mutate({ widget: { id, meta } });
   };
 
-  const { data: accounts = [] } = useAccounts();
-
-  if (isLoading) {
+  if (isCustomReportsLoading || isWidgetsLoading) {
     return <LoadingIndicator message={t('Loading reports...')} />;
   }
+
+  const customReportMap = new Map(
+    customReports.map(report => [report.id, report]),
+  );
+  const widgetNames: Partial<Record<DashboardWidgetEntity['type'], string>> = {
+    'cash-flow-card': t('Monthly balance'),
+    'sankey-card': t('Expenses by category'),
+    'credit-card-summary-card': t('Credit card invoices'),
+    'net-worth-card': t('Net worth graph'),
+    'crossover-card': t('Crossover point'),
+    'age-of-money-card': t('Age of Money'),
+    'spending-card': t('Spending analysis'),
+    'markdown-card': t('Text widget'),
+    'summary-card': t('Summary card'),
+    'calendar-card': t('Calendar card'),
+  };
+
+  function renderWidget(widget: DashboardWidgetEntity, isArranging: boolean) {
+    return (
+      <View
+        style={{
+          position: 'relative',
+          flexShrink: 0,
+          height: widget.height * ROW_HEIGHT,
+        }}
+      >
+        <ErrorBoundary
+          fallbackRender={() => (
+            <MissingReportCard widgetId={widget.id} isEditing={isArranging}>
+              <Trans>This widget has failed to load.</Trans>
+            </MissingReportCard>
+          )}
+        >
+          {widget.type === 'net-worth-card' ? (
+            <NetWorthCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+              accounts={accounts}
+              meta={widget.meta}
+              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
+            />
+          ) : widget.type === 'crossover-card' ? (
+            <CrossoverCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+              accounts={accounts}
+              meta={widget.meta}
+              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
+            />
+          ) : widget.type === 'age-of-money-card' ? (
+            <AgeOfMoneyCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+              meta={widget.meta}
+              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
+            />
+          ) : widget.type === 'cash-flow-card' ? (
+            <CashFlowCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+              meta={widget.meta}
+              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
+            />
+          ) : widget.type === 'credit-card-summary-card' ? (
+            <CreditCardSummaryCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+            />
+          ) : widget.type === 'spending-card' ? (
+            <SpendingCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+              meta={widget.meta}
+              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
+            />
+          ) : widget.type === 'markdown-card' ? (
+            <MarkdownCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+              meta={widget.meta}
+              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
+            />
+          ) : widget.type === 'custom-report' ? (
+            <CustomReportListCards
+              widgetId={widget.id}
+              isEditing={isArranging}
+              report={customReportMap.get(widget.meta.id)}
+            />
+          ) : widget.type === 'summary-card' ? (
+            <SummaryCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+              meta={widget.meta}
+              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
+            />
+          ) : widget.type === 'calendar-card' ? (
+            <CalendarCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+              meta={widget.meta}
+              firstDayOfWeekIdx={firstDayOfWeekIdx}
+              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
+            />
+          ) : widget.type === 'sankey-card' && sankeyFeatureFlag ? (
+            <SankeyCard
+              widgetId={widget.id}
+              isEditing={isArranging}
+              meta={widget.meta}
+              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
+            />
+          ) : null}
+        </ErrorBoundary>
+      </View>
+    );
+  }
+
+  const widgetViews: HomeViewDefinition[] = [...dashboardWidgets]
+    .filter(
+      widget =>
+        widget.type !== 'balance-forecast-card' &&
+        widget.type !== 'budget-analysis-card',
+    )
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+    .map(widget => {
+      const name =
+        widget.type === 'custom-report'
+          ? (customReportMap.get(widget.meta.id)?.name ?? t('Custom report'))
+          : (widgetNames[widget.type] ?? widget.type);
+      return {
+        id: `widget:${widget.id}`,
+        name,
+        description: t('Relatório detalhado, abre ao tocar.'),
+        // The invoices are already summed up at the top of the screen.
+        isDefault: widget.type !== 'credit-card-summary-card',
+        render: isArranging => renderWidget(widget, isArranging),
+      };
+    });
+
+  const views: HomeViewDefinition[] = [
+    {
+      id: 'comparison',
+      name: t('Comparação mensal'),
+      description: t('Receitas e despesas dos últimos 3 meses.'),
+      isDefault: true,
+      render: () => (
+        <HomeMonthlyComparison key={selectedMonth} month={selectedMonth} />
+      ),
+    },
+    {
+      id: 'upcoming',
+      name: t('Próximos vencimentos'),
+      description: t('Lançamentos fixos atrasados ou dos próximos 30 dias.'),
+      isDefault: true,
+      render: () => <UpcomingView />,
+    },
+    ...widgetViews,
+    {
+      id: 'top-expenses',
+      name: t('Maiores despesas do mês'),
+      description: t('Os cinco maiores gastos, para achar o que pesou.'),
+      isDefault: false,
+      isSuggested: true,
+      render: () => (
+        <TopExpensesView key={selectedMonth} month={selectedMonth} />
+      ),
+    },
+    {
+      id: 'savings',
+      name: t('Sobra por mês'),
+      description: t(
+        'Quanto sobrou da receita em cada um dos últimos 6 meses.',
+      ),
+      isDefault: false,
+      isSuggested: true,
+      render: () => <SavingsView key={selectedMonth} month={selectedMonth} />,
+    },
+    {
+      id: 'balance-trend',
+      name: t('Evolução do saldo'),
+      description: t('Saldo das contas no fim de cada um dos últimos 6 meses.'),
+      isDefault: false,
+      isSuggested: true,
+      render: () => (
+        <BalanceTrendView key={selectedMonth} month={selectedMonth} />
+      ),
+    },
+  ];
 
   return (
     <Page
       header={
-        isNarrowWidth ? (
-          <MobilePageHeader
-            title={
-              <HomeMonthPicker
-                month={selectedMonth}
-                onChange={setSelectedMonth}
-              />
-            }
-            leftContent={<HomeProfileButton />}
-            rightContent={
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <HomePendingButton />
-                <HomeSettingsButton />
-              </View>
-            }
-          />
-        ) : (
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              marginRight: 15,
-              alignItems: 'center',
-            }}
-          >
-            <HomeProfileButton />
+        <MobilePageHeader
+          title={
             <HomeMonthPicker
               month={selectedMonth}
               onChange={setSelectedMonth}
             />
-
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                gap: 5,
-                alignItems: 'stretch',
-              }}
-            >
-              {currentBreakpoint === 'desktop' && (
-                <>
-                  {/* The Menu */}
-                  <DialogTrigger>
-                    <Button variant="bare" aria-label={t('Menu')}>
-                      <SvgDotsHorizontalTriple
-                        width={15}
-                        height={15}
-                        style={{ transform: 'rotateZ(90deg)' }}
-                      />
-                    </Button>
-                    <Popover>
-                      <Dialog>
-                        <Menu
-                          slot="close"
-                          onMenuSelect={item => {
-                            switch (item) {
-                              case 'reset':
-                                void onResetDashboard();
-                                break;
-                              case 'export':
-                                void onExport();
-                                break;
-                              case 'import':
-                                void onImport();
-                                break;
-                              default:
-                                throw new Error(
-                                  `Unrecognized menu option: ${String(item)}`,
-                                );
-                            }
-                          }}
-                          items={[
-                            {
-                              name: 'reset',
-                              text: t('Reset to default'),
-                              disabled: isImporting,
-                            },
-                            Menu.line,
-                            {
-                              name: 'import',
-                              text: t('Import'),
-                              disabled: isImporting,
-                            },
-                            {
-                              name: 'export',
-                              text: t('Export'),
-                              disabled: isImporting,
-                            },
-                          ]}
-                        />
-                      </Dialog>
-                    </Popover>
-                  </DialogTrigger>
-                  <HomePendingButton />
-                  <HomeMonthlyBalanceButton />
-                  <HomeSettingsButton />
-                </>
-              )}
+          }
+          leftContent={<HomeProfileButton />}
+          rightContent={
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <HomePendingButton />
+              <HomeSettingsButton />
             </View>
-          </View>
-        )
+          }
+        />
       }
       padding={10}
     >
-      {isImporting ? (
-        <LoadingIndicator message={t('Import is running...')} />
-      ) : (
-        <div>
-          <HomeSummary key={selectedMonth} month={selectedMonth} />
-          <HomeMonthlyComparison
-            key={`comparison-${selectedMonth}`}
-            month={selectedMonth}
-          />
-          <View
-            data-testid="reports-overview"
-            innerRef={containerRef}
-            style={{
-              userSelect: 'none',
-              paddingBottom: MOBILE_NAV_HEIGHT,
-              ...(dragLockMinHeight != null
-                ? { minHeight: dragLockMinHeight }
-                : null),
-            }}
-          >
-            {isMounted && (
-              <ReactGridLayout
-                width={containerWidth}
-                layout={currentLayout}
-                gridConfig={{
-                  cols: currentBreakpoint === 'desktop' ? 12 : 1,
-                  rowHeight: 100,
-                }}
-                dragConfig={{
-                  enabled: currentBreakpoint === 'desktop' && isEditing,
-                  cancel: `.${NON_DRAGGABLE_AREA_CLASS_NAME}`,
-                }}
-                resizeConfig={{
-                  enabled: currentBreakpoint === 'desktop' && isEditing,
-                }}
-                // Starts are gated by dragConfig/resizeConfig.enabled (desktop +
-                // editing). Keep stop handlers always mounted so a mid-gesture
-                // breakpoint change still clears the min-height lock.
-                onDragStart={lockDragMinHeight}
-                onDragStop={unlockDragMinHeight}
-                onResizeStart={lockDragMinHeight}
-                onResizeStop={unlockDragMinHeight}
-                onLayoutChange={
-                  currentBreakpoint === 'desktop' ? onLayoutChange : undefined
-                }
-              >
-                {currentLayout.map(item => {
-                  const widget = widgetMap.get(item.i);
-
-                  if (!widget) {
-                    return null;
-                  }
-
-                  return (
-                    <div key={item.i} style={{ position: 'relative' }}>
-                      {isEditing && isNarrowWidth && (
-                        <View
-                          className={NON_DRAGGABLE_AREA_CLASS_NAME}
-                          style={{
-                            position: 'absolute',
-                            right: 12,
-                            bottom: 12,
-                            zIndex: 2,
-                            flexDirection: 'row',
-                            gap: 4,
-                          }}
-                        >
-                          <Button
-                            variant="bare"
-                            aria-label={t('Move view up')}
-                            isDisabled={
-                              currentLayout.findIndex(
-                                layoutItem => layoutItem.i === item.i,
-                              ) === 0
-                            }
-                            onPress={() => onMoveMobileWidget(item.i, -1)}
-                          >
-                            ↑
-                          </Button>
-                          <Button
-                            variant="bare"
-                            aria-label={t('Move view down')}
-                            isDisabled={
-                              currentLayout.findIndex(
-                                layoutItem => layoutItem.i === item.i,
-                              ) ===
-                              currentLayout.length - 1
-                            }
-                            onPress={() => onMoveMobileWidget(item.i, 1)}
-                          >
-                            ↓
-                          </Button>
-                        </View>
-                      )}
-                      <ErrorBoundary
-                        fallbackRender={() => (
-                          <MissingReportCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                          >
-                            <Trans>This widget has failed to load.</Trans>
-                          </MissingReportCard>
-                        )}
-                      >
-                        {widget.type === 'net-worth-card' ? (
-                          <NetWorthCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            accounts={accounts}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'crossover-card' ? (
-                          <CrossoverCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            accounts={accounts}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'age-of-money-card' ? (
-                          <AgeOfMoneyCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'cash-flow-card' ? (
-                          <CashFlowCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'credit-card-summary-card' ? (
-                          <CreditCardSummaryCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                          />
-                        ) : widget.type === 'spending-card' ? (
-                          <SpendingCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'markdown-card' ? (
-                          <MarkdownCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'custom-report' ? (
-                          <CustomReportListCards
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            report={customReportMap.get(widget.meta.id)}
-                          />
-                        ) : widget.type === 'summary-card' ? (
-                          <SummaryCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'calendar-card' ? (
-                          <CalendarCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            firstDayOfWeekIdx={firstDayOfWeekIdx}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'sankey-card' &&
-                          sankeyFeatureFlag ? (
-                          <SankeyCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : null}
-                      </ErrorBoundary>
-                    </div>
-                  );
-                })}
-              </ReactGridLayout>
-            )}
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'center',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 10,
-              padding: 16,
-              paddingBottom: isNarrowWidth ? MOBILE_NAV_HEIGHT + 16 : 24,
-              borderTop: `1px solid ${theme.pillBorder}`,
-              marginTop: 16,
-            }}
-          >
-            <Button
-              isDisabled={isImporting}
-              onPress={() => setIsEditing(!isEditing)}
-              style={{
-                minHeight: 44,
-                borderRadius: 10,
-                padding: '0 16px',
-                gap: 8,
-              }}
-            >
-              <SvgMenu width={16} height={16} />
-              {isEditing ? (
-                <Trans>Finish organizing views</Trans>
-              ) : (
-                <Trans>Organize views</Trans>
-              )}
-            </Button>
-            {!isNarrowWidth && (
-              <DialogTrigger>
-                <Button
-                  variant="primary"
-                  isDisabled={isImporting}
-                  style={{
-                    minHeight: 44,
-                    borderRadius: 10,
-                    padding: '0 16px',
-                    gap: 8,
-                  }}
-                >
-                  <SvgAdd width={16} height={16} />
-                  <Trans>Add a view</Trans>
-                </Button>
-                <Popover>
-                  <Dialog>
-                    <Menu
-                      slot="close"
-                      onMenuSelect={item => {
-                        if (item === 'custom-report') {
-                          void navigate('/reports/custom');
-                          return;
-                        }
-
-                        function isExistingCustomReport(
-                          name: string,
-                        ): name is `custom-report-${string}` {
-                          return name.startsWith('custom-report-');
-                        }
-                        if (isExistingCustomReport(item)) {
-                          const [, reportId] = item.split('custom-report-');
-                          onAddWidget<CustomReportWidget>('custom-report', {
-                            id: reportId,
-                          });
-                          return;
-                        }
-
-                        if (item === 'markdown-card') {
-                          onAddWidget<MarkdownWidget>(item, {
-                            content: `### ${t('Text Widget')}\n\n${t('Edit this widget to change the **markdown** content.')}`,
-                          });
-                          return;
-                        }
-
-                        if (item === 'sankey-card') {
-                          const month = monthUtils.currentMonth();
-                          onAddWidget(item, {
-                            mode: 'spent',
-                            timeFrame: {
-                              start: month,
-                              end: month,
-                              mode: 'sliding-window',
-                            },
-                          });
-                          return;
-                        }
-
-                        onAddWidget(item);
-                      }}
-                      items={[
-                        {
-                          name: 'cash-flow-card' as const,
-                          text: t('Monthly balance'),
-                        },
-                        {
-                          name: 'sankey-card' as const,
-                          text: t('Expenses by category'),
-                        },
-                        {
-                          name: 'credit-card-summary-card' as const,
-                          text: t('Credit card invoices'),
-                        },
-                        {
-                          name: 'net-worth-card' as const,
-                          text: t('Net worth graph'),
-                        },
-                        {
-                          name: 'crossover-card' as const,
-                          text: t('Crossover point'),
-                        },
-                        {
-                          name: 'age-of-money-card' as const,
-                          text: t('Age of Money'),
-                        },
-                        {
-                          name: 'spending-card' as const,
-                          text: t('Spending analysis'),
-                        },
-                        {
-                          name: 'markdown-card' as const,
-                          text: t('Text widget'),
-                        },
-                        {
-                          name: 'summary-card' as const,
-                          text: t('Summary card'),
-                        },
-                        {
-                          name: 'calendar-card' as const,
-                          text: t('Calendar card'),
-                        },
-                        ...(sankeyFeatureFlag
-                          ? [
-                              {
-                                name: 'sankey-card' as const,
-                                text: t('Sankey card'),
-                              },
-                            ]
-                          : []),
-                        {
-                          name: 'custom-report' as const,
-                          text: t('New custom report'),
-                        },
-                        ...(customReports.length
-                          ? ([Menu.line] satisfies Array<typeof Menu.line>)
-                          : []),
-                        ...customReports.map(report => ({
-                          name: `custom-report-${report.id}` as const,
-                          text: report.name,
-                        })),
-                      ]}
-                    />
-                  </Dialog>
-                </Popover>
-              </DialogTrigger>
-            )}
-          </View>
-        </div>
-      )}
+      <View style={{ flexShrink: 0, gap: 4 }}>
+        <HomeSummary key={selectedMonth} month={selectedMonth} />
+        <HomeViews views={views} />
+      </View>
     </Page>
   );
 }

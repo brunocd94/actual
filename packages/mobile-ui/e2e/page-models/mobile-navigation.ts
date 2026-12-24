@@ -91,8 +91,8 @@ export class MobileNavigation {
   }
 
   async goToRulesPage() {
-    const settingsPage = await this.goToSettingsPage();
-    await settingsPage.goToSection('Rules');
+    // The rules screen is hidden from the menus, so go there by address.
+    await this.page.evaluate(() => window.__navigate?.('/rules'));
 
     const rulesPage = new MobileRulesPage(this.page);
     await rulesPage.waitFor();

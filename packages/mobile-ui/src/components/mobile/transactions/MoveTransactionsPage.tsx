@@ -13,6 +13,7 @@ import type { TransactionEntity } from '@actual-app/core/types/models';
 import { FinancialText } from '#components/FinancialText';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { stripInstallmentMetadata } from '#components/mobile/transactions/installments';
 import { MobilePageHeader, Page } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useCreditCards } from '#credit-cards';
@@ -50,7 +51,7 @@ export function MoveTransactionsPage() {
   const { data: cards = [] } = useCreditCards();
   const { data: payees = [] } = usePayees();
   // Transactions have no time of day.
-  const dayFormat = useDateFormat().replace(' HH:mm', '');
+  const dayFormat = useDateFormat();
   const format = useFormat();
   const locale = useLocale();
 
@@ -241,7 +242,9 @@ export function MoveTransactionsPage() {
                 </View>
                 <View style={{ flex: 1, alignItems: 'flex-start', gap: 2 }}>
                   <Text style={{ fontWeight: 700 }}>
-                    {transaction.notes ||
+                    {stripInstallmentMetadata(transaction.notes ?? '')
+                      .replace(/(^|\s)#\S+/g, '')
+                      .trim() ||
                       payees.find(payee => payee.id === transaction.payee)
                         ?.name ||
                       t('Transaction')}

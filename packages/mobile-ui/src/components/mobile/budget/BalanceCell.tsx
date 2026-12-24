@@ -105,7 +105,7 @@ export function BalanceCell({
                   textAlign: 'right',
                   fontSize: 12,
                   // AutoTextSize rounds widths, so a fraction of a pixel can overflow
-                  ...(hasRing && { textOverflow: 'clip' }),
+                  textOverflow: 'clip',
                 }),
               )}
             >
@@ -149,7 +149,12 @@ export function BalanceCell({
                 </span>
               </>
             ) : (
-              amount
+              // The text shrinks to this box, which leaves room for the padding.
+              <span
+                style={{ minWidth: 0, maxWidth: `calc(${columnWidth} - 12px)` }}
+              >
+                {amount}
+              </span>
             )}
           </Button>
         );

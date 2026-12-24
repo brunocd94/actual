@@ -221,6 +221,7 @@ export function MobileCategoriesPage() {
           style={{
             alignSelf: 'center',
             width: '100%',
+            flexShrink: 0,
             flexDirection: 'row',
             padding: 4,
             marginBottom: spacing.md,

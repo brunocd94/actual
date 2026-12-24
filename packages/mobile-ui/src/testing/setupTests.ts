@@ -62,6 +62,7 @@ vi.mock('#util/regionalDefaults', () => ({
   DEFAULT_LOCALE: 'en-US',
   DEFAULT_NUMBER_FORMAT: 'comma-dot',
   DEFAULT_DATE_FORMAT: 'MM/dd/yyyy',
+  DEFAULT_CURRENCY_SYMBOL: '',
 }));
 
 afterEach(() => {

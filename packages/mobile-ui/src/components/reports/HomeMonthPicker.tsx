@@ -2,9 +2,14 @@ import { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { SvgCheveronDown } from '@actual-app/components/icons/v1';
+import {
+  SvgCheveronDown,
+  SvgCheveronLeft,
+  SvgCheveronRight,
+} from '@actual-app/components/icons/v1';
 import { MonthPickerPanel } from '@actual-app/components/month-picker';
 import { Popover } from '@actual-app/components/popover';
+import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 
 import { useLanguage, useLocale } from '#hooks/useLocale';
@@ -33,8 +38,21 @@ export function HomeMonthPicker({
     ? t('No month filter')
     : monthUtils.formatMonthYear(month, locale);
 
+  const previous = monthUtils.subMonths(month, 1);
+  const next = monthUtils.addMonths(month, 1);
+  const arrowStyle = { width: 36, height: 36, flexShrink: 0 };
+
   return (
-    <>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Button
+        variant="bare"
+        aria-label={t('Mês anterior')}
+        isDisabled={!!minDate && previous < monthUtils.monthFromDate(minDate)}
+        onPress={() => onChange(previous)}
+        style={arrowStyle}
+      >
+        <SvgCheveronLeft width={14} height={14} />
+      </Button>
       <Button
         ref={triggerRef}
         variant="bare"
@@ -51,6 +69,15 @@ export function HomeMonthPicker({
       >
         {monthLabel}
         <SvgCheveronDown width={12} height={12} />
+      </Button>
+      <Button
+        variant="bare"
+        aria-label={t('Próximo mês')}
+        isDisabled={!!maxDate && next > monthUtils.monthFromDate(maxDate)}
+        onPress={() => onChange(next)}
+        style={arrowStyle}
+      >
+        <SvgCheveronRight width={14} height={14} />
       </Button>
       <Popover
         triggerRef={triggerRef}
@@ -82,6 +109,6 @@ export function HomeMonthPicker({
           }}
         />
       </Popover>
-    </>
+    </View>
   );
 }

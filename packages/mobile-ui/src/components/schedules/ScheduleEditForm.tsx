@@ -90,7 +90,7 @@ type ScheduleEditFormProps = {
   schedule: Partial<ScheduleEntity>;
   adding: boolean;
   isCustom: boolean;
-  onEditRule: (ruleId: string) => void;
+  onEditRule?: (ruleId: string) => void;
   transactions: TransactionEntity[];
   transactionsMode: 'matched' | 'linked';
   error: null | string;
@@ -468,9 +468,11 @@ export function ScheduleEditForm({
                   <Trans>This schedule has custom conditions and actions</Trans>
                 </Text>
               )}
-              <Button onPress={() => onEditRule(schedule.rule)}>
-                <Trans>Edit as rule</Trans>
-              </Button>
+              {onEditRule && (
+                <Button onPress={() => onEditRule(schedule.rule)}>
+                  <Trans>Edit as rule</Trans>
+                </Button>
+              )}
             </SpaceBetween>
           )}
         </SpaceBetween>

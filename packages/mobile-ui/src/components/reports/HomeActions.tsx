@@ -5,7 +5,6 @@ import { Button } from '@actual-app/components/button';
 import {
   SvgCog,
   SvgNotifications,
-  SvgReports,
   SvgUser,
 } from '@actual-app/components/icons/v1';
 
@@ -94,22 +93,6 @@ export function HomePendingButton() {
       style={{ width: 44, height: 44, borderRadius: '50%' }}
     >
       <SvgNotifications width={24} height={24} />
-    </Button>
-  );
-}
-
-export function HomeMonthlyBalanceButton() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-
-  return (
-    <Button
-      variant="bare"
-      aria-label={t('Balanço mensal')}
-      onPress={() => void navigate('/monthly-balance')}
-      style={{ width: 40, height: 40, borderRadius: '50%' }}
-    >
-      <SvgReports width={20} height={20} />
     </Button>
   );
 }

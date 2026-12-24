@@ -4,5 +4,6 @@ import { useSyncedPref } from './useSyncedPref';
 
 export function useDateFormat() {
   const [dateFormat] = useSyncedPref('dateFormat');
-  return dateFormat || DEFAULT_DATE_FORMAT;
+  // What the app shows with this are calendar days, which have no time.
+  return (dateFormat || DEFAULT_DATE_FORMAT).replace(' HH:mm', '');
 }

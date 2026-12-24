@@ -23,4 +23,9 @@ export type CreditCardInvoice = {
   total_amount: number;
   paid_amount: number;
   remaining_amount: number;
+  // Left over from the previous invoice by a partial payment, and already part
+  // of `total_amount`.
+  carried_in?: number;
+  // Left for the next invoice by a partial payment.
+  carried_out?: number;
 };

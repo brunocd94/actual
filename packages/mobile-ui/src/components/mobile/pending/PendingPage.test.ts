@@ -5,14 +5,19 @@ import type {
 } from '@actual-app/core/types/models';
 import { describe, expect, it } from 'vitest';
 
-import { getPendingInvoices, getPendingSchedules } from './PendingPage';
+import {
+  getPendingInvoices,
+  getPendingSchedules,
+  getUnclearedToReview,
+} from './PendingPage';
 
 describe('PendingPage', () => {
-  it('returns only missed, due and upcoming schedules', () => {
+  it('returns late schedules and those due in the next 5 days', () => {
     const schedules = [
       { id: 'overdue', completed: false, next_date: '2026-12-10' },
       { id: 'due', completed: false, next_date: '2026-12-13' },
-      { id: 'upcoming', completed: false, next_date: '2026-12-20' },
+      { id: 'upcoming', completed: false, next_date: '2026-12-18' },
+      { id: 'far', completed: false, next_date: '2026-12-19' },
       { id: 'paid', completed: false, next_date: '2026-12-10' },
       { id: 'completed', completed: true, next_date: '2026-12-10' },
     ] as ScheduleEntity[];
@@ -20,6 +25,7 @@ describe('PendingPage', () => {
       ['overdue', 'missed'],
       ['due', 'due'],
       ['upcoming', 'upcoming'],
+      ['far', 'upcoming'],
       ['paid', 'paid'],
       ['completed', 'completed'],
     ] as const);
@@ -29,7 +35,7 @@ describe('PendingPage', () => {
     >;
 
     expect(
-      getPendingSchedules(schedules, typedStatuses).map(
+      getPendingSchedules(schedules, typedStatuses, '2026-12-13').map(
         item => item.schedule.id,
       ),
     ).toEqual(['overdue', 'due', 'upcoming']);
@@ -39,7 +45,7 @@ describe('PendingPage', () => {
     const invoices = [
       {
         id: 'later',
-        due_date: '2027-01-20',
+        due_date: '2026-12-21',
         remaining_amount: 1000,
       },
       {
@@ -52,11 +58,24 @@ describe('PendingPage', () => {
         due_date: '2026-12-20',
         remaining_amount: 5000,
       },
+      { id: 'far', due_date: '2027-01-20', remaining_amount: 1000 },
     ] as CreditCardInvoice[];
 
-    expect(getPendingInvoices(invoices).map(invoice => invoice.id)).toEqual([
-      'earlier',
-      'later',
-    ]);
+    expect(
+      getPendingInvoices(invoices, '2026-12-16').map(invoice => invoice.id),
+    ).toEqual(['earlier', 'later']);
+  });
+
+  it('lists a transfer once and leaves card purchases out', () => {
+    const transactions = [
+      { id: 'bill', account: 'bank', transfer_id: null },
+      { id: 'out', account: 'bank', transfer_id: 'in' },
+      { id: 'in', account: 'savings', transfer_id: 'out' },
+      { id: 'purchase', account: 'card', transfer_id: null },
+    ];
+
+    expect(
+      getUnclearedToReview(transactions, ['card']).map(item => item.id),
+    ).toEqual(['bill', 'out']);
   });
 });

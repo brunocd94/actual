@@ -1,7 +1,7 @@
 import { send } from '@actual-app/core/platform/client/connection';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { q } from '@actual-app/core/shared/query';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { aqlQuery } from '#queries/aqlQuery';
@@ -73,5 +73,7 @@ export function useMonthTotals(months: string[]) {
         }),
       ),
     gcTime: 0,
+    // Keeps the numbers on screen while another set of months loads.
+    placeholderData: keepPreviousData,
   });
 }

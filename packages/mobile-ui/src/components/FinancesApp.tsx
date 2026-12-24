@@ -26,7 +26,6 @@ import { EnableBankingCallback } from './EnableBankingCallback';
 import { FeatureErrorFallback } from './FeatureErrorFallback';
 import { MonthlyBalancePage } from './mobile/balance/MonthlyBalancePage';
 import { MobileBankSyncAccountEditPage } from './mobile/banksync/MobileBankSyncAccountEditPage';
-import { FinancialCalculatorPage } from './mobile/calculator/FinancialCalculatorPage';
 import { MobileCategoriesPage } from './mobile/categories/MobileCategoriesPage';
 import { FixedCardExpensesPage } from './mobile/credit-cards/FixedCardExpensesPage';
 import { InvoiceCleanupPage } from './mobile/credit-cards/InvoiceCleanupPage';
@@ -336,10 +335,6 @@ export function FinancesApp() {
                   />
                   <Route path="/diagnostics" element={<DiagnosticsPage />} />
                   <Route
-                    path="/calculator"
-                    element={<FinancialCalculatorPage />}
-                  />
-                  <Route
                     path="/monthly-balance"
                     element={<MonthlyBalancePage />}
                   />
@@ -503,7 +498,6 @@ export function FinancesApp() {
                 <Route path="/expense-chart" element={<MobileNavTabs />} />
                 <Route path="/move-transactions" element={<MobileNavTabs />} />
                 <Route path="/diagnostics" element={<MobileNavTabs />} />
-                <Route path="/calculator" element={<MobileNavTabs />} />
                 <Route path="/monthly-balance" element={<MobileNavTabs />} />
                 <Route path="/settings/*" element={<MobileNavTabs />} />
                 <Route path="/reports" element={<MobileNavTabs />} />

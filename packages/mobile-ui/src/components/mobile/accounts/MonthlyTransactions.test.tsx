@@ -33,6 +33,7 @@ vi.mock('#credit-cards', () => ({
 }));
 vi.mock('#hooks/useCachedSchedules', () => ({
   SchedulesProvider: ({ children }: { children: ReactNode }) => children,
+  useCachedSchedules: () => ({ schedules: [] }),
 }));
 vi.mock('#hooks/useSchedules', () => ({ getSchedulesQuery: () => null }));
 vi.mock('#hooks/usePreviewTransactions', () => ({

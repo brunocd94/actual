@@ -51,6 +51,9 @@ type TransactionListWithBalancesProps = {
   filtered?: boolean;
   showBalance?: boolean;
   headerContent?: ReactNode;
+  // Shows the search first, followed by `belowSearch`.
+  searchAtTop?: boolean;
+  belowSearch?: ReactNode;
   invoiceNames?: ReadonlyMap<string, string>;
   onOpenInvoice?: (id: string) => void;
   showAccountName?: boolean;
@@ -79,6 +82,8 @@ export function TransactionListWithBalances({
   filtered = false,
   showBalance = true,
   headerContent,
+  searchAtTop = false,
+  belowSearch,
   invoiceNames,
   onOpenInvoice,
   showAccountName = false,
@@ -92,6 +97,12 @@ export function TransactionListWithBalances({
     [transactions, invoiceNames],
   );
   const selectedInst = useSelected('transactions', selectableTransactions, []);
+  const search = (
+    <TransactionSearchInput
+      placeholder={searchPlaceholder}
+      onSearch={onSearch}
+    />
+  );
 
   return (
     <DisplayPayeeProvider transactions={transactions}>
@@ -99,7 +110,7 @@ export function TransactionListWithBalances({
         <View
           style={{
             flexShrink: 0,
-            marginTop: 10,
+            marginTop: searchAtTop ? 0 : 10,
           }}
         >
           {showBalance && (
@@ -133,11 +144,10 @@ export function TransactionListWithBalances({
               )}
             </View>
           )}
+          {searchAtTop && search}
+          {belowSearch}
           {headerContent}
-          <TransactionSearchInput
-            placeholder={searchPlaceholder}
-            onSearch={onSearch}
-          />
+          {!searchAtTop && search}
         </View>
         <PullToRefresh
           isPullable={!isLoading && !!onRefresh}

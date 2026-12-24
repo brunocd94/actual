@@ -7,6 +7,7 @@ import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 
+import { CardMarker } from '#components/mobile/transactions/CardMarker';
 import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { buildCalendarDays, buildTimeline } from '#util/planning';
@@ -72,11 +73,11 @@ export function TimelineView({ month }: { month: string }) {
     today,
     postedTransactions: posted.data ?? [],
   });
-  const days = buildCalendarDays(movement.data ?? [], events);
+  // Latest first.
+  const days = buildCalendarDays(movement.data ?? [], events).reverse();
   const total = totals.data?.[0];
   const income = total?.income ?? 0;
   const spent = total?.spent ?? 0;
-  const difference = (total?.budgeted ?? 0) - spent;
 
   function getTitle(event: TimelineEvent) {
     switch (event.kind) {
@@ -111,15 +112,6 @@ export function TimelineView({ month }: { month: string }) {
           { label: t('Recebido'), value: income, isColored: false },
           { label: t('Gasto'), value: spent, isColored: false },
           { label: t('Sobra'), value: income - spent, isColored: true },
-          {
-            label:
-              difference < 0
-                ? t('Acima do planejado')
-                : t('Abaixo do planejado'),
-            value: Math.abs(difference),
-            isColored: false,
-            color: difference < 0 ? theme.reportsNumberNegative : undefined,
-          },
         ].map(row => (
           <View
             key={row.label}
@@ -129,10 +121,7 @@ export function TimelineView({ month }: { month: string }) {
             <Money
               value={row.value}
               isColored={row.isColored}
-              style={{
-                fontWeight: 700,
-                ...('color' in row && { color: row.color }),
-              }}
+              style={{ fontWeight: 700 }}
             />
           </View>
         ))}
@@ -187,11 +176,20 @@ export function TimelineView({ month }: { month: string }) {
                     color: theme.pageText,
                   }}
                 >
-                  <Text style={{ flex: 1, textAlign: 'left' }}>
-                    {transaction.notes ||
-                      transaction.payee_name ||
-                      t('Transaction')}
-                  </Text>
+                  <View
+                    style={{
+                      flex: 1,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <CardMarker accountIds={[transaction.account]} />
+                    <Text style={{ flex: 1, textAlign: 'left' }}>
+                      {transaction.notes ||
+                        transaction.payee_name ||
+                        t('Transaction')}
+                    </Text>
+                  </View>
                   <Money value={transaction.amount} />
                 </Button>
               ))}

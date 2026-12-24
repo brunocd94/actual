@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { getNextPendingInvoice, getOpenAndPastInvoices } from './HomeSummary';
+import {
+  getFutureInvoices,
+  getNextPendingInvoice,
+  getOpenAndPastInvoices,
+} from './HomeSummary';
 
 describe('getNextPendingInvoice', () => {
   it('returns the earliest unpaid invoice in the selected month', () => {
@@ -85,5 +89,35 @@ describe('getNextPendingInvoice', () => {
     ];
 
     expect(getNextPendingInvoice('2026-12', invoices)).toBeNull();
+  });
+});
+
+describe('getFutureInvoices', () => {
+  it('returns the first unpaid invoice after the current one of each card', () => {
+    const cards = [{ id: 'card' }, { id: 'card-without-future' }];
+    const current = {
+      card_id: 'card',
+      due_date: '2026-12-20',
+      remaining_amount: 1000,
+    };
+    const next = {
+      card_id: 'card',
+      due_date: '2027-01-20',
+      remaining_amount: 2000,
+    };
+    const later = {
+      card_id: 'card',
+      due_date: '2027-02-20',
+      remaining_amount: 3000,
+    };
+
+    expect(
+      getFutureInvoices(
+        cards,
+        [later, current, next],
+        [{ card: cards[0], invoice: current }],
+        '2026-12',
+      ),
+    ).toEqual([{ card: cards[0], invoice: next }]);
   });
 });

@@ -46,7 +46,7 @@ export class ReportsPage {
       .filter({ has: this.page.getByRole('heading', { name }) });
 
     await expect(async () => {
-      const gridItems = this.pageContent.locator('.react-grid-item');
+      const gridItems = this.pageContent.getByTestId('home-view');
       const count = await gridItems.count();
 
       for (let i = count - 1; i >= 0; i--) {
