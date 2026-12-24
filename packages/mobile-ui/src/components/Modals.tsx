@@ -3,11 +3,9 @@ import React, { Fragment, useEffect, useEffectEvent } from 'react';
 import { useLocation } from 'react-router';
 
 import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
 
 import { useMetadataPref } from '#hooks/useMetadataPref';
 import { useModalState } from '#hooks/useModalState';
-import { SheetNameProvider } from '#hooks/useSheetName';
 import { closeModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
 
@@ -20,12 +18,8 @@ import { AccountReconcileModal } from './modals/AccountReconcileModal';
 import { AkahuInitialiseModal } from './modals/AkahuInitialiseModal';
 import { AllAccountsMenuModal } from './modals/AllAccountsMenuModal';
 import { ApiKeyModal } from './modals/ApiKeyModal';
-import { BudgetAutomationsModal } from './modals/BudgetAutomationsModal';
-import { BudgetPageMenuModal } from './modals/BudgetPageMenuModal';
 import { CategoryAutocompleteModal } from './modals/CategoryAutocompleteModal';
 import { CategoryGroupAutocompleteModal } from './modals/CategoryGroupAutocompleteModal';
-import { CategoryGroupMenuModal } from './modals/CategoryGroupMenuModal';
-import { CategoryMenuModal } from './modals/CategoryMenuModal';
 import { CloseAccountModal } from './modals/CloseAccountModal';
 import { ConfirmCategoryDeleteModal } from './modals/ConfirmCategoryDeleteModal';
 import { ConfirmDeleteModal } from './modals/ConfirmDeleteModal';
@@ -34,7 +28,6 @@ import { ConfirmTransactionEditModal } from './modals/ConfirmTransactionEditModa
 import { ConfirmUnlinkAccountModal } from './modals/ConfirmUnlinkAccountModal';
 import { ConvertToScheduleModal } from './modals/ConvertToScheduleModal';
 import { CopyWidgetToDashboardModal } from './modals/CopyWidgetToDashboardModal';
-import { CoverModal } from './modals/CoverModal';
 import { CreateAccountModal } from './modals/CreateAccountModal';
 import { CreateEncryptionKeyModal } from './modals/CreateEncryptionKeyModal';
 import { CreateLocalAccountModal } from './modals/CreateLocalAccountModal';
@@ -44,17 +37,10 @@ import { EditRuleModal } from './modals/EditRuleModal';
 import { EditUserFinanceApp } from './modals/EditUser';
 import { EnableBankingExternalMsgModal } from './modals/EnableBankingExternalMsgModal';
 import { EnableBankingInitialiseModal } from './modals/EnableBankingInitialiseModal';
-import { EnvelopeBalanceMenuModal } from './modals/EnvelopeBalanceMenuModal';
-import { EnvelopeBudgetMenuModal } from './modals/EnvelopeBudgetMenuModal';
-import { EnvelopeBudgetMonthMenuModal } from './modals/EnvelopeBudgetMonthMenuModal';
-import { EnvelopeBudgetSummaryModal } from './modals/EnvelopeBudgetSummaryModal';
-import { EnvelopeGroupBudgetMenuModal } from './modals/EnvelopeGroupBudgetMenuModal';
-import { EnvelopeIncomeBalanceMenuModal } from './modals/EnvelopeIncomeBalanceMenuModal';
 import { FixEncryptionKeyModal } from './modals/FixEncryptionKeyModal';
 import { GoalTemplateModal } from './modals/GoalTemplateModal';
 import { GoCardlessExternalMsgModal } from './modals/GoCardlessExternalMsgModal';
 import { GoCardlessInitialiseModal } from './modals/GoCardlessInitialiseModal';
-import { HoldBufferModal } from './modals/HoldBufferModal';
 import { ImportTransactionsModal } from './modals/ImportTransactionsModal';
 import { LoadBackupModal } from './modals/LoadBackupModal';
 import { ConfirmChangeDocumentDirModal } from './modals/manager/ConfirmChangeDocumentDir';
@@ -68,8 +54,6 @@ import { ImportYNAB5Modal } from './modals/manager/ImportYNAB5Modal';
 import { ManageRulesModal } from './modals/ManageRulesModal';
 import { MergeUnusedPayeesModal } from './modals/MergeUnusedPayeesModal';
 import { NewAccountGroupModal } from './modals/NewAccountGroupModal';
-import { NewCategoryGroupModal } from './modals/NewCategoryGroupModal';
-import { NewCategoryModal } from './modals/NewCategoryModal';
 import { NotesModal } from './modals/NotesModal';
 import { OpenIDEnableModal } from './modals/OpenIDEnableModal';
 import { OutOfSyncMigrationsModal } from './modals/OutOfSyncMigrationsModal';
@@ -81,15 +65,8 @@ import { SelectLinkedAccountsModal } from './modals/SelectLinkedAccountsModal';
 import { SimpleFinInitialiseModal } from './modals/SimpleFinInitialiseModal';
 import { StorageMigrationFailedModal } from './modals/StorageMigrationFailedModal';
 import { TagColorModal } from './modals/TagColorModal';
-import { TrackingBalanceMenuModal } from './modals/TrackingBalanceMenuModal';
-import { TrackingBudgetMenuModal } from './modals/TrackingBudgetMenuModal';
-import { TrackingBudgetMonthMenuModal } from './modals/TrackingBudgetMonthMenuModal';
-import { TrackingBudgetSummaryModal } from './modals/TrackingBudgetSummaryModal';
-import { TrackingGroupBudgetMenuModal } from './modals/TrackingGroupBudgetMenuModal';
 import { TransactionTableColumnsModal } from './modals/TransactionTableColumnsModal';
-import { TransferModal } from './modals/TransferModal';
 import { TransferOwnership } from './modals/TransferOwnership';
-import { UnmigrateBudgetAutomationsModal } from './modals/UnmigrateBudgetAutomationsModal';
 import { CategoryLearning } from './payees/CategoryLearning';
 import { DiscoverSchedules } from './schedules/DiscoverSchedules';
 import { PostsOfflineNotification } from './schedules/PostsOfflineNotification';
@@ -124,16 +101,6 @@ export function Modals() {
       switch (name) {
         case 'goal-templates':
           return budgetId ? <GoalTemplateModal key={key} /> : null;
-
-        case 'category-automations-edit':
-          return budgetId ? (
-            <BudgetAutomationsModal key={name} {...modal.options} />
-          ) : null;
-
-        case 'category-automations-unmigrate':
-          return budgetId ? (
-            <UnmigrateBudgetAutomationsModal key={name} {...modal.options} />
-          ) : null;
 
         case 'import-transactions':
           return <ImportTransactionsModal key={key} {...modal.options} />;
@@ -258,25 +225,6 @@ export function Modals() {
         case 'payee-category-learning':
           return <CategoryLearning key={key} />;
 
-        case 'new-category':
-          return <NewCategoryModal key={key} {...modal.options} />;
-
-        case 'new-category-group':
-          return <NewCategoryGroupModal key={key} {...modal.options} />;
-
-        case 'envelope-budget-summary':
-          return (
-            <SheetNameProvider
-              key={key}
-              name={monthUtils.sheetForMonth(modal.options.month)}
-            >
-              <EnvelopeBudgetSummaryModal key={key} {...modal.options} />
-            </SheetNameProvider>
-          );
-
-        case 'tracking-budget-summary':
-          return <TrackingBudgetSummaryModal key={key} {...modal.options} />;
-
         case 'schedule-edit':
           return <ScheduleEditModal key={key} {...modal.options} />;
 
@@ -304,115 +252,14 @@ export function Modals() {
         case 'account-reconcile':
           return <AccountReconcileModal key={key} {...modal.options} />;
 
-        case 'category-menu':
-          return <CategoryMenuModal key={key} {...modal.options} />;
-
-        case 'envelope-budget-menu':
-          return (
-            <SheetNameProvider
-              key={key}
-              name={monthUtils.sheetForMonth(modal.options.month)}
-            >
-              <EnvelopeBudgetMenuModal {...modal.options} />
-            </SheetNameProvider>
-          );
-
-        case 'tracking-budget-menu':
-          return (
-            <SheetNameProvider
-              key={key}
-              name={monthUtils.sheetForMonth(modal.options.month)}
-            >
-              <TrackingBudgetMenuModal {...modal.options} />
-            </SheetNameProvider>
-          );
-
-        case 'category-group-menu':
-          return <CategoryGroupMenuModal key={key} {...modal.options} />;
-
         case 'tag-color':
           return <TagColorModal key={key} {...modal.options} />;
-
-        case 'envelope-group-budget-menu':
-          return <EnvelopeGroupBudgetMenuModal key={key} {...modal.options} />;
-
-        case 'tracking-group-budget-menu':
-          return <TrackingGroupBudgetMenuModal key={key} {...modal.options} />;
 
         case 'notes':
           return <NotesModal key={key} {...modal.options} />;
 
-        case 'envelope-balance-menu':
-          return (
-            <SheetNameProvider
-              key={key}
-              name={monthUtils.sheetForMonth(modal.options.month)}
-            >
-              <EnvelopeBalanceMenuModal {...modal.options} />
-            </SheetNameProvider>
-          );
-
-        case 'envelope-income-balance-menu':
-          return (
-            <SheetNameProvider
-              key={key}
-              name={monthUtils.sheetForMonth(modal.options.month)}
-            >
-              <EnvelopeIncomeBalanceMenuModal {...modal.options} />
-            </SheetNameProvider>
-          );
-
-        case 'hold-buffer':
-          return (
-            <SheetNameProvider
-              key={key}
-              name={monthUtils.sheetForMonth(modal.options.month)}
-            >
-              <HoldBufferModal {...modal.options} />
-            </SheetNameProvider>
-          );
-
-        case 'tracking-balance-menu':
-          return (
-            <SheetNameProvider
-              key={key}
-              name={monthUtils.sheetForMonth(modal.options.month)}
-            >
-              <TrackingBalanceMenuModal {...modal.options} />
-            </SheetNameProvider>
-          );
-
-        case 'transfer':
-          return <TransferModal key={key} {...modal.options} />;
-
-        case 'cover':
-          return <CoverModal key={key} {...modal.options} />;
-
         case 'scheduled-transaction-menu':
           return <ScheduledTransactionMenuModal key={key} {...modal.options} />;
-
-        case 'budget-page-menu':
-          return <BudgetPageMenuModal key={key} {...modal.options} />;
-
-        case 'envelope-budget-month-menu':
-          return (
-            <SheetNameProvider
-              key={key}
-              name={monthUtils.sheetForMonth(modal.options.month)}
-            >
-              <EnvelopeBudgetMonthMenuModal {...modal.options} />
-            </SheetNameProvider>
-          );
-
-        case 'tracking-budget-month-menu':
-          return (
-            <SheetNameProvider
-              key={key}
-              name={monthUtils.sheetForMonth(modal.options.month)}
-            >
-              <TrackingBudgetMonthMenuModal {...modal.options} />
-            </SheetNameProvider>
-          );
 
         case 'delete-budget':
           return <DeleteFileModal key={key} {...modal.options} />;

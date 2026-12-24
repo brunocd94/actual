@@ -3,27 +3,68 @@ import * as monthUtils from '@actual-app/core/shared/months';
 import { q } from '@actual-app/core/shared/query';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
+import { useCreditCards } from '#credit-cards';
+import { useAccounts } from '#hooks/useAccounts';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { aqlQuery } from '#queries/aqlQuery';
+import { getCountedCardIds, getDueInvoiceAmount } from '#util/monthExpenses';
 
-// Money that came in or went out, with or without a category. Transfers only
+// Money that came in or went out of the accounts, cards aside. Transfers only
 // move it around, and the starting balance is not income.
-async function sumMonth(month: string, amount: { $gt: 0 } | { $lt: 0 }) {
+async function sumMonth(
+  month: string,
+  cardAccountIds: string[],
+  filter: Record<string, unknown>,
+) {
   const { data } = await aqlQuery(
     q('transactions')
       .filter({
         $and: [
           { date: { $gte: monthUtils.firstDayOfMonth(month) } },
           { date: { $lte: monthUtils.lastDayOfMonth(month) } },
+          ...cardAccountIds.map(id => ({ account: { $ne: id } })),
         ],
-        amount,
         'account.offbudget': false,
-        'payee.transfer_acct': null,
         starting_balance_flag: false,
+        ...filter,
       })
+      .options({ splits: 'inline' })
       .calculate({ $sum: '$amount' }),
   );
   return Math.abs(Number(data) || 0);
+}
+
+// The same figures as the home screen: card purchases are expenses when their
+// invoice is paid or falls due, and refunds lower the invoice.
+async function getCashTotals(
+  month: string,
+  cardAccountIds: string[],
+  cardIds: ReadonlySet<string>,
+) {
+  const [income, spent, payments, invoices] = await Promise.all([
+    sumMonth(month, cardAccountIds, {
+      amount: { $gt: 0 },
+      'payee.transfer_acct': null,
+    }),
+    sumMonth(month, cardAccountIds, {
+      amount: { $lt: 0 },
+      'payee.transfer_acct': null,
+    }),
+    cardAccountIds.length > 0
+      ? sumMonth(month, cardAccountIds, {
+          amount: { $lt: 0 },
+          'payee.transfer_acct': { $oneof: cardAccountIds },
+        })
+      : 0,
+    send('credit-card-invoices-get', {
+      asOf: monthUtils.lastDayOfMonth(month),
+    }),
+  ]);
+
+  return {
+    income,
+    spent: spent + payments + getDueInvoiceAmount(invoices, cardIds, month),
+  };
 }
 
 export type MonthTotals = {
@@ -42,15 +83,29 @@ export function useMonthTotals(months: string[]) {
       ? 'tracking-budget-month'
       : 'envelope-budget-month';
 
+  const { data: accounts = [], isPending: isAccountsPending } = useAccounts();
+  const { data: cards = [], isPending: isCardsPending } = useCreditCards();
+  const cardAccountIds = cards.flatMap(card =>
+    card.card_account_id ? [card.card_account_id] : [],
+  );
+  const cardIds = getCountedCardIds(cards, accounts);
+
   return useQuery({
-    queryKey: ['planning', 'totals', handler, ...months],
+    queryKey: [
+      'planning',
+      'totals',
+      handler,
+      cardAccountIds,
+      [...cardIds],
+      ...months,
+    ],
+    enabled: !isAccountsPending && !isCardsPending,
     queryFn: () =>
       Promise.all(
         months.map(async month => {
-          const [cells, income, spent] = await Promise.all([
+          const [cells, { income, spent }] = await Promise.all([
             send(handler, { month }),
-            sumMonth(month, { $gt: 0 }),
-            sumMonth(month, { $lt: 0 }),
+            getCashTotals(month, cardAccountIds, cardIds),
           ]);
           const totals: MonthTotals = {
             month,

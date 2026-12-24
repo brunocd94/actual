@@ -5,9 +5,10 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
+import { theme } from '@actual-app/components/theme';
 import * as monthUtils from '@actual-app/core/shared/months';
 import type { Query } from '@actual-app/core/shared/query';
 import { isPreviewId } from '@actual-app/core/shared/transactions';
@@ -23,6 +24,7 @@ import {
 } from '#accounts';
 import { markAccountRead } from '#accounts/accountsSlice';
 import * as reconciliation from '#accounts/reconciliation';
+import { FinancialText } from '#components/FinancialText';
 import { ReconcilingBanner } from '#components/mobile/accounts/ReconcilingBanner';
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
 import { useOpenMobileTransaction } from '#components/mobile/transactions/useOpenMobileTransaction';
@@ -30,6 +32,7 @@ import { useAccountPreviewTransactions } from '#hooks/useAccountPreviewTransacti
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
+import { useFormat } from '#hooks/useFormat';
 import { useLocale } from '#hooks/useLocale';
 import { usePayees } from '#hooks/usePayees';
 import { getSchedulesQuery } from '#hooks/useSchedules';
@@ -45,6 +48,7 @@ import { pushModal } from '#modals/modalsSlice';
 import * as queries from '#queries';
 import { useDispatch } from '#redux';
 import * as bindings from '#spreadsheet/bindings';
+import { formatAccountAmount } from '#util/formatAccountAmount';
 
 import { getCategoryFilterValues } from './categoryFilterUtils';
 import {
@@ -100,6 +104,9 @@ function TransactionListWithPreviews({
   const invoiceStart = isCreditCard ? searchParams.get('invoiceStart') : null;
   const invoiceEnd = isCreditCard ? searchParams.get('invoiceEnd') : null;
   const invoiceDue = isCreditCard ? searchParams.get('invoiceDue') : null;
+  // What a partial payment of the last invoice left for this one.
+  const invoiceCarried = Number(searchParams.get('invoiceCarried') ?? 0);
+  const format = useFormat();
   const categoryFilter = searchParams.getAll('category').join(',');
   const groupFilter = searchParams.getAll('categoryGroup').join(',');
   const typeFilter = getTransactionTypeFilter(searchParams.get('type'));
@@ -401,6 +408,14 @@ function TransactionListWithPreviews({
               {t('Invoice due {{date}}', {
                 date: monthUtils.format(invoiceDue, 'MMMM dd, yyyy', locale),
               })}
+              {invoiceCarried > 0 && (
+                <div style={{ color: theme.warningText, fontSize: 12 }}>
+                  <Trans>Inclui da fatura anterior:</Trans>{' '}
+                  <FinancialText>
+                    {formatAccountAmount(invoiceCarried, format)}
+                  </FinancialText>
+                </div>
+              )}
             </div>
           ) : undefined
         }

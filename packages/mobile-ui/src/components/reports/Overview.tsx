@@ -199,6 +199,8 @@ export function Overview({ dashboard }: OverviewProps) {
     .filter(
       widget =>
         widget.type !== 'balance-forecast-card' &&
+        // The monthly comparison already shows the monthly balance.
+        widget.type !== 'cash-flow-card' &&
         widget.type !== 'budget-analysis-card',
     )
     .sort((a, b) => a.y - b.y || a.x - b.x)

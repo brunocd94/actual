@@ -17,6 +17,7 @@ import { useFormat } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSheetValue } from '#hooks/useSheetValue';
 import { formatAccountAmount } from '#util/formatAccountAmount';
+import { getCountedCardIds, getDueInvoiceAmount } from '#util/monthExpenses';
 
 import { HomeInvoiceSection } from './HomeInvoiceSection';
 
@@ -184,6 +185,7 @@ export function HomeSummary({ month }: { month: string }) {
     account: { $oneof: accountIds },
     'account.offbudget': false,
     'payee.transfer_acct': null,
+    starting_balance_flag: false,
   });
   const paymentQuery = q('transactions')
     .filter({
@@ -252,13 +254,11 @@ export function HomeSummary({ month }: { month: string }) {
       .filter({ cleared: false })
       .calculate({ $sum: '$amount' }),
   });
-  const pendingInvoices = invoices.reduce((sum, invoice) => {
-    const card = cards.find(item => item.id === invoice.card_id);
-    const account = accounts.find(item => item.id === card?.account_id);
-    return invoice.due_date <= endOfMonth && account && !account.offbudget
-      ? sum + invoice.remaining_amount
-      : sum;
-  }, 0);
+  const pendingInvoices = getDueInvoiceAmount(
+    invoices,
+    getCountedCardIds(cards, accounts),
+    month,
+  );
   const { openByCard, pastByCard } = getOpenAndPastInvoices(
     cards,
     invoices,

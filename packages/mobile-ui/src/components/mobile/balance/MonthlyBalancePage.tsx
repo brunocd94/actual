@@ -10,6 +10,7 @@ import * as monthUtils from '@actual-app/core/shared/months';
 import { q } from '@actual-app/core/shared/query';
 
 import { FinancialText } from '#components/FinancialText';
+import { useMonthTotals } from '#components/mobile/budget/planning/useMonthTotals';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
@@ -68,24 +69,13 @@ export function MonthlyBalancePage() {
   };
 
   const monthQuery = useMemo(() => makeMonthQuery(month), [month]);
-  const income = useSheetValue<'balance', 'balance-query-monthly-income'>({
-    name: 'balance-query-monthly-income',
-    query: monthQuery
-      .filter({
-        amount: { $gt: 0 },
-        'payee.transfer_acct': null,
-      })
-      .calculate({ $sum: '$amount' }),
-  });
-  const expenses = useSheetValue<'balance', 'balance-query-monthly-expenses'>({
-    name: 'balance-query-monthly-expenses',
-    query: monthQuery
-      .filter({
-        amount: { $lt: 0 },
-        'payee.transfer_acct': null,
-      })
-      .calculate({ $sum: '$amount' }),
-  });
+  // Income and expenses follow the same rule as the home screen.
+  const previousMonth = monthUtils.subMonths(month, 1);
+  const { data: totals = [] } = useMonthTotals([previousMonth, month]);
+  const previous = totals.find(item => item.month === previousMonth);
+  const current = totals.find(item => item.month === month);
+  const income = current?.income;
+  const expenses = current?.spent;
   const transfersIn = useSheetValue<
     'balance',
     'balance-query-monthly-transfers-in'
@@ -117,39 +107,7 @@ export function MonthlyBalancePage() {
     transfersIn ?? 0,
     transfersOut ?? 0,
   );
-  const previousMonth = monthUtils.subMonths(month, 1);
-  const previousQuery = useMemo(
-    () => makeMonthQuery(previousMonth),
-    [previousMonth],
-  );
-  const previousIncome = useSheetValue<
-    'balance',
-    'balance-query-monthly-previous-income'
-  >({
-    name: 'balance-query-monthly-previous-income',
-    query: previousQuery
-      .filter({
-        amount: { $gt: 0 },
-        'payee.transfer_acct': null,
-      })
-      .calculate({ $sum: '$amount' }),
-  });
-  const previousExpenses = useSheetValue<
-    'balance',
-    'balance-query-monthly-previous-expenses'
-  >({
-    name: 'balance-query-monthly-previous-expenses',
-    query: previousQuery
-      .filter({
-        amount: { $lt: 0 },
-        'payee.transfer_acct': null,
-      })
-      .calculate({ $sum: '$amount' }),
-  });
-  const previousBalance =
-    previousIncome != null && previousExpenses != null
-      ? calculateMonthlyBalance(previousIncome, previousExpenses, 0, 0).net
-      : null;
+  const previousBalance = previous ? previous.income - previous.spent : null;
   const comparison =
     previousBalance == null ? null : balance.net - previousBalance;
 
@@ -158,8 +116,7 @@ export function MonthlyBalancePage() {
     expenses == null ||
     transfersIn == null ||
     transfersOut == null ||
-    previousIncome == null ||
-    previousExpenses == null;
+    previousBalance == null;
 
   return (
     <Page

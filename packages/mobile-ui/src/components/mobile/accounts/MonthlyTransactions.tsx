@@ -428,6 +428,9 @@ function MonthlyTransactionsContent() {
       invoiceEnd: group.invoice.closing_date,
       invoiceDue: group.invoice.due_date,
     });
+    if (group.invoice.carried_in) {
+      query.set('invoiceCarried', String(group.invoice.carried_in));
+    }
     params.getAll('category').forEach(id => query.append('category', id));
     params
       .getAll('categoryGroup')
