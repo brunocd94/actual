@@ -4,10 +4,10 @@ import { GridListItem } from 'react-aria-components';
 import type { GridListItemProps } from 'react-aria-components';
 import { animated, config, useSpring } from 'react-spring';
 
-import { Button } from '@actual-app/components/button';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import type { WithRequired } from '@actual-app/core/types/util';
+import { Button } from '@myfinances/components/button';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import type { WithRequired } from '@myfinances/core/types/util';
 import { useDrag } from '@use-gesture/react';
 
 import { hapticThresholdCrossed } from '#util/haptics';

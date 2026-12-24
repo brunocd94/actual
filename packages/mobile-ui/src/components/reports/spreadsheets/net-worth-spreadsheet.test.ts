@@ -1,15 +1,15 @@
 import {
   clearServer,
   initServer,
-} from '@actual-app/core/platform/client/connection';
-import type { AccountEntity } from '@actual-app/core/types/models';
+} from '@myfinances/core/platform/client/connection';
+import type { AccountEntity } from '@myfinances/core/types/models';
 import { enUS } from 'date-fns/locale';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createSpreadsheet } from './net-worth-spreadsheet';
 
 vi.mock(
-  '@actual-app/core/platform/client/connection',
+  '@myfinances/core/platform/client/connection',
   () => import('#mocks/connection'),
 );
 

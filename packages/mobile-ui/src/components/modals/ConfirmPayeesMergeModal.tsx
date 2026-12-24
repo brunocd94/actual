@@ -1,11 +1,11 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgArrowDown } from '@actual-app/components/icons/v1';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { SvgArrowDown } from '@myfinances/components/icons/v1';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { Information } from '#components/alerts';
 import { Modal, ModalButtons, ModalHeader } from '#components/common/Modal';

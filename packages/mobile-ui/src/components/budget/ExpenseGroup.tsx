@@ -2,12 +2,12 @@
 import React from 'react';
 import type { ComponentProps } from 'react';
 
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { DropHighlight, useDraggable, useDroppable } from '#components/sort';
 import type {

@@ -1,11 +1,11 @@
 import { Trans } from 'react-i18next';
 
-import { WEEKDAYS } from '@actual-app/core/shared/months';
+import { WEEKDAYS } from '@myfinances/core/shared/months';
 import type {
   AverageTemplate,
   CopyTemplate,
   WeeklyAverageTemplate,
-} from '@actual-app/core/types/models/templates';
+} from '@myfinances/core/types/models/templates';
 
 import { useDaysOfWeek } from '#hooks/useDaysOfWeek';
 

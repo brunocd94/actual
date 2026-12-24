@@ -2,13 +2,13 @@ import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { send } from '@actual-app/core/platform/client/connection';
-import type { PayeeEntity } from '@actual-app/core/types/models';
+import { Button } from '@myfinances/components/button';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { PayeeEntity } from '@myfinances/core/types/models';
 
 import { FormattedList } from '#components/common/FormattedList';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';

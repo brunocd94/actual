@@ -2,9 +2,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@actual-app/components/text';
-import { TextOneLine } from '@actual-app/components/text-one-line';
-import { theme } from '@actual-app/components/theme';
+import { Text } from '@myfinances/components/text';
+import { TextOneLine } from '@myfinances/components/text-one-line';
+import { theme } from '@myfinances/components/theme';
 
 import { useAccount } from '#hooks/useAccount';
 import { usePayee } from '#hooks/usePayee';

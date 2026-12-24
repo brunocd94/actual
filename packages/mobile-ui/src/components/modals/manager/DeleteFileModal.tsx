@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button, ButtonWithLoading } from '@actual-app/components/button';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
+import { Button, ButtonWithLoading } from '@myfinances/components/button';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
 
 import { deleteBudget } from '#budgetfiles/budgetfilesSlice';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
@@ -172,7 +172,7 @@ export function DeleteFileModal({ file }: DeleteFileModalProps) {
                       variant="primary"
                       isLoading={loadingState === 'cloud'}
                       style={{
-                        // oxlint-disable-next-line actual/theme-token-roles
+                        // oxlint-disable-next-line myfinances/theme-token-roles
                         backgroundColor: theme.errorText,
                         alignSelf: 'center',
                         border: 0,
@@ -260,7 +260,7 @@ export function DeleteFileModal({ file }: DeleteFileModalProps) {
                         }
                       : {
                           border: 0,
-                          // oxlint-disable-next-line actual/theme-token-roles
+                          // oxlint-disable-next-line myfinances/theme-token-roles
                           backgroundColor: theme.errorText,
                         }),
                   }}

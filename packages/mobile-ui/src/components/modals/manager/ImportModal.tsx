@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Block } from '@actual-app/components/block';
-import { Button } from '@actual-app/components/button';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Block } from '@myfinances/components/block';
+import { Button } from '@myfinances/components/button';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { pushModal } from '#modals/modalsSlice';
@@ -18,7 +18,7 @@ export function ImportModal() {
   const dispatch = useDispatch();
   const [error] = useState(false);
 
-  function onSelectType(type: 'ynab4' | 'ynab5' | 'actual') {
+  function onSelectType(type: 'ynab4' | 'ynab5' | 'myfinances') {
     switch (type) {
       case 'ynab4':
         dispatch(pushModal({ modal: { name: 'import-ynab4' } }));
@@ -26,8 +26,8 @@ export function ImportModal() {
       case 'ynab5':
         dispatch(pushModal({ modal: { name: 'import-ynab5' } }));
         break;
-      case 'actual':
-        dispatch(pushModal({ modal: { name: 'import-actual' } }));
+      case 'myfinances':
+        dispatch(pushModal({ modal: { name: 'import-myfinances' } }));
         break;
       default:
     }
@@ -87,7 +87,10 @@ export function ImportModal() {
                 </div>
               </View>
             </Button>
-            <Button style={itemStyle} onPress={() => onSelectType('actual')}>
+            <Button
+              style={itemStyle}
+              onPress={() => onSelectType('myfinances')}
+            >
               <span style={{ fontWeight: 700 }}>My Finances</span>
               <View style={{ color: theme.pageTextLight }}>
                 <div>

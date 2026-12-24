@@ -1,14 +1,14 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { q } from '@actual-app/core/shared/query';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { q } from '@myfinances/core/shared/query';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import type { DropPosition } from '#components/sort';
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
@@ -255,7 +255,7 @@ export function BudgetTable(props: BudgetTableProps) {
             backgroundColor: 'transparent',
           },
           '& ::-webkit-scrollbar-thumb:vertical': {
-            // oxlint-disable-next-line actual/theme-token-roles
+            // oxlint-disable-next-line myfinances/theme-token-roles
             backgroundColor: theme.pageTextSubdued,
             // changed from tableHeaderBackground. pageTextSubdued is always visible on pageBackground
           },

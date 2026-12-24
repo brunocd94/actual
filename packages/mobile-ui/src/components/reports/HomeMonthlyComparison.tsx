@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Trans } from 'react-i18next';
 
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
 
 import { useMonthTotals } from '#components/mobile/budget/planning/useMonthTotals';
 import { useLocale } from '#hooks/useLocale';

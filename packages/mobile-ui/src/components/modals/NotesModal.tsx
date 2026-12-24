@@ -2,9 +2,9 @@
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgCheck } from '@actual-app/components/icons/v2';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { SvgCheck } from '@myfinances/components/icons/v2';
+import { View } from '@myfinances/components/view';
 
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { Notes } from '#components/Notes';

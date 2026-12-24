@@ -2,11 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { Form } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { InitialFocus } from '@actual-app/components/initial-focus';
-import { View } from '@actual-app/components/view';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
-import type { CategoryEntity } from '@actual-app/core/types/models';
+import { Button } from '@myfinances/components/button';
+import { InitialFocus } from '@myfinances/components/initial-focus';
+import { View } from '@myfinances/components/view';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
+import type { CategoryEntity } from '@myfinances/core/types/models';
 
 import { CategoryAutocomplete } from '#components/autocomplete/CategoryAutocomplete';
 import {

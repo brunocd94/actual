@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
 
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import { q } from '@actual-app/core/shared/query';
-import type { NewRuleEntity, RuleEntity } from '@actual-app/core/types/models';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import { q } from '@myfinances/core/shared/query';
+import type { NewRuleEntity, RuleEntity } from '@myfinances/core/types/models';
 
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MobilePageHeader, Page } from '#components/Page';

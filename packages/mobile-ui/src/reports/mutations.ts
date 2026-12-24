@@ -1,16 +1,16 @@
 import { useTranslation } from 'react-i18next';
 
-import { sendCatch } from '@actual-app/core/platform/client/connection';
-import type { send } from '@actual-app/core/platform/client/connection';
+import { sendCatch } from '@myfinances/core/platform/client/connection';
+import type { send } from '@myfinances/core/platform/client/connection';
 import type {
   CustomReportEntity,
   DashboardPageEntity,
   DashboardWidgetEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import type {
   EverythingButIdOptional,
   WithOptional,
-} from '@actual-app/core/types/util';
+} from '@myfinances/core/types/util';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { v4 as uuidv4 } from 'uuid';

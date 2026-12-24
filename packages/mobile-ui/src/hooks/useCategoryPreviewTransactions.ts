@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react';
 
-import * as monthUtils from '@actual-app/core/shared/months';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   CategoryEntity,
   ScheduleEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { categoryBalance } from '#spreadsheet/bindings';
 

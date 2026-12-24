@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type { RefObject } from 'react';
 
-import type { Falsy } from '@actual-app/core/types/util';
+import type { Falsy } from '@myfinances/core/types/util';
 
 import {
   addItems,

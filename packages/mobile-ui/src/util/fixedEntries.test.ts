@@ -1,7 +1,7 @@
 import type {
   PayeeEntity,
   ScheduleEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { describe, expect, it } from 'vitest';
 
 import {

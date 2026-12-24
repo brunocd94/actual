@@ -2,9 +2,9 @@ import React, { Fragment } from 'react';
 import { Trans } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router';
 
-import { TextOneLine } from '@actual-app/components/text-one-line';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { TextOneLine } from '@myfinances/components/text-one-line';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
 
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { AddTransactionButton } from '#components/mobile/transactions/AddTransactionButton';

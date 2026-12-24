@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 export type PlanningViewId = 'forecast' | 'timeline' | 'evolution';
 

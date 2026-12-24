@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { Trans } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
+import { Button } from '@myfinances/components/button';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
 
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';

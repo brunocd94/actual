@@ -1,4 +1,4 @@
-import { setNumberFormat } from '@actual-app/core/shared/util';
+import { setNumberFormat } from '@myfinances/core/shared/util';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

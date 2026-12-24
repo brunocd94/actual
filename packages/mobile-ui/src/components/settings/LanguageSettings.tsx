@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Select } from '@actual-app/components/select';
-import type { SelectOption } from '@actual-app/components/select';
+import { Select } from '@myfinances/components/select';
+import type { SelectOption } from '@myfinances/components/select';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import {

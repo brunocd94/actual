@@ -3,12 +3,12 @@ import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
 import { css, keyframes } from '@emotion/css';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { MobileBackButton } from './mobile/MobileBackButton';
 
@@ -90,7 +90,7 @@ export function MobilePageHeader({
           color: theme.mobileHeaderText,
         },
         '& button[data-pressed]': {
-          // oxlint-disable-next-line actual/theme-token-roles
+          // oxlint-disable-next-line myfinances/theme-token-roles
           backgroundColor: theme.mobileHeaderTextHover,
         },
         ...style,

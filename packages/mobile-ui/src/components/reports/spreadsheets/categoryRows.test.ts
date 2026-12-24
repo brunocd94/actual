@@ -4,7 +4,7 @@ import type {
   DataEntity,
   GroupedEntity,
   RuleConditionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { renderHook } from '@testing-library/react';
 
 import type { QueryDataEntity } from '#components/reports/ReportOptions';
@@ -15,7 +15,7 @@ import type { createCustomSpreadsheetProps } from './custom-spreadsheet';
 import { fetchSpreadsheetQueryData } from './fetchSpreadsheetQueryData';
 import { createGroupedSpreadsheet } from './grouped-spreadsheet';
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   send: vi.fn().mockResolvedValue({ filters: [] }),
   listen: vi.fn(() => vi.fn()),
 }));

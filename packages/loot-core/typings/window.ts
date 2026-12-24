@@ -13,9 +13,9 @@ type FileDialogOptions = {
   }[];
 };
 
-type Actual = {
+type MyFinances = {
   IS_DEV: boolean;
-  ACTUAL_VERSION: string;
+  MYFINANCES_VERSION: string;
   openURLInBrowser: (url: string) => void;
   openInFileManager: (filepath: string) => void;
   saveFile: (
@@ -56,11 +56,11 @@ type Actual = {
 };
 
 declare global {
-  var Actual: Actual;
+  var MyFinances: MyFinances;
 
   // oxlint-disable-next-line typescript/consistent-type-definitions -- global Window augmentation requires interface
   interface Window {
-    Actual: Actual;
+    MyFinances: MyFinances;
   }
 
   var IS_TESTING: boolean;

@@ -24,7 +24,7 @@ export const demoBudgetPath: string = '/demo-budget';
 export { join };
 export { getDocumentDir, getBudgetDir } from './shared';
 export { pathToId };
-export const getDataDir = () => process.env.ACTUAL_DATA_DIR;
+export const getDataDir = () => process.env.MYFINANCES_DATA_DIR;
 
 const memfs = createMemFs();
 // Bundled files registered at startup but fetched on first read. Their

@@ -3,7 +3,7 @@ import type { ServerEvents } from '#types/server-events';
 
 /**
  * Connect to the backend. Reads the socket from
- * `global.Actual.getServerSocket()` unless one is passed directly.
+ * `global.MyFinances.getServerSocket()` unless one is passed directly.
  */
 export declare function init(socket?: Worker | MessagePort): Promise<unknown>;
 export type Init = typeof init;

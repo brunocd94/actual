@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { getClock } from '@actual-app/crdt';
+import { getClock } from '@myfinances/crdt';
 
 import * as connection from '#platform/server/connection';
 import { logger } from '#platform/server/log';

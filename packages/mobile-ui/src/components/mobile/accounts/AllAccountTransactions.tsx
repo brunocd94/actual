@@ -8,10 +8,10 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import { getNormalisedString } from '@actual-app/core/shared/normalisation';
-import type { Query } from '@actual-app/core/shared/query';
-import type { RuleConditionEntity } from '@actual-app/core/types/models';
+import { send } from '@myfinances/core/platform/client/connection';
+import { getNormalisedString } from '@myfinances/core/shared/normalisation';
+import type { Query } from '@myfinances/core/shared/query';
+import type { RuleConditionEntity } from '@myfinances/core/types/models';
 
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
 import { useOpenMobileTransaction } from '#components/mobile/transactions/useOpenMobileTransaction';

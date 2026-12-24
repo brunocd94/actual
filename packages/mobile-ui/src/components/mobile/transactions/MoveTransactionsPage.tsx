@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import { Button } from '@myfinances/components/button';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import { FinancialText } from '#components/FinancialText';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';

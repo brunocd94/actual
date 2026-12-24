@@ -771,8 +771,8 @@ async function setSecret({
   }
 
   const headers = {
-    'X-ACTUAL-TOKEN': userToken,
-    ...(fileId ? { 'X-Actual-File-Id': fileId } : {}),
+    'X-MYFINANCES-TOKEN': userToken,
+    ...(fileId ? { 'X-MyFinances-File-Id': fileId } : {}),
   };
 
   try {
@@ -813,7 +813,7 @@ async function checkSecret(name: string) {
 
   try {
     return await get(serverConfig.BASE_SERVER + '/secret/' + name, {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     });
   } catch (error) {
     logger.error(error);
@@ -876,7 +876,7 @@ async function pollGoCardlessWebToken({
           requisitionId,
         },
         {
-          'X-ACTUAL-TOKEN': userToken,
+          'X-MYFINANCES-TOKEN': userToken,
         },
       );
     } catch (error) {
@@ -948,7 +948,7 @@ async function goCardlessStatus() {
     serverConfig.GOCARDLESS_SERVER + '/status',
     {},
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
   );
 }
@@ -970,8 +970,8 @@ async function simpleFinStatus(): Promise<BankSyncProviderStatus> {
     serverConfig.SIMPLEFIN_SERVER + '/status',
     {},
     {
-      'X-ACTUAL-TOKEN': userToken,
-      ...(fileId ? { 'X-Actual-File-Id': fileId } : {}),
+      'X-MYFINANCES-TOKEN': userToken,
+      ...(fileId ? { 'X-MyFinances-File-Id': fileId } : {}),
     },
   );
 }
@@ -993,8 +993,8 @@ async function pluggyAiStatus(): Promise<BankSyncProviderStatus> {
     serverConfig.PLUGGYAI_SERVER + '/status',
     {},
     {
-      'X-ACTUAL-TOKEN': userToken,
-      ...(fileId ? { 'X-Actual-File-Id': fileId } : {}),
+      'X-MYFINANCES-TOKEN': userToken,
+      ...(fileId ? { 'X-MyFinances-File-Id': fileId } : {}),
     },
   );
 }
@@ -1015,7 +1015,7 @@ async function akahuStatus() {
     serverConfig.AKAHU_SERVER + '/status',
     {},
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
   );
 }
@@ -1038,8 +1038,8 @@ async function simpleFinAccounts() {
       serverConfig.SIMPLEFIN_SERVER + '/accounts',
       {},
       {
-        'X-ACTUAL-TOKEN': userToken,
-        ...(fileId ? { 'X-Actual-File-Id': fileId } : {}),
+        'X-MYFINANCES-TOKEN': userToken,
+        ...(fileId ? { 'X-MyFinances-File-Id': fileId } : {}),
       },
       60000,
     );
@@ -1066,8 +1066,8 @@ async function pluggyAiAccounts() {
       serverConfig.PLUGGYAI_SERVER + '/accounts',
       {},
       {
-        'X-ACTUAL-TOKEN': userToken,
-        ...(fileId ? { 'X-Actual-File-Id': fileId } : {}),
+        'X-MYFINANCES-TOKEN': userToken,
+        ...(fileId ? { 'X-MyFinances-File-Id': fileId } : {}),
       },
       60000,
     );
@@ -1093,7 +1093,7 @@ async function akahuAccounts() {
       serverConfig.AKAHU_SERVER + '/accounts',
       {},
       {
-        'X-ACTUAL-TOKEN': userToken,
+        'X-MYFINANCES-TOKEN': userToken,
       },
       60000,
     );
@@ -1118,7 +1118,7 @@ async function enableBankingStatus() {
     serverConfig.ENABLEBANKING_SERVER + '/status',
     {},
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
   );
 }
@@ -1139,7 +1139,7 @@ async function enableBankingAspsps(country: string) {
     serverConfig.ENABLEBANKING_SERVER + '/aspsps',
     { country },
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
   );
 }
@@ -1194,7 +1194,7 @@ async function enableBankingStartAuth({
       returnToApp,
     },
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
   );
 }
@@ -1225,7 +1225,7 @@ async function enableBankingCompleteAuth({
     serverConfig.ENABLEBANKING_SERVER + '/complete-auth',
     { code, state },
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
   );
 }
@@ -1252,7 +1252,7 @@ async function enableBankingPollAuth({ state }: { state: string }) {
       serverConfig.ENABLEBANKING_SERVER + '/poll-auth',
       { state },
       {
-        'X-ACTUAL-TOKEN': userToken,
+        'X-MYFINANCES-TOKEN': userToken,
       },
       310000, // slightly longer than server's 5-minute poll timeout
       controller.signal,
@@ -1289,7 +1289,7 @@ async function enableBankingConfigure(config: {
   }
 
   return post(serverConfig.ENABLEBANKING_SERVER + '/configure', config, {
-    'X-ACTUAL-TOKEN': userToken,
+    'X-MYFINANCES-TOKEN': userToken,
   });
 }
 
@@ -1309,7 +1309,7 @@ async function getGoCardlessBanks(country: string) {
     serverConfig.GOCARDLESS_SERVER + '/get-banks',
     { country, showDemo: isNonProductionEnvironment() },
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
   );
 }
@@ -1348,7 +1348,7 @@ async function createGoCardlessWebToken({
         returnToApp,
       },
       {
-        'X-ACTUAL-TOKEN': userToken,
+        'X-MYFINANCES-TOKEN': userToken,
       },
     );
   } catch (error) {
@@ -1852,7 +1852,7 @@ async function unlinkAccount({ id }: { id: AccountEntity['id'] }) {
           requisitionId,
         },
         {
-          'X-ACTUAL-TOKEN': userToken,
+          'X-MYFINANCES-TOKEN': userToken,
         },
       );
     } catch (error) {

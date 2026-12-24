@@ -2,15 +2,15 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { ButtonWithLoading } from '@actual-app/components/button';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import { q } from '@actual-app/core/shared/query';
-import type { DiscoverScheduleEntity } from '@actual-app/core/types/models';
+import { ButtonWithLoading } from '@myfinances/components/button';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import { q } from '@myfinances/core/shared/query';
+import type { DiscoverScheduleEntity } from '@myfinances/core/types/models';
 
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { Field, Row, SelectCell, Table, TableHeader } from '#components/table';

@@ -1,8 +1,8 @@
 import React from 'react';
 
-import type { CSSProperties } from '@actual-app/components/styles';
-import { View } from '@actual-app/components/view';
-import type { RuleConditionEntity } from '@actual-app/core/types/models';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { View } from '@myfinances/components/view';
+import type { RuleConditionEntity } from '@myfinances/core/types/models';
 
 import { ConditionsOpMenu } from './ConditionsOpMenu';
 import { FilterExpression } from './FilterExpression';

@@ -3,11 +3,11 @@ import React, { useId, useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { ButtonWithLoading } from '@actual-app/components/button';
-import { BigInput } from '@actual-app/components/input';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
+import { ButtonWithLoading } from '@myfinances/components/button';
+import { BigInput } from '@myfinances/components/input';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { Checkbox } from '#components/forms';
 

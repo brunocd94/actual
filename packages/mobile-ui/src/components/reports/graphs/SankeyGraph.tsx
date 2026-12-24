@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 
-import { theme } from '@actual-app/components/theme';
 import { css, keyframes } from '@emotion/css';
+import { theme } from '@myfinances/components/theme';
 import { t } from 'i18next';
 import {
   Layer,
@@ -294,7 +294,7 @@ export function SankeyGraph({
                           zIndex: 1000,
                           pointerEvents: 'none',
                           borderRadius: 2,
-                          // oxlint-disable-next-line actual/no-color-literals
+                          // oxlint-disable-next-line myfinances/no-color-literals
                           boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
                           backgroundColor: theme.menuBackground,
                           color: theme.menuItemText,

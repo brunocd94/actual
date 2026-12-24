@@ -1,14 +1,14 @@
-import { send } from '@actual-app/core/platform/client/connection';
+import { send } from '@myfinances/core/platform/client/connection';
 import {
   parseNumberFormat,
   setNumberFormat,
-} from '@actual-app/core/shared/util';
+} from '@myfinances/core/shared/util';
 import type {
   GlobalPrefs,
   MetadataPrefs,
   ServerPrefs,
   SyncedPrefs,
-} from '@actual-app/core/types/prefs';
+} from '@myfinances/core/types/prefs';
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 

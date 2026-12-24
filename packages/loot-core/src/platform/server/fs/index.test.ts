@@ -34,7 +34,7 @@ afterEach(() => {
 
 describe('web filesystem', () => {
   test('refuses to change a database another worker moved', async () => {
-    const dir = '/documents/Actual/moved';
+    const dir = '/documents/MyFinances/moved';
     const { store } = idb.getStore(await idb.openDatabase(), 'files');
     await idb.set(store, { filepath: dir + '/metadata.json', contents: '{}' });
     await idb.set(store, { filepath: dir + '/db.sqlite', contents: '' });
@@ -67,7 +67,7 @@ describe('web filesystem', () => {
   });
 
   test('holds every budget in a directory before removing any of it', async () => {
-    const dir = '/documents/Actual/held';
+    const dir = '/documents/MyFinances/held';
     const { store } = idb.getStore(await idb.openDatabase(), 'files');
     await idb.set(store, { filepath: dir + '/metadata.json', contents: '{}' });
     await idb.set(store, { filepath: dir + '/db.sqlite', contents: '' });
@@ -99,7 +99,7 @@ describe('web filesystem', () => {
     // The budget's own lock was taken before the first row went, not only
     // when its database's turn came in the walk
     const budgetLock = request.mock.calls.findIndex(
-      call => call[0] === 'actual-budget:documents-Actual-held',
+      call => call[0] === 'myfinances-budget:documents-MyFinances-held',
     );
     expect(budgetLock).toBeGreaterThanOrEqual(0);
     expect(request.mock.invocationCallOrder[budgetLock]).toBeLessThan(
@@ -108,14 +108,14 @@ describe('web filesystem', () => {
     // And taken once: the walk underneath requests no lock of its own
     expect(
       request.mock.calls.filter(
-        call => call[0] === 'actual-budget:documents-Actual-held',
+        call => call[0] === 'myfinances-budget:documents-MyFinances-held',
       ),
     ).toHaveLength(1);
     delSpy.mockRestore();
   });
 
   test('checks a database that appears during the removal walk', async () => {
-    const dir = '/documents/Actual/late';
+    const dir = '/documents/MyFinances/late';
     const { store } = idb.getStore(await idb.openDatabase(), 'files');
     await idb.set(store, { filepath: dir + '/a-first.json', contents: '{}' });
     await idb.set(store, {
@@ -301,7 +301,7 @@ describe('web filesystem', () => {
   });
 
   test('releasing the storage closes the database and gives up its lock', async () => {
-    const dir = '/documents/Actual/leaving';
+    const dir = '/documents/MyFinances/leaving';
     const { store } = idb.getStore(await idb.openDatabase(), 'files');
     await idb.set(store, { filepath: dir + '/metadata.json', contents: '{}' });
     await idb.set(store, { filepath: dir + '/db.sqlite', contents: '' });

@@ -1,11 +1,11 @@
 import React from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { Button } from '@actual-app/components/button';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
+import { Button } from '@myfinances/components/button';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
 
 type SnapshotButtonProps = {
   selected?: boolean;

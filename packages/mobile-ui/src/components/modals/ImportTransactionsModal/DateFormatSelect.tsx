@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Select } from '@actual-app/components/select';
-import { View } from '@actual-app/components/view';
+import { Select } from '@myfinances/components/select';
+import { View } from '@myfinances/components/view';
 
 import { SectionLabel } from '#components/forms';
 

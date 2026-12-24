@@ -2,15 +2,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgCustomNotesPaper } from '@actual-app/components/icons/v2';
-import { Popover } from '@actual-app/components/popover';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
 import { css, cx } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { SvgCustomNotesPaper } from '@myfinances/components/icons/v2';
+import { Popover } from '@myfinances/components/popover';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
 
 import { useNotes } from '#hooks/useNotes';
 

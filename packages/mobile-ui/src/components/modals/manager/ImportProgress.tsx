@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react';
 import { ProgressBar } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { listen } from '@actual-app/core/platform/client/connection';
+import { css } from '@emotion/css';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { listen } from '@myfinances/core/platform/client/connection';
 import type {
   ImportStep,
   ServerEvents,
-} from '@actual-app/core/types/server-events';
-import { css } from '@emotion/css';
+} from '@myfinances/core/types/server-events';
 
 /**
  * Shows which stage a budget import is on and how far along it is. Renders
@@ -63,7 +63,7 @@ export function ImportProgress() {
             className={css({
               height: '100%',
               width: `${percentage}%`,
-              // oxlint-disable-next-line actual/theme-token-roles
+              // oxlint-disable-next-line myfinances/theme-token-roles
               backgroundColor: theme.pageTextPositive,
               transition: 'width 150ms ease-out',
             })}

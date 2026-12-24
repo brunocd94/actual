@@ -1,4 +1,4 @@
-import * as monthUtils from '@actual-app/core/shared/months';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   AccountEntity,
   CategoryEntity,
@@ -7,7 +7,7 @@ import type {
   PayeeEntity,
   ScheduleEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { t } from 'i18next';
 
 export type FindingGroup = 'totals' | 'duplicates' | 'transfers' | 'other';

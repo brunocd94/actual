@@ -1,16 +1,16 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import { format as monthUtilFormat } from '@actual-app/core/shared/months';
-import { getNormalisedString } from '@actual-app/core/shared/normalisation';
-import { q } from '@actual-app/core/shared/query';
-import { getScheduledAmount } from '@actual-app/core/shared/schedules';
-import type { ScheduleEntity } from '@actual-app/core/types/models';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import { format as monthUtilFormat } from '@myfinances/core/shared/months';
+import { getNormalisedString } from '@myfinances/core/shared/normalisation';
+import { q } from '@myfinances/core/shared/query';
+import { getScheduledAmount } from '@myfinances/core/shared/schedules';
+import type { ScheduleEntity } from '@myfinances/core/types/models';
 
 import { Search } from '#components/common/Search';
 import { MobilePageHeader, Page } from '#components/Page';

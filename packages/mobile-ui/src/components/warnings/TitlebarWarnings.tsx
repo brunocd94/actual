@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Dialog, DialogTrigger } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgAlertTriangle } from '@actual-app/components/icons/v2';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
+import { Button } from '@myfinances/components/button';
+import { SvgAlertTriangle } from '@myfinances/components/icons/v2';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
 
 import type { TitlebarWarning } from './types';
 import { useEncryptionKeyWarning } from './useEncryptionKeyWarning';

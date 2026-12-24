@@ -1,10 +1,10 @@
-import * as monthUtils from '@actual-app/core/shared/months';
-import { getScheduledAmount } from '@actual-app/core/shared/schedules';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { getScheduledAmount } from '@myfinances/core/shared/schedules';
 import type {
   PayeeEntity,
   RecurConfig,
   ScheduleEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 export type FixedEntryType = 'expense' | 'income' | 'transfer';
 export type FixedEntryFrequency = 'weekly' | 'monthly' | 'yearly';

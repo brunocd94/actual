@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { TagEntity } from '@actual-app/core/types/models';
+import type { TagEntity } from '@myfinances/core/types/models';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

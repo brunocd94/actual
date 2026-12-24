@@ -2,11 +2,11 @@ import React from 'react';
 import type { CSSProperties } from 'react';
 import { Trans } from 'react-i18next';
 
-import { AlignedText } from '@actual-app/components/aligned-text';
-import { Block } from '@actual-app/components/block';
-import { styles } from '@actual-app/components/styles';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
+import { AlignedText } from '@myfinances/components/aligned-text';
+import { Block } from '@myfinances/components/block';
+import { styles } from '@myfinances/components/styles';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
 
 import { EnvelopeCellValue } from '#components/budget/envelope/EnvelopeBudgetComponents';
 import { CellValueText } from '#components/spreadsheet/CellValue';

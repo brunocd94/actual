@@ -1,9 +1,9 @@
 import React from 'react';
 import type { ComponentPropsWithoutRef, ElementType } from 'react';
 
-import { styles } from '@actual-app/components/styles';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
+import { styles } from '@myfinances/components/styles';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
 
 type FinancialTextProps<T extends ElementType = typeof Text> = {
   as?: T;

@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { send } from '@actual-app/core/platform/client/connection';
+import { send } from '@myfinances/core/platform/client/connection';
 import type {
   AccountEntity,
   BankSyncCredentialSource,
   BankSyncProviders,
-} from '@actual-app/core/types/models';
-import type { SyncServerSimpleFinAccount } from '@actual-app/core/types/models/simplefin';
+} from '@myfinances/core/types/models';
+import type { SyncServerSimpleFinAccount } from '@myfinances/core/types/models/simplefin';
 
 import { authorizeBank as authorizeEnableBanking } from '#enablebanking';
 import { authorizeBank } from '#gocardless';

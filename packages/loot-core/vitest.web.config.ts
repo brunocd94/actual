@@ -1,4 +1,4 @@
-import { peggyLoader } from '@actual-app/vite-plugin-peggy';
+import { peggyLoader } from '@myfinances/vite-plugin-peggy';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({

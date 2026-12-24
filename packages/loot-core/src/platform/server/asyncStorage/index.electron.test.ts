@@ -13,13 +13,13 @@ let dataDir: string;
 const storePath = () => path.join(dataDir, 'global-store.json');
 
 beforeEach(() => {
-  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'actual-global-store-'));
-  process.env.ACTUAL_DATA_DIR = dataDir;
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'myfinances-global-store-'));
+  process.env.MYFINANCES_DATA_DIR = dataDir;
 });
 
 afterEach(() => {
   fs.rmSync(dataDir, { recursive: true, force: true });
-  delete process.env.ACTUAL_DATA_DIR;
+  delete process.env.MYFINANCES_DATA_DIR;
 });
 
 describe('electron asyncStorage', () => {

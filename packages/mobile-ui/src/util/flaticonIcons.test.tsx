@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-import * as icons from '@actual-app/components/icons/v1';
+import * as icons from '@myfinances/components/icons/v1';
 import { describe, expect, it } from 'vitest';
 
 const sources = import.meta.glob<string>(

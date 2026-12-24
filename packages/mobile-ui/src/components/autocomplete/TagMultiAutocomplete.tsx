@@ -1,13 +1,13 @@
 import type { ComponentProps } from 'react';
 
-import { Button } from '@actual-app/components/button';
-import { SvgRemove } from '@actual-app/components/icons/v2';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { theme } from '@actual-app/components/theme';
-import type { View } from '@actual-app/components/view';
-import { extractTagsForFilter } from '@actual-app/core/shared/tags';
-import type { TagEntity } from '@actual-app/core/types/models';
 import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { SvgRemove } from '@myfinances/components/icons/v2';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { theme } from '@myfinances/components/theme';
+import type { View } from '@myfinances/components/view';
+import { extractTagsForFilter } from '@myfinances/core/shared/tags';
+import type { TagEntity } from '@myfinances/core/types/models';
 import { t } from 'i18next';
 
 import { useTagCSS } from '#hooks/useTagCSS';

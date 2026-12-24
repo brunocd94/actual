@@ -1,19 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Menu } from '@actual-app/components/menu';
-import { ModeButton } from '@actual-app/components/mode-button';
-import { Popover } from '@actual-app/components/popover';
-import { Select } from '@actual-app/components/select';
-import type { SelectOption } from '@actual-app/components/select';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { Button } from '@myfinances/components/button';
+import { Menu } from '@myfinances/components/menu';
+import { ModeButton } from '@myfinances/components/mode-button';
+import { Popover } from '@myfinances/components/popover';
+import { Select } from '@myfinances/components/select';
+import type { SelectOption } from '@myfinances/components/select';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
@@ -23,8 +23,8 @@ import type {
   TagEntity,
   TimeFrame,
   TransactionEntity,
-} from '@actual-app/core/types/models';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+} from '@myfinances/core/types/models';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
 
 import { Information } from '#components/alerts';
 import { useDateFormat } from '#hooks/useDateFormat';

@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import { isPreviewId } from '@actual-app/core/shared/transactions';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import { send } from '@myfinances/core/platform/client/connection';
+import { isPreviewId } from '@myfinances/core/shared/transactions';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import { useNavigate } from '#hooks/useNavigate';
 import { collapseModals, pushModal } from '#modals/modalsSlice';

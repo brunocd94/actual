@@ -4,7 +4,7 @@
   // Vendored third-party agent skill scripts; not maintained in this repo
   "ignorePatterns": ["**/skills/impeccable/**"],
   "jsPlugins": [
-    "./packages/eslint-plugin-actual/lib/index.js",
+    "./packages/eslint-plugin-myfinances/lib/index.js",
     "eslint-plugin-typescript-paths",
     "eslint-plugin-perfectionist"
   ],
@@ -30,18 +30,18 @@
     ],
 
     // My Finances rules
-    "actual/typography": "error",
-    "actual/no-untranslated-strings": "error",
-    "actual/prefer-trans-over-t": "error",
-    "actual/prefer-if-statement": "error",
-    "actual/prefer-logger-over-console": "error",
-    "actual/object-shorthand-properties": "error",
-    "actual/prefer-const": "error",
-    "actual/no-anchor-tag": "error",
-    "actual/no-react-default-import": "error",
-    "actual/prefer-subpath-imports": "error",
-    "actual/enforce-boundaries": "error",
-    "actual/no-extraneous-dependencies": "error",
+    "myfinances/typography": "error",
+    "myfinances/no-untranslated-strings": "error",
+    "myfinances/prefer-trans-over-t": "error",
+    "myfinances/prefer-if-statement": "error",
+    "myfinances/prefer-logger-over-console": "error",
+    "myfinances/object-shorthand-properties": "error",
+    "myfinances/prefer-const": "error",
+    "myfinances/no-anchor-tag": "error",
+    "myfinances/no-react-default-import": "error",
+    "myfinances/prefer-subpath-imports": "error",
+    "myfinances/enforce-boundaries": "error",
+    "myfinances/no-extraneous-dependencies": "error",
 
     // JSX A11y rules
     "jsx-a11y/no-autofocus": [
@@ -401,13 +401,13 @@
             "message": "Please do not import theme files directly"
           },
           {
-            "group": ["@actual-app/mobile-ui/**/*"],
-            "message": "Please do not import `@actual-app/mobile-ui` in `loot-core`"
+            "group": ["@myfinances/mobile-ui/**/*"],
+            "message": "Please do not import `@myfinances/mobile-ui` in `loot-core`"
           }
         ]
       }
     ],
-    "actual/no-enum": "error",
+    "myfinances/no-enum": "error",
     "eslint/no-useless-constructor": "error",
     "eslint/no-undef": "error",
     "eslint/no-unused-expressions": "error",
@@ -417,7 +417,7 @@
   },
   "overrides": [
     {
-      "files": ["**/*.cjs", "packages/eslint-plugin-actual/lib/**/*.js"],
+      "files": ["**/*.cjs", "packages/eslint-plugin-myfinances/lib/**/*.js"],
       "rules": {
         "typescript/no-var-requires": "off"
       }
@@ -429,31 +429,25 @@
         "packages/mobile-ui/src/auth/types.ts"
       ],
       "rules": {
-        "actual/no-enum": "off"
+        "myfinances/no-enum": "off"
       }
     },
     {
       "files": ["**/*.test.{js,ts,jsx,tsx}"],
       "rules": {
-        "actual/no-untranslated-strings": "off",
-        "actual/prefer-logger-over-console": "off",
+        "myfinances/no-untranslated-strings": "off",
+        "myfinances/prefer-logger-over-console": "off",
         "typescript/unbound-method": "off"
       }
     },
     {
-      "files": ["packages/eslint-plugin-actual/lib/rules/__tests__/**/*"],
+      "files": ["packages/eslint-plugin-myfinances/lib/rules/__tests__/**/*"],
       "rules": {
-        "actual/enforce-boundaries": "off"
+        "myfinances/enforce-boundaries": "off"
       }
     },
     {
-      "files": [
-        "packages/api/migrations/*",
-        "packages/loot-core/migrations/*",
-        "packages/sync-server/src/app-gocardless/banks/*.ts",
-        "packages/sync-server/src/app-enablebanking/banks/*.ts",
-        "*.config.{ts,mts,mjs}"
-      ],
+      "files": ["packages/loot-core/migrations/*", "*.config.{ts,mts,mjs}"],
       "rules": {
         "import/no-default-export": "off"
       }
@@ -478,20 +472,9 @@
       }
     },
     {
-      "files": [
-        "packages/component-library/**/*.stories.{ts,tsx}",
-        "packages/component-library/.storybook/**/*"
-      ],
-      "rules": {
-        "actual/no-untranslated-strings": "off",
-        "import/no-default-export": "off",
-        "react/rules-of-hooks": "off"
-      }
-    },
-    {
       "files": ["packages/component-library/src/icons/*.ts"],
       "rules": {
-        "actual/no-extraneous-dependencies": "off",
+        "myfinances/no-extraneous-dependencies": "off",
         "import/no-default-export": "off"
       }
     },
@@ -510,11 +493,9 @@
     // TODO: drop these globs as each package becomes strict.
     {
       "files": [
-        "packages/api/**/*",
         "packages/mobile-ui/**/*",
         "packages/loot-core/**/*",
-        "packages/plugins-service/**/*",
-        "packages/sync-server/**/*"
+        "packages/plugins-service/**/*"
       ],
       "rules": {
         "typescript/no-useless-default-assignment": "off"
@@ -536,9 +517,9 @@
         "packages/mobile-ui/src/**/*.{ts,tsx}"
       ],
       "rules": {
-        "actual/no-color-literals": "error",
-        "actual/no-raw-color-variables": "error",
-        "actual/theme-token-roles": "error"
+        "myfinances/no-color-literals": "error",
+        "myfinances/no-raw-color-variables": "error",
+        "myfinances/theme-token-roles": "error"
       }
     },
     {
@@ -549,9 +530,9 @@
         "packages/component-library/src/themes/**/*"
       ],
       "rules": {
-        "actual/no-color-literals": "off",
-        "actual/no-raw-color-variables": "off",
-        "actual/theme-token-roles": "off"
+        "myfinances/no-color-literals": "off",
+        "myfinances/no-raw-color-variables": "off",
+        "myfinances/theme-token-roles": "off"
       }
     }
   ]

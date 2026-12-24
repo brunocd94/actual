@@ -2,14 +2,14 @@ import React, { useMemo } from 'react';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SvgDownAndRightArrow } from '@actual-app/components/icons/v2';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import { amountToCurrency } from '@actual-app/core/shared/util';
-import type { CategoryEntity } from '@actual-app/core/types/models';
+import { SvgDownAndRightArrow } from '@myfinances/components/icons/v2';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import { amountToCurrency } from '@myfinances/core/shared/util';
+import type { CategoryEntity } from '@myfinances/core/types/models';
 
 import { Checkbox } from '#components/forms';
 import { Field, Row } from '#components/table';

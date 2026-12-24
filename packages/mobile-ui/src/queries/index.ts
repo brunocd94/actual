@@ -4,15 +4,15 @@ import {
   getDayMonthRegex,
   getShortYearFormat,
   getShortYearRegex,
-} from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
-import type { Query } from '@actual-app/core/shared/query';
+} from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
+import type { Query } from '@myfinances/core/shared/query';
 import {
   amountToInteger,
   currencyToAmount,
-} from '@actual-app/core/shared/util';
-import type { AccountEntity } from '@actual-app/core/types/models';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+} from '@myfinances/core/shared/util';
+import type { AccountEntity } from '@myfinances/core/types/models';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
 // @ts-strict-ignore
 import { isValid as isDateValid, parse as parseDate } from 'date-fns';
 import { escapeRegExp } from 'es-toolkit';

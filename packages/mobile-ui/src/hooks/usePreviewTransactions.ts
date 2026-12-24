@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { computeSchedulePreviewTransactions } from '@actual-app/core/shared/schedules';
-import { ungroupTransactions } from '@actual-app/core/shared/transactions';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { computeSchedulePreviewTransactions } from '@myfinances/core/shared/schedules';
+import { ungroupTransactions } from '@myfinances/core/shared/transactions';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
 import type {
   ScheduleEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { useCachedSchedules } from './useCachedSchedules';
 import { useSyncedPref } from './useSyncedPref';

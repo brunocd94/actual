@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ReactNode } from 'react';
 
-import { View } from '@actual-app/components/view';
+import { View } from '@myfinances/components/view';
 
 import { ReportCard } from '#components/reports/ReportCard';
 

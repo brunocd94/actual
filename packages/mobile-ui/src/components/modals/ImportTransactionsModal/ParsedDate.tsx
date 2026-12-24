@@ -1,8 +1,8 @@
 import React from 'react';
 import { Trans } from 'react-i18next';
 
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
 
 import { formatDate, parseDate } from './utils';
 

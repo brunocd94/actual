@@ -30,8 +30,8 @@ beforeEach(async () => {
   vi.mocked(asyncStorage.multiGet).mockImplementation(actualStorage.multiGet);
   vi.mocked(asyncStorage.multiSet).mockImplementation(actualStorage.multiSet);
   vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 8, 27));
-  directory = mkdtempSync(join(tmpdir(), 'actual-import-'));
-  vi.stubEnv('ACTUAL_DATA_DIR', directory);
+  directory = mkdtempSync(join(tmpdir(), 'myfinances-import-'));
+  vi.stubEnv('MYFINANCES_DATA_DIR', directory);
   asyncStorage.init({ persist: false });
   fs._setDocumentDir(directory);
   const filename = join(directory, 'source.sqlite');

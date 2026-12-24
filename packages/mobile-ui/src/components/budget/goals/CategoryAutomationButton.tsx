@@ -1,16 +1,16 @@
 import React, { useContext } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgChartPie } from '@actual-app/components/icons/v1';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import type { CategoryEntity } from '@actual-app/core/types/models';
-import type { Template } from '@actual-app/core/types/models/templates';
 import { css, cx } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { SvgChartPie } from '@myfinances/components/icons/v1';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import type { CategoryEntity } from '@myfinances/core/types/models';
+import type { Template } from '@myfinances/core/types/models/templates';
 
 import {
   cleanupDefToEditor,

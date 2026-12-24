@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Input } from '@actual-app/components/input';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
-import { sendCatch } from '@actual-app/core/platform/client/connection';
+import { Button } from '@myfinances/components/button';
+import { Input } from '@myfinances/components/input';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
+import { sendCatch } from '@myfinances/core/platform/client/connection';
 
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { LabeledCheckbox } from '#components/forms/LabeledCheckbox';
@@ -166,7 +166,7 @@ export function ApiKeyModal({ fileId, apiKey, onChange }: ApiKeyModalProps) {
                       variant="primary"
                       style={
                         apiKey
-                          ? // oxlint-disable-next-line actual/theme-token-roles
+                          ? // oxlint-disable-next-line myfinances/theme-token-roles
                             { border: 0, backgroundColor: theme.errorText }
                           : undefined
                       }

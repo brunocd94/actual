@@ -1,9 +1,9 @@
-import { generateAccount } from '@actual-app/core/mocks';
+import { generateAccount } from '@myfinances/core/mocks';
 import type {
   AccountEntity,
   NearbyPayeeEntity,
   PayeeEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import type { Screen } from '@testing-library/react';

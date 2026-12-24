@@ -10,8 +10,8 @@ import {
   SyncResponseSchema,
   Timestamp,
   toBinary,
-} from '@actual-app/crdt';
-import type { Clock } from '@actual-app/crdt';
+} from '@myfinances/crdt';
+import type { Clock } from '@myfinances/crdt';
 
 import type { Message } from '#server/sync';
 

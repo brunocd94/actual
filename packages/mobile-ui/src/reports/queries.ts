@@ -1,10 +1,10 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import { q } from '@actual-app/core/shared/query';
+import { send } from '@myfinances/core/platform/client/connection';
+import { q } from '@myfinances/core/shared/query';
 import type {
   CustomReportEntity,
   DashboardPageEntity,
   DashboardWidgetEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { queryOptions } from '@tanstack/react-query';
 
 import { aqlQuery } from '#queries/aqlQuery';

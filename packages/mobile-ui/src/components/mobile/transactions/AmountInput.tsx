@@ -1,8 +1,8 @@
 import { memo, useEffect, useState } from 'react';
 import type { FocusEvent } from 'react';
 
-import { styles } from '@actual-app/components/styles';
-import * as Platform from '@actual-app/core/shared/platform';
+import { styles } from '@myfinances/components/styles';
+import * as Platform from '@myfinances/core/shared/platform';
 
 import { FocusableAmountInput } from './FocusableAmountInput';
 import type { FocusableAmountInputProps } from './FocusableAmountInput';

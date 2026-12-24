@@ -35,7 +35,7 @@ describe('atomicWriteFile', () => {
   let dir: string;
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'actual-fs-test-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'myfinances-fs-test-'));
     vi.useFakeTimers({ toFake: ['setTimeout'] });
   });
 
@@ -104,7 +104,7 @@ describe('atomicWriteFile', () => {
     skip(!canSymlink());
     // A relative link reached through a symlinked directory, so `..` must
     // resolve from the real directory.
-    const realDir = path.join(dir, 'actual', 'nested');
+    const realDir = path.join(dir, 'myfinances', 'nested');
     fs.mkdirSync(realDir, { recursive: true });
     fs.symlinkSync(realDir, path.join(dir, 'storage'));
     const symlinkPath = path.join(realDir, 'metadata.json');
@@ -115,7 +115,7 @@ describe('atomicWriteFile', () => {
 
     expect(fs.lstatSync(symlinkPath).isSymbolicLink()).toBe(true);
     expect(
-      fs.readFileSync(path.join(dir, 'actual', 'metadata.json'), 'utf8'),
+      fs.readFileSync(path.join(dir, 'myfinances', 'metadata.json'), 'utf8'),
     ).toBe('new');
     expect(fs.readFileSync(path.join(dir, 'metadata.json'), 'utf8')).toBe(
       'unrelated',

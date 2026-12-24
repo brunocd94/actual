@@ -3,8 +3,8 @@ import { Trans } from 'react-i18next';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
-import type { TransObjectLiteral } from '@actual-app/core/types/util';
+} from '@myfinances/core/types/models';
+import type { TransObjectLiteral } from '@myfinances/core/types/util';
 
 type CategoryDeleteMessageProps = {
   category?: CategoryEntity;

@@ -1,2 +1,6 @@
-// oxlint-disable-next-line no-restricted-imports
-export * from './index.api';
+import * as os from 'os';
+
+import type * as T from './index';
+
+export const getAvailableMemory: typeof T.getAvailableMemory = () =>
+  os.freemem();

@@ -2,7 +2,7 @@
 import React, { memo } from 'react';
 import type { ComponentProps } from 'react';
 
-import { View } from '@actual-app/components/view';
+import { View } from '@myfinances/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 

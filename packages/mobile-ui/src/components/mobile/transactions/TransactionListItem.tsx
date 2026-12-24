@@ -4,20 +4,20 @@ import { mergeProps } from 'react-aria';
 import type { ListBoxItemRenderProps } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
+import { Button } from '@myfinances/components/button';
 import {
   SvgCheckCircle1,
   SvgLockClosed,
   SvgUncheckAll,
-} from '@actual-app/components/icons/v2';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { TextOneLine } from '@actual-app/components/text-one-line';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { isPreviewId } from '@actual-app/core/shared/transactions';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+} from '@myfinances/components/icons/v2';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { TextOneLine } from '@myfinances/components/text-one-line';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { isPreviewId } from '@myfinances/core/shared/transactions';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 import {
   PressResponder,
   useLongPress,

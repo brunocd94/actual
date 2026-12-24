@@ -2,10 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 
-import { theme } from '@actual-app/components/theme';
-import { send } from '@actual-app/core/platform/client/connection';
-import { isElectron } from '@actual-app/core/shared/environment';
-import type { Handlers } from '@actual-app/core/types/handlers';
+import { theme } from '@myfinances/components/theme';
+import { send } from '@myfinances/core/platform/client/connection';
+import { isElectron } from '@myfinances/core/shared/environment';
+import type { Handlers } from '@myfinances/core/types/handlers';
 
 import {
   useSetLoginMethods,

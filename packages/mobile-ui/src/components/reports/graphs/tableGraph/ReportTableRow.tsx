@@ -1,14 +1,14 @@
 import React, { memo } from 'react';
 import type { CSSProperties, RefObject, UIEventHandler } from 'react';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 import type {
   balanceTypeOpType,
   GroupedEntity,
   RuleConditionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { FinancialText } from '#components/FinancialText';
 import { showActivity } from '#components/reports/graphs/showActivity';

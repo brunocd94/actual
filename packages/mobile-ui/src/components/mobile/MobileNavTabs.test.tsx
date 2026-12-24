@@ -9,7 +9,7 @@ import { createTestAppStore, TestProviders } from '#mocks';
 import { MOBILE_NAV_HEIGHT, MobileNavTabs } from './MobileNavTabs';
 
 let mockIsNarrowWidth = true;
-vi.mock('@actual-app/components/hooks/useResponsive', () => ({
+vi.mock('@myfinances/components/hooks/useResponsive', () => ({
   useResponsive: () => ({ isNarrowWidth: mockIsNarrowWidth }),
 }));
 
@@ -21,7 +21,7 @@ function CurrentLocation() {
 describe('MobileNavTabs', () => {
   beforeEach(() => {
     mockIsNarrowWidth = true;
-    window.localStorage.removeItem('actual-mobile-fab-position');
+    window.localStorage.removeItem('myfinances-mobile-fab-position');
   });
 
   it('sets notification bottom inset above the navbar on narrow screens and clears on unmount', () => {

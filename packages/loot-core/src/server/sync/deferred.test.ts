@@ -1,4 +1,4 @@
-import { Timestamp } from '@actual-app/crdt';
+import { Timestamp } from '@myfinances/crdt';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import * as db from '#server/db';

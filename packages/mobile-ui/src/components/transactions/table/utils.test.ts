@@ -1,4 +1,4 @@
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import { deserializeTransaction, shouldApplyRuleChange } from './utils';
 import type { SerializedTransaction } from './utils';

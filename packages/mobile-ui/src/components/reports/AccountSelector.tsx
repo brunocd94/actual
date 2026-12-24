@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
+import { Button } from '@myfinances/components/button';
 import {
   SvgCheckAll,
   SvgUncheckAll,
   SvgViewHide,
   SvgViewShow,
-} from '@actual-app/components/icons/v2';
-import { Text } from '@actual-app/components/text';
-import { View } from '@actual-app/components/view';
-import type { AccountEntity } from '@actual-app/core/types/models';
+} from '@myfinances/components/icons/v2';
+import { Text } from '@myfinances/components/text';
+import { View } from '@myfinances/components/view';
+import type { AccountEntity } from '@myfinances/core/types/models';
 
 import { Checkbox } from '#components/forms';
 

@@ -1,6 +1,6 @@
 import { Trans } from 'react-i18next';
 
-import type { RemainderTemplate } from '@actual-app/core/types/models/templates';
+import type { RemainderTemplate } from '@myfinances/core/types/models/templates';
 
 type RemainderAutomationReadOnlyProps = {
   template: RemainderTemplate;

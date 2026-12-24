@@ -1,13 +1,13 @@
 import {
   resolveStorageBackend,
   startBrowserBackend,
-} from '@actual-app/core/platform/client/browser-preload';
-import * as Platform from '@actual-app/core/shared/platform';
+} from '@myfinances/core/platform/client/browser-preload';
+import * as Platform from '@myfinances/core/shared/platform';
 import { registerSW } from 'virtual:pwa-register';
 
 import { RELOAD_FROM_SERVER_SEARCH } from '#util/reloadFromServer';
 import { computeClientVersion } from '#util/versions';
-// oxlint-disable-next-line typescript-paths/absolute-parent-import, actual/enforce-boundaries
+// oxlint-disable-next-line typescript-paths/absolute-parent-import, myfinances/enforce-boundaries
 import packageJson from '../../package.json';
 
 import SharedBrowserServerWorker from './shared-browser-server.ts?sharedworker';
@@ -26,7 +26,7 @@ if (window.location.search === RELOAD_FROM_SERVER_SEARCH) {
 // everything else.
 
 const IS_DEV = import.meta.env.DEV;
-const ACTUAL_VERSION = computeClientVersion({
+const MYFINANCES_VERSION = computeClientVersion({
   isPlaywright: Platform.isPlaywright,
   reviewId: import.meta.env.REACT_APP_REVIEW_ID,
   commitRef: import.meta.env.REACT_APP_COMMIT_REF,
@@ -61,14 +61,14 @@ const storageBackend = resolveStorageBackend();
 const worker = startBrowserBackend({
   backendWorkerUrl,
   initPayload: {
-    version: ACTUAL_VERSION,
+    version: MYFINANCES_VERSION,
     isDev: IS_DEV,
     publicUrl: import.meta.env.BASE_URL.slice(0, -1),
     hash: import.meta.env.REACT_APP_BACKEND_WORKER_HASH,
     storageBackend,
   },
   createSharedWorker: () =>
-    new SharedBrowserServerWorker({ name: 'actual-backend' }),
+    new SharedBrowserServerWorker({ name: 'myfinances-backend' }),
   forceDirectWorker:
     Platform.isPlaywright ||
     Platform.isIOS ||
@@ -116,9 +116,9 @@ const updateSW =
         onNeedRefresh: markUpdateReadyForDownload,
       });
 
-global.Actual = {
+global.MyFinances = {
   IS_DEV,
-  ACTUAL_VERSION,
+  MYFINANCES_VERSION,
 
   logToTerminal: (...args) => {
     console.log(...args);

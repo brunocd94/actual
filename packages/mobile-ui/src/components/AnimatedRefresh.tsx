@@ -1,9 +1,9 @@
 import React from 'react';
 import type { CSSProperties } from 'react';
 
-import { SvgRefresh } from '@actual-app/components/icons/v1';
-import { View } from '@actual-app/components/view';
 import { keyframes } from '@emotion/css';
+import { SvgRefresh } from '@myfinances/components/icons/v1';
+import { View } from '@myfinances/components/view';
 
 const spin = keyframes({
   '0%': { transform: 'rotateZ(0deg)' },

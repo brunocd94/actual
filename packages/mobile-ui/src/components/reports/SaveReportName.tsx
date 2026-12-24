@@ -3,13 +3,13 @@ import type { RefObject } from 'react';
 import { Form } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Input } from '@actual-app/components/input';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import type { CustomReportEntity } from '@actual-app/core/types/models';
+import { Button } from '@myfinances/components/button';
+import { Input } from '@myfinances/components/input';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import type { CustomReportEntity } from '@myfinances/core/types/models';
 
 import { FormField, FormLabel } from '#components/forms';
 

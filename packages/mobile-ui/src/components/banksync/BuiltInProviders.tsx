@@ -1,19 +1,19 @@
 import { Dialog, DialogTrigger } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button, ButtonWithLoading } from '@actual-app/components/button';
+import { Button, ButtonWithLoading } from '@myfinances/components/button';
 import {
   SvgCheveronDown,
   SvgCheveronRight,
   SvgDotsHorizontalTriple,
-} from '@actual-app/components/icons/v1';
-import { Menu } from '@actual-app/components/menu';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { Popover } from '@actual-app/components/popover';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
+} from '@myfinances/components/icons/v1';
+import { Menu } from '@myfinances/components/menu';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { Popover } from '@myfinances/components/popover';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
 
 import { Warning } from '#components/alerts';
 

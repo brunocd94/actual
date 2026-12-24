@@ -1,6 +1,6 @@
 import { initReactI18next } from 'react-i18next';
 
-import * as Platform from '@actual-app/core/shared/platform';
+import * as Platform from '@myfinances/core/shared/platform';
 import i18n from 'i18next';
 import resourcesToBackend from 'i18next-resources-to-backend';
 

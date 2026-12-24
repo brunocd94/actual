@@ -1,16 +1,16 @@
 import React from 'react';
 import { Trans } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgWallet } from '@actual-app/components/icons/v1';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import * as Platform from '@actual-app/core/shared/platform';
 import { css, keyframes } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { SvgWallet } from '@myfinances/components/icons/v1';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import * as Platform from '@myfinances/core/shared/platform';
 
 import { createBudget } from '#budgetfiles/budgetfilesSlice';
 import { useReducedMotion } from '#hooks/useReducedMotion';

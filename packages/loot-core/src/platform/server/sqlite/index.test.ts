@@ -363,7 +363,7 @@ describe('legacy sql.js engine', () => {
       // No such file in the legacy filesystem, so the open fails after
       // the lock was taken
       await expect(
-        openDatabase('/documents/Actual/missing/db.sqlite'),
+        openDatabase('/documents/MyFinances/missing/db.sqlite'),
       ).rejects.toThrow();
       await vi.waitFor(() => expect(released).toBe(true));
     } finally {
@@ -386,10 +386,10 @@ describe('legacy sql.js engine', () => {
     });
     try {
       await expect(
-        openDatabase('/documents/Actual/budget-one/db.sqlite'),
+        openDatabase('/documents/MyFinances/budget-one/db.sqlite'),
       ).rejects.toBeInstanceOf(BudgetInUseError);
       expect(request).toHaveBeenCalledWith(
-        'actual-budget:documents-Actual-budget-one',
+        'myfinances-budget:documents-MyFinances-budget-one',
         expect.objectContaining({ mode: 'shared' }),
         expect.any(Function),
       );
@@ -402,7 +402,7 @@ describe('legacy sql.js engine', () => {
   });
 
   it('refuses a budget that moved to the new storage while it waited', async () => {
-    const path = '/documents/Actual/moved/db.sqlite';
+    const path = '/documents/MyFinances/moved/db.sqlite';
     await putSqliteFileRow({ filepath: path, contents: '', storage: 'opfs' });
     await expect(openDatabase(path)).rejects.toBeInstanceOf(
       StorageUnavailableError,
@@ -568,7 +568,7 @@ describe('sqlite-wasm engine', () => {
   it('opens no stored database once the storage is let go, until it is resumed', async () => {
     await resetIndexedDb();
     await initWasmEngine();
-    const path = '/documents/Actual/let-go/db.sqlite';
+    const path = '/documents/MyFinances/let-go/db.sqlite';
     try {
       await releaseSqliteStorage();
       await expect(openDatabase(path)).rejects.toBeInstanceOf(
@@ -606,7 +606,9 @@ describe('sqlite-wasm engine', () => {
       },
     });
     try {
-      const opening = openDatabase('/documents/Actual/on-its-way/db.sqlite');
+      const opening = openDatabase(
+        '/documents/MyFinances/on-its-way/db.sqlite',
+      );
       await releaseSqliteStorage();
       // Under way, with the budget's lock already taken
       expect(heldLocks).toBe(1);
@@ -620,7 +622,7 @@ describe('sqlite-wasm engine', () => {
 
   it('keeps what the browser said when it refused OPFS, and gives up a budget held there when asked', async () => {
     const wasmBinary = readSqliteWasm();
-    const path = '/documents/Actual/a/db.sqlite';
+    const path = '/documents/MyFinances/a/db.sqlite';
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => null);
     Object.defineProperty(navigator, 'storage', {
       configurable: true,
@@ -671,7 +673,7 @@ describe('sqlite-wasm engine', () => {
       await withOpfsSyncAccess(async () => {
         await resetIndexedDb();
         await putSqliteFileRow({
-          filepath: '/documents/Actual/a/db.sqlite',
+          filepath: '/documents/MyFinances/a/db.sqlite',
           contents: new Uint8Array(0),
           storage: 'memory-idb',
         });
@@ -679,7 +681,7 @@ describe('sqlite-wasm engine', () => {
           'memory-idb',
         );
         await putSqliteFileRow({
-          filepath: '/documents/Actual/b/db.sqlite',
+          filepath: '/documents/MyFinances/b/db.sqlite',
           contents: '',
           storage: 'opfs',
         });

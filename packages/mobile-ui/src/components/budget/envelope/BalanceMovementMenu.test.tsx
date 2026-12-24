@@ -1,5 +1,5 @@
-import { initServer } from '@actual-app/core/platform/client/connection';
-import { setNumberFormat } from '@actual-app/core/shared/util';
+import { initServer } from '@myfinances/core/platform/client/connection';
+import { setNumberFormat } from '@myfinances/core/shared/util';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -14,7 +14,7 @@ import { mergeSyncedPrefs } from '#prefs/prefsSlice';
 import { BalanceMovementMenu } from './BalanceMovementMenu';
 
 vi.mock(
-  '@actual-app/core/platform/client/connection',
+  '@myfinances/core/platform/client/connection',
   () => import('#mocks/connection'),
 );
 

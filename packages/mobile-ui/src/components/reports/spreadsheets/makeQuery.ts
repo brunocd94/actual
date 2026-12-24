@@ -1,5 +1,5 @@
-import { q } from '@actual-app/core/shared/query';
-import type { ObjectExpression } from '@actual-app/core/shared/query';
+import { q } from '@myfinances/core/shared/query';
+import type { ObjectExpression } from '@myfinances/core/shared/query';
 
 export function makeQuery(
   name: string,

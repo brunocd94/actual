@@ -1,8 +1,8 @@
+import { Geolocation } from '@capacitor/geolocation';
 // Location access for the native (Capacitor) apps. It reads the location
 // from the operating system, which asks for permission once: the Web
 // Geolocation API would make the web view ask a second time.
-import type { LocationCoordinates } from '@actual-app/core/shared/location-utils';
-import { Geolocation } from '@capacitor/geolocation';
+import type { LocationCoordinates } from '@myfinances/core/shared/location-utils';
 
 import { DEFAULT_POSITION_OPTIONS } from './location-adapters';
 import type { GeolocationAdapter } from './location-adapters';

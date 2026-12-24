@@ -2,12 +2,12 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Block } from '@actual-app/components/block';
-import { ButtonWithLoading } from '@actual-app/components/button';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Block } from '@myfinances/components/block';
+import { ButtonWithLoading } from '@myfinances/components/button';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { importBudget } from '#budgetfiles/budgetfilesSlice';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
@@ -41,7 +41,7 @@ export function ImportYNAB5Modal() {
   const [importing, setImporting] = useState(false);
 
   async function onImport() {
-    const res = await window.Actual.openFileDialog({
+    const res = await window.MyFinances.openFileDialog({
       properties: ['openFile'],
       filters: [{ name: 'ynab', extensions: ['json'] }],
     });

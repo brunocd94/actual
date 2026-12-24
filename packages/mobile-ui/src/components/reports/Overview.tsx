@@ -2,12 +2,12 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   DashboardPageEntity,
   DashboardWidgetEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { MobilePageHeader, Page } from '#components/Page';
 import { useAccounts } from '#hooks/useAccounts';
@@ -18,7 +18,6 @@ import { useReports } from '#hooks/useReports';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { useUpdateDashboardWidgetMutation } from '#reports/mutations';
 
-import './overview.scss';
 import { BalanceTrendView } from './home/BalanceTrendView';
 import { HomeViews } from './home/HomeViews';
 import type { HomeViewDefinition } from './home/HomeViews';

@@ -1,6 +1,6 @@
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
-import type { AccountEntity } from '@actual-app/core/types/models';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
+import type { AccountEntity } from '@myfinances/core/types/models';
 import * as d from 'date-fns';
 
 import type { useSpreadsheet } from '#hooks/useSpreadsheet';

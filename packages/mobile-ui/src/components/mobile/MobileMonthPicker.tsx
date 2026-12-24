@@ -1,4 +1,4 @@
-import { View } from '@actual-app/components/view';
+import { View } from '@myfinances/components/view';
 
 import { HomeMonthPicker } from '#components/reports/HomeMonthPicker';
 

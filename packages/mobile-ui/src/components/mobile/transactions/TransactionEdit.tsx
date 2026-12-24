@@ -11,8 +11,8 @@ import {
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useParams, useSearchParams } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { SvgSplit } from '@actual-app/components/icons/v0';
+import { Button } from '@myfinances/components/button';
+import { SvgSplit } from '@myfinances/components/icons/v0';
 import {
   SvgAdd,
   SvgCalendar,
@@ -21,22 +21,22 @@ import {
   SvgPiggyBank,
   SvgTag,
   SvgTrash,
-} from '@actual-app/components/icons/v1';
-import { SvgPencilWriteAlternate } from '@actual-app/components/icons/v2';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import { DEFAULT_MAX_DISTANCE_METERS } from '@actual-app/core/shared/constants';
+} from '@myfinances/components/icons/v1';
+import { SvgPencilWriteAlternate } from '@myfinances/components/icons/v2';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import { DEFAULT_MAX_DISTANCE_METERS } from '@myfinances/core/shared/constants';
 import {
   hasPartialPaymentTag,
   setPartialPaymentTag,
-} from '@actual-app/core/shared/credit-cards';
-import { calculateDistance } from '@actual-app/core/shared/location-utils';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
-import { DEFAULT_UPCOMING_SCHEDULE_DAYS } from '@actual-app/core/shared/schedules';
+} from '@myfinances/core/shared/credit-cards';
+import { calculateDistance } from '@myfinances/core/shared/location-utils';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
+import { DEFAULT_UPCOMING_SCHEDULE_DAYS } from '@myfinances/core/shared/schedules';
 import {
   addSplitTransaction,
   deleteTransaction,
@@ -45,7 +45,7 @@ import {
   splitTransaction,
   ungroupTransactions,
   updateTransaction,
-} from '@actual-app/core/shared/transactions';
+} from '@myfinances/core/shared/transactions';
 import {
   amountToInteger,
   applyFindReplace,
@@ -54,14 +54,14 @@ import {
   groupById,
   integerToAmount,
   titleFirst,
-} from '@actual-app/core/shared/util';
+} from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   CategoryEntity,
   CreditCardEntity,
   PayeeEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import {
   format as formatDate,
   isValid as isValidDate,
@@ -688,7 +688,7 @@ const ChildTransactionEdit = forwardRef<
               variant="bare"
               onPress={() => {
                 if (item.date) {
-                  void onUpdate(transaction, 'date', item.date);
+                  onUpdate(transaction, 'date', item.date);
                 }
               }}
               style={{

@@ -91,7 +91,7 @@ export function DonutActiveShapeDesktop({
         >
           {format(value, 'financial')}
         </FinancialText>
-        {/* oxlint-disable-next-line actual/no-color-literals */}
+        {/* oxlint-disable-next-line myfinances/no-color-literals */}
         <text x={labelX} y={ey} dy={36} textAnchor={textAnchor} fill="#999">
           {`(${(percent * 100).toFixed(2)}%)`}
         </text>

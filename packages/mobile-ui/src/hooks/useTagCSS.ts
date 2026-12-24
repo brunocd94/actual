@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 
-import { theme as themeStyle } from '@actual-app/components/theme';
-import type { Theme } from '@actual-app/core/types/prefs';
 import { css } from '@emotion/css';
+import { theme as themeStyle } from '@myfinances/components/theme';
+import type { Theme } from '@myfinances/core/types/prefs';
 
 import { useTheme } from '#style';
 
@@ -122,7 +122,7 @@ function getTagCSSColors(
 
   if (brightnessDiff >= 125) {
     return {
-      // oxlint-disable-next-line actual/no-color-literals
+      // oxlint-disable-next-line myfinances/no-color-literals
       color: 'black',
       backgroundColor: color,
       backgroundColorHovered: `color-mix(in srgb, ${color} 80%, black)`,
@@ -131,7 +131,7 @@ function getTagCSSColors(
   }
 
   return {
-    // oxlint-disable-next-line actual/no-color-literals
+    // oxlint-disable-next-line myfinances/no-color-literals
     color: 'white',
     backgroundColor: color,
     backgroundColorHovered: `color-mix(in srgb, ${color} 70%, white)`,

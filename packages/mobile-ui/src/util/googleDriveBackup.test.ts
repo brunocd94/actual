@@ -18,7 +18,7 @@ vi.mock('@capacitor/core', () => ({
   registerPlugin: () => ({ authorizeDrive, signIn }),
 }));
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({ send }));
+vi.mock('@myfinances/core/platform/client/connection', () => ({ send }));
 
 const storage = new Map<string, string>();
 let existingBackupModifiedTime: string | null;
@@ -31,7 +31,7 @@ describe('backupBudgetToGoogleDrive', () => {
     existingBackupModifiedTime = null;
     hasFolder = false;
     storage.set(
-      'actual-google-account',
+      'myfinances-google-account',
       JSON.stringify({
         id: 'google-user',
         email: 'user@example.com',
@@ -160,9 +160,9 @@ describe('backupBudgetToGoogleDrive', () => {
   it('reads the Drive modification time for backups made before timestamps were saved', async () => {
     await backupBudgetToGoogleDrive('budget-id', 'Home budget');
     storage.delete(
-      'actual-google-backup:last:google-user:actual-complete-backup',
+      'myfinances-google-backup:last:google-user:actual-complete-backup',
     );
-    storage.delete('actual-google-backup:last:google-user:budget-id');
+    storage.delete('myfinances-google-backup:last:google-user:budget-id');
     existingBackupModifiedTime = '2026-12-05T20:30:00.000Z';
 
     await expect(

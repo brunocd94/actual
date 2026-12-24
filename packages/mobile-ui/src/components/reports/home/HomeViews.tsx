@@ -2,10 +2,10 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgMenu } from '@actual-app/components/icons/v1';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { SvgMenu } from '@myfinances/components/icons/v1';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { useSyncedPref } from '#hooks/useSyncedPref';

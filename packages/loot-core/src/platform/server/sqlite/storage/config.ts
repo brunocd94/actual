@@ -7,7 +7,7 @@ import { getSqlite3 } from '#platform/server/sqlite/wasm';
 export const MIN_SQLITE_VERSION = 3054000;
 // The parent of the pool directories (see POOL_ROOT in opfs-sahpool.ts),
 // which the probe below leaves behind
-export const PROBE_DIRECTORY = 'actual';
+export const PROBE_DIRECTORY = 'myfinances';
 
 // What the browser answered when the last check asked for OPFS and was
 // refused, for the user to pass on: a budget held there stays out of reach

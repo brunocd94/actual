@@ -6,13 +6,13 @@ import type { FallbackProps } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { BrowserRouter } from 'react-router';
 
-import { styles } from '@actual-app/components/styles';
-import { View } from '@actual-app/components/view';
+import { styles } from '@myfinances/components/styles';
+import { View } from '@myfinances/components/view';
 import {
   init as initConnection,
   send,
-} from '@actual-app/core/platform/client/connection';
-import * as Platform from '@actual-app/core/shared/platform';
+} from '@myfinances/core/platform/client/connection';
+import * as Platform from '@myfinances/core/shared/platform';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { setAppState, sync } from '#app/appSlice';
@@ -155,13 +155,13 @@ function AppInner() {
     isInitialized.current = true;
 
     const maybeUpdate = async <T,>(cb?: () => T): Promise<T | void> => {
-      if (global.Actual.isUpdateReadyForDownload()) {
+      if (global.MyFinances.isUpdateReadyForDownload()) {
         dispatch(
           setAppState({
             loadingText: t('Downloading and applying update...'),
           }),
         );
-        await global.Actual.applyAppUpdate();
+        await global.MyFinances.applyAppUpdate();
       }
       return cb?.();
     };

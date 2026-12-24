@@ -13,7 +13,7 @@ describe('electron fetch', () => {
     vi.unstubAllGlobals();
   });
 
-  it('sends the app://actual origin', async () => {
+  it('sends the app://myfinances origin', async () => {
     await fetch('https://sync.example.com/gocardless/create-web-token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -24,7 +24,7 @@ describe('electron fetch', () => {
       expect.objectContaining({
         headers: {
           'Content-Type': 'application/json',
-          origin: 'app://actual',
+          origin: 'app://myfinances',
         },
       }),
     );

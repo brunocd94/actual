@@ -1,7 +1,7 @@
 import type {
   GroupedEntity,
   LegendEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 const resolveCSSVariable = (color: string): string => {
   if (!color.startsWith('var(')) return color;

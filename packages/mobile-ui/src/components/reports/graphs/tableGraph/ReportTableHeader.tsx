@@ -2,12 +2,12 @@ import React from 'react';
 import type { CSSProperties, RefObject, UIEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 import type {
   balanceTypeOpType,
   IntervalEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { ReportOptions } from '#components/reports/ReportOptions';
 import { Cell, Row } from '#components/table';

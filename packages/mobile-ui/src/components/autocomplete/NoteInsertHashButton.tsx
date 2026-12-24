@@ -1,8 +1,8 @@
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgHash } from '@actual-app/components/icons/v0';
+import { Button } from '@myfinances/components/button';
+import { SvgHash } from '@myfinances/components/icons/v0';
 
 import { useCursorPosition } from '#hooks/useCursorPosition';
 import { useInputRefValue } from '#hooks/useInputRefValue';

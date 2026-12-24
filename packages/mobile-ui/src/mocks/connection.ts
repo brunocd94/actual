@@ -1,6 +1,6 @@
 // Minimal connection mock used by desktop-client component tests.
 //
-// This mirrors `@actual-app/core`'s test-only mock implementation so that
+// This mirrors `@myfinances/core`'s test-only mock implementation so that
 // `useSpreadsheet()` and other code paths can call `send()` and receive a
 // promise with a stable shape.
 

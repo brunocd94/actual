@@ -1,9 +1,9 @@
 import React from 'react';
 import type { CSSProperties } from 'react';
 
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { friendlyOp, mapField } from '#util/rule';
 

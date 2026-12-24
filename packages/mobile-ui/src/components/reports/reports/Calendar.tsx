@@ -4,29 +4,29 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router';
 import { animated, config, useSpring } from 'react-spring';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
+import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 import {
   SvgArrowThickDown,
   SvgArrowThickUp,
   SvgCheveronDown,
   SvgCheveronUp,
-} from '@actual-app/components/icons/v1';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
-import type { Query } from '@actual-app/core/shared/query';
-import { ungroupTransactions } from '@actual-app/core/shared/transactions';
+} from '@myfinances/components/icons/v1';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
+import type { Query } from '@myfinances/core/shared/query';
+import { ungroupTransactions } from '@myfinances/core/shared/transactions';
 import type {
   CalendarWidget,
   RuleConditionEntity,
   TimeFrame,
   TransactionEntity,
-} from '@actual-app/core/types/models';
-import { css } from '@emotion/css';
+} from '@myfinances/core/types/models';
 import { useDrag } from '@use-gesture/react';
 import { format as formatDate, parseISO } from 'date-fns';
 

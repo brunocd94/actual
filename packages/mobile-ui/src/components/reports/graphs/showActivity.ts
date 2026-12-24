@@ -1,14 +1,14 @@
 import type { NavigateFunction } from 'react-router';
 
-import * as monthUtils from '@actual-app/core/shared/months';
-import { makeExactTagSetQueryFilter } from '@actual-app/core/shared/tags';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { makeExactTagSetQueryFilter } from '@myfinances/core/shared/tags';
 import type {
   AccountEntity,
   balanceTypeOpType,
   CategoryEntity,
   CategoryGroupEntity,
   RuleConditionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { t } from 'i18next';
 
 import { ReportOptions } from '#components/reports/ReportOptions';

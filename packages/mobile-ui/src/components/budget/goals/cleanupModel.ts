@@ -1,4 +1,4 @@
-import type { CleanupTemplate } from '@actual-app/core/types/models/cleanup-templates';
+import type { CleanupTemplate } from '@myfinances/core/types/models/cleanup-templates';
 
 export type GlobalCleanup = {
   send: boolean;

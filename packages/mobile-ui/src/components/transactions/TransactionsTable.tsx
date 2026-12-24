@@ -21,13 +21,14 @@ import { DragPreview } from 'react-aria';
 import type { DragPreviewRenderer } from 'react-aria';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgSplit } from '@actual-app/components/icons/v0';
+import { keyframes } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { SvgSplit } from '@myfinances/components/icons/v0';
 import {
   SvgArrowDown,
   SvgArrowUp,
   SvgCheveronDown,
-} from '@actual-app/components/icons/v1';
+} from '@myfinances/components/icons/v1';
 import {
   SvgAlertTriangle,
   SvgArrowsSynchronize,
@@ -38,18 +39,18 @@ import {
   SvgHyperlink2,
   SvgLockClosed,
   SvgSubtract,
-} from '@actual-app/components/icons/v2';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import { memoizeOne } from '@actual-app/core/shared/memoize';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
-import { DEFAULT_UPCOMING_SCHEDULE_DAYS } from '@actual-app/core/shared/schedules';
+} from '@myfinances/components/icons/v2';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import { memoizeOne } from '@myfinances/core/shared/memoize';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
+import { DEFAULT_UPCOMING_SCHEDULE_DAYS } from '@myfinances/core/shared/schedules';
 import {
   addSplitTransaction,
   deleteTransaction,
@@ -60,14 +61,14 @@ import {
   splitTransaction,
   ungroupTransactions,
   updateTransaction,
-} from '@actual-app/core/shared/transactions';
+} from '@myfinances/core/shared/transactions';
 import {
   amountToCurrency,
   currencyToAmount,
   integerToCurrency,
   titleFirst,
-} from '@actual-app/core/shared/util';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
+} from '@myfinances/core/shared/util';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   CategoryEntity,
@@ -76,8 +77,7 @@ import type {
   RuleEntity,
   ScheduleEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
-import { keyframes } from '@emotion/css';
+} from '@myfinances/core/types/models';
 import { format as formatDate, parseISO } from 'date-fns';
 
 import { getAccountsById } from '#accounts/accountsSlice';
@@ -2197,7 +2197,7 @@ const Transaction = memo(function Transaction({
               backgroundColor: theme.tableBackground,
               borderRadius: 4,
               padding: '8px 16px',
-              // oxlint-disable-next-line actual/no-color-literals
+              // oxlint-disable-next-line myfinances/no-color-literals
               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
               width: '50vw',
               minWidth: 500,
@@ -3019,9 +3019,9 @@ function TransactionTableInner({
               left: 0,
               right: 0,
               height: 20,
-              // oxlint-disable-next-line actual/theme-token-roles
+              // oxlint-disable-next-line myfinances/theme-token-roles
               backgroundColor: theme.errorText,
-              // oxlint-disable-next-line actual/no-color-literals
+              // oxlint-disable-next-line myfinances/no-color-literals
               boxShadow: '0 0 6px rgba(0, 0, 0, .20)',
             }}
           />

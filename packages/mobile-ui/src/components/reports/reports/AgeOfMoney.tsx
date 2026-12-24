@@ -8,22 +8,22 @@ import React, {
 import { Trans, useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgCalendar } from '@actual-app/components/icons/v1';
-import { Menu } from '@actual-app/components/menu';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { SvgCalendar } from '@myfinances/components/icons/v1';
+import { Menu } from '@myfinances/components/menu';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   AgeOfMoneyGranularity,
   AgeOfMoneyWidget,
   TimeFrame,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import * as d from 'date-fns';
 
 import { EditablePageHeaderTitle } from '#components/EditablePageHeaderTitle';

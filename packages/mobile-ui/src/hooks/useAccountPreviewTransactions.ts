@@ -1,13 +1,13 @@
 import { useCallback, useMemo } from 'react';
 
-import { groupById } from '@actual-app/core/shared/util';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
+import { groupById } from '@myfinances/core/shared/util';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   PayeeEntity,
   ScheduleEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import * as bindings from '#spreadsheet/bindings';
 

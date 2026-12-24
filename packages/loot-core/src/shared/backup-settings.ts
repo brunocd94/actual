@@ -70,7 +70,7 @@ export function validateBackupClientSettings(
   );
   for (const [key, json] of Object.entries(settings)) {
     const value: unknown = JSON.parse(json);
-    if (key === 'actual-mobile-fab-position') {
+    if (key === 'myfinances-mobile-fab-position') {
       if (
         typeof value !== 'object' ||
         value === null ||

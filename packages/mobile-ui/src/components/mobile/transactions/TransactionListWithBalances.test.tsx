@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

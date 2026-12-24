@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type {
   CustomReportTagScope,
   TagEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { render as rtlRender, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

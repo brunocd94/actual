@@ -3,12 +3,12 @@ import type { DragItem } from 'react-aria';
 import { DropIndicator, GridList, useDragAndDrop } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
 
 import {
   Modal,

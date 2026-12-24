@@ -28,8 +28,8 @@ import { getSqliteStore, revertToLegacy, setSqliteStore } from './index';
 const sendMock = vi.hoisted(() => vi.fn());
 vi.mock('#platform/server/connection', () => ({ send: sendMock }));
 
-const PATH = '/documents/Actual/budget-one/db.sqlite';
-const OTHER = '/documents/Actual/budget-two/db.sqlite';
+const PATH = '/documents/MyFinances/budget-one/db.sqlite';
+const OTHER = '/documents/MyFinances/budget-two/db.sqlite';
 const SCHEMA =
   'CREATE TABLE __migrations__ (id INTEGER PRIMARY KEY); CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT);';
 
@@ -169,7 +169,8 @@ describe('reverting to the legacy storage layout', () => {
     // One hold for the budget, still in place when its copy was complete
     expect(
       held.filter(
-        lockName => lockName === 'actual-budget:documents-Actual-budget-one',
+        lockName =>
+          lockName === 'myfinances-budget:documents-MyFinances-budget-one',
       ),
     ).toHaveLength(1);
     expect(copyExistedAtRelease).toBe(true);

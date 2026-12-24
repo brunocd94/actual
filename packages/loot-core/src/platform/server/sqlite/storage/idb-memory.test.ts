@@ -40,7 +40,7 @@ import { getSqliteStore, setSqliteStore } from './index';
 const sendMock = vi.hoisted(() => vi.fn());
 vi.mock('#platform/server/connection', () => ({ send: sendMock }));
 
-const PATH = '/documents/Actual/budget-one/db.sqlite';
+const PATH = '/documents/MyFinances/budget-one/db.sqlite';
 const SCHEMA =
   'CREATE TABLE __migrations__ (id INTEGER PRIMARY KEY); CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT);';
 
@@ -147,7 +147,7 @@ describe('IndexedDB in-memory store', () => {
     closeDatabase(db);
 
     await sleep(10);
-    const copyPath = '/documents/Actual/budget-two/db.sqlite';
+    const copyPath = '/documents/MyFinances/budget-two/db.sqlite';
     await store.writeFile(copyPath, await store.readFile(PATH));
     expect(await store.exists(copyPath)).toBe(true);
     const copy = await openDatabase(copyPath);
@@ -575,7 +575,7 @@ describe('IndexedDB in-memory store', () => {
   });
 
   it('removes several files together, or none of them', async () => {
-    const other = '/documents/Actual/budget-two/db.sqlite';
+    const other = '/documents/MyFinances/budget-two/db.sqlite';
     const store = getSqliteStore();
     await store.writeFile(PATH, new Uint8Array([1]));
     await putSqliteFileRow({ filepath: other, contents: '', storage: 'opfs' });
@@ -826,7 +826,7 @@ describe('IndexedDB in-memory store', () => {
   });
 
   it('gives up a database held in OPFS when asked to, and nothing else', async () => {
-    const own = '/documents/Actual/budget-two/db.sqlite';
+    const own = '/documents/MyFinances/budget-two/db.sqlite';
     const store = getSqliteStore();
     await store.writeFile(own, new Uint8Array([1]));
     await putSqliteFileRow({ filepath: PATH, contents: '', storage: 'opfs' });

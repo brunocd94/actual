@@ -3,19 +3,19 @@ import React, { useRef } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgAdd, SvgExpandArrow } from '@actual-app/components/icons/v0';
-import { SvgCheveronDown } from '@actual-app/components/icons/v1';
-import { Menu } from '@actual-app/components/menu';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
+import { css, cx } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { SvgAdd, SvgExpandArrow } from '@myfinances/components/icons/v0';
+import { SvgCheveronDown } from '@myfinances/components/icons/v1';
+import { Menu } from '@myfinances/components/menu';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
-import { css, cx } from '@emotion/css';
+} from '@myfinances/core/types/models';
 
 import { NotesButton } from '#components/NotesButton';
 import { InputCell } from '#components/table';

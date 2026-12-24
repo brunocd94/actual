@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { listen, send } from '@actual-app/core/platform/client/connection';
-import * as undo from '@actual-app/core/platform/client/undo';
-import { getNormalisedString } from '@actual-app/core/shared/normalisation';
-import { q } from '@actual-app/core/shared/query';
-import type { RuleEntity } from '@actual-app/core/types/models';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { listen, send } from '@myfinances/core/platform/client/connection';
+import * as undo from '@myfinances/core/platform/client/undo';
+import { getNormalisedString } from '@myfinances/core/shared/normalisation';
+import { q } from '@myfinances/core/shared/query';
+import type { RuleEntity } from '@myfinances/core/types/models';
 
 import { Search } from '#components/common/Search';
 import { ruleToString } from '#components/ManageRules';

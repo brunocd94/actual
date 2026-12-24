@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import type { Query } from '@actual-app/core/shared/query';
+import type { Query } from '@myfinances/core/shared/query';
 import type {
   AccountEntity,
   AccountGroupEntity,
@@ -8,7 +8,7 @@ import type {
   PayeeEntity,
   RuleConditionEntity,
   TagEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { aqlQuery } from '#queries/aqlQuery';
 

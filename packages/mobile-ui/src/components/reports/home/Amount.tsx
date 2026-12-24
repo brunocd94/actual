@@ -1,4 +1,4 @@
-import type { CSSProperties } from '@actual-app/components/styles';
+import type { CSSProperties } from '@myfinances/components/styles';
 
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';

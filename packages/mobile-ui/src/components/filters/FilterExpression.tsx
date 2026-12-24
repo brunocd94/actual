@@ -2,13 +2,13 @@ import React, { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgDelete } from '@actual-app/components/icons/v0';
-import { Popover } from '@actual-app/components/popover';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import type { RuleConditionEntity } from '@actual-app/core/types/models';
+import { Button } from '@myfinances/components/button';
+import { SvgDelete } from '@myfinances/components/icons/v0';
+import { Popover } from '@myfinances/components/popover';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import type { RuleConditionEntity } from '@myfinances/core/types/models';
 
 import { Value } from '#components/rules/Value';
 import { friendlyOp, mapField } from '#util/rule';

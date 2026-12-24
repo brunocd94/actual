@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
-import { Block } from '@actual-app/components/block';
-import { View } from '@actual-app/components/view';
+import { Block } from '@myfinances/components/block';
+import { View } from '@myfinances/components/view';
 
 import { useDashboardPages } from '#hooks/useDashboardPages';
 import { useNavigate } from '#hooks/useNavigate';

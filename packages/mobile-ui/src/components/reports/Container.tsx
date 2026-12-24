@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { AutoSizer } from 'react-virtualized-auto-sizer';
 
-import { View } from '@actual-app/components/view';
+import { View } from '@myfinances/components/view';
 
 type ContainerProps = {
   style?: CSSProperties;

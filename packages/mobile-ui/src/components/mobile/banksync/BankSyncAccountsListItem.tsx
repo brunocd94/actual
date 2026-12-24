@@ -1,12 +1,12 @@
 import { Trans, useTranslation } from 'react-i18next';
 
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
-import { tsToRelativeTime } from '@actual-app/core/shared/util';
-import type { AccountEntity } from '@actual-app/core/types/models';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
+import { tsToRelativeTime } from '@myfinances/core/shared/util';
+import type { AccountEntity } from '@myfinances/core/types/models';
 
 import { useLocale } from '#hooks/useLocale';
 

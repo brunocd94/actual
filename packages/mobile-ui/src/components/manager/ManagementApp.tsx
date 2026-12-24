@@ -2,10 +2,10 @@ import React, { useEffect } from 'react';
 import { Trans } from 'react-i18next';
 import { Navigate, Route, Routes } from 'react-router';
 
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { tokens } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { tokens } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
 
 import { setAppState } from '#app/appSlice';
 import { ProtectedRoute } from '#auth/ProtectedRoute';
@@ -56,7 +56,7 @@ function Version() {
       }}
     >
       <Trans>
-        App: v{{ appVersion: window.Actual.ACTUAL_VERSION }} | Server:{' '}
+        App: v{{ appVersion: window.MyFinances.MYFINANCES_VERSION }} | Server:{' '}
         {{ serverVersion: version }}
       </Trans>
     </Text>

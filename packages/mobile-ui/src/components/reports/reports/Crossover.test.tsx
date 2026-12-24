@@ -4,7 +4,7 @@ import type {
   AccountEntity,
   CategoryEntity,
   CrossoverWidget,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -50,7 +50,7 @@ vi.mock('react-router', async importOriginal => ({
   useParams: () => ({ id: savedWidget.id }),
 }));
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   send: mocks.send,
 }));
 

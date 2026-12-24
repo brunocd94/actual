@@ -1,18 +1,18 @@
 import React, { memo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgDotsHorizontalTriple } from '@actual-app/components/icons/v1';
+import { Button } from '@myfinances/components/button';
+import { SvgDotsHorizontalTriple } from '@myfinances/components/icons/v1';
 import {
   SvgArrowButtonLeft1,
   SvgArrowButtonRight1,
   SvgArrowButtonSingleLeft1,
-} from '@actual-app/components/icons/v2';
-import { Menu } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+} from '@myfinances/components/icons/v2';
+import { Menu } from '@myfinances/components/menu';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 

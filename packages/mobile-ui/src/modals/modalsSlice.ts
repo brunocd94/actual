@@ -1,7 +1,7 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import type { ApiKey } from '@actual-app/core/server/auth/api-keys';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
-import type { File } from '@actual-app/core/types/file';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { ApiKey } from '@myfinances/core/server/auth/api-keys';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
+import type { File } from '@myfinances/core/types/file';
 import type {
   AccountEntity,
   AccountGroupEntity,
@@ -18,9 +18,9 @@ import type {
   TransactionEntity,
   UserAccessEntity,
   UserEntity,
-} from '@actual-app/core/types/models';
-import type { CleanupTemplate } from '@actual-app/core/types/models/cleanup-templates';
-import type { Template } from '@actual-app/core/types/models/templates';
+} from '@myfinances/core/types/models';
+import type { CleanupTemplate } from '@myfinances/core/types/models/cleanup-templates';
+import type { Template } from '@myfinances/core/types/models/templates';
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
@@ -249,7 +249,7 @@ export type Modal =
       name: 'import-ynab5';
     }
   | {
-      name: 'import-actual';
+      name: 'import-myfinances';
     }
   | {
       name: 'out-of-sync-migrations';

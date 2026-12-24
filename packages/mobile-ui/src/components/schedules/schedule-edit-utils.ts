@@ -1,9 +1,9 @@
-import { extractScheduleConds } from '@actual-app/core/shared/schedules';
+import { extractScheduleConds } from '@myfinances/core/shared/schedules';
 import type {
   RuleConditionEntity,
   RuleConditionOp,
   ScheduleEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { t } from 'i18next';
 
 import type { ScheduleFormFields } from './ScheduleEditForm';

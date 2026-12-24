@@ -1,16 +1,16 @@
 import { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
+import { Button } from '@myfinances/components/button';
 import {
   SvgCheveronDown,
   SvgCheveronLeft,
   SvgCheveronRight,
-} from '@actual-app/components/icons/v1';
-import { MonthPickerPanel } from '@actual-app/components/month-picker';
-import { Popover } from '@actual-app/components/popover';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
+} from '@myfinances/components/icons/v1';
+import { MonthPickerPanel } from '@myfinances/components/month-picker';
+import { Popover } from '@myfinances/components/popover';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
 
 import { useLanguage, useLocale } from '#hooks/useLocale';
 

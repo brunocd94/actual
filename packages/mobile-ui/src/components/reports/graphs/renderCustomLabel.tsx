@@ -2,7 +2,7 @@
 import React from 'react';
 import type { SVGAttributes } from 'react';
 
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';

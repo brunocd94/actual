@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent } from 'react';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import * as Platform from '@actual-app/core/shared/platform';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as Platform from '@myfinances/core/shared/platform';
 import { t } from 'i18next';
 
 import { setAppState } from '#app/appSlice';
@@ -159,7 +159,7 @@ async function importOpenedFile(
       // error's code as a notification of its own.
       const { error } = await send('import-budget', {
         filepath,
-        type: 'actual',
+        type: 'myfinances',
       });
       if (error) {
         console.error('Failed to import the opened file', error);

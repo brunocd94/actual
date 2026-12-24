@@ -5,7 +5,7 @@ import type { StorageBackend } from '#platform/server/sqlite';
 // message instead of living in the backend's own preferences. A URL
 // parameter sets it once; the stored value applies from then on.
 
-export const STORAGE_BACKEND_KEY = 'actual:storage-backend';
+export const STORAGE_BACKEND_KEY = 'myfinances:storage-backend';
 export const STORAGE_BACKEND_URL_PARAM = 'storage';
 // The previous engine stays reachable for one release via `?storage=legacy`
 // or the settings toggle

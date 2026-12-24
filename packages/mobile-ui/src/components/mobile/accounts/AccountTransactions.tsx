@@ -8,15 +8,15 @@ import React, {
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
-import { theme } from '@actual-app/components/theme';
-import * as monthUtils from '@actual-app/core/shared/months';
-import type { Query } from '@actual-app/core/shared/query';
-import { isPreviewId } from '@actual-app/core/shared/transactions';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
+import { theme } from '@myfinances/components/theme';
+import * as monthUtils from '@myfinances/core/shared/months';
+import type { Query } from '@myfinances/core/shared/query';
+import { isPreviewId } from '@myfinances/core/shared/transactions';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import {
   useSyncAndDownloadMutation,

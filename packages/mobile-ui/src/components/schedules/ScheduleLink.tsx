@@ -2,13 +2,13 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgAdd } from '@actual-app/components/icons/v0';
-import { InitialFocus } from '@actual-app/components/initial-focus';
-import { Text } from '@actual-app/components/text';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import { q } from '@actual-app/core/shared/query';
+import { Button } from '@myfinances/components/button';
+import { SvgAdd } from '@myfinances/components/icons/v0';
+import { InitialFocus } from '@myfinances/components/initial-focus';
+import { Text } from '@myfinances/components/text';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import { q } from '@myfinances/core/shared/query';
 
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { Search } from '#components/common/Search';

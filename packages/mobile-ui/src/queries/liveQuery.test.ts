@@ -1,7 +1,7 @@
 // @ts-strict-ignore
-import * as connection from '@actual-app/core/platform/client/connection';
-import { q } from '@actual-app/core/shared/query';
-import { resetTracer, tracer } from '@actual-app/core/shared/test-helpers';
+import * as connection from '@myfinances/core/platform/client/connection';
+import { q } from '@myfinances/core/shared/query';
+import { resetTracer, tracer } from '@myfinances/core/shared/test-helpers';
 
 import { liveQuery } from './liveQuery';
 

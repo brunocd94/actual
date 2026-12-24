@@ -1,8 +1,8 @@
 // @ts-strict-ignore
 
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
 import { css } from '@emotion/css';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
 import { newlineToBreak } from 'mdast-util-newline-to-break';
 
 export function sequentialNewlinesPlugin() {

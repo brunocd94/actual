@@ -1,5 +1,5 @@
-import * as monthUtils from '@actual-app/core/shared/months';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+import * as monthUtils from '@myfinances/core/shared/months';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
 import { describe, expect, it } from 'vitest';
 
 import { ReportOptions } from '#components/reports/ReportOptions';

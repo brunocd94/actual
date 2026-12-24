@@ -1,8 +1,8 @@
-import { send } from '@actual-app/core/platform/client/connection';
+import { send } from '@myfinances/core/platform/client/connection';
 import type {
   CreditCardEntity,
   CreditCardInvoice,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 export const creditCardQueries = {

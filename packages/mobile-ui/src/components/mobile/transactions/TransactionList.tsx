@@ -18,27 +18,27 @@ import {
 import { Trans, useTranslation } from 'react-i18next';
 import { useMatch } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import { SvgDelete } from '@actual-app/components/icons/v0';
-import { SvgDotsHorizontalTriple } from '@actual-app/components/icons/v1';
-import { Menu } from '@actual-app/components/menu';
-import type { MenuItem, MenuItemObject } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { validForMerge } from '@actual-app/core/shared/merge';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { isPreviewId } from '@actual-app/core/shared/transactions';
-import { validForTransfer } from '@actual-app/core/shared/transfer';
-import { groupById } from '@actual-app/core/shared/util';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
+import { Button } from '@myfinances/components/button';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
+import { SvgDelete } from '@myfinances/components/icons/v0';
+import { SvgDotsHorizontalTriple } from '@myfinances/components/icons/v1';
+import { Menu } from '@myfinances/components/menu';
+import type { MenuItem, MenuItemObject } from '@myfinances/components/menu';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { validForMerge } from '@myfinances/core/shared/merge';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { isPreviewId } from '@myfinances/core/shared/transactions';
+import { validForTransfer } from '@myfinances/core/shared/transfer';
+import { groupById } from '@myfinances/core/shared/util';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
 import type {
   CategoryEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { FloatingActionBar } from '#components/mobile/FloatingActionBar';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';

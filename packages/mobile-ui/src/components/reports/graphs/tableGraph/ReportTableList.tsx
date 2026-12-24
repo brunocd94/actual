@@ -1,9 +1,9 @@
 import React from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import type { DataEntity, GroupedEntity } from '@actual-app/core/types/models';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import type { DataEntity, GroupedEntity } from '@myfinances/core/types/models';
 
 import { Row } from '#components/table';
 

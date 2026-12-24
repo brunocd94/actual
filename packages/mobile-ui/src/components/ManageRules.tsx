@@ -3,21 +3,21 @@ import React, { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgAdd } from '@actual-app/components/icons/v1';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as undo from '@actual-app/core/platform/client/undo';
-import { getNormalisedString } from '@actual-app/core/shared/normalisation';
-import { q } from '@actual-app/core/shared/query';
+import { Button } from '@myfinances/components/button';
+import { SvgAdd } from '@myfinances/components/icons/v1';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as undo from '@myfinances/core/platform/client/undo';
+import { getNormalisedString } from '@myfinances/core/shared/normalisation';
+import { q } from '@myfinances/core/shared/query';
 import type {
   NewRuleEntity,
   RuleEntity,
   ScheduleEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { useAccountGroups } from '#hooks/useAccountGroups';
 import { useAccounts } from '#hooks/useAccounts';

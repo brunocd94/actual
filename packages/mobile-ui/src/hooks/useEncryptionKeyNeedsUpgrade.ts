@@ -1,4 +1,4 @@
-import { send } from '@actual-app/core/platform/client/connection';
+import { send } from '@myfinances/core/platform/client/connection';
 import { useQuery } from '@tanstack/react-query';
 
 import { useServerURL } from '#components/ServerContext';

@@ -150,7 +150,7 @@ function connectWorker(worker, onOpen, onError) {
 }
 
 export const init: T.Init = async function (socket) {
-  const worker = socket ?? (await global.Actual.getServerSocket());
+  const worker = socket ?? (await global.MyFinances.getServerSocket());
   return new Promise((resolve, reject) =>
     connectWorker(worker, resolve, reject),
   );

@@ -2,10 +2,6 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Trans } from 'react-i18next';
 
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
 import {
   autocompletion,
   insertCompletionText,
@@ -30,6 +26,10 @@ import {
 } from '@codemirror/view';
 import type { DecorationSet, Tooltip, ViewUpdate } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 import { t } from 'i18next';
 
 import {
@@ -1124,7 +1124,7 @@ const autocompletePopoverPointerHandler = ViewPlugin.define(view => {
   };
 });
 
-/* oxlint-disable actual/no-color-literals */
+/* oxlint-disable myfinances/no-color-literals */
 // Custom theme for categorized function highlighting (light)
 const functionCategoryTheme = EditorView.baseTheme({
   '&light .cm-keyword': { color: '#0066CC' }, // Math functions in blue
@@ -1169,7 +1169,7 @@ export const excelFormulaDarkHighlighting = syntaxHighlighting(
   ]),
 );
 
-/* oxlint-enable actual/no-color-literals */
+/* oxlint-enable myfinances/no-color-literals */
 
 // Combined extension for Excel formula support
 export function excelFormulaExtension(

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { TagEntity } from '@actual-app/core/types/models';
+import type { TagEntity } from '@myfinances/core/types/models';
 import { useQuery } from '@tanstack/react-query';
 import { byLengthAsc, byStartAsc, Fzf } from 'fzf';
 

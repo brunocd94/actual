@@ -1,6 +1,6 @@
-// @ts-strict-ignore
-import type * as Platform from '@actual-app/core/shared/platform';
 import { App as CapacitorApp } from '@capacitor/app';
+// @ts-strict-ignore
+import type * as Platform from '@myfinances/core/shared/platform';
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +11,7 @@ const { platform, removeListener } = vi.hoisted(() => ({
   removeListener: vi.fn(),
 }));
 
-vi.mock('@actual-app/core/shared/platform', async importOriginal => ({
+vi.mock('@myfinances/core/shared/platform', async importOriginal => ({
   ...(await importOriginal<typeof Platform>()),
   get isNativeMobileApp() {
     return platform.isNativeMobileApp;

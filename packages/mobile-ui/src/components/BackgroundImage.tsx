@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 
 const linesTop = theme.pageBackgroundLineTop; // lines top
 const linesMid = theme.pageBackgroundLineMid; // lines mid

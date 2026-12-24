@@ -1,4 +1,4 @@
-import type { AccountEntity } from '@actual-app/core/types/models';
+import type { AccountEntity } from '@myfinances/core/types/models';
 
 export function isAccountFailedSync(
   account: Pick<AccountEntity, 'bank_sync_status'>,

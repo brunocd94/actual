@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { Select } from '@actual-app/components/select';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { Select } from '@myfinances/components/select';
+import { View } from '@myfinances/components/view';
 import {
   DEFAULT_UPCOMING_SCHEDULE_DAYS,
   isCustomUpcomingLength,
   UPCOMING_LENGTH_PRESET_OPTIONS,
-} from '@actual-app/core/shared/schedules';
+} from '@myfinances/core/shared/schedules';
 
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { useSyncedPref } from '#hooks/useSyncedPref';

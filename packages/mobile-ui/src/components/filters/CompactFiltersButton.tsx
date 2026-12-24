@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { Button } from '@actual-app/components/button';
-import { SvgFilter } from '@actual-app/components/icons/v1';
+import { Button } from '@myfinances/components/button';
+import { SvgFilter } from '@myfinances/components/icons/v1';
 
 export function CompactFiltersButton({ onPress }: { onPress: () => void }) {
   return (

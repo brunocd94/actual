@@ -1,16 +1,16 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import { currentDay } from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
+import { send } from '@myfinances/core/platform/client/connection';
+import { currentDay } from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
 import {
   realizeTempTransactions,
   ungroupTransactions,
   updateTransaction,
-} from '@actual-app/core/shared/transactions';
-import { applyChanges } from '@actual-app/core/shared/util';
+} from '@myfinances/core/shared/transactions';
+import { applyChanges } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { t } from 'i18next';
 
 import { aqlQuery } from '#queries/aqlQuery';

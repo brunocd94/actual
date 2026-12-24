@@ -49,7 +49,7 @@ function getUnsafeZipError(meta: UnsafeZipMeta): string {
   }
 }
 
-// NOTE: These error formatters are consumed by the headless `@actual-app/api`
+// NOTE: These error formatters are consumed by the headless `@myfinances/api`
 // (see `src/server/api.ts`), which has no i18n. They intentionally return
 // plain English strings. User-facing, translated equivalents live in the
 // desktop-client (`src/util/error.ts`).

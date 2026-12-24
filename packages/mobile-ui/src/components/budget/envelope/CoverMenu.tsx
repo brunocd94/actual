@@ -2,17 +2,17 @@ import React, { useMemo, useState } from 'react';
 import { Form } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Input } from '@actual-app/components/input';
-import { styles } from '@actual-app/components/styles';
-import { View } from '@actual-app/components/view';
-import { evalArithmetic } from '@actual-app/core/shared/arithmetic';
+import { Button } from '@myfinances/components/button';
+import { Input } from '@myfinances/components/input';
+import { styles } from '@myfinances/components/styles';
+import { View } from '@myfinances/components/view';
+import { evalArithmetic } from '@myfinances/core/shared/arithmetic';
 import {
   amountToInteger,
   integerToCurrency,
-} from '@actual-app/core/shared/util';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
-import type { CategoryEntity } from '@actual-app/core/types/models';
+} from '@myfinances/core/shared/util';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
+import type { CategoryEntity } from '@myfinances/core/types/models';
 
 import { CategoryAutocomplete } from '#components/autocomplete/CategoryAutocomplete';
 import {

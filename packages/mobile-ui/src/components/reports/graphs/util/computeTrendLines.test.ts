@@ -1,4 +1,4 @@
-import type { DataEntity, LegendEntity } from '@actual-app/core/types/models';
+import type { DataEntity, LegendEntity } from '@myfinances/core/types/models';
 
 import { computeTrendLines } from './computeTrendLines';
 

@@ -1,4 +1,4 @@
-import { getLocale } from '@actual-app/core/shared/locale';
+import { getLocale } from '@myfinances/core/shared/locale';
 
 import { DEFAULT_LOCALE } from '#util/regionalDefaults';
 

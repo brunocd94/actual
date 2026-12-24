@@ -1,6 +1,6 @@
 import { Trans } from 'react-i18next';
 
-import type { ScheduleTemplate } from '@actual-app/core/types/models/templates';
+import type { ScheduleTemplate } from '@myfinances/core/types/models/templates';
 
 import { AmountAdjustmentSummary } from './AmountAdjustmentSummary';
 

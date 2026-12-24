@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
 
 type SubLabelProps = {
   title: string;

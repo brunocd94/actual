@@ -1,6 +1,6 @@
-import { memoizeOne } from '@actual-app/core/shared/memoize';
-import { groupById } from '@actual-app/core/shared/util';
-import type { AccountEntity } from '@actual-app/core/types/models';
+import { memoizeOne } from '@myfinances/core/shared/memoize';
+import { groupById } from '@myfinances/core/shared/util';
+import type { AccountEntity } from '@myfinances/core/types/models';
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 

@@ -1,14 +1,14 @@
-import type { GlobalPrefs } from '@actual-app/core/types/prefs';
+import type { GlobalPrefs } from '@myfinances/core/types/prefs';
 
 vi.mock(
-  '@actual-app/core/platform/client/connection',
+  '@myfinances/core/platform/client/connection',
   () => import('#mocks/connection'),
 );
 
 async function setup() {
   vi.resetModules();
   const { initServer } =
-    await import('@actual-app/core/platform/client/connection');
+    await import('@myfinances/core/platform/client/connection');
   const { configureTestAppStore, createTestQueryClient } =
     await import('#mocks');
   const { loadGlobalPrefs, loadPrefs, saveGlobalPrefs } =

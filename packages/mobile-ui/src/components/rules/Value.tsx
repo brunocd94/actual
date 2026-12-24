@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { getMonthYearFormat } from '@actual-app/core/shared/months';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { getMonthYearFormat } from '@myfinances/core/shared/months';
 import { format as formatDate, parseISO } from 'date-fns';
 
 import { Link } from '#components/common/Link';

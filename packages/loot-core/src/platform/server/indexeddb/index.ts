@@ -6,7 +6,7 @@ let openedDb: null | ReturnType<typeof _openDatabase> = _openDatabase();
 function _openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const dbVersion = 9;
-    const openRequest = indexedDB.open('actual', dbVersion);
+    const openRequest = indexedDB.open('myfinances', dbVersion);
 
     openRequest.onupgradeneeded = function (e) {
       const db = (e.target as IDBOpenDBRequest).result;

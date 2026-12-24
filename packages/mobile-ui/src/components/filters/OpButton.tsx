@@ -1,9 +1,9 @@
 import React from 'react';
 import type { CSSProperties } from 'react';
 
-import { Button } from '@actual-app/components/button';
-import { theme } from '@actual-app/components/theme';
 import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { theme } from '@myfinances/components/theme';
 
 import { friendlyOp } from '#util/rule';
 

@@ -2,7 +2,7 @@ import type {
   CreditCardEntity,
   CreditCardInvoice,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 export type MonthlyInvoiceGroup = {
   invoice: CreditCardInvoice;

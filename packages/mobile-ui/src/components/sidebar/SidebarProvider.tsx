@@ -2,7 +2,7 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 

@@ -1,17 +1,17 @@
 import React, { createRef, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgExpandArrow } from '@actual-app/components/icons/v0';
-import { Popover } from '@actual-app/components/popover';
-import { Select } from '@actual-app/components/select';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { Text } from '@actual-app/components/text';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { SvgExpandArrow } from '@myfinances/components/icons/v0';
+import { Popover } from '@myfinances/components/popover';
+import { Select } from '@myfinances/components/select';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { Text } from '@myfinances/components/text';
+import { View } from '@myfinances/components/view';
 import type {
   CustomReportEntity,
   DashboardPageEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { FormField, FormLabel } from '#components/forms';
 import { useDashboardPages } from '#hooks/useDashboardPages';

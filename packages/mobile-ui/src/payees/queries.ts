@@ -1,11 +1,11 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import { memoizeOne } from '@actual-app/core/shared/memoize';
-import { groupById } from '@actual-app/core/shared/util';
+import { send } from '@myfinances/core/platform/client/connection';
+import { memoizeOne } from '@myfinances/core/shared/memoize';
+import { groupById } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   NearbyPayeeEntity,
   PayeeEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { queryOptions } from '@tanstack/react-query';
 import { t } from 'i18next';
 

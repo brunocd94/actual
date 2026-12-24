@@ -2,10 +2,10 @@ import React, { useCallback, useMemo } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { SvgArrowsSynchronize } from '@actual-app/components/icons/v2';
-import { theme } from '@actual-app/components/theme';
-import * as monthUtils from '@actual-app/core/shared/months';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import { SvgArrowsSynchronize } from '@myfinances/components/icons/v2';
+import { theme } from '@myfinances/components/theme';
+import * as monthUtils from '@myfinances/core/shared/months';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 import {
   format as formatDate,
   isValid as isDateValid,

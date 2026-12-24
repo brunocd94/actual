@@ -1,9 +1,9 @@
-import { makeExactTagSetQueryFilter } from '@actual-app/core/shared/tags';
+import { makeExactTagSetQueryFilter } from '@myfinances/core/shared/tags';
 import type {
   AccountEntity,
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { describe, expect, it, vi } from 'vitest';
 
 import { showActivity } from './showActivity';

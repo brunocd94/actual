@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-import * as Platform from '@actual-app/core/shared/platform';
 import { App as CapacitorApp } from '@capacitor/app';
+import * as Platform from '@myfinances/core/shared/platform';
 
 type UseOnVisibleOptions = {
   /** When false, the visibility listener is not attached. Default true. */

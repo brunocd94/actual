@@ -17,8 +17,8 @@ import { aqlQuery } from './aql';
 import { app as authApp } from './auth/app';
 import { app as budgetApp } from './budget/app';
 import { app as budgetFilesApp } from './budgetfiles/app';
-import { app as dashboardApp } from './dashboard/app';
 import { app as creditCardsApp } from './credit-cards/app';
+import { app as dashboardApp } from './dashboard/app';
 import * as db from './db';
 import * as encryption from './encryption';
 import { app as encryptionApp } from './encryption/app';
@@ -160,7 +160,7 @@ app.combine(
 );
 
 export function getDefaultDocumentDir() {
-  return fs.join(process.env.ACTUAL_DOCUMENT_DIR, 'Actual');
+  return fs.join(process.env.MYFINANCES_DOCUMENT_DIR, 'MyFinances');
 }
 
 async function setupDocumentsDir() {
@@ -208,7 +208,7 @@ async function ensureUsable(dir) {
 
   // Unique per run so we never touch (let alone delete) something the user
   // put there; only the directory this call created is removed.
-  const probeName = `.actual-write-test-${Date.now()}-${Math.random()
+  const probeName = `.myfinances-write-test-${Date.now()}-${Math.random()
     .toString(36)
     .slice(2)}`;
   const probeDir = fs.join(dir, probeName);
@@ -335,8 +335,8 @@ export async function init(config: InitConfig) {
       setVerboseMode(config.verbose);
     }
   } else {
-    dataDir = process.env.ACTUAL_DATA_DIR;
-    serverURL = process.env.ACTUAL_SERVER_URL;
+    dataDir = process.env.MYFINANCES_DATA_DIR;
+    serverURL = process.env.MYFINANCES_SERVER_URL;
   }
 
   const storage = await sqlite.init({ storage: config?.storageBackend });

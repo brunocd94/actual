@@ -1,4 +1,4 @@
-import type { Template } from '@actual-app/core/types/models/templates';
+import type { Template } from '@myfinances/core/types/models/templates';
 
 import type { DisplayTemplateType } from './constants';
 

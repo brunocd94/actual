@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Text } from '@actual-app/components/text';
-import { View } from '@actual-app/components/view';
+import { Text } from '@myfinances/components/text';
+import { View } from '@myfinances/components/view';
 
 import { hideNativeDateIconClassName } from '#components/mobile/MobileForms';
 import { DateSelect } from '#components/select/DateSelect';

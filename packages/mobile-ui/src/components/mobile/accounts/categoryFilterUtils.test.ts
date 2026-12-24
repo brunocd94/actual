@@ -1,4 +1,4 @@
-import type { CategoryEntity } from '@actual-app/core/types/models';
+import type { CategoryEntity } from '@myfinances/core/types/models';
 
 import { getCategoryFilterValues } from './categoryFilterUtils';
 

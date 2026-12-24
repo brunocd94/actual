@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import { sendCatch } from '@actual-app/core/platform/client/connection';
+import { sendCatch } from '@myfinances/core/platform/client/connection';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
@@ -12,7 +12,7 @@ import {
   SLOW_LINKING_NOTICE_DELAY_MS,
 } from './GoCardlessExternalMsgModal';
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   send: vi.fn(),
   sendCatch: vi.fn(),
 }));

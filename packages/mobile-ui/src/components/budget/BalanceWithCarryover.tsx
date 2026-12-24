@@ -5,10 +5,10 @@ import type {
   CSSProperties,
 } from 'react';
 
-import { SvgArrowThinRight } from '@actual-app/components/icons/v1';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
+import { SvgArrowThinRight } from '@myfinances/components/icons/v1';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';

@@ -1,7 +1,7 @@
-import type { DateRangePreset } from '@actual-app/components/date-range-picker';
-import * as monthUtils from '@actual-app/core/shared/months';
-import type { TimeFrame } from '@actual-app/core/types/models';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+import type { DateRangePreset } from '@myfinances/components/date-range-picker';
+import * as monthUtils from '@myfinances/core/shared/months';
+import type { TimeFrame } from '@myfinances/core/types/models';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
 
 import { getLiveRange } from './getLiveRange';
 import { clampMonthRangeToBounds } from './monthRange';

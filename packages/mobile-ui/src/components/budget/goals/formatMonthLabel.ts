@@ -1,4 +1,4 @@
-import * as monthUtils from '@actual-app/core/shared/months';
+import * as monthUtils from '@myfinances/core/shared/months';
 
 // Format a YYYY-MM string as "MMM/yyyy" using the active locale (matching
 // the convention used elsewhere in the codebase via monthUtils.format).

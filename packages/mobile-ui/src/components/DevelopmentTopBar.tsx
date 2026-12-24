@@ -1,5 +1,5 @@
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { Link } from './common/Link';
 

@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
-import type { Query } from '@actual-app/core/shared/query';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
+import type { Query } from '@myfinances/core/shared/query';
 import { useQuery } from '@tanstack/react-query';
 
 import { useCreditCardInvoices, useCreditCards } from '#credit-cards';

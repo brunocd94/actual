@@ -1,7 +1,7 @@
 import type {
   CustomReportTagScope,
   TagEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 export function normalizeTagScope(
   scope: CustomReportTagScope | null | undefined,

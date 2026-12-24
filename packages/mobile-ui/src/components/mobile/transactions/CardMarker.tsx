@@ -1,4 +1,4 @@
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 
 import { AppCreditCardIcon } from '#components/mobile/AppIcons';
 import { useCreditCards } from '#credit-cards';

@@ -2,8 +2,8 @@ import React from 'react';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { View } from '@myfinances/components/view';
 
 import { Page } from '#components/Page';
 import { useNavigate } from '#hooks/useNavigate';

@@ -1,10 +1,10 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { PayeeAutocomplete } from '#components/autocomplete/PayeeAutocomplete';
 import {

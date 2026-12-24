@@ -14,7 +14,7 @@ import type { CustomReportEntity, CustomReportTagScope } from '#types/models';
 import { app as reportApp, reportModel } from './app';
 
 const dashboardImportPath = join(
-  mkdtempSync(join(tmpdir(), 'actual-report-import-')),
+  mkdtempSync(join(tmpdir(), 'myfinances-report-import-')),
   'custom-report-dashboard.json',
 );
 

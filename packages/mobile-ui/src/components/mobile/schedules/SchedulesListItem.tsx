@@ -2,17 +2,17 @@ import React from 'react';
 import type { GridListItemProps } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { format as monthUtilFormat } from '@actual-app/core/shared/months';
-import { getScheduledAmount } from '@actual-app/core/shared/schedules';
-import type { ScheduleStatusType } from '@actual-app/core/shared/schedules';
-import type { ScheduleEntity } from '@actual-app/core/types/models';
-import type { WithRequired } from '@actual-app/core/types/util';
+import { Button } from '@myfinances/components/button';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { format as monthUtilFormat } from '@myfinances/core/shared/months';
+import { getScheduledAmount } from '@myfinances/core/shared/schedules';
+import type { ScheduleStatusType } from '@myfinances/core/shared/schedules';
+import type { ScheduleEntity } from '@myfinances/core/types/models';
+import type { WithRequired } from '@myfinances/core/types/util';
 
 import { ActionableGridListItem } from '#components/mobile/ActionableGridListItem';
 import { StatusBadge } from '#components/schedules/StatusBadge';

@@ -1,13 +1,13 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { SvgRightArrow2 } from '@actual-app/components/icons/v0';
-import { SvgEquals } from '@actual-app/components/icons/v1';
-import { Select } from '@actual-app/components/select';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { SvgRightArrow2 } from '@myfinances/components/icons/v0';
+import { SvgEquals } from '@myfinances/components/icons/v1';
+import { Select } from '@myfinances/components/select';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { Cell, Row, TableHeader } from '#components/table';
 

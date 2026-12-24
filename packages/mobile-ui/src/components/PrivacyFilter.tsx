@@ -2,9 +2,9 @@
 import { Children, useLayoutEffect, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { View } from '@myfinances/components/view';
 
 import { usePrivacyMode } from '#hooks/usePrivacyMode';
 

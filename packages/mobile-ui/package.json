@@ -1,5 +1,5 @@
 {
-  "name": "@actual-app/mobile-ui",
+  "name": "@myfinances/mobile-ui",
   "version": "26.12.0",
   "license": "MIT",
   "repository": {
@@ -149,8 +149,6 @@
     "@fontsource-variable/roboto": "^5.3.0"
   },
   "devDependencies": {
-    "@actual-app/components": "workspace:*",
-    "@actual-app/core": "workspace:*",
     "@babel/core": "^8.0.7",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.4.2",
@@ -166,6 +164,8 @@
     "@fontsource/redacted-script": "^5.3.0",
     "@internationalized/date": "^3.12.4",
     "@lezer/highlight": "^1.2.5",
+    "@myfinances/components": "workspace:*",
+    "@myfinances/core": "workspace:*",
     "@playwright/test": "1.61.1",
     "@react-aria/interactions": "^3.28.1",
     "@reduxjs/toolkit": "^2.13.0",
@@ -199,7 +199,6 @@
     "lru-cache": "^11.5.3",
     "mdast-util-newline-to-break": "^2.0.0",
     "plugins-service": "workspace:*",
-    "re-resizable": "^6.11.2",
     "react": "19.3.0",
     "react-aria": "^3.53.1",
     "react-aria-components": "^1.22.1",
@@ -207,7 +206,6 @@
     "react-dnd-html5-backend": "^16.0.1",
     "react-dom": "19.3.0",
     "react-error-boundary": "^6.1.6",
-    "react-grid-layout": "^2.3.0",
     "react-i18next": "^17.0.16",
     "react-markdown": "^10.1.0",
     "react-redux": "^9.3.0",

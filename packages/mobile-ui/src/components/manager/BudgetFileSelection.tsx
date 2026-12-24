@@ -3,9 +3,10 @@ import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
 import { GridList, GridListItem } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
+import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
 import {
   SvgCloudCheck,
   SvgCloudDownload,
@@ -14,30 +15,29 @@ import {
   SvgFileDouble,
   SvgUser,
   SvgUserGroup,
-} from '@actual-app/components/icons/v1';
+} from '@myfinances/components/icons/v1';
 import {
   SvgCloudUnknown,
   SvgKey,
   SvgRefreshArrow,
-} from '@actual-app/components/icons/v2';
-import { Menu } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { tokens } from '@actual-app/components/tokens';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import { isElectron } from '@actual-app/core/shared/environment';
-import * as Platform from '@actual-app/core/shared/platform';
+} from '@myfinances/components/icons/v2';
+import { Menu } from '@myfinances/components/menu';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { tokens } from '@myfinances/components/tokens';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import { isElectron } from '@myfinances/core/shared/environment';
+import * as Platform from '@myfinances/core/shared/platform';
 import type {
   File,
   LocalFile,
   RemoteFile,
   SyncableLocalFile,
   SyncedLocalFile,
-} from '@actual-app/core/types/file';
-import { css } from '@emotion/css';
+} from '@myfinances/core/types/file';
 
 import {
   closeAndDownloadBudget,

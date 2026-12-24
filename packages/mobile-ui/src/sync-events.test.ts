@@ -1,5 +1,5 @@
-import * as connection from '@actual-app/core/platform/client/connection';
-import type { ServerEvents } from '@actual-app/core/types/server-events';
+import * as connection from '@myfinances/core/platform/client/connection';
+import type { ServerEvents } from '@myfinances/core/types/server-events';
 import type { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -1,4 +1,4 @@
-import { currentDay } from '@actual-app/core/shared/months';
+import { currentDay } from '@myfinances/core/shared/months';
 import { describe, expect, it } from 'vitest';
 
 import {

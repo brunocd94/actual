@@ -1,12 +1,12 @@
 import React, { memo, useMemo, useState } from 'react';
 
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { DropHighlightPosContext } from '#components/sort';
 import type { DragState, OnDropCallback } from '#components/sort';

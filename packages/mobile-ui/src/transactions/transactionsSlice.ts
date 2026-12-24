@@ -1,4 +1,4 @@
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 

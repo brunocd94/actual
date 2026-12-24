@@ -1,7 +1,7 @@
 import {
   clearServer,
   initServer,
-} from '@actual-app/core/platform/client/connection';
+} from '@myfinances/core/platform/client/connection';
 import { renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
@@ -10,7 +10,7 @@ import { SpreadsheetProvider, useSpreadsheet } from '#hooks/useSpreadsheet';
 import { createSpendingSpreadsheet } from './spending-spreadsheet';
 
 vi.mock(
-  '@actual-app/core/platform/client/connection',
+  '@myfinances/core/platform/client/connection',
   () => import('#mocks/connection'),
 );
 

@@ -1,5 +1,5 @@
-import { format as formatDate_ } from '@actual-app/core/shared/months';
-import { looselyParseAmount } from '@actual-app/core/shared/util';
+import { format as formatDate_ } from '@myfinances/core/shared/months';
+import { looselyParseAmount } from '@myfinances/core/shared/util';
 import * as d from 'date-fns';
 
 export type DateFormat =

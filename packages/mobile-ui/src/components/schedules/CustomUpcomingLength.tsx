@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Input } from '@actual-app/components/input';
-import { Select } from '@actual-app/components/select';
+import { Input } from '@myfinances/components/input';
+import { Select } from '@myfinances/components/select';
 
 type CustomUpcomingLengthProps = {
   onChange: (value: string) => void;

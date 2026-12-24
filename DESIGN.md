@@ -2,8 +2,8 @@
 name: My Finances
 description: Local-first personal finance, built around envelope budgeting
 colors:
-  actual-purple: '#8719e0'
-  actual-purple-hover: '#7300c3'
+  myfinances-purple: '#8719e0'
+  myfinances-purple-hover: '#7300c3'
   navy-ink: '#102a43'
   navy-slate: '#627d98'
   navy-mist: '#e8ecf0'
@@ -49,12 +49,12 @@ spacing:
   xl: '24px'
 components:
   button-primary:
-    backgroundColor: '{colors.actual-purple}'
+    backgroundColor: '{colors.myfinances-purple}'
     textColor: '{colors.surface-white}'
     rounded: '{rounded.sm}'
     padding: '5px 10px'
   button-primary-hover:
-    backgroundColor: '{colors.actual-purple-hover}'
+    backgroundColor: '{colors.myfinances-purple-hover}'
     textColor: '{colors.surface-white}'
   button-normal:
     backgroundColor: '{colors.surface-white}'
@@ -73,7 +73,7 @@ components:
 <!-- impeccable:design-map -->
 
 Name: My Finances
-Colors: actual-purple #8719e0, actual-purple-hover #7300c3, navy-ink #102a43, navy-slate #627d98, navy-mist #e8ecf0, navy-frost #f7fafc, page-text #272630, surface-white #ffffff, positive-green #147d64, negative-red #e12d39 (+1 more in the frontmatter)
+Colors: myfinances-purple #8719e0, myfinances-purple-hover #7300c3, navy-ink #102a43, navy-slate #627d98, navy-mist #e8ecf0, navy-frost #f7fafc, page-text #272630, surface-white #ffffff, positive-green #147d64, negative-red #e12d39 (+1 more in the frontmatter)
 Fonts: Inter Variable (display, headline, title, body, label)
 Type sizes: display 30px, headline 20px, title 15px, body 16px, label 13px
 Spacing: xxs 2px, xs 4px, sm 8px, md 12px, lg 16px, xl 24px
@@ -102,7 +102,7 @@ Rules:
 - Do route every color through `theme.*` semantic tokens so light, dark, and midnight themes all work.
 - Do wrap standalone financial numbers in `FinancialText` or apply `styles.tnum`.
 - Do keep components compact and quick: 4px radii, 5-10px paddings, instant hover/press states.
-- Do reuse the existing component library (`@actual-app/components`) before writing new UI.
+- Do reuse the existing component library (`@myfinances/components`) before writing new UI.
 - Do keep My Finances Purple scarce: primary action and selection only.
 - (+1 more)
   Components (7): Size, small, medium, large, extra-large, Buttons, Navigation

@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgDelete } from '@actual-app/components/icons/v0';
+import { Button } from '@myfinances/components/button';
+import { SvgDelete } from '@myfinances/components/icons/v0';
 import {
   SvgArrowThinDown,
   SvgArrowThinUp,
-} from '@actual-app/components/icons/v1';
-import { SvgPencil1 } from '@actual-app/components/icons/v2';
-import { InitialFocus } from '@actual-app/components/initial-focus';
-import { Input } from '@actual-app/components/input';
-import { Text } from '@actual-app/components/text';
-import { View } from '@actual-app/components/view';
-import type { AccountGroupEntity } from '@actual-app/core/types/models';
+} from '@myfinances/components/icons/v1';
+import { SvgPencil1 } from '@myfinances/components/icons/v2';
+import { InitialFocus } from '@myfinances/components/initial-focus';
+import { Input } from '@myfinances/components/input';
+import { Text } from '@myfinances/components/text';
+import { View } from '@myfinances/components/view';
+import type { AccountGroupEntity } from '@myfinances/core/types/models';
 
 import {
   useDeleteAccountGroupMutation,

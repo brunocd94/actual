@@ -1,4 +1,4 @@
-import * as Platform from '@actual-app/core/shared/platform';
+import * as Platform from '@myfinances/core/shared/platform';
 
 // What the app uses when there is no preference. Tests replace this module, see
 // testing/setupTests.ts.

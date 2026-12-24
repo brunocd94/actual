@@ -1,5 +1,5 @@
-import type { CSSProperties } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
 
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';

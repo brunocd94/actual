@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { MonthPickerPanel } from '@actual-app/components/month-picker';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
 import { EditorView } from '@codemirror/view';
+import { MonthPickerPanel } from '@myfinances/components/month-picker';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
 import CodeMirror, { EditorState } from '@uiw/react-codemirror';
 import type { ReactCodeMirrorProps } from '@uiw/react-codemirror';
 

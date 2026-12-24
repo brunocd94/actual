@@ -1,5 +1,5 @@
-import { SvgCheck } from '@actual-app/components/icons/v2';
-import { theme } from '@actual-app/components/theme';
+import { SvgCheck } from '@myfinances/components/icons/v2';
+import { theme } from '@myfinances/components/theme';
 
 type SelectedIndicatorProps = {
   selected: boolean;

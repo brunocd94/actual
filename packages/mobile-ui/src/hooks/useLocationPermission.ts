@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 
 import {
   refreshLocationPermission,

@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Menu } from '@actual-app/components/menu';
-import type { MenuItem } from '@actual-app/components/menu';
+import { Menu } from '@myfinances/components/menu';
+import type { MenuItem } from '@myfinances/components/menu';
 
 export type SavedStatus = 'saved' | 'new' | 'modified';
 

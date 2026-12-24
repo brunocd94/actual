@@ -1,5 +1,5 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import type { AccountEntity } from '@actual-app/core/types/models';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { AccountEntity } from '@myfinances/core/types/models';
 import { renderHook, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -16,7 +16,7 @@ const mutate = vi.fn();
 const syncBudget = vi.fn();
 const setLastAutomaticRun = vi.fn();
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   send: vi.fn(),
 }));
 vi.mock('#app/appSlice', () => ({ sync: vi.fn() }));

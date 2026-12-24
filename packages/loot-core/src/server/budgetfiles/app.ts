@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import * as CRDT from '@actual-app/crdt';
+import * as CRDT from '@myfinances/crdt';
 
 import { createTestBudget } from '#mocks/budget';
 import { captureBreadcrumb, captureException } from '#platform/exceptions';

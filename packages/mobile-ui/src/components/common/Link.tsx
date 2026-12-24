@@ -2,12 +2,12 @@ import React from 'react';
 import type { ComponentProps, MouseEventHandler, ReactNode } from 'react';
 import { NavLink, useMatch } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { styles } from '@actual-app/components/styles';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
 import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { styles } from '@myfinances/components/styles';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
 
 import { useNavigate } from '#hooks/useNavigate';
 

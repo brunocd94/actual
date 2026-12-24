@@ -2,12 +2,12 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Block } from '@actual-app/components/block';
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { InitialFocus } from '@actual-app/components/initial-focus';
-import { styles } from '@actual-app/components/styles';
-import { View } from '@actual-app/components/view';
+import { Block } from '@myfinances/components/block';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { InitialFocus } from '@myfinances/components/initial-focus';
+import { styles } from '@myfinances/components/styles';
+import { View } from '@myfinances/components/view';
 
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import type { Modal as ModalType } from '#modals/modalsSlice';

@@ -3,7 +3,7 @@ import type {
   PayeeEntity,
   ScheduleEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { describe, expect, test } from 'vitest';
 
 import {

@@ -82,7 +82,7 @@ const legacyEngine: SqliteEngine = {
 let activeEngine: SqliteEngine = legacyEngine;
 let activeBackend: StorageBackend = 'legacy';
 
-// Opt-in: the browser build of `@actual-app/api` embeds the wasm of the
+// Opt-in: the browser build of `@myfinances/api` embeds the wasm of the
 // engine it ships and hands it over here before `init`, so the engine is
 // instantiated from these bytes instead of fetching them.
 let wasmBinaryOverride: ArrayBuffer | Uint8Array | undefined;
@@ -239,9 +239,9 @@ export function transaction(
 ) {
   let before, after, undo;
   if (transactionDepth > 0) {
-    before = 'SAVEPOINT __actual_sp';
-    after = 'RELEASE __actual_sp';
-    undo = 'ROLLBACK TO __actual_sp';
+    before = 'SAVEPOINT __myfinances_sp';
+    after = 'RELEASE __myfinances_sp';
+    undo = 'ROLLBACK TO __myfinances_sp';
   } else {
     before = immediate ? 'BEGIN IMMEDIATE' : 'BEGIN';
     after = 'COMMIT';

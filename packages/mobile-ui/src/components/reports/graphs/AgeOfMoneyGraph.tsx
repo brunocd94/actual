@@ -1,9 +1,9 @@
 import { useId } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import type { CSSProperties } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
 import { css } from '@emotion/css';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
 import {
   Area,
   AreaChart,
@@ -40,7 +40,7 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
           zIndex: 1000,
           pointerEvents: 'none',
           borderRadius: 2,
-          // oxlint-disable-next-line actual/no-color-literals
+          // oxlint-disable-next-line myfinances/no-color-literals
           boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
           backgroundColor: theme.menuBackground,
           color: theme.menuItemText,

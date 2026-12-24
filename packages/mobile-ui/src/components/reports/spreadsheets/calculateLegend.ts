@@ -1,10 +1,10 @@
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 import type {
   balanceTypeOpType,
   GroupedEntity,
   IntervalEntity,
   LegendEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { getColorScale } from '#components/reports/chart-theme';
 

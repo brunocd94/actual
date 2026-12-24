@@ -2,7 +2,7 @@ import type {
   balanceTypeOpType,
   GroupedEntity,
   sortByOpType,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 const reverseSort: Partial<Record<sortByOpType, sortByOpType>> = {
   asc: 'desc',

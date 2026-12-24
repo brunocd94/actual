@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import type { BankSyncProviderStatus } from '@actual-app/core/types/models';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { BankSyncProviderStatus } from '@myfinances/core/types/models';
 
 import { useSyncServerStatus } from './useSyncServerStatus';
 

@@ -1,15 +1,15 @@
 import type { JSX, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { Input } from '@actual-app/components/input';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { View } from '@actual-app/components/view';
-import { getMonthYearFormat } from '@actual-app/core/shared/months';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { Input } from '@myfinances/components/input';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { View } from '@myfinances/components/view';
+import { getMonthYearFormat } from '@myfinances/core/shared/months';
 import type {
   RecurConfig,
   RuleConditionOp,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { AccountAutocomplete } from '#components/autocomplete/AccountAutocomplete';
 import { AccountGroupAutocomplete } from '#components/autocomplete/AccountGroupAutocomplete';

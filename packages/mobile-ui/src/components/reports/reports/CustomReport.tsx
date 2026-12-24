@@ -2,15 +2,15 @@ import React, { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
 
-import { AlignedText } from '@actual-app/components/aligned-text';
-import { Block } from '@actual-app/components/block';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { AlignedText } from '@myfinances/components/aligned-text';
+import { Block } from '@myfinances/components/block';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   balanceTypeOpType,
   CategoryEntity,
@@ -18,9 +18,9 @@ import type {
   RuleConditionEntity,
   sortByOpType,
   TransactionEntity,
-} from '@actual-app/core/types/models';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
-import type { TransObjectLiteral } from '@actual-app/core/types/util';
+} from '@myfinances/core/types/models';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
+import type { TransObjectLiteral } from '@myfinances/core/types/util';
 
 import { Warning } from '#components/alerts';
 import { AppliedFilters } from '#components/filters/AppliedFilters';

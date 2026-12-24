@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import type { RuleConditionEntity } from '@actual-app/core/types/models';
+import type { RuleConditionEntity } from '@myfinances/core/types/models';
 
 export function useRuleConditionFilters<T extends RuleConditionEntity>(
   initialConditions: T[] = [],

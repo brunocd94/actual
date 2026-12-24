@@ -2,13 +2,13 @@ import { useMemo } from 'react';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { q } from '@actual-app/core/shared/query';
+import { q } from '@myfinances/core/shared/query';
 import {
   extractScheduleConds,
   scheduleIsRecurring,
-} from '@actual-app/core/shared/schedules';
-import { isPreviewId } from '@actual-app/core/shared/transactions';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+} from '@myfinances/core/shared/schedules';
+import { isPreviewId } from '@myfinances/core/shared/transactions';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import type { ContextMenuItem } from '#contextmenu/types';
 import { useContextMenu } from '#hooks/useContextMenu';

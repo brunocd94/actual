@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { resetTestProviders } from '#mocks';
 
 global.IS_TESTING = true;
-global.Actual = {} as typeof global.Actual;
+global.MyFinances = {} as typeof global.MyFinances;
 
 // jsdom doesn't implement ResizeObserver. Components that only use it to
 // react to layout changes (rather than asserting on it) can run against a

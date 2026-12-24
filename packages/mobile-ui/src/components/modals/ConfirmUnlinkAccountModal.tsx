@@ -1,11 +1,11 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { InitialFocus } from '@actual-app/components/initial-focus';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { View } from '@actual-app/components/view';
-import type { TransObjectLiteral } from '@actual-app/core/types/util';
+import { Button } from '@myfinances/components/button';
+import { InitialFocus } from '@myfinances/components/initial-focus';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { View } from '@myfinances/components/view';
+import type { TransObjectLiteral } from '@myfinances/core/types/util';
 
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import type { Modal as ModalType } from '#modals/modalsSlice';

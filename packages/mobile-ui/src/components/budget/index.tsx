@@ -2,13 +2,13 @@
 import type { ComponentType } from 'react';
 import React, { useEffect, useEffectEvent, useMemo, useState } from 'react';
 
-import { styles } from '@actual-app/components/styles';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { styles } from '@myfinances/components/styles';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { useQuery } from '@tanstack/react-query';
 
 import {

@@ -9,7 +9,7 @@ import {
   SyncResponseSchema,
   Timestamp,
   toBinary,
-} from '@actual-app/crdt';
+} from '@myfinances/crdt';
 
 import { logger } from '#platform/server/log';
 import * as encryption from '#server/encryption';

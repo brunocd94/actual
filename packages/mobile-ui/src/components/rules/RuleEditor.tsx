@@ -3,28 +3,29 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
+import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 import {
   SvgAdd,
   SvgDelete,
   SvgSubtract,
-} from '@actual-app/components/icons/v0';
+} from '@myfinances/components/icons/v0';
 import {
   SvgCode,
   SvgInformationOutline,
-} from '@actual-app/components/icons/v1';
-import { Menu } from '@actual-app/components/menu';
-import { Select } from '@actual-app/components/select';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
+} from '@myfinances/components/icons/v1';
+import { Menu } from '@myfinances/components/menu';
+import { Select } from '@myfinances/components/select';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
 import {
   FIELD_TYPES,
   getFieldError,
@@ -33,14 +34,13 @@ import {
   makeValue,
   parse,
   unparse,
-} from '@actual-app/core/shared/rules';
-import type { ScheduleStatusType } from '@actual-app/core/shared/schedules';
+} from '@myfinances/core/shared/rules';
+import type { ScheduleStatusType } from '@myfinances/core/shared/schedules';
 import type {
   NewRuleEntity,
   RuleActionEntity,
   RuleEntity,
-} from '@actual-app/core/types/models';
-import { css } from '@emotion/css';
+} from '@myfinances/core/types/models';
 import { v4 as uuidv4 } from 'uuid';
 
 import { TagMultiAutocomplete } from '#components/autocomplete/TagMultiAutocomplete';

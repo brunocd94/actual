@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { Menu } from '@actual-app/components/menu';
-import type { CategoryEntity } from '@actual-app/core/types/models';
+import { Menu } from '@myfinances/components/menu';
+import type { CategoryEntity } from '@myfinances/core/types/models';
 
 import { envelopeBudget } from '#spreadsheet/bindings';
 

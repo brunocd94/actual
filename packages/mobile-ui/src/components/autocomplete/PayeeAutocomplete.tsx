@@ -11,25 +11,25 @@ import type {
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
+import { css, cx } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 import {
   SvgAdd,
   SvgBookmark,
   SvgLocation,
-} from '@actual-app/components/icons/v1';
-import { styles } from '@actual-app/components/styles';
-import { TextOneLine } from '@actual-app/components/text-one-line';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { formatDistance } from '@actual-app/core/shared/location-utils';
-import { getNormalisedString } from '@actual-app/core/shared/normalisation';
+} from '@myfinances/components/icons/v1';
+import { styles } from '@myfinances/components/styles';
+import { TextOneLine } from '@myfinances/components/text-one-line';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { formatDistance } from '@myfinances/core/shared/location-utils';
+import { getNormalisedString } from '@myfinances/core/shared/normalisation';
 import type {
   AccountEntity,
   NearbyPayeeEntity,
   PayeeEntity,
-} from '@actual-app/core/types/models';
-import { css, cx } from '@emotion/css';
+} from '@myfinances/core/types/models';
 import { byLengthAsc, byStartAsc, Fzf } from 'fzf';
 
 import { useAccounts } from '#hooks/useAccounts';
@@ -677,7 +677,7 @@ export function CreatePayeeButton({
           ? theme.menuAutoCompleteBackgroundHover
           : 'transparent',
         ':active': {
-          // oxlint-disable-next-line actual/no-color-literals
+          // oxlint-disable-next-line myfinances/no-color-literals
           backgroundColor: 'rgba(100, 100, 100, .25)',
         },
         ...narrowStyle,

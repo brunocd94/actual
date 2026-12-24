@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { Timestamp } from '@actual-app/crdt';
+import { Timestamp } from '@myfinances/crdt';
 
 import { addSyncListener, applyMessages } from './index';
 import type { Message } from './index';

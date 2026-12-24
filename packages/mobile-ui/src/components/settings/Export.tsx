@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { ButtonWithLoading } from '@actual-app/components/button';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { send } from '@actual-app/core/platform/client/connection';
+import { ButtonWithLoading } from '@myfinances/components/button';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { send } from '@myfinances/core/platform/client/connection';
 import { format } from 'date-fns';
 
 import { useMetadataPref } from '#hooks/useMetadataPref';
@@ -35,7 +35,7 @@ export function ExportBudget() {
         return;
       }
       setWarnings(response.warnings ?? []);
-      await window.Actual.saveFile(
+      await window.MyFinances.saveFile(
         response.data,
         `${format(new Date(), 'yyyy-MM-dd')}-${budgetName}.zip`,
         t('Export budget'),

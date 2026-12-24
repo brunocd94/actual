@@ -1,9 +1,9 @@
 import {
   releaseBackendStorage,
   STORAGE_BACKEND_KEY,
-} from '@actual-app/core/platform/client/browser-preload';
-import { listen, send } from '@actual-app/core/platform/client/connection';
-import * as undo from '@actual-app/core/platform/client/undo';
+} from '@myfinances/core/platform/client/browser-preload';
+import { listen, send } from '@myfinances/core/platform/client/connection';
+import * as undo from '@myfinances/core/platform/client/undo';
 // @ts-strict-ignore
 import type { QueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
@@ -143,7 +143,7 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
           // to the real Modal union now that we're back in desktop-client.
           // TODO: drop this cast once the Modal type lives somewhere both
           // loot-core and desktop-client can import (e.g. consolidated under
-          // @actual-app/core types).
+          // @myfinances/core types).
           const openModal = tagged.openModal as Modal;
           const { modalStack } = store.getState().modals;
 
@@ -260,7 +260,7 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
   });
 
   const unlistenApiFetchRedirected = listen('api-fetch-redirected', () => {
-    void window.Actual.reload();
+    void window.MyFinances.reload();
   });
 
   // Progress while a budget is moved into the new browser storage; the
@@ -314,7 +314,7 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
   });
   const unlistenPageShow = listenOnWindow('pageshow', event => {
     if (event.persisted) {
-      window.Actual.relaunch();
+      window.MyFinances.relaunch();
     }
   });
 
@@ -328,13 +328,13 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
       return;
     }
     if (!hasUnsavedChanges) {
-      window.Actual.relaunch();
+      window.MyFinances.relaunch();
       return;
     }
     void send('storage-flush', undefined, { catchErrors: true }).then(
       ({ error }) => {
         if (!error) {
-          window.Actual.relaunch();
+          window.MyFinances.relaunch();
         }
       },
     );

@@ -4,11 +4,11 @@ import type { ComponentType, CSSProperties, ReactNode } from 'react';
 import {
   SvgExclamationOutline,
   SvgInformationOutline,
-} from '@actual-app/components/icons/v1';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+} from '@myfinances/components/icons/v1';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 type AlertProps = {
   icon: ComponentType<{ width?: number; style?: CSSProperties }>;

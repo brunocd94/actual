@@ -2,8 +2,8 @@ import {
   getUnsafeZipMeta,
   isDatabaseSchemaMismatch,
   toMB,
-} from '@actual-app/core/shared/errors';
-import type { UnsafeZipMeta } from '@actual-app/core/shared/errors';
+} from '@myfinances/core/shared/errors';
+import type { UnsafeZipMeta } from '@myfinances/core/shared/errors';
 import { t } from 'i18next';
 
 type ErrorWithMeta = {

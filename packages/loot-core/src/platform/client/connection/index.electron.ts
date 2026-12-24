@@ -23,7 +23,7 @@ function rejectAllPendingRequests(failure) {
 }
 
 function connectSocket(onOpen) {
-  global.Actual.ipcConnect(function (client) {
+  global.MyFinances.ipcConnect(function (client) {
     client.on('message', data => {
       const msg = data;
 

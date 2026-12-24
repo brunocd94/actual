@@ -1,7 +1,7 @@
 import type {
   balanceTypeOpType,
   GroupedEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 export function filterEmptyRows({
   showEmpty,

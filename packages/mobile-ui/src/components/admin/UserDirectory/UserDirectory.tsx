@@ -3,15 +3,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as undo from '@actual-app/core/platform/client/undo';
-import type { NewUserEntity, UserEntity } from '@actual-app/core/types/models';
+import { Button } from '@myfinances/components/button';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as undo from '@myfinances/core/platform/client/undo';
+import type { NewUserEntity, UserEntity } from '@myfinances/core/types/models';
 
 import { InfiniteScrollWrapper } from '#components/common/InfiniteScrollWrapper';
 import { Search } from '#components/common/Search';

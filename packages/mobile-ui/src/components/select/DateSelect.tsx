@@ -26,26 +26,26 @@ import {
 } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
+import { css } from '@emotion/css';
+import { CalendarDate, isSameMonth } from '@internationalized/date';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 import {
   SvgCheveronLeft,
   SvgCheveronRight,
-} from '@actual-app/components/icons/v1';
-import { Input } from '@actual-app/components/input';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+} from '@myfinances/components/icons/v1';
+import { Input } from '@myfinances/components/input';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 import {
   currentDate,
   getDayMonthFormat,
   getDayMonthRegex,
   getShortYearFormat,
   getShortYearRegex,
-} from '@actual-app/core/shared/months';
-import { css } from '@emotion/css';
-import { CalendarDate, isSameMonth } from '@internationalized/date';
+} from '@myfinances/core/shared/months';
 import { addDays, format, isValid, parse, parseISO, subDays } from 'date-fns';
 
 import { LabeledCheckbox } from '#components/forms/LabeledCheckbox';

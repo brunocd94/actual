@@ -46,7 +46,7 @@ async function databaseBytes(): Promise<Uint8Array> {
 describe('web filesystem (sqlite-wasm storage)', () => {
   it('backs up and restores multiple budgets through the browser storage', async () => {
     await init({ storage: 'memory-idb' });
-    _setDocumentDir('/documents/Actual');
+    _setDocumentDir('/documents/MyFinances');
     const db = await sqlite.openDatabase();
     sqlite.execQuery(
       db,
@@ -55,10 +55,10 @@ describe('web filesystem (sqlite-wasm storage)', () => {
     const bytes = await sqlite.exportDatabase(db);
     sqlite.closeDatabase(db);
     for (const id of ['first', 'second']) {
-      await mkdir(`/documents/Actual/${id}`);
-      await writeFile(`/documents/Actual/${id}/db.sqlite`, bytes);
+      await mkdir(`/documents/MyFinances/${id}`);
+      await writeFile(`/documents/MyFinances/${id}/db.sqlite`, bytes);
       await writeFile(
-        `/documents/Actual/${id}/metadata.json`,
+        `/documents/MyFinances/${id}/metadata.json`,
         JSON.stringify({ id, budgetName: id }),
       );
     }
@@ -71,7 +71,7 @@ describe('web filesystem (sqlite-wasm storage)', () => {
     expect(Object.keys(restored.budgetIds)).toEqual(['first', 'second']);
     for (const id of Object.values(restored.budgetIds)) {
       const restoredDb = await sqlite.openDatabase(
-        `/documents/Actual/${id}/db.sqlite`,
+        `/documents/MyFinances/${id}/db.sqlite`,
       );
       try {
         expect(
@@ -85,9 +85,9 @@ describe('web filesystem (sqlite-wasm storage)', () => {
 
   it('lists web backups using the dates in their filenames', async () => {
     await init({ storage: 'memory-idb' });
-    _setDocumentDir('/documents/Actual');
+    _setDocumentDir('/documents/MyFinances');
     await writeFile(
-      '/documents/Actual/backup-list/backups/2026-03-05_12-30-45.zip',
+      '/documents/MyFinances/backup-list/backups/2026-03-05_12-30-45.zip',
       new Uint8Array([1]),
     );
 
@@ -138,19 +138,19 @@ describe('web filesystem (sqlite-wasm storage)', () => {
     await init({ storage: 'memory-idb' });
     const bytes = await databaseBytes();
 
-    await writeFile('/documents/Actual/b1/db.sqlite', bytes);
-    expect(await exists('/documents/Actual/b1/db.sqlite')).toBe(true);
-    expect(await listDir('/documents/Actual/b1')).toEqual(['db.sqlite']);
+    await writeFile('/documents/MyFinances/b1/db.sqlite', bytes);
+    expect(await exists('/documents/MyFinances/b1/db.sqlite')).toBe(true);
+    expect(await listDir('/documents/MyFinances/b1')).toEqual(['db.sqlite']);
 
-    const read = await readFile('/documents/Actual/b1/db.sqlite', 'binary');
+    const read = await readFile('/documents/MyFinances/b1/db.sqlite', 'binary');
     expect(Buffer.from(read).equals(Buffer.from(bytes))).toBe(true);
 
     const { store } = idb.getStore(await idb.openDatabase(), 'files');
-    const row = await idb.get(store, '/documents/Actual/b1/db.sqlite');
+    const row = await idb.get(store, '/documents/MyFinances/b1/db.sqlite');
     expect(row?.storage).toBe('memory-idb');
 
     // The database opens through the engine
-    const db = await sqlite.openDatabase('/documents/Actual/b1/db.sqlite');
+    const db = await sqlite.openDatabase('/documents/MyFinances/b1/db.sqlite');
     expect(sqlite.runQuery(db, 'SELECT v FROM t', [], true)).toEqual([
       { v: 'x' },
     ]);
@@ -162,39 +162,42 @@ describe('web filesystem (sqlite-wasm storage)', () => {
   it('copies databases between budgets and removes budget directories', async () => {
     await init({ storage: 'memory-idb' });
     const bytes = await databaseBytes();
-    await writeFile('/documents/Actual/b1/db.sqlite', bytes);
-    await writeFile('/documents/Actual/b1/metadata.json', '{"id":"b1"}');
+    await writeFile('/documents/MyFinances/b1/db.sqlite', bytes);
+    await writeFile('/documents/MyFinances/b1/metadata.json', '{"id":"b1"}');
 
-    await mkdir('/documents/Actual/b2');
+    await mkdir('/documents/MyFinances/b2');
     await copyFile(
-      '/documents/Actual/b1/db.sqlite',
-      '/documents/Actual/b2/db.sqlite',
+      '/documents/MyFinances/b1/db.sqlite',
+      '/documents/MyFinances/b2/db.sqlite',
     );
     await copyFile(
-      '/documents/Actual/b1/metadata.json',
-      '/documents/Actual/b2/metadata.json',
+      '/documents/MyFinances/b1/metadata.json',
+      '/documents/MyFinances/b2/metadata.json',
     );
-    expect(await readFile('/documents/Actual/b2/metadata.json')).toBe(
+    expect(await readFile('/documents/MyFinances/b2/metadata.json')).toBe(
       '{"id":"b1"}',
     );
-    const copied = await readFile('/documents/Actual/b2/db.sqlite', 'binary');
+    const copied = await readFile(
+      '/documents/MyFinances/b2/db.sqlite',
+      'binary',
+    );
     expect(Buffer.from(copied).equals(Buffer.from(bytes))).toBe(true);
 
-    await removeDirRecursively('/documents/Actual/b1');
-    expect(await exists('/documents/Actual/b1')).toBe(false);
+    await removeDirRecursively('/documents/MyFinances/b1');
+    expect(await exists('/documents/MyFinances/b1')).toBe(false);
     const { store } = idb.getStore(await idb.openDatabase(), 'files');
-    expect(await idb.get(store, '/documents/Actual/b1/db.sqlite')).toBe(
+    expect(await idb.get(store, '/documents/MyFinances/b1/db.sqlite')).toBe(
       undefined,
     );
-    expect(await idb.get(store, '/documents/Actual/b1/metadata.json')).toBe(
+    expect(await idb.get(store, '/documents/MyFinances/b1/metadata.json')).toBe(
       undefined,
     );
-    expect(await exists('/documents/Actual/b2/db.sqlite')).toBe(true);
+    expect(await exists('/documents/MyFinances/b2/db.sqlite')).toBe(true);
 
-    await removeFile('/documents/Actual/b2/metadata.json');
-    await removeFile('/documents/Actual/b2/db.sqlite');
-    await removeDir('/documents/Actual/b2');
-    expect(await exists('/documents/Actual/b2')).toBe(false);
+    await removeFile('/documents/MyFinances/b2/metadata.json');
+    await removeFile('/documents/MyFinances/b2/db.sqlite');
+    await removeDir('/documents/MyFinances/b2');
+    expect(await exists('/documents/MyFinances/b2')).toBe(false);
   });
 
   it('restores the hierarchy from IndexedDB keys, including sqlite markers', async () => {
@@ -249,7 +252,7 @@ describe('web filesystem (sqlite-wasm storage)', () => {
   });
 
   it('leaves a budget directory intact when any database in it cannot be removed', async () => {
-    const dir = '/documents/Actual/held';
+    const dir = '/documents/MyFinances/held';
     await init({ storage: 'memory-idb' });
     await mkdir(dir);
     await writeFile(dir + '/metadata.json', '{}');
@@ -271,7 +274,7 @@ describe('web filesystem (sqlite-wasm storage)', () => {
   });
 
   it('leaves a budget directory intact when the budget is open elsewhere', async () => {
-    const dir = '/documents/Actual/held';
+    const dir = '/documents/MyFinances/held';
     await init({ storage: 'memory-idb' });
     await mkdir(dir);
     await writeFile(dir + '/metadata.json', '{}');
@@ -281,7 +284,7 @@ describe('web filesystem (sqlite-wasm storage)', () => {
     // Another tab holds the budget's lock, though not the one of its backups
     const request = vi.fn(
       (name: string, _options: unknown, callback: () => Promise<void>) =>
-        name === 'actual-budget:documents-Actual-held'
+        name === 'myfinances-budget:documents-MyFinances-held'
           ? Promise.reject(new DOMException('aborted', 'AbortError'))
           : callback(),
     );
@@ -305,7 +308,7 @@ describe('web filesystem (sqlite-wasm storage)', () => {
   });
 
   it('treats the temporary copy a backup makes as a database', async () => {
-    const dir = '/documents/Actual/backed';
+    const dir = '/documents/MyFinances/backed';
     await init({ storage: 'memory-idb' });
     await mkdir(dir);
     await mkdir(dir + '/backups');

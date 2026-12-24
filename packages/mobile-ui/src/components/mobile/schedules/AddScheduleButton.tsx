@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgAdd } from '@actual-app/components/icons/v1';
+import { Button } from '@myfinances/components/button';
+import { SvgAdd } from '@myfinances/components/icons/v1';
 
 import { useNavigate } from '#hooks/useNavigate';
 

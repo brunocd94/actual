@@ -29,7 +29,7 @@ import {
   writeToLegacyDatabase,
 } from './test-helpers';
 
-const PATH = '/documents/Actual/My-Budget-abc123/db.sqlite';
+const PATH = '/documents/MyFinances/My-Budget-abc123/db.sqlite';
 const NAME = legacyDatabaseName(PATH);
 
 async function makeDatabaseBytes(
@@ -62,7 +62,7 @@ beforeEach(() => resetIndexedDb());
 
 describe('absurd-sql migration helpers', () => {
   it('derives the legacy database name from the path', () => {
-    expect(NAME).toBe('documents-Actual-My-Budget-abc123-db.sqlite');
+    expect(NAME).toBe('documents-MyFinances-My-Budget-abc123-db.sqlite');
   });
 
   it('reads the page size from a sqlite header', async () => {

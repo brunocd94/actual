@@ -133,7 +133,7 @@ describe('exportQueryToCSV', () => {
 
   it('can be imported back without corrupting the first column', async () => {
     await insertTransaction('Optométriste');
-    const directory = await mkdtemp(join(tmpdir(), 'actual-csv-export-'));
+    const directory = await mkdtemp(join(tmpdir(), 'myfinances-csv-export-'));
 
     try {
       const filepath = join(directory, 'export.csv');

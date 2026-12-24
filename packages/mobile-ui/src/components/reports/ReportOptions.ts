@@ -1,10 +1,10 @@
-import * as monthUtils from '@actual-app/core/shared/months';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
   CustomReportEntity,
   sortByOpType,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { t } from 'i18next';
 
 const startDate = monthUtils.subMonths(monthUtils.currentMonth(), 5) + '-01';

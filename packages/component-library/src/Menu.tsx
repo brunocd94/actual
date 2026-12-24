@@ -160,7 +160,13 @@ export function Menu<const NameType = string>({
     <View
       role="menu"
       className={className}
-      style={{ outline: 'none', borderRadius: 12, overflow: 'hidden', padding: 6, ...style }}
+      style={{
+        outline: 'none',
+        borderRadius: 12,
+        overflow: 'hidden',
+        padding: 6,
+        ...style,
+      }}
       tabIndex={0}
       onKeyDown={onKeyDown}
       innerRef={elRef}

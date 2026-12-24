@@ -1,6 +1,6 @@
-import { groupTransaction } from '@actual-app/core/shared/transactions';
-import { getChangedValues } from '@actual-app/core/shared/util';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import { groupTransaction } from '@myfinances/core/shared/transactions';
+import { getChangedValues } from '@myfinances/core/shared/util';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import {
   getClearedFieldNames,

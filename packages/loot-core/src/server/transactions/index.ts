@@ -27,7 +27,7 @@ async function getTransactionsByIds(
 ): Promise<TransactionEntity[]> {
   // TODO: convert to whereIn
   //
-  // or better yet, use ActualQL
+  // or better yet, use MyFinancesQL
   return incrFetch(
     (query, params) => db.selectWithSchema('transactions', query, params),
     ids,

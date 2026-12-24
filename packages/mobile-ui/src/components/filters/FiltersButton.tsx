@@ -1,8 +1,8 @@
 import React from 'react';
 import { Trans } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgFilter } from '@actual-app/components/icons/v1';
+import { Button } from '@myfinances/components/button';
+import { SvgFilter } from '@myfinances/components/icons/v1';
 
 export function FiltersButton({ onPress }: { onPress: () => void }) {
   return (

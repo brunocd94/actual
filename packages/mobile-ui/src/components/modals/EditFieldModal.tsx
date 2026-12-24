@@ -2,17 +2,17 @@ import { useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { Input } from '@actual-app/components/input';
-import { theme } from '@actual-app/components/theme';
-import { tokens } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
-import { currentDay, dayFromDate } from '@actual-app/core/shared/months';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { Input } from '@myfinances/components/input';
+import { theme } from '@myfinances/components/theme';
+import { tokens } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
+import { currentDay, dayFromDate } from '@myfinances/core/shared/months';
 import {
   amountToInteger,
   currencyToInteger,
-} from '@actual-app/core/shared/util';
+} from '@myfinances/core/shared/util';
 import { parse as parseDate } from 'date-fns';
 
 import { NoteInsertHashButton } from '#components/autocomplete/NoteInsertHashButton';

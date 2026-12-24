@@ -1,6 +1,6 @@
 import React from 'react';
 
-import type { AccountEntity } from '@actual-app/core/types/models';
+import type { AccountEntity } from '@myfinances/core/types/models';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

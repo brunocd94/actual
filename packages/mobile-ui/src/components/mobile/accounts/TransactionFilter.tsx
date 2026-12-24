@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { SvgCheckmark, SvgFilter } from '@actual-app/components/icons/v1';
-import { Menu } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { SvgCheckmark, SvgFilter } from '@myfinances/components/icons/v1';
+import { Menu } from '@myfinances/components/menu';
+import { Popover } from '@myfinances/components/popover';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';

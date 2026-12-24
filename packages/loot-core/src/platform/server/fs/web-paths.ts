@@ -14,8 +14,8 @@ export function isUnderRoot(path: string, root: string): boolean {
   return path === root || path.startsWith(root + '/');
 }
 
-// The directory part of a path: '/documents/Actual/x/db.sqlite' →
-// '/documents/Actual/x'. The legacy filesystem calls this `basename`.
+// The directory part of a path: '/documents/MyFinances/x/db.sqlite' →
+// '/documents/MyFinances/x'. The legacy filesystem calls this `basename`.
 export function dirname(filepath: string): string {
   const parts = normalizePath(filepath).split('/');
   const dir = parts.slice(0, -1).join('/');
@@ -34,7 +34,7 @@ export function isSqlitePath(filepath: string): boolean {
 
 // The storage identifier of a path, also the name absurd-sql used for
 // the IndexedDB database holding a sqlite file:
-// '/documents/Actual/x/db.sqlite' → 'documents-Actual-x-db.sqlite'
+// '/documents/MyFinances/x/db.sqlite' → 'documents-MyFinances-x-db.sqlite'
 export function pathToId(filepath: string): string {
   return filepath.replace(/^\//, '').replace(/\//g, '-');
 }

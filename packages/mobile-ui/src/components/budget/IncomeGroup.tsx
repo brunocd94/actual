@@ -1,8 +1,8 @@
 // @ts-strict-ignore
 import React from 'react';
 
-import { theme } from '@actual-app/components/theme';
-import type { CategoryGroupEntity } from '@actual-app/core/types/models';
+import { theme } from '@myfinances/components/theme';
+import type { CategoryGroupEntity } from '@myfinances/core/types/models';
 
 import { Row } from '#components/table';
 

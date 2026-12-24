@@ -1,8 +1,8 @@
-import { send } from '@actual-app/core/platform/client/connection';
+import { send } from '@myfinances/core/platform/client/connection';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { queryOptions } from '@tanstack/react-query';
 import i18n from 'i18next';
 

@@ -4,7 +4,7 @@ import type {
   AccountEntity,
   PayeeEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 type GetPrettyPayeeProps = {
   t: ReturnType<typeof useTranslation>['t'];

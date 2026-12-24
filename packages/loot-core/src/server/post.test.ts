@@ -30,15 +30,15 @@ describe('postBinary', () => {
     );
 
     await postBinary('https://test.env/sync/sync', new Uint8Array([9, 9, 9]), {
-      'X-ACTUAL-TOKEN': 'token',
+      'X-MYFINANCES-TOKEN': 'token',
     });
 
     expect(mockedFetch).toHaveBeenCalledTimes(1);
     const options = mockedFetch.mock.calls[0][1];
     expect(options?.headers).not.toHaveProperty('Content-Length');
     expect(options?.headers).toMatchObject({
-      'Content-Type': 'application/actual-sync',
-      'X-ACTUAL-TOKEN': 'token',
+      'Content-Type': 'application/myfinances-sync',
+      'X-MYFINANCES-TOKEN': 'token',
     });
   });
 

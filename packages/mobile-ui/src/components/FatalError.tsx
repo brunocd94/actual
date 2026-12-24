@@ -2,15 +2,15 @@ import React, { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Block } from '@actual-app/components/block';
-import { Button, ButtonWithLoading } from '@actual-app/components/button';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { isElectron } from '@actual-app/core/shared/environment';
-import { LazyLoadFailedError } from '@actual-app/core/shared/errors';
+import { Block } from '@myfinances/components/block';
+import { Button, ButtonWithLoading } from '@myfinances/components/button';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { isElectron } from '@myfinances/core/shared/environment';
+import { LazyLoadFailedError } from '@myfinances/core/shared/errors';
 
 import { useModalState } from '#hooks/useModalState';
 
@@ -181,7 +181,7 @@ function ChooseDocumentDirButton() {
   async function chooseDirectory() {
     setChooseError('');
 
-    const chosenDirectories = await window.Actual.openFileDialog({
+    const chosenDirectories = await window.MyFinances.openFileDialog({
       properties: ['openDirectory'],
     });
     const chosenDirectory = chosenDirectories?.[0];
@@ -191,8 +191,8 @@ function ChooseDocumentDirButton() {
 
     setIsChanging(true);
     try {
-      await window.Actual.setDocumentDir(chosenDirectory);
-      window.Actual.relaunch();
+      await window.MyFinances.setDocumentDir(chosenDirectory);
+      window.MyFinances.relaunch();
     } catch (error) {
       // The raw failure (path, IPC wrapping, OS error text) goes to the
       // console for diagnosis; the user gets a plain explanation.
@@ -375,7 +375,7 @@ export function FatalError({ error: rawError }: FatalErrorProps) {
         <Paragraph>
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
             {isDocumentDirError && isElectron() && <ChooseDocumentDirButton />}
-            <Button onPress={() => window.Actual.relaunch()}>
+            <Button onPress={() => window.MyFinances.relaunch()}>
               <Trans>Restart app</Trans>
             </Button>
           </View>

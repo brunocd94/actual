@@ -2,7 +2,7 @@
 import React, { Fragment, useEffect, useEffectEvent } from 'react';
 import { useLocation } from 'react-router';
 
-import { send } from '@actual-app/core/platform/client/connection';
+import { send } from '@myfinances/core/platform/client/connection';
 
 import { useMetadataPref } from '#hooks/useMetadataPref';
 import { useModalState } from '#hooks/useModalState';
@@ -47,8 +47,8 @@ import { ConfirmChangeDocumentDirModal } from './modals/manager/ConfirmChangeDoc
 import { DeleteFileModal } from './modals/manager/DeleteFileModal';
 import { DuplicateFileModal } from './modals/manager/DuplicateFileModal';
 import { FilesSettingsModal } from './modals/manager/FilesSettingsModal';
-import { ImportActualModal } from './modals/manager/ImportActualModal';
 import { ImportModal } from './modals/manager/ImportModal';
+import { ImportMyFinancesModal } from './modals/manager/ImportMyFinancesModal';
 import { ImportYNAB4Modal } from './modals/manager/ImportYNAB4Modal';
 import { ImportYNAB5Modal } from './modals/manager/ImportYNAB5Modal';
 import { ManageRulesModal } from './modals/ManageRulesModal';
@@ -275,8 +275,8 @@ export function Modals() {
           return <ImportYNAB4Modal key={key} />;
         case 'import-ynab5':
           return <ImportYNAB5Modal key={key} />;
-        case 'import-actual':
-          return <ImportActualModal key={key} />;
+        case 'import-myfinances':
+          return <ImportMyFinancesModal key={key} />;
 
         case 'out-of-sync-migrations':
           return <OutOfSyncMigrationsModal key={key} />;

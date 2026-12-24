@@ -2,8 +2,8 @@
 /data/*
 !data/.gitkeep
 /data2
-Actual-*
-!actual-server.ts
+MyFinances-*
+!myfinances-server.ts
 **/xcuserdata/*
 export-2020-01-10.csv
 
@@ -106,10 +106,10 @@ build/
 storybook-static
 
 # cli config when testing locally
-.actualrc.json
-.actualrc
-.actualrc.yaml
-.actualrc.yml
-actual.config.js
+.myfinancesrc.json
+.myfinancesrc
+.myfinancesrc.yaml
+.myfinancesrc.yml
+myfinances.config.js
 
 # Mac App Store provisioning profiles, downloaded per machine

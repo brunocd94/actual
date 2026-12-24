@@ -29,7 +29,7 @@ let sqlite3: Sqlite3Static | null = null;
 let initPromise: Promise<Sqlite3Static> | null = null;
 
 // Opt-in: when set, the wasm is instantiated from these bytes instead of
-// being fetched via `locateFile`. The browser build of `@actual-app/api`
+// being fetched via `locateFile`. The browser build of `@myfinances/api`
 // uses this to ship a self-contained worker.
 let wasmBinaryOverride: ArrayBuffer | Uint8Array | undefined;
 

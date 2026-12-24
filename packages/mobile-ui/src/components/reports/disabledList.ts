@@ -1,4 +1,4 @@
-import type { sortByOpType } from '@actual-app/core/types/models';
+import type { sortByOpType } from '@myfinances/core/types/models';
 import { t } from 'i18next';
 
 const intervalOptions = [

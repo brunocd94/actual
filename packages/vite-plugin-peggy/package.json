@@ -1,5 +1,5 @@
 {
-  "name": "@actual-app/vite-plugin-peggy",
+  "name": "@myfinances/vite-plugin-peggy",
   "version": "0.0.0",
   "private": true,
   "description": "Vite plugin that compiles Peggy grammars (.pegjs) into ES modules.",

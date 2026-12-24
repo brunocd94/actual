@@ -1,5 +1,5 @@
-import { SvgLeftArrow2, SvgRightArrow2 } from '@actual-app/components/icons/v0';
-import type { CSSProperties } from '@actual-app/components/styles';
+import { SvgLeftArrow2, SvgRightArrow2 } from '@myfinances/components/icons/v0';
+import type { CSSProperties } from '@myfinances/components/styles';
 
 type TransferDirectionIconProps = {
   isDeposit?: boolean;

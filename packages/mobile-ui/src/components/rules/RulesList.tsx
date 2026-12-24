@@ -1,8 +1,8 @@
 // @ts-strict-ignore
 import React from 'react';
 
-import { View } from '@actual-app/components/view';
-import type { RuleEntity } from '@actual-app/core/types/models';
+import { View } from '@myfinances/components/view';
+import type { RuleEntity } from '@myfinances/core/types/models';
 
 import { RuleRow } from './RuleRow';
 

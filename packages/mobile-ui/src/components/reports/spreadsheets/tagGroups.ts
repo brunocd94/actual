@@ -1,5 +1,5 @@
-import { extractTagsFromText } from '@actual-app/core/shared/tags';
-import type { TagEntity } from '@actual-app/core/types/models';
+import { extractTagsFromText } from '@myfinances/core/shared/tags';
+import type { TagEntity } from '@myfinances/core/types/models';
 import { t } from 'i18next';
 
 import type {

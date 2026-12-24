@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { useSelected } from './useSelected';
 
 vi.mock(
-  '@actual-app/core/platform/client/connection',
+  '@myfinances/core/platform/client/connection',
   () => import('#mocks/connection'),
 );
 

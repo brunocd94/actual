@@ -8,10 +8,10 @@ if (appVersion.version != mobilePackage.version) {
 def releaseVersionCode = System.getenv('ANDROID_VERSION_CODE')
 
 android {
-    namespace = "org.actualbudget"
+    namespace = "org.myfinances"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "org.actualbudget"
+        applicationId "org.myfinances"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode releaseVersionCode ? releaseVersionCode.toInteger() : 1

@@ -13,7 +13,7 @@ async function start(getDirectoryHandle: (name: string) => Promise<unknown>) {
   const getRoot = vi.fn(async () => ({ getDirectoryHandle }));
   const onLost = vi.fn();
   const keepAlive = await startOpfsKeepAlive({
-    directoryName: 'actual',
+    directoryName: 'myfinances',
     onLost,
     getRoot,
     intervalMs: INTERVAL_MS,
@@ -43,7 +43,7 @@ describe('OPFS keep-alive', () => {
     // A plain lookup: nothing is created, and the root is never asked for
     // again, which is the call that deletes the files once the index is gone
     for (const call of getDirectoryHandle.mock.calls) {
-      expect(call).toEqual(['actual']);
+      expect(call).toEqual(['myfinances']);
     }
     expect(getRoot).toHaveBeenCalledTimes(1);
     expect(onLost).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe('OPFS keep-alive', () => {
   it('does nothing when the root cannot be had', async () => {
     const onLost = vi.fn();
     const keepAlive = await startOpfsKeepAlive({
-      directoryName: 'actual',
+      directoryName: 'myfinances',
       onLost,
       getRoot: () => Promise.reject(new DOMException('no', 'SecurityError')),
       intervalMs: INTERVAL_MS,

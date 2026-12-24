@@ -2,14 +2,14 @@
 import React, { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 import type {
   balanceTypeOpType,
   DataEntity,
   GroupedEntity,
   IntervalEntity,
   RuleConditionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { Pie, PieChart, Sector } from 'recharts';
 import type { PieSectorDataItem, PieSectorShapeProps } from 'recharts';
 

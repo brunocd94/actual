@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { getClock, merkle, serializeClock, Timestamp } from '@actual-app/crdt';
+import { getClock, merkle, serializeClock, Timestamp } from '@myfinances/crdt';
 
 import * as db from '#server/db';
 

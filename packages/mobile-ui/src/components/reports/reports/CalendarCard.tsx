@@ -8,21 +8,21 @@ import React, {
 import type { Dispatch, Ref, SetStateAction } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Block } from '@actual-app/components/block';
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
+import { Block } from '@myfinances/components/block';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 import {
   SvgArrowThickDown,
   SvgArrowThickUp,
-} from '@actual-app/components/icons/v1';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
-import type { CalendarWidget } from '@actual-app/core/types/models';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+} from '@myfinances/components/icons/v1';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
+import type { CalendarWidget } from '@myfinances/core/types/models';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
 import { format as formatDate } from 'date-fns';
 import { debounce } from 'es-toolkit/compat';
 

@@ -2,9 +2,9 @@ import React from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Menu } from '@actual-app/components/menu';
-import type { MenuItemObject } from '@actual-app/components/menu';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
+import { Menu } from '@myfinances/components/menu';
+import type { MenuItemObject } from '@myfinances/components/menu';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
 
 import { getGoalDifference } from '#components/budget/util';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';

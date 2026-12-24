@@ -1,4 +1,4 @@
-import { getLocale } from '@actual-app/core/shared/locale';
+import { getLocale } from '@myfinances/core/shared/locale';
 import { setDefaultOptions } from 'date-fns';
 import i18n from 'i18next';
 

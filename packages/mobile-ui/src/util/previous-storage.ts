@@ -1,8 +1,8 @@
 import {
   setStoredStorageBackend,
   STORAGE_BACKEND_URL_PARAM,
-} from '@actual-app/core/platform/client/browser-preload';
-import { send } from '@actual-app/core/platform/client/connection';
+} from '@myfinances/core/platform/client/browser-preload';
+import { send } from '@myfinances/core/platform/client/connection';
 import { t } from 'i18next';
 
 export type PreviousStorageError =

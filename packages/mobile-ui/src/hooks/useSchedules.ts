@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { q } from '@actual-app/core/shared/query';
-import type { ObjectExpression, Query } from '@actual-app/core/shared/query';
+import { q } from '@myfinances/core/shared/query';
+import type { ObjectExpression, Query } from '@myfinances/core/shared/query';
 import {
   getHasTransactionsQuery,
   getStatus,
-} from '@actual-app/core/shared/schedules';
-import type { ScheduleStatuses } from '@actual-app/core/shared/schedules';
+} from '@myfinances/core/shared/schedules';
+import type { ScheduleStatuses } from '@myfinances/core/shared/schedules';
 import type {
   AccountEntity,
   ScheduleEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { accountFilter } from '#queries';
 import { liveQuery } from '#queries/liveQuery';

@@ -2,8 +2,8 @@
 import {
   isOwnRequest,
   listen,
-} from '@actual-app/core/platform/client/connection';
-import type { Query } from '@actual-app/core/shared/query';
+} from '@myfinances/core/platform/client/connection';
+import type { Query } from '@myfinances/core/shared/query';
 
 import { aqlQuery } from './aqlQuery';
 

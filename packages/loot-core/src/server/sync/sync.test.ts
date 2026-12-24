@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { getClock, Timestamp } from '@actual-app/crdt';
+import { getClock, Timestamp } from '@myfinances/crdt';
 
 import * as db from '#server/db';
 import { app } from '#server/main-app';

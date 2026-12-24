@@ -2,11 +2,11 @@
 import React, { useId, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { AlignedText } from '@actual-app/components/aligned-text';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
 import { css } from '@emotion/css';
+import { AlignedText } from '@myfinances/components/aligned-text';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
 import { getDay, parse } from 'date-fns';
 import {
   Area,
@@ -60,7 +60,7 @@ function TrendTooltip({ active, payload, style }: TrendTooltipProps) {
             zIndex: 1000,
             pointerEvents: 'none',
             borderRadius: 2,
-            // oxlint-disable-next-line actual/no-color-literals
+            // oxlint-disable-next-line myfinances/no-color-literals
             boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
             backgroundColor: theme.menuBackground,
             color: theme.menuItemText,
@@ -140,7 +140,7 @@ function StackedTooltip({
             zIndex: 1000,
             pointerEvents: 'auto',
             borderRadius: 2,
-            // oxlint-disable-next-line actual/no-color-literals
+            // oxlint-disable-next-line myfinances/no-color-literals
             boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
             backgroundColor: theme.menuBackground,
             color: theme.menuItemText,

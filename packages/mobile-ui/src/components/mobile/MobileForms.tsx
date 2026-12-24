@@ -6,14 +6,14 @@ import type {
   ReactNode,
 } from 'react';
 
-import { Button } from '@actual-app/components/button';
-import { Input } from '@actual-app/components/input';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { Toggle } from '@actual-app/components/toggle';
-import { View } from '@actual-app/components/view';
 import { css, cx } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { Input } from '@myfinances/components/input';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { Toggle } from '@myfinances/components/toggle';
+import { View } from '@myfinances/components/view';
 
 type FieldLabelProps = {
   title: string;
@@ -138,7 +138,7 @@ export function InputField({
         className={iconFieldWrapperClassName}
         nativeStyle={{
           backgroundColor: disabled
-            ? // oxlint-disable-next-line actual/theme-token-roles
+            ? // oxlint-disable-next-line myfinances/theme-token-roles
               theme.formInputTextReadOnlySelection
             : theme.formInputBackground,
         }}
@@ -194,7 +194,7 @@ export function InputField({
         ...style,
         color: disabled ? theme.tableTextInactive : theme.tableText,
         backgroundColor: disabled
-          ? // oxlint-disable-next-line actual/theme-token-roles
+          ? // oxlint-disable-next-line myfinances/theme-token-roles
             theme.formInputTextReadOnlySelection
           : theme.formInputBackground,
       }}
@@ -220,7 +220,7 @@ const defaultTapFieldClassName = () =>
     alignItems: 'center',
     backgroundColor: theme.formInputBackground,
     '&[data-disabled]': {
-      // oxlint-disable-next-line actual/theme-token-roles
+      // oxlint-disable-next-line myfinances/theme-token-roles
       backgroundColor: theme.formInputTextReadOnlySelection,
     },
     '&[data-pressed]': {

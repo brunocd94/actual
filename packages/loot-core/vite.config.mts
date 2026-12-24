@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'path';
 
-import { peggyLoader } from '@actual-app/vite-plugin-peggy';
+import { peggyLoader } from '@myfinances/vite-plugin-peggy';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig } from 'vite';
 import type { Plugin } from 'vite';
@@ -113,8 +113,8 @@ export default defineConfig(({ mode }) => {
       'process.env': '{}',
       'process.env.IS_DEV': JSON.stringify(isDev),
       'process.env.PUBLIC_URL': JSON.stringify(process.env.PUBLIC_URL || '/'),
-      'process.env.ACTUAL_DATA_DIR': JSON.stringify('/'),
-      'process.env.ACTUAL_DOCUMENT_DIR': JSON.stringify('/documents'),
+      'process.env.MYFINANCES_DATA_DIR': JSON.stringify('/'),
+      'process.env.MYFINANCES_DOCUMENT_DIR': JSON.stringify('/documents'),
     },
     plugins: [
       peggyLoader(),

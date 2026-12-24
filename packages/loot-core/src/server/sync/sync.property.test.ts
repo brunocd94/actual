@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { getClock, merkle, Timestamp } from '@actual-app/crdt';
+import { getClock, merkle, Timestamp } from '@myfinances/crdt';
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
 

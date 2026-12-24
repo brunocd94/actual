@@ -53,7 +53,7 @@ let SQL: SqlJsModule | null = null;
 const budgetLocks = new Map<Database, () => void>();
 
 // Opt-in: when set, the wasm is instantiated from these bytes instead of being
-// fetched via `locateFile`. The browser build of `@actual-app/api` uses this to
+// fetched via `locateFile`. The browser build of `@myfinances/api` uses this to
 // ship a fully self-contained worker (no `sql-wasm.wasm` request). Dormant for
 // every other consumer (web app and Node build never call `setWasmBinary`).
 let wasmBinaryOverride: ArrayBuffer | Uint8Array | undefined;

@@ -4,17 +4,17 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import type { Location } from 'react-router';
 
-import { ButtonWithLoading } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { ResponsiveInput } from '@actual-app/components/input';
-import { Menu } from '@actual-app/components/menu';
-import { Select } from '@actual-app/components/select';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import type { OpenIdConfig } from '@actual-app/core/types/models';
+import { ButtonWithLoading } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { ResponsiveInput } from '@myfinances/components/input';
+import { Menu } from '@myfinances/components/menu';
+import { Select } from '@myfinances/components/select';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import type { OpenIdConfig } from '@myfinances/core/types/models';
 
 import { Link } from '#components/common/Link';
 import { FormField, FormLabel } from '#components/forms';

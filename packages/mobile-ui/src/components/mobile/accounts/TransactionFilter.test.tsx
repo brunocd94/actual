@@ -1,6 +1,6 @@
 import { MemoryRouter, useLocation } from 'react-router';
 
-import { generateAccount } from '@actual-app/core/mocks';
+import { generateAccount } from '@myfinances/core/mocks';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

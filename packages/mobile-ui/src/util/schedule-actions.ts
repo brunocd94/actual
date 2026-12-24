@@ -1,13 +1,13 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
-import { getUpcomingDays } from '@actual-app/core/shared/schedules';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
+import { getUpcomingDays } from '@myfinances/core/shared/schedules';
 import type {
   RuleActionEntity,
   RuleConditionEntity,
   ScheduleEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 export function isFutureTransaction(transaction: TransactionEntity): boolean {
   const today = monthUtils.currentDay();

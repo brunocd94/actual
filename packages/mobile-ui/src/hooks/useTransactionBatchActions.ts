@@ -1,24 +1,24 @@
 import { useTranslation } from 'react-i18next';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
 import {
   deleteTransaction,
   realizeTempTransactions,
   ungroupTransaction,
   ungroupTransactions,
   updateTransaction,
-} from '@actual-app/core/shared/transactions';
-import { validForTransfer } from '@actual-app/core/shared/transfer';
-import { applyChanges, applyFindReplace } from '@actual-app/core/shared/util';
-import type { Diff } from '@actual-app/core/shared/util';
+} from '@myfinances/core/shared/transactions';
+import { validForTransfer } from '@myfinances/core/shared/transfer';
+import { applyChanges, applyFindReplace } from '@myfinances/core/shared/util';
+import type { Diff } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   PayeeEntity,
   ScheduleEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { pushModal } from '#modals/modalsSlice';
 import type {

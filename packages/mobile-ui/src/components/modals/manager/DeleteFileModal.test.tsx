@@ -1,5 +1,5 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import type { File } from '@actual-app/core/types/file';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { File } from '@myfinances/core/types/file';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -16,7 +16,7 @@ import { DeleteFileModal } from './DeleteFileModal';
 // real connection: start over, so that the delete action meets the mock
 vi.hoisted(vi.resetModules);
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   send: vi.fn(),
   listen: vi.fn(),
   unlisten: vi.fn(),

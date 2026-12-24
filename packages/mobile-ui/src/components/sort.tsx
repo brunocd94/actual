@@ -10,8 +10,8 @@ import React, {
 import type { DropPosition as AriaDropPosition } from 'react-aria';
 import { useDrag, useDrop } from 'react-dnd';
 
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { useDragRef } from '#hooks/useDragRef';
 import { useMergedRefs } from '#hooks/useMergedRefs';
@@ -199,7 +199,7 @@ export function DropHighlight({ pos, offset }: DropHighlightProps) {
         right: 2,
         borderRadius: 3,
         height: 3,
-        // oxlint-disable-next-line actual/theme-token-roles
+        // oxlint-disable-next-line myfinances/theme-token-roles
         background: theme.pageTextLink,
         zIndex: 10000,
         pointerEvents: 'none',

@@ -1,4 +1,4 @@
-import { sendCatch } from '@actual-app/core/platform/client/connection';
+import { sendCatch } from '@myfinances/core/platform/client/connection';
 import { render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -9,7 +9,7 @@ import { ApiKeys } from './ApiKeys';
 
 vi.mock('#components/ServerContext', () => ({ useServerVersion: vi.fn() }));
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   sendCatch: vi.fn(),
 }));
 const key = {

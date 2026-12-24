@@ -1,4 +1,4 @@
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 import { describe, expect, it } from 'vitest';
 
 import { getMovableTransactions } from './MoveTransactionsPage';

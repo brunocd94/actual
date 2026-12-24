@@ -1,4 +1,4 @@
-import { send } from '@actual-app/core/platform/client/connection';
+import { send } from '@myfinances/core/platform/client/connection';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -10,7 +10,7 @@ vi.mock('#auth/AuthProvider', () => ({
   useAuth: () => ({ hasPermission: () => true }),
 }));
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   send: vi.fn(),
   listen: vi.fn(),
   unlisten: vi.fn(),

@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { parseColor } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { DEFAULT_COLOR_SET } from '@actual-app/components/color-picker';
-import { Input } from '@actual-app/components/input';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { DEFAULT_COLOR_SET } from '@myfinances/components/color-picker';
+import { Input } from '@myfinances/components/input';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { radius, spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
 
 import { MobileSheet } from '#components/mobile/MobileSheet';
 import { MobileSheetRow } from '#components/mobile/MobileSheetRow';

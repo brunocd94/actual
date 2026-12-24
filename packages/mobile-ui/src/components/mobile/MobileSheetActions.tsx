@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { Trans } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { radius, spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
 
 type MobileSheetActionsProps = {
   onCancel: () => void;
@@ -46,7 +46,7 @@ export function MobileSheetActions({
           ...touchButtonStyle,
           ...(isNarrowWidth && { flex: 1.4 }),
           ...(isDestructive && {
-            // oxlint-disable-next-line actual/theme-token-roles
+            // oxlint-disable-next-line myfinances/theme-token-roles
             backgroundColor: theme.errorText,
             borderColor: theme.errorText,
           }),

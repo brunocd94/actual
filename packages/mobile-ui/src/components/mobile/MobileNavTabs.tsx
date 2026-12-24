@@ -3,12 +3,12 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { useNavigate } from '#hooks/useNavigate';
 import { setNotificationInset } from '#notifications/notificationsSlice';
@@ -53,7 +53,9 @@ export function MobileNavTabs() {
     top: number;
   } | null>(() => {
     try {
-      const saved = window.localStorage.getItem('actual-mobile-fab-position');
+      const saved = window.localStorage.getItem(
+        'myfinances-mobile-fab-position',
+      );
       if (!saved) {
         return null;
       }
@@ -83,7 +85,7 @@ export function MobileNavTabs() {
       return;
     }
     window.localStorage.setItem(
-      'actual-mobile-fab-position',
+      'myfinances-mobile-fab-position',
       JSON.stringify(fabPosition),
     );
   }, [fabPosition]);
@@ -276,7 +278,7 @@ export function MobileNavTabs() {
               height: '100%',
               borderRadius: 0,
               // Keep the menu backdrop dark and fully opaque.
-              // oxlint-disable-next-line actual/no-color-literals
+              // oxlint-disable-next-line myfinances/no-color-literals
               backgroundColor: 'rgba(0, 0, 0, 0.8)',
             }}
           />
@@ -335,7 +337,7 @@ export function MobileNavTabs() {
                       top: ACTION_BUTTON_SIZE + 8,
                       width: 60,
                       // Legenda branca sobre o fundo escurecido.
-                      // oxlint-disable-next-line actual/no-color-literals
+                      // oxlint-disable-next-line myfinances/no-color-literals
                       color: '#ffffff',
                       fontSize: 12,
                       textAlign: 'center',

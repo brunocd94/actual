@@ -1,5 +1,5 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import type { AtLeastOne } from '@actual-app/core/types/util';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { AtLeastOne } from '@myfinances/core/types/util';
 import { createAction, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
@@ -39,7 +39,7 @@ export const resetApp = createAction(`${sliceName}/resetApp`);
 export const updateApp = createAppAsyncThunk(
   `${sliceName}/updateApp`,
   async (_, { dispatch }) => {
-    await global.Actual.applyAppUpdate();
+    await global.MyFinances.applyAppUpdate();
     dispatch(setAppState({ updateInfo: null }));
   },
 );

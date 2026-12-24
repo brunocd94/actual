@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 
-import { Menu } from '@actual-app/components/menu';
-import type { MenuItem } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
-import { theme } from '@actual-app/components/theme';
+import { Menu } from '@myfinances/components/menu';
+import type { MenuItem } from '@myfinances/components/menu';
+import { Popover } from '@myfinances/components/popover';
+import { theme } from '@myfinances/components/theme';
 
 import { closeContextMenu } from '#contextmenu/contextMenuSlice';
 import { useRefEventListener } from '#hooks/useRefEventListener';

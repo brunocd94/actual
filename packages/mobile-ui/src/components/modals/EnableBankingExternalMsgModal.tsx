@@ -1,16 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { sendCatch } from '@actual-app/core/platform/client/connection';
+import { Button } from '@myfinances/components/button';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { sendCatch } from '@myfinances/core/platform/client/connection';
 import type {
   EnableBankingAspsp,
   SyncServerEnableBankingAccount,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { Error, Warning } from '#components/alerts';
 import { Autocomplete } from '#components/autocomplete/Autocomplete';

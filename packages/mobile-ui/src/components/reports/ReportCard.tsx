@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgDotsHorizontalTriple } from '@actual-app/components/icons/v1';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { SvgDotsHorizontalTriple } from '@myfinances/components/icons/v1';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { useContextMenu } from '#hooks/useContextMenu';
 import { useIsInViewport } from '#hooks/useIsInViewport';
@@ -78,7 +78,7 @@ export function ReportCard({
         overflow: 'hidden',
         width: '100%',
         height: '100%',
-        // oxlint-disable-next-line actual/no-color-literals
+        // oxlint-disable-next-line myfinances/no-color-literals
         boxShadow: '0 2px 6px rgba(0, 0, 0, .15)',
         transition: 'box-shadow .25s',
         ...(isEditing
@@ -96,7 +96,7 @@ export function ReportCard({
               },
             }),
         ':hover': {
-          // oxlint-disable-next-line actual/no-color-literals
+          // oxlint-disable-next-line myfinances/no-color-literals
           ...(to ? { boxShadow: '0 4px 6px rgba(0, 0, 0, .15)' } : null),
           ...(isEditing ? { cursor: 'move', filter: 'grayscale(0)' } : null),
         },

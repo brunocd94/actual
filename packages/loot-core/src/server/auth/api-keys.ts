@@ -24,7 +24,10 @@ async function request<T>(
     server.BASE_SERVER.replace(/\/$/, '') + '/api-keys' + path,
     {
       method,
-      headers: { 'X-ACTUAL-TOKEN': token, 'Content-Type': 'application/json' },
+      headers: {
+        'X-MYFINANCES-TOKEN': token,
+        'Content-Type': 'application/json',
+      },
       ...(body ? { body: JSON.stringify(body) } : {}),
     },
   );

@@ -7,18 +7,18 @@ import type {
   Ref,
 } from 'react';
 
-import { Button } from '@actual-app/components/button';
-import type { CSSProperties as EmotionCSSProperties } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import type { CSSProperties as EmotionCSSProperties } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 import {
   amountToInteger,
   appendDecimals,
   currencyToAmount,
   reapplyThousandSeparators,
-} from '@actual-app/core/shared/util';
-import { css } from '@emotion/css';
+} from '@myfinances/core/shared/util';
 
 import { makeAmountFullStyle } from '#components/budget/util';
 import {
@@ -367,7 +367,7 @@ export const FocusableAmountInput = memo(function FocusableAmountInput({
             style={{
               borderTopWidth: 1,
               borderBottomWidth: 1,
-              // oxlint-disable-next-line actual/no-color-literals
+              // oxlint-disable-next-line myfinances/no-color-literals
               borderColor: '#e0e0e0',
               borderTopColor: 'transparent',
               justifyContent: 'center',

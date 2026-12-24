@@ -1,4 +1,4 @@
-import type { Query } from '@actual-app/core/shared/query';
+import type { Query } from '@myfinances/core/shared/query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

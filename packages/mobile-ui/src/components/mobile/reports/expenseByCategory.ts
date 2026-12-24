@@ -1,4 +1,4 @@
-import type { CreditCardInvoice } from '@actual-app/core/types/models';
+import type { CreditCardInvoice } from '@myfinances/core/types/models';
 
 export type ExpenseEntry = {
   amount: number;

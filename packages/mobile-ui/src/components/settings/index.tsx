@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
-import { listen } from '@actual-app/core/platform/client/connection';
-import { isElectron } from '@actual-app/core/shared/environment';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
+import { listen } from '@myfinances/core/platform/client/connection';
+import { isElectron } from '@myfinances/core/shared/environment';
 
 import appVersion from '#app-version';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';

@@ -11,30 +11,30 @@ import {
 } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
+import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
 import {
   ColorPicker,
   DEFAULT_COLOR_SET,
-} from '@actual-app/components/color-picker';
+} from '@myfinances/components/color-picker';
 import {
   SvgAdd,
   SvgCreditCard,
   SvgDotsHorizontalTriple,
-} from '@actual-app/components/icons/v1';
-import { Input } from '@actual-app/components/input';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { integerToAmount } from '@actual-app/core/shared/util';
+} from '@myfinances/components/icons/v1';
+import { Input } from '@myfinances/components/input';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { radius, spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { integerToAmount } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   CreditCardEntity,
   CreditCardInvoice,
-} from '@actual-app/core/types/models';
-import { css } from '@emotion/css';
+} from '@myfinances/core/types/models';
 import i18n from 'i18next';
 
 import { MODAL_Z_INDEX } from '#components/common/Modal';

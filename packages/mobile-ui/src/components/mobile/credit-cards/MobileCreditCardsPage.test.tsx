@@ -1,10 +1,10 @@
 import { MemoryRouter, useLocation } from 'react-router';
 
-import { generateAccount } from '@actual-app/core/mocks';
+import { generateAccount } from '@myfinances/core/mocks';
 import type {
   CreditCardEntity,
   CreditCardInvoice,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

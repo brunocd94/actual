@@ -1,9 +1,9 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import * as Platform from '@actual-app/core/shared/platform';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as Platform from '@myfinances/core/shared/platform';
 import type {
   AccountEntity,
   GoCardlessToken,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { pushModal } from '#modals/modalsSlice';
 import type { AppDispatch } from '#redux/store';
@@ -35,7 +35,7 @@ function _authorize(
               return { error: 'unknown', message: resp.error_type };
             }
             const { link, requisitionId } = resp;
-            window.Actual.openURLInBrowser(link);
+            window.MyFinances.openURLInBrowser(link);
 
             return send('gocardless-poll-web-token', {
               requisitionId,

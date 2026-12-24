@@ -31,7 +31,7 @@ import {
 
 const noSleep = () => Promise.resolve();
 
-const PATH = '/documents/Actual/budget-one/db.sqlite';
+const PATH = '/documents/MyFinances/budget-one/db.sqlite';
 
 // A pool that keeps files in memory and records every call
 function fakePool(
@@ -49,7 +49,7 @@ function fakePool(
     files.set(name, bytes);
   }
   const util = {
-    vfsName: 'actual-test',
+    vfsName: 'myfinances-test',
     files,
     getFileNames: vi.fn(() => [...files.keys()]),
     getFileCount: vi.fn(() => files.size),
@@ -200,15 +200,15 @@ describe('OPFS pool store', () => {
     expect(sqlite3.installOpfsSAHPoolVfs).toHaveBeenCalledTimes(1);
     expect(sqlite3.installOpfsSAHPoolVfs).toHaveBeenCalledWith(
       expect.objectContaining({
-        name: 'actual-documents-Actual-budget-one',
-        directory: `${POOL_ROOT}/documents-Actual-budget-one`,
+        name: 'myfinances-documents-MyFinances-budget-one',
+        directory: `${POOL_ROOT}/documents-MyFinances-budget-one`,
         preserveOnInitFailure: true,
         forceReinitIfPreviouslyFailed: true,
         clearOnInit: false,
       }),
     );
     expect(acquire).toHaveBeenCalledWith(
-      'actual-budget:documents-Actual-budget-one',
+      'myfinances-budget:documents-MyFinances-budget-one',
       expect.any(Number),
     );
     expect(sqlite3.execLog.join('\n')).toMatch(/locking_mode=EXCLUSIVE/);
@@ -271,7 +271,9 @@ describe('OPFS pool store', () => {
 
     await expect(store.open(PATH)).rejects.toThrow(/disk I\/O/);
     expect(pool.pauseVfs).toHaveBeenCalledTimes(1);
-    expect(releases).toEqual(['actual-budget:documents-Actual-budget-one']);
+    expect(releases).toEqual([
+      'myfinances-budget:documents-MyFinances-budget-one',
+    ]);
   });
 
   it('pauses the pool and releases the lock when the last database closes', async () => {
@@ -288,7 +290,9 @@ describe('OPFS pool store', () => {
     expect(releases).toEqual([]);
     store.close(PATH, db);
     expect(pool.pauseVfs).toHaveBeenCalledTimes(1);
-    expect(releases).toEqual(['actual-budget:documents-Actual-budget-one']);
+    expect(releases).toEqual([
+      'myfinances-budget:documents-MyFinances-budget-one',
+    ]);
 
     // Reopening reuses the installed pool
     await store.open(PATH);
@@ -482,7 +486,7 @@ describe('OPFS pool store', () => {
     // still importing
     const opening = store.open(PATH);
     await store.writeFile(
-      '/documents/Actual/budget-one/other.sqlite',
+      '/documents/MyFinances/budget-one/other.sqlite',
       new Uint8Array([1]),
     );
     expect(pool.pauseVfs).not.toHaveBeenCalled();
@@ -684,7 +688,9 @@ describe('OPFS pool store', () => {
 
     // The read finds the pool held, then the close settles it before the
     // read continues
-    const reading = store.readFile('/documents/Actual/budget-one/other.sqlite');
+    const reading = store.readFile(
+      '/documents/MyFinances/budget-one/other.sqlite',
+    );
     store.close(PATH, db);
     expect(pool.pauseVfs).toHaveBeenCalledTimes(1);
     expect(await reading).toEqual(new Uint8Array([1]));
@@ -706,7 +712,7 @@ describe('OPFS pool store', () => {
     });
 
     await expect(
-      store.removeFiles([PATH, '/documents/Actual/budget-two/db.sqlite']),
+      store.removeFiles([PATH, '/documents/MyFinances/budget-two/db.sqlite']),
     ).rejects.toBeInstanceOf(BudgetInUseError);
     expect(pool.unlink).not.toHaveBeenCalled();
     expect(pool.files.has('/db.sqlite')).toBe(true);
@@ -871,7 +877,7 @@ describe('OPFS pool store', () => {
 
     // Afterwards an overlap still keeps the pool live: a read ends while
     // another file of the directory is being opened
-    const other = '/documents/Actual/budget-one/other.sqlite';
+    const other = '/documents/MyFinances/budget-one/other.sqlite';
     await seedLegacyDatabase(
       legacyDatabaseName(other),
       await budgetBytes('slow'),
@@ -898,7 +904,7 @@ describe('OPFS pool store', () => {
     });
 
     await store.writeFile(
-      '/documents/Actual/other/db.sqlite',
+      '/documents/MyFinances/other/db.sqlite',
       new Uint8Array([9]),
     );
     const delSpy = vi.spyOn(idb, 'del');

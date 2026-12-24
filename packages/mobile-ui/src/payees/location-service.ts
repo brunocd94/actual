@@ -1,9 +1,9 @@
-import { DEFAULT_MAX_DISTANCE_METERS } from '@actual-app/core/shared/constants';
-import type { LocationCoordinates } from '@actual-app/core/shared/location-utils';
+import { DEFAULT_MAX_DISTANCE_METERS } from '@myfinances/core/shared/constants';
+import type { LocationCoordinates } from '@myfinances/core/shared/location-utils';
 import type {
   NearbyPayeeEntity,
   PayeeLocationEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import type {
   GeolocationAdapter,

@@ -1,8 +1,8 @@
-import type { ScheduleStatusType } from '@actual-app/core/shared/schedules';
+import type { ScheduleStatusType } from '@myfinances/core/shared/schedules';
 import type {
   CreditCardInvoice,
   ScheduleEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { describe, expect, it } from 'vitest';
 
 import {

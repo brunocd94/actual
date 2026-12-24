@@ -6,8 +6,8 @@ import {
   SvgReports,
   SvgTuning,
   SvgWallet,
-} from '@actual-app/components/icons/v1';
-import { SvgCalendar3 } from '@actual-app/components/icons/v2';
+} from '@myfinances/components/icons/v1';
+import { SvgCalendar3 } from '@myfinances/components/icons/v2';
 
 import type { SidebarMenuItemId } from './sidebarMenu';
 

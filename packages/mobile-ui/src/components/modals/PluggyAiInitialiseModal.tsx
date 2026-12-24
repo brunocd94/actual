@@ -2,13 +2,13 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { ButtonWithLoading } from '@actual-app/components/button';
-import { InitialFocus } from '@actual-app/components/initial-focus';
-import { Input } from '@actual-app/components/input';
-import { Text } from '@actual-app/components/text';
-import { Toggle } from '@actual-app/components/toggle';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
+import { ButtonWithLoading } from '@myfinances/components/button';
+import { InitialFocus } from '@myfinances/components/initial-focus';
+import { Input } from '@myfinances/components/input';
+import { Text } from '@myfinances/components/text';
+import { Toggle } from '@myfinances/components/toggle';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
 
 import { Error } from '#components/alerts';
 import {

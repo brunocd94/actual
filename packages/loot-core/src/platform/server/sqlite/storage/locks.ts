@@ -14,7 +14,7 @@ import { splitSqlitePath } from './paths';
 export const BUDGET_LOCK_TIMEOUT_MS = 10_000;
 
 export function budgetLockName(path: string): string {
-  return 'actual-budget:' + splitSqlitePath(path).dirId;
+  return 'myfinances-budget:' + splitSqlitePath(path).dirId;
 }
 
 export function acquireWebLock(

@@ -6,11 +6,11 @@ import {
 } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
+import { Button } from '@myfinances/components/button';
 import {
   ColorPicker,
   DEFAULT_COLOR_SET,
-} from '@actual-app/components/color-picker';
+} from '@myfinances/components/color-picker';
 import {
   SvgAdd,
   SvgBolt,
@@ -22,17 +22,17 @@ import {
   SvgShoppingCart,
   SvgTrash,
   SvgWallet,
-} from '@actual-app/components/icons/v1';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
+} from '@myfinances/components/icons/v1';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { radius, spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { useQueryClient } from '@tanstack/react-query';
 
 import {

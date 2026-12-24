@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 
 import { useTrackingSheetValue } from '#components/budget/tracking/TrackingBudgetComponents';
 import type { Binding } from '#spreadsheet';

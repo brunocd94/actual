@@ -1,5 +1,5 @@
-import { theme } from '@actual-app/components/theme';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { theme } from '@myfinances/components/theme';
+import * as monthUtils from '@myfinances/core/shared/months';
 
 export const cardStyle = {
   flexShrink: 0,

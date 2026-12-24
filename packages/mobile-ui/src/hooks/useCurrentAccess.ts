@@ -1,4 +1,4 @@
-import type { RemoteFile, SyncedLocalFile } from '@actual-app/core/types/file';
+import type { RemoteFile, SyncedLocalFile } from '@myfinances/core/types/file';
 
 import { useAuth } from '#auth/AuthProvider';
 import { Permissions } from '#auth/types';

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo } from 'react';
 
-import { evalArithmetic } from '@actual-app/core/shared/arithmetic';
-import { getCurrency } from '@actual-app/core/shared/currencies';
-import type { Currency } from '@actual-app/core/shared/currencies';
+import { evalArithmetic } from '@myfinances/core/shared/arithmetic';
+import { getCurrency } from '@myfinances/core/shared/currencies';
+import type { Currency } from '@myfinances/core/shared/currencies';
 import {
   amountToInteger,
   currencyToAmount,
@@ -11,8 +11,8 @@ import {
   integerToCurrency,
   parseNumberFormat,
   setNumberFormat,
-} from '@actual-app/core/shared/util';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
+} from '@myfinances/core/shared/util';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
 
 import {
   DEFAULT_CURRENCY_SYMBOL,

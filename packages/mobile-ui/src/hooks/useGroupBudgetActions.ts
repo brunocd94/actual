@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import type { CategoryGroupEntity } from '@actual-app/core/types/models';
+import type { CategoryGroupEntity } from '@myfinances/core/types/models';
 
 import type { CategoryMonthProps } from '#components/budget';
 

@@ -1,21 +1,21 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { DateRangePicker } from '@actual-app/components/date-range-picker';
+import { Button } from '@myfinances/components/button';
+import { DateRangePicker } from '@myfinances/components/date-range-picker';
 import type {
   DateRangeGranularity,
   DateRangePreset,
-} from '@actual-app/components/date-range-picker';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
+} from '@myfinances/components/date-range-picker';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   RuleConditionEntity,
   TimeFrame,
-} from '@actual-app/core/types/models';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+} from '@myfinances/core/types/models';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
 
 import { AppliedFilters } from '#components/filters/AppliedFilters';
 import { FilterButton } from '#components/filters/FiltersMenu';

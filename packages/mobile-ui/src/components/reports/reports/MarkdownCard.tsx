@@ -3,12 +3,12 @@ import { TextArea } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 
-import { Menu } from '@actual-app/components/menu';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import type { MarkdownWidget } from '@actual-app/core/types/models';
 import { css } from '@emotion/css';
+import { Menu } from '@myfinances/components/menu';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import type { MarkdownWidget } from '@myfinances/core/types/models';
 import rehypeExternalLinks from 'rehype-external-links';
 import remarkGfm from 'remark-gfm';
 

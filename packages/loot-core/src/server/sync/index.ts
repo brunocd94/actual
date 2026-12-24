@@ -5,7 +5,7 @@ import {
   merkle,
   serializeClock,
   Timestamp,
-} from '@actual-app/crdt';
+} from '@myfinances/crdt';
 
 import { captureException } from '#platform/exceptions';
 import * as asyncStorage from '#platform/server/asyncStorage';
@@ -1035,7 +1035,7 @@ async function _fullSync(
       getServer().SYNC_SERVER + '/sync',
       buffer,
       {
-        'X-ACTUAL-TOKEN': userToken,
+        'X-MYFINANCES-TOKEN': userToken,
       },
     );
 

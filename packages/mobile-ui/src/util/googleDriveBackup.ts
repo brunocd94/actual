@@ -1,6 +1,6 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import { backupLocalPrefKeys } from '@actual-app/core/shared/backup-settings';
 import { registerPlugin } from '@capacitor/core';
+import { send } from '@myfinances/core/platform/client/connection';
+import { backupLocalPrefKeys } from '@myfinances/core/shared/backup-settings';
 
 type GoogleAuthPlugin = {
   signIn(): Promise<{ accessToken: string }>;
@@ -29,7 +29,7 @@ type DriveFile = {
 };
 
 const GoogleAuth = registerPlugin<GoogleAuthPlugin>('GoogleAuth');
-const googleAccountStorageKey = 'actual-google-account';
+const googleAccountStorageKey = 'myfinances-google-account';
 const driveApiUrl = 'https://www.googleapis.com/drive/v3/files';
 const driveUploadUrl = 'https://www.googleapis.com/upload/drive/v3/files';
 const backupsFolderName = 'My Finances Backups';
@@ -99,7 +99,7 @@ export function getLastGoogleDriveBackupAt(_budgetId: string): number | null {
 
   const value = Number(
     localStorage.getItem(
-      `actual-google-backup:last:${account.id}:${fullBackupId}`,
+      `myfinances-google-backup:last:${account.id}:${fullBackupId}`,
     ),
   );
   return Number.isFinite(value) && value > 0 ? value : null;
@@ -130,7 +130,7 @@ async function uploadFullBackup(force: boolean): Promise<boolean> {
   const budgets = await send('get-budgets');
   const clientSettings: Record<string, string> = {};
   const keys = [
-    'actual-mobile-fab-position',
+    'myfinances-mobile-fab-position',
     ...budgets.flatMap(budget =>
       backupLocalPrefKeys.map(key => `${budget.id}-${key}`),
     ),
@@ -143,8 +143,8 @@ async function uploadFullBackup(force: boolean): Promise<boolean> {
     await send('export-full-backup', { clientSettings }),
   );
   const hash = await getSha256(data);
-  const hashKey = `actual-google-backup:${account.id}:${fullBackupId}`;
-  const timestampKey = `actual-google-backup:last:${account.id}:${fullBackupId}`;
+  const hashKey = `myfinances-google-backup:${account.id}:${fullBackupId}`;
+  const timestampKey = `myfinances-google-backup:last:${account.id}:${fullBackupId}`;
   let accessToken: string | null = null;
   let folderId: string | null = null;
   let backupFile: DriveFile | null = null;
@@ -194,7 +194,7 @@ async function uploadFullBackup(force: boolean): Promise<boolean> {
     (await createBackupFile(
       accessToken,
       folderId,
-      'actual-incomplete-backup',
+      'myfinances-incomplete-backup',
       'Backup completo',
     ));
 
@@ -290,15 +290,16 @@ export async function restoreGoogleDriveBackup(): Promise<{
         }
       }
     }
-    const fabPosition = restored.clientSettings['actual-mobile-fab-position'];
+    const fabPosition =
+      restored.clientSettings['myfinances-mobile-fab-position'];
     if (fabPosition !== undefined) {
-      localStorage.setItem('actual-mobile-fab-position', fabPosition);
+      localStorage.setItem('myfinances-mobile-fab-position', fabPosition);
     }
     const budgetId =
       ids.find(([id]) => id === restored.activeBudgetId)?.[1] ?? ids[0]?.[1];
     if (!budgetId) throw new Error('The backup did not contain a budget.');
     localStorage.setItem(
-      `actual-google-backup:${account.id}:${fullBackupId}`,
+      `myfinances-google-backup:${account.id}:${fullBackupId}`,
       await getSha256(new Uint8Array(buffer)),
     );
     return { budgetId, budgetCount: ids.length };
@@ -313,7 +314,7 @@ function saveGoogleDriveBackupTimestamp(
   timestamp: number,
 ) {
   localStorage.setItem(
-    `actual-google-backup:last:${accountId}:${budgetId}`,
+    `myfinances-google-backup:last:${accountId}:${budgetId}`,
     String(timestamp),
   );
   dispatchGoogleDriveBackupUpdated();

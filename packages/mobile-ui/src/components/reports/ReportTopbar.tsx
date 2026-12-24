@@ -12,15 +12,15 @@ import {
   SvgListBullet,
   SvgQueue,
   SvgTag,
-} from '@actual-app/components/icons/v1';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
+} from '@myfinances/components/icons/v1';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   CustomReportEntity,
   RuleConditionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { snapdom } from '@zumer/snapdom';
 
 import { FilterButton } from '#components/filters/FiltersMenu';

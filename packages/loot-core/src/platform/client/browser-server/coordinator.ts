@@ -79,7 +79,7 @@ export function createCoordinator({
     // so the SharedWorker's own logs (and `logger.*` calls, which delegate to
     // console) get mirrored to every connected tab's DevTools. It must use the
     // real console, not `logger`.
-    /* oxlint-disable actual/prefer-logger-over-console */
+    /* oxlint-disable myfinances/prefer-logger-over-console */
     const _originalConsole = {
       log: console.log.bind(console),
       warn: console.warn.bind(console),
@@ -113,7 +113,7 @@ export function createCoordinator({
     console.warn = (...args: unknown[]) => forwardConsole('warn', args);
     console.error = (...args: unknown[]) => forwardConsole('error', args);
     console.info = (...args: unknown[]) => forwardConsole('info', args);
-    /* oxlint-enable actual/prefer-logger-over-console */
+    /* oxlint-enable myfinances/prefer-logger-over-console */
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────

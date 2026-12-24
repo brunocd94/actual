@@ -10,19 +10,19 @@ import type {
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgSplit } from '@actual-app/components/icons/v0';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { TextOneLine } from '@actual-app/components/text-one-line';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { integerToCurrency } from '@actual-app/core/shared/util';
+import { css, cx } from '@emotion/css';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { SvgSplit } from '@myfinances/components/icons/v0';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { TextOneLine } from '@myfinances/components/text-one-line';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { integerToCurrency } from '@myfinances/core/shared/util';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
-import { css, cx } from '@emotion/css';
+} from '@myfinances/core/types/models';
 
 import { useEnvelopeSheetValue } from '#components/budget/envelope/EnvelopeBudgetComponents';
 import { makeAmountFullStyle } from '#components/budget/util';
@@ -309,7 +309,7 @@ function SplitTransactionButton({
         color: theme.noticeTextMenu,
         padding: '6px 8px',
         ':active': {
-          // oxlint-disable-next-line actual/no-color-literals
+          // oxlint-disable-next-line myfinances/no-color-literals
           backgroundColor: 'rgba(100, 100, 100, .25)',
         },
         ...style,

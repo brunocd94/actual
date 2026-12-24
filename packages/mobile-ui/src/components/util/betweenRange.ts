@@ -1,6 +1,6 @@
-import { currentDay } from '@actual-app/core/shared/months';
-import { FIELD_TYPES } from '@actual-app/core/shared/rules';
-import type { FieldValueTypes } from '@actual-app/core/types/models';
+import { currentDay } from '@myfinances/core/shared/months';
+import { FIELD_TYPES } from '@myfinances/core/shared/rules';
+import type { FieldValueTypes } from '@myfinances/core/types/models';
 
 export type DateRange = { num1: string; num2: string };
 export type AmountRange = { num1: number; num2: number };

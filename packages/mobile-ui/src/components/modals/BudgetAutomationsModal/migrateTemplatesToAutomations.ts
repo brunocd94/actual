@@ -2,12 +2,12 @@ import {
   currentDate,
   dayFromDate,
   firstDayOfMonth,
-} from '@actual-app/core/shared/months';
-import type { ScheduleEntity } from '@actual-app/core/types/models';
+} from '@myfinances/core/shared/months';
+import type { ScheduleEntity } from '@myfinances/core/types/models';
 import type {
   ScheduleTemplate,
   Template,
-} from '@actual-app/core/types/models/templates';
+} from '@myfinances/core/types/models/templates';
 
 import { createAutomationEntry } from '#components/budget/goals/automationExamples';
 import type { AutomationEntry } from '#components/budget/goals/automationExamples';

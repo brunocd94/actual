@@ -2,13 +2,13 @@ import { useState } from 'react';
 import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgRemove, SvgSearchAlternate } from '@actual-app/components/icons/v2';
-import { baseInputStyle, Input } from '@actual-app/components/input';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { SvgRemove, SvgSearchAlternate } from '@myfinances/components/icons/v2';
+import { baseInputStyle, Input } from '@myfinances/components/input';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 type SearchProps = {
   ref?: Ref<HTMLInputElement>;

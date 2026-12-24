@@ -1,8 +1,8 @@
 import React from 'react';
 import { BrowserRouter } from 'react-router';
 
-import { initServer } from '@actual-app/core/platform/client/connection';
-import type { Query } from '@actual-app/core/shared/query';
+import { initServer } from '@myfinances/core/platform/client/connection';
+import type { Query } from '@myfinances/core/shared/query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -12,7 +12,7 @@ import { TestProviders } from '#mocks';
 import { AllAccountTransactions } from './AllAccountTransactions';
 
 vi.mock(
-  '@actual-app/core/platform/client/connection',
+  '@myfinances/core/platform/client/connection',
   () => import('#mocks/connection'),
 );
 vi.mock('#components/spreadsheet/CellValue', () => ({

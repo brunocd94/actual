@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 
-import { isPreviewId } from '@actual-app/core/shared/transactions';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import { isPreviewId } from '@myfinances/core/shared/transactions';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
 import { SchedulesProvider } from '#hooks/useCachedSchedules';

@@ -1,4 +1,4 @@
-import { groupById } from '@actual-app/core/shared/util';
+import { groupById } from '@myfinances/core/shared/util';
 import { useQuery } from '@tanstack/react-query';
 
 import { categoryQueries } from '#budget';

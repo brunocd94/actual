@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { ButtonWithLoading } from '@actual-app/components/button';
-import { Input } from '@actual-app/components/input';
-import { Text } from '@actual-app/components/text';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
+import { ButtonWithLoading } from '@myfinances/components/button';
+import { Input } from '@myfinances/components/input';
+import { Text } from '@myfinances/components/text';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
 
 import { Error as ErrorAlert } from '#components/alerts';
 import { Link } from '#components/common/Link';

@@ -1,14 +1,14 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
-import { getNormalisedString } from '@actual-app/core/shared/normalisation';
-import { unicodeLike } from '@actual-app/core/shared/unicodeLike';
-import type { Handlers } from '@actual-app/core/types/handlers';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
+import { getNormalisedString } from '@myfinances/core/shared/normalisation';
+import { unicodeLike } from '@myfinances/core/shared/unicodeLike';
+import type { Handlers } from '@myfinances/core/types/handlers';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
   RuleConditionEntity,
-} from '@actual-app/core/types/models';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+} from '@myfinances/core/types/models';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
 
 import type { QueryDataEntity } from '#components/reports/ReportOptions';
 

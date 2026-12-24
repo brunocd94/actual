@@ -2,8 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import type { ComponentProps, RefObject } from 'react';
 import BasePullToRefresh from 'react-simple-pull-to-refresh';
 
-import type { CSSProperties } from '@actual-app/components/styles';
 import { css } from '@emotion/css';
+import type { CSSProperties } from '@myfinances/components/styles';
 
 import { hapticThresholdCrossed } from '#util/haptics';
 

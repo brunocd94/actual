@@ -1,6 +1,6 @@
 import React from 'react';
 
-import type { DataEntity, IntervalEntity } from '@actual-app/core/types/models';
+import type { DataEntity, IntervalEntity } from '@myfinances/core/types/models';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 

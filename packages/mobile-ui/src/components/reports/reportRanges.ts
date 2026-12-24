@@ -1,6 +1,6 @@
-import * as monthUtils from '@actual-app/core/shared/months';
-import type { TimeFrame } from '@actual-app/core/types/models';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+import * as monthUtils from '@myfinances/core/shared/months';
+import type { TimeFrame } from '@myfinances/core/types/models';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
 
 export function validateStart(
   earliest: string,

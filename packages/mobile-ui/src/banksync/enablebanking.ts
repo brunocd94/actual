@@ -1,9 +1,9 @@
-import { sendCatch } from '@actual-app/core/platform/client/connection';
-import * as Platform from '@actual-app/core/shared/platform';
+import { sendCatch } from '@myfinances/core/platform/client/connection';
+import * as Platform from '@myfinances/core/shared/platform';
 import type {
   AccountEntity,
   SyncServerEnableBankingAccount,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { t } from 'i18next';
 
 import { pushModal } from '#modals/modalsSlice';

@@ -114,7 +114,7 @@ export async function getGoCardlessAccounts(userId, userKey, id) {
       item_id: id,
     },
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
   );
 
@@ -151,7 +151,7 @@ async function downloadGoCardlessTransactions(
       includeBalance,
     },
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
   );
 
@@ -207,8 +207,8 @@ async function downloadSimpleFinTransactions(
         startDate: since,
       },
       {
-        'X-ACTUAL-TOKEN': userToken,
-        ...(fileId ? { 'X-Actual-File-Id': fileId } : {}),
+        'X-MYFINANCES-TOKEN': userToken,
+        ...(fileId ? { 'X-MyFinances-File-Id': fileId } : {}),
       },
       // 5 minute timeout for batch sync, one minute for individual accounts
       Array.isArray(acctId) ? 300000 : 60000,
@@ -294,8 +294,8 @@ async function downloadPluggyAiTransactions(
       startDate: since,
     },
     {
-      'X-ACTUAL-TOKEN': userToken,
-      ...(fileId ? { 'X-Actual-File-Id': fileId } : {}),
+      'X-MYFINANCES-TOKEN': userToken,
+      ...(fileId ? { 'X-MyFinances-File-Id': fileId } : {}),
     },
     60000,
   );
@@ -334,7 +334,7 @@ async function downloadAkahuTransactions(
       startDate: since,
     },
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
     60000,
   );
@@ -385,7 +385,7 @@ async function downloadEnableBankingTransactions(
       importPending,
     },
     {
-      'X-ACTUAL-TOKEN': userToken,
+      'X-MYFINANCES-TOKEN': userToken,
     },
     60000,
   );

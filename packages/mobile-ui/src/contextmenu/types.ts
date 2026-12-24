@@ -1,4 +1,4 @@
-import type { MenuItem } from '@actual-app/components/menu';
+import type { MenuItem } from '@myfinances/components/menu';
 
 export type ContextMenuItem =
   | (Extract<MenuItem, object> & {

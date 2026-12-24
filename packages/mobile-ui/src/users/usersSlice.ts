@@ -1,5 +1,5 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import type { Handlers } from '@actual-app/core/types/handlers';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { Handlers } from '@myfinances/core/types/handlers';
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 

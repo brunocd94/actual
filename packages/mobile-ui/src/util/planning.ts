@@ -1,16 +1,16 @@
-import * as monthUtils from '@actual-app/core/shared/months';
+import * as monthUtils from '@myfinances/core/shared/months';
 import {
   extractScheduleConds,
   getOccurrencesBetween,
   getScheduledAmount,
-} from '@actual-app/core/shared/schedules';
+} from '@myfinances/core/shared/schedules';
 import type {
   AccountEntity,
   CreditCardEntity,
   CreditCardInvoice,
   PayeeEntity,
   ScheduleEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { getPurchaseInvoiceDates } from '#components/mobile/transactions/installments';
 

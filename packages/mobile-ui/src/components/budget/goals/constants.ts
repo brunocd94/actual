@@ -11,7 +11,7 @@ import type {
   ScheduleTemplate,
   SpendTemplate,
   WeeklyAverageTemplate,
-} from '@actual-app/core/types/models/templates';
+} from '@myfinances/core/types/models/templates';
 
 export const displayTemplateTypes = [
   'fixed',

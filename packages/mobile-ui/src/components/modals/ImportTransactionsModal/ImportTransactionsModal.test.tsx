@@ -1,5 +1,5 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import type { ParseFileOptions } from '@actual-app/core/server/transactions/import/parse-file';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { ParseFileOptions } from '@myfinances/core/server/transactions/import/parse-file';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +11,7 @@ import {
   shouldPreserveImportSettingsForParse,
 } from './ImportTransactionsModal';
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   send: vi.fn(),
 }));
 
@@ -54,8 +54,8 @@ describe('ImportTransactionsModal', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    window.Actual = {
-      ...window.Actual,
+    window.MyFinances = {
+      ...window.MyFinances,
       openFileDialog: mockOpenFileDialog,
     };
   });

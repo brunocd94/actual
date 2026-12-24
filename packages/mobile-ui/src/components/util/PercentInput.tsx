@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FocusEvent, FocusEventHandler, Ref } from 'react';
 
-import { Input } from '@actual-app/components/input';
-import { evalArithmetic } from '@actual-app/core/shared/arithmetic';
+import { Input } from '@myfinances/components/input';
+import { evalArithmetic } from '@myfinances/core/shared/arithmetic';
 
 import { useFormat } from '#hooks/useFormat';
 import { useMergedRefs } from '#hooks/useMergedRefs';

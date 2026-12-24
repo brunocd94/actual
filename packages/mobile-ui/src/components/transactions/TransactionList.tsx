@@ -2,8 +2,8 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 
-import { theme } from '@actual-app/components/theme';
-import { send } from '@actual-app/core/platform/client/connection';
+import { theme } from '@myfinances/components/theme';
+import { send } from '@myfinances/core/platform/client/connection';
 import {
   addSplitTransaction,
   applyTransactionDiff,
@@ -12,8 +12,8 @@ import {
   realizeTempTransactions,
   splitTransaction,
   updateTransaction,
-} from '@actual-app/core/shared/transactions';
-import { applyChanges } from '@actual-app/core/shared/util';
+} from '@myfinances/core/shared/transactions';
+import { applyChanges } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   CategoryEntity,
@@ -22,7 +22,7 @@ import type {
   ScheduleEntity,
   TransactionEntity,
   TransactionFilterEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 // @ts-strict-ignore
 // TODO: remove strict
 import { t } from 'i18next';

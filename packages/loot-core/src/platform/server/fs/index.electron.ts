@@ -23,10 +23,10 @@ export const init: typeof T.init = async () => {
 };
 
 export const getDataDir: typeof T.getDataDir = () => {
-  if (!process.env.ACTUAL_DATA_DIR) {
-    throw new Error('ACTUAL_DATA_DIR env variable is required');
+  if (!process.env.MYFINANCES_DATA_DIR) {
+    throw new Error('MYFINANCES_DATA_DIR env variable is required');
   }
-  return process.env.ACTUAL_DATA_DIR;
+  return process.env.MYFINANCES_DATA_DIR;
 };
 
 export const bundledDatabasePath: typeof T.bundledDatabasePath = path.join(

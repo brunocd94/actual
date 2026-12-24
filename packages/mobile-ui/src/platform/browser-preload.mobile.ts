@@ -9,11 +9,11 @@ import { Capacitor } from '@capacitor/core';
 
 import { saveFileInNativeApp } from '#util/saveFileInNativeApp';
 
-const saveFileInBrowser = window.Actual.saveFile;
+const saveFileInBrowser = window.MyFinances.saveFile;
 
 // The same build also runs in a desktop browser during development, where there
 // is no native shell to save through.
-window.Actual.saveFile = (...args) =>
+window.MyFinances.saveFile = (...args) =>
   Capacitor.isNativePlatform()
     ? saveFileInNativeApp(...args)
     : saveFileInBrowser(...args);

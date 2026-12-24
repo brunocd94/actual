@@ -1,17 +1,17 @@
 import React, { useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
-import { format } from '@actual-app/core/shared/months';
-import { q } from '@actual-app/core/shared/query';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
+import { format } from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
 import {
   extractScheduleConds,
   scheduleIsRecurring,
-} from '@actual-app/core/shared/schedules';
+} from '@myfinances/core/shared/schedules';
 
 import { MobileSheet } from '#components/mobile/MobileSheet';
 import { MobileSheetRow } from '#components/mobile/MobileSheetRow';

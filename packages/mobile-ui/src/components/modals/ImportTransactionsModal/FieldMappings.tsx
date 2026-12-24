@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { View } from '@actual-app/components/view';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { View } from '@myfinances/components/view';
 
 import { SectionLabel } from '#components/forms';
 

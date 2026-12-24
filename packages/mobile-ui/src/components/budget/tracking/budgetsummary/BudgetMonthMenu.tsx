@@ -2,8 +2,8 @@ import React from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Menu } from '@actual-app/components/menu';
-import type { MenuItemObject } from '@actual-app/components/menu';
+import { Menu } from '@myfinances/components/menu';
+import type { MenuItemObject } from '@myfinances/components/menu';
 
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 

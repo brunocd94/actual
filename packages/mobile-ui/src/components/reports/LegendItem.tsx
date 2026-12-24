@@ -1,8 +1,8 @@
 import React from 'react';
 import type { CSSProperties } from 'react';
 
-import { Text } from '@actual-app/components/text';
-import { View } from '@actual-app/components/view';
+import { Text } from '@myfinances/components/text';
+import { View } from '@myfinances/components/view';
 
 export function LegendItem({
   color,

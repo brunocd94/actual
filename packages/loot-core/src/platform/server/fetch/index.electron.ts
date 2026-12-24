@@ -8,7 +8,7 @@ export const fetch: typeof T.fetch = async (input, options) => {
       ...options,
       headers: {
         ...options?.headers,
-        origin: 'app://actual',
+        origin: 'app://myfinances',
       },
     });
   } catch (error) {

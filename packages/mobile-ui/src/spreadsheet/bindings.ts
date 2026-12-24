@@ -1,9 +1,9 @@
-import { q } from '@actual-app/core/shared/query';
+import { q } from '@myfinances/core/shared/query';
 import type {
   AccountEntity,
   AccountGroupEntity,
   CategoryEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { uncategorizedTransactions } from '#queries';
 

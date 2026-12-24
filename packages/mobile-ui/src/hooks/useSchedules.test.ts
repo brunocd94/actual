@@ -1,4 +1,4 @@
-import { q } from '@actual-app/core/shared/query';
+import { q } from '@myfinances/core/shared/query';
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

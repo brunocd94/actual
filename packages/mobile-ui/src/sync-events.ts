@@ -1,5 +1,5 @@
-import { listen, send } from '@actual-app/core/platform/client/connection';
-import type { ServerEvents } from '@actual-app/core/types/server-events';
+import { listen, send } from '@myfinances/core/platform/client/connection';
+import type { ServerEvents } from '@myfinances/core/types/server-events';
 import type { QueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
 

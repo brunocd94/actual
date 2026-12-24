@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import { View } from '@actual-app/components/view';
-import { q } from '@actual-app/core/shared/query';
-import type { ScheduleEntity } from '@actual-app/core/types/models';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
+import { View } from '@myfinances/components/view';
+import { q } from '@myfinances/core/shared/query';
+import type { ScheduleEntity } from '@myfinances/core/types/models';
 
 import { usePayeesById } from '#hooks/usePayees';
 import { useSchedules } from '#hooks/useSchedules';

@@ -2,8 +2,8 @@ import React from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgCheveronLeft } from '@actual-app/components/icons/v1';
+import { Button } from '@myfinances/components/button';
+import { SvgCheveronLeft } from '@myfinances/components/icons/v1';
 
 import { useNavigate } from '#hooks/useNavigate';
 

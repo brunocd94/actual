@@ -4,10 +4,7 @@
     { "path": "./packages/component-library" },
     { "path": "./packages/plugins-service" },
     { "path": "./packages/loot-core" },
-    { "path": "./packages/api" },
-    { "path": "./packages/mobile-ui" },
-    { "path": "./packages/sync-server" },
-    { "path": "./packages/cli" }
+    { "path": "./packages/mobile-ui" }
   ],
   "compilerOptions": {
     "target": "ES2022",
@@ -33,7 +30,7 @@
     // Until/if we build using tsc
     "noEmit": true
   },
-  "include": ["bin/*.mts"],
+  "files": [],
   "exclude": [
     "**/.*/",
     "node_modules",

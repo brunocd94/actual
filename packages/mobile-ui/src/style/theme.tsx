@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
-import { midnightThemeCss, paletteCss } from '@actual-app/components/themes';
-import type { DarkTheme, Theme } from '@actual-app/core/types/prefs';
+import { midnightThemeCss, paletteCss } from '@myfinances/components/themes';
+import type { DarkTheme, Theme } from '@myfinances/core/types/prefs';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 

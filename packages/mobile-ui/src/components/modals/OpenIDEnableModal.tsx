@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Label } from '@actual-app/components/label';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as asyncStorage from '@actual-app/core/platform/server/asyncStorage';
-import type { OpenIdConfig } from '@actual-app/core/types/models';
+import { Button } from '@myfinances/components/button';
+import { Label } from '@myfinances/components/label';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as asyncStorage from '@myfinances/core/platform/server/asyncStorage';
+import type { OpenIdConfig } from '@myfinances/core/types/models';
 
 import { closeBudget } from '#budgetfiles/budgetfilesSlice';
 import { Error } from '#components/alerts';

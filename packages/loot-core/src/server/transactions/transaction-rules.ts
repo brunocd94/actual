@@ -547,7 +547,7 @@ export function conditionsToAQL(
     .filter(Boolean);
 
   // rule -> actualql
-  const mapConditionToActualQL = cond => {
+  const mapConditionToMyFinancesQL = cond => {
     const { type, options } = cond;
     let { field, op, value } = cond;
 
@@ -797,7 +797,9 @@ export function conditionsToAQL(
         return apply(field, '$eq', false);
       case 'and':
         return {
-          $and: getValue(value).map(subExpr => mapConditionToActualQL(subExpr)),
+          $and: getValue(value).map(subExpr =>
+            mapConditionToMyFinancesQL(subExpr),
+          ),
         };
 
       case 'onBudget':
@@ -810,7 +812,7 @@ export function conditionsToAQL(
     }
   };
 
-  const filters = conditions.map(mapConditionToActualQL);
+  const filters = conditions.map(mapConditionToMyFinancesQL);
   return { filters, errors };
 }
 

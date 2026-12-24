@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { Timestamp } from '@actual-app/crdt';
+import { Timestamp } from '@myfinances/crdt';
 
 import * as connection from '#platform/server/connection';
 import { getIn } from '#shared/util';

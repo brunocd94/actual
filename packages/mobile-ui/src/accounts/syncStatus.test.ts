@@ -1,4 +1,4 @@
-import type { AccountEntity } from '@actual-app/core/types/models';
+import type { AccountEntity } from '@myfinances/core/types/models';
 import { describe, expect, it } from 'vitest';
 
 import { getFailedSyncError, isAccountFailedSync } from './syncStatus';

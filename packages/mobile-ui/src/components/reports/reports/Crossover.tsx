@@ -2,25 +2,25 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgQuestion } from '@actual-app/components/icons/v1';
-import { SvgViewHide, SvgViewShow } from '@actual-app/components/icons/v2';
-import { Input } from '@actual-app/components/input';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { Select } from '@actual-app/components/select';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { SvgQuestion } from '@myfinances/components/icons/v1';
+import { SvgViewHide, SvgViewShow } from '@myfinances/components/icons/v2';
+import { Input } from '@myfinances/components/input';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { Select } from '@myfinances/components/select';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   CategoryEntity,
   CrossoverWidget,
   TimeFrame,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { Link } from '#components/common/Link';
 import { EditablePageHeaderTitle } from '#components/EditablePageHeaderTitle';

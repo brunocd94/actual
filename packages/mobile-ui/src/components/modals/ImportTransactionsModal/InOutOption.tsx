@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Input } from '@actual-app/components/input';
-import { View } from '@actual-app/components/view';
+import { Input } from '@myfinances/components/input';
+import { View } from '@myfinances/components/view';
 
 import { LabeledCheckbox } from '#components/forms/LabeledCheckbox';
 

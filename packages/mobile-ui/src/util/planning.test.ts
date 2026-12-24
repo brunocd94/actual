@@ -4,7 +4,7 @@ import type {
   CreditCardInvoice,
   PayeeEntity,
   ScheduleEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import {
   buildCalendarDays,

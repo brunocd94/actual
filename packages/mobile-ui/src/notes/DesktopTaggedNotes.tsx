@@ -1,10 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgRemove } from '@actual-app/components/icons/v2';
-import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { SvgRemove } from '@myfinances/components/icons/v2';
+import { View } from '@myfinances/components/view';
 
 import { useTagCSS, useTagPillStyle } from '#hooks/useTagCSS';
 

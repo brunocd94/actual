@@ -1,10 +1,10 @@
 import React, { useCallback, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button, ButtonWithLoading } from '@actual-app/components/button';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button, ButtonWithLoading } from '@myfinances/components/button';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { Information } from '#components/alerts';
 import { DirectoryDisplay } from '#components/common/DirectoryDisplay';
@@ -28,7 +28,7 @@ export function ConfirmChangeDocumentDirModal({
   const dispatch = useDispatch();
 
   const restartElectronServer = useCallback(() => {
-    globalThis.window.Actual.restartElectronServer();
+    globalThis.window.MyFinances.restartElectronServer();
   }, []);
 
   const [_documentDir, setDocumentDirPref] = useGlobalPref(
@@ -41,7 +41,7 @@ export function ConfirmChangeDocumentDirModal({
     setLoading(true);
     try {
       if (moveFiles) {
-        await globalThis.window.Actual.moveBudgetDirectory(
+        await globalThis.window.MyFinances.moveBudgetDirectory(
           currentBudgetDirectory,
           newDirectory,
         );

@@ -9,30 +9,10 @@
   },
   "workspaces": {
     ".": {
-      "entry": ["bin/*.mts"],
-      "ignore": ["lage.config.js", ".claude/**", ".agents/**"],
+      "entry": ["scripts/*.cjs"],
+      "ignore": ["lage.config.js", ".claude/**"],
       // Type-aware backend that oxlint discovers on its own; never imported
       "ignoreDependencies": ["tsrs"],
-    },
-    "packages/api": {
-      "entry": ["index.browser.ts", "browser-worker.ts", "e2e/**/*.{ts,mjs}"],
-      "ignore": ["typings.ts"],
-      "ignoreDependencies": [
-        "@actual-app/crdt",
-        "better-sqlite3",
-        "uuid",
-        "@jlongster/sql.js",
-      ],
-    },
-    "packages/ci-actions": {
-      "entry": ["bin/*.ts"],
-      "ignoreBinaries": ["bin/tsx"],
-      "ignoreDependencies": ["extensionless"],
-    },
-    "packages/component-library": {
-      "entry": ["src/icons/index-template.ts", "src/icons/template.ts"],
-      "ignore": ["src/icons/.svgrrc.js", "src/icons/add-attribute.ts"],
-      "ignoreDependencies": ["@svgr/babel-plugin-add-jsx-attribute"],
     },
     "packages/crdt": {
       "ignore": ["src/proto/**"],
@@ -66,9 +46,7 @@
       "entry": ["bin/*"],
       // Provided by the JDK and required for Android release signing
       "ignoreBinaries": ["jarsigner"],
-      "ignore": [
-        "android/app/src/main/assets/**",
-      ],
+      "ignore": ["android/app/src/main/assets/**"],
       "ignoreDependencies": [
         "@capacitor/app",
         "@capacitor/filesystem",
@@ -80,15 +58,6 @@
     },
     "packages/plugins-service": {
       "entry": ["src/plugin-service-worker.ts"],
-    },
-    "packages/sync-server": {
-      "entry": [
-        "app.ts",
-        "src/app.ts",
-        "bin/**/*.js",
-        "src/scripts/**/*.{js,ts}",
-        "src/app-*/app-*.{ts,js}",
-      ],
     },
   },
 }

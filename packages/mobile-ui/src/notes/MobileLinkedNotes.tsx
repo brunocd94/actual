@@ -1,10 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { isElectron } from '@actual-app/core/shared/environment';
 import { css } from '@emotion/css';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { isElectron } from '@myfinances/core/shared/environment';
 
 import { addNotification } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
@@ -36,7 +36,7 @@ export function MobileLinkedNotes({
     if (isFilePath) {
       if (isElectron()) {
         // Open file in file manager
-        window.Actual?.openInFileManager(url);
+        window.MyFinances?.openInFileManager(url);
       } else {
         // Browser fallback: copy to clipboard
         await navigator.clipboard.writeText(url);
@@ -52,7 +52,7 @@ export function MobileLinkedNotes({
     } else {
       // Open URL in browser
       const normalizedUrl = normalizeUrl(url);
-      window.Actual?.openURLInBrowser(normalizedUrl);
+      window.MyFinances?.openURLInBrowser(normalizedUrl);
     }
   };
 

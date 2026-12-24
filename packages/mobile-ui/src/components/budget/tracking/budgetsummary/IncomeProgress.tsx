@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ComponentProps } from 'react';
 
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 
 import type { CellValue } from '#components/spreadsheet/CellValue';
 import { useSheetValue } from '#hooks/useSheetValue';

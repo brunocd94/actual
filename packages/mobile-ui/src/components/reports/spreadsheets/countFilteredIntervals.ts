@@ -1,4 +1,4 @@
-import * as monthUtils from '@actual-app/core/shared/months';
+import * as monthUtils from '@myfinances/core/shared/months';
 import { millisecondsInDay } from 'date-fns/constants';
 
 import { getReportQueryDateTransform } from './makeQuery';
@@ -79,7 +79,7 @@ function matchesDateFilter(date: string, filter: unknown): boolean | undefined {
     );
   }
   if ('$or' in filter && Array.isArray(filter.$or)) {
-    // ActualQL ignores empty OR expressions.
+    // MyFinancesQL ignores empty OR expressions.
     return filter.$or.length > 0
       ? filter.$or.some(
           condition => matchesDateFilter(date, condition) === true,
@@ -103,7 +103,7 @@ function matchesDateConstraint(date: string, constraint: unknown): boolean {
   if (typeof constraint === 'string') {
     return date === constraint;
   }
-  // ActualQL combines the bounds of an "is between" filter with AND.
+  // MyFinancesQL combines the bounds of an "is between" filter with AND.
   if (Array.isArray(constraint)) {
     return constraint.every(bound => matchesDateConstraint(date, bound));
   }

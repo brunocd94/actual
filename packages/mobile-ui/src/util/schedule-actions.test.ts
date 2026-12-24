@@ -1,11 +1,11 @@
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { initServer } from '#mocks/connection';
 import { createSingleTimeScheduleFromTransaction } from '#util/schedule-actions';
 
 vi.mock(
-  '@actual-app/core/platform/client/connection',
+  '@myfinances/core/platform/client/connection',
   () => import('#mocks/connection'),
 );
 

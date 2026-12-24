@@ -1,8 +1,8 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Paragraph } from '@actual-app/components/paragraph';
+import { Button } from '@myfinances/components/button';
+import { Paragraph } from '@myfinances/components/paragraph';
 
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { useSyncedPref } from '#hooks/useSyncedPref';

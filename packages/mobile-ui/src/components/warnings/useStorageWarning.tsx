@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Trans } from 'react-i18next';
 
-import type { StorageBackend } from '@actual-app/core/platform/client/browser-preload';
-import { send } from '@actual-app/core/platform/client/connection';
-import { isElectron } from '@actual-app/core/shared/environment';
-import * as Platform from '@actual-app/core/shared/platform';
+import type { StorageBackend } from '@myfinances/core/platform/client/browser-preload';
+import { send } from '@myfinances/core/platform/client/connection';
+import { isElectron } from '@myfinances/core/shared/environment';
+import * as Platform from '@myfinances/core/shared/platform';
 
 import type { TitlebarWarning } from './types';
 

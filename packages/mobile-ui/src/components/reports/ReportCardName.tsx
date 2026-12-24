@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { InitialFocus } from '@actual-app/components/initial-focus';
-import { Input } from '@actual-app/components/input';
-import { styles } from '@actual-app/components/styles';
+import { InitialFocus } from '@myfinances/components/initial-focus';
+import { Input } from '@myfinances/components/input';
+import { styles } from '@myfinances/components/styles';
 
 import { NON_DRAGGABLE_AREA_CLASS_NAME } from './constants';
 

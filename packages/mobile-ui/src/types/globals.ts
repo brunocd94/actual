@@ -1,1 +1,1 @@
-import '@actual-app/core/typings/window';
+import '@myfinances/core/typings/window';

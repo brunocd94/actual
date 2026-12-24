@@ -2,11 +2,11 @@ import { useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Input } from '@actual-app/components/input';
-import { MonthPickerPanel } from '@actual-app/components/month-picker';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import { View } from '@actual-app/components/view';
+import { Input } from '@myfinances/components/input';
+import { MonthPickerPanel } from '@myfinances/components/month-picker';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import { View } from '@myfinances/components/view';
 import {
   format as formatDate,
   isValid as isDateValid,

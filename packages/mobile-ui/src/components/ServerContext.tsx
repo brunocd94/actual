@@ -7,9 +7,9 @@ import React, {
 } from 'react';
 import type { ReactNode } from 'react';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import * as Platform from '@actual-app/core/shared/platform';
-import type { Handlers } from '@actual-app/core/types/handlers';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as Platform from '@myfinances/core/shared/platform';
+import type { Handlers } from '@myfinances/core/types/handlers';
 import { t } from 'i18next';
 
 import { useOnVisible } from '#hooks/useOnVisible';

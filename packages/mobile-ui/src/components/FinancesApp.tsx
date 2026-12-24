@@ -3,9 +3,9 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useHref, useLocation } from 'react-router';
 
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import * as undo from '@actual-app/core/platform/client/undo';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import * as undo from '@myfinances/core/platform/client/undo';
 
 import { getLatestAppVersion, sync } from '#app/appSlice';
 import { ProtectedRoute } from '#auth/ProtectedRoute';
@@ -89,7 +89,7 @@ export function FinancesApp() {
     }, 100);
 
     async function run() {
-      await global.Actual.waitForUpdateReadyForDownload(); // This will only resolve when an update is ready
+      await global.MyFinances.waitForUpdateReadyForDownload(); // This will only resolve when an update is ready
       dispatch(
         addNotification({
           notification: {
@@ -103,7 +103,7 @@ export function FinancesApp() {
             button: {
               title: t('Update now'),
               action: async () => {
-                await global.Actual.applyAppUpdate();
+                await global.MyFinances.applyAppUpdate();
               },
             },
           },

@@ -364,14 +364,14 @@ export async function upload() {
       headers: {
         'Content-Length': String(uploadContent.length),
         'Content-Type': 'application/encrypted-file',
-        'X-ACTUAL-TOKEN': userToken,
-        'X-ACTUAL-FILE-ID': cloudFileId,
-        'X-ACTUAL-NAME': encodeURIComponent(budgetName),
-        'X-ACTUAL-FORMAT': '2',
+        'X-MYFINANCES-TOKEN': userToken,
+        'X-MYFINANCES-FILE-ID': cloudFileId,
+        'X-MYFINANCES-NAME': encodeURIComponent(budgetName),
+        'X-MYFINANCES-FORMAT': '2',
         ...(uploadMeta
-          ? { 'X-ACTUAL-ENCRYPT-META': JSON.stringify(uploadMeta) }
+          ? { 'X-MYFINANCES-ENCRYPT-META': JSON.stringify(uploadMeta) }
           : null),
-        ...(groupId ? { 'X-ACTUAL-GROUP-ID': groupId } : null),
+        ...(groupId ? { 'X-MYFINANCES-GROUP-ID': groupId } : null),
         // TODO: fix me
         // oxlint-disable-next-line typescript/no-explicit-any
       },
@@ -448,7 +448,7 @@ export async function listRemoteFiles(): Promise<RemoteFile[]> {
   try {
     res = await fetchJSON(getServer().SYNC_SERVER + '/list-user-files', {
       headers: {
-        'X-ACTUAL-TOKEN': userToken,
+        'X-MYFINANCES-TOKEN': userToken,
       },
     });
   } catch (e) {
@@ -475,8 +475,8 @@ export async function download(cloudFileId, localId?: string) {
 
   const userFileFetch = fetch(`${syncServer}/download-user-file`, {
     headers: {
-      'X-ACTUAL-TOKEN': userToken,
-      'X-ACTUAL-FILE-ID': cloudFileId,
+      'X-MYFINANCES-TOKEN': userToken,
+      'X-MYFINANCES-FILE-ID': cloudFileId,
     },
   })
     .then(checkHTTPStatus)
@@ -493,8 +493,8 @@ export async function download(cloudFileId, localId?: string) {
 
   const userFileInfoFetch = fetchJSON(`${syncServer}/get-user-file-info`, {
     headers: {
-      'X-ACTUAL-TOKEN': userToken,
-      'X-ACTUAL-FILE-ID': cloudFileId,
+      'X-MYFINANCES-TOKEN': userToken,
+      'X-MYFINANCES-FILE-ID': cloudFileId,
     },
   }).catch(err => {
     logger.log('Error fetching file info', err);

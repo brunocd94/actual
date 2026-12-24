@@ -1,5 +1,5 @@
-import * as monthUtils from '@actual-app/core/shared/months';
-import type { SpendingAverageRange } from '@actual-app/core/types/models';
+import * as monthUtils from '@myfinances/core/shared/months';
+import type { SpendingAverageRange } from '@myfinances/core/types/models';
 import type { TFunction } from 'i18next';
 export type SpendingAverageRangeKey =
   | 'last-3-months'

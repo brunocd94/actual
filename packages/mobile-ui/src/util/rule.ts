@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import type { RuleEntity } from '@actual-app/core/types/models';
+import type { RuleEntity } from '@myfinances/core/types/models';
 import { t } from 'i18next';
 import { v4 as uuidv4 } from 'uuid';
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { Query } from '@actual-app/core/shared/query';
+import type { Query } from '@myfinances/core/shared/query';
 import { debounce } from 'es-toolkit/compat';
 
 import { useFormat } from '#hooks/useFormat';

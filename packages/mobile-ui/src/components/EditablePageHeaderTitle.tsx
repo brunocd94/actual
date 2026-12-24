@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
-import { Button } from '@actual-app/components/button';
-import { SvgPencil1 } from '@actual-app/components/icons/v2';
-import { InitialFocus } from '@actual-app/components/initial-focus';
-import { Input } from '@actual-app/components/input';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { SvgPencil1 } from '@myfinances/components/icons/v2';
+import { InitialFocus } from '@myfinances/components/initial-focus';
+import { Input } from '@myfinances/components/input';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 type EditablePageHeaderTitleProps = {
   title: string;

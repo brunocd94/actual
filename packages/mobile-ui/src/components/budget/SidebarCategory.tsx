@@ -3,15 +3,15 @@ import React, { useRef } from 'react';
 import type { CSSProperties, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgCheveronDown } from '@actual-app/components/icons/v1';
-import { TextOneLine } from '@actual-app/components/text-one-line';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { SvgCheveronDown } from '@myfinances/components/icons/v1';
+import { TextOneLine } from '@myfinances/components/text-one-line';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { InputCell } from '#components/table';
 import { useContextMenu } from '#hooks/useContextMenu';

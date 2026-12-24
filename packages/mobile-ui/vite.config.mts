@@ -9,7 +9,7 @@ import {
   defaultDbPath,
   migrationsDir,
   sqlWasmPath,
-} from '@actual-app/core/default-filesystem';
+} from '@myfinances/core/default-filesystem';
 import babel from '@rolldown/plugin-babel';
 import inject from '@rollup/plugin-inject';
 import basicSsl from '@vitejs/plugin-basic-ssl';

@@ -1,11 +1,5 @@
 const CONCURRENCY = 2;
-const BUILD_OUTPUT_GLOBS = [
-  'lib-dist/**',
-  'dist/**',
-  'build/**',
-  '@types/**',
-  'app/stats.json',
-];
+const BUILD_OUTPUT_GLOBS = ['lib-dist/**', 'dist/**', 'build/**', '@types/**'];
 
 /** @type {import('lage').ConfigOptions} */
 module.exports = {
@@ -35,7 +29,7 @@ module.exports = {
     },
     'mobile-client#build': {
       type: 'npmScript',
-      dependsOn: ['^build', '@actual-app/mobile-ui#build:mobile'],
+      dependsOn: ['^build', '@myfinances/mobile-ui#build:mobile'],
       cache: true,
       outputs: BUILD_OUTPUT_GLOBS,
     },

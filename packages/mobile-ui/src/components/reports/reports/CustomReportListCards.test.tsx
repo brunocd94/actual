@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { CustomReportEntity } from '@actual-app/core/types/models';
+import type { CustomReportEntity } from '@myfinances/core/types/models';
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   send: vi.fn(),
 }));
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   send: mocks.send,
 }));
 

@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
 import { css, keyframes } from '@emotion/css';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { useReducedMotion } from '#hooks/useReducedMotion';
 
@@ -16,7 +16,7 @@ const barBase = {
   maxWidth: 160,
   height: 32,
   borderRadius: 6,
-  // oxlint-disable-next-line actual/theme-token-roles
+  // oxlint-disable-next-line myfinances/theme-token-roles
   backgroundColor: theme.pageText,
 };
 

@@ -1,9 +1,9 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import type { LocationCoordinates } from '@actual-app/core/shared/location-utils';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { LocationCoordinates } from '@myfinances/core/shared/location-utils';
 import type {
   NearbyPayeeEntity,
   PayeeLocationEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 /**
  * Abstraction for geolocation functionality

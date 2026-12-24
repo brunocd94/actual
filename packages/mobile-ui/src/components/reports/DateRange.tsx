@@ -2,11 +2,11 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Block } from '@actual-app/components/block';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { Block } from '@myfinances/components/block';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import * as monthUtils from '@myfinances/core/shared/months';
 import * as d from 'date-fns';
 
 import { useLocale } from '#hooks/useLocale';

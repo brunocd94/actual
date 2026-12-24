@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 import {
   SvgCalendar,
   SvgCloud,
@@ -8,10 +8,10 @@ import {
   SvgFolder,
   SvgSearch,
   SvgSwap,
-} from '@actual-app/components/icons/v1';
-import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
+} from '@myfinances/components/icons/v1';
+import { theme } from '@myfinances/components/theme';
+import { spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
 
 import {
   getDefaultSidebarMenuItems,

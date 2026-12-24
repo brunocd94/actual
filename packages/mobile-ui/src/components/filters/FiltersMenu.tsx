@@ -4,28 +4,28 @@ import { FocusScope } from 'react-aria';
 import { Form } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Menu } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
-import { Select } from '@actual-app/components/select';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import { getMonthYearFormat } from '@actual-app/core/shared/months';
+import { Button } from '@myfinances/components/button';
+import { Menu } from '@myfinances/components/menu';
+import { Popover } from '@myfinances/components/popover';
+import { Select } from '@myfinances/components/select';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import { getMonthYearFormat } from '@myfinances/core/shared/months';
 import {
   deserializeField,
   FIELD_TYPES,
   getFieldError,
   getValidOps,
   unparse,
-} from '@actual-app/core/shared/rules';
-import { titleFirst } from '@actual-app/core/shared/util';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
-import type { RuleConditionEntity } from '@actual-app/core/types/models';
+} from '@myfinances/core/shared/rules';
+import { titleFirst } from '@myfinances/core/shared/util';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
+import type { RuleConditionEntity } from '@myfinances/core/types/models';
 import {
   format as formatDate,
   isValid as isDateValid,

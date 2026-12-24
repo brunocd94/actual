@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 
-import { Block } from '@actual-app/components/block';
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { LazyLoadFailedError } from '@actual-app/core/shared/errors';
-import { retry as promiseRetry } from '@actual-app/core/shared/retry';
+import { Block } from '@myfinances/components/block';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { LazyLoadFailedError } from '@myfinances/core/shared/errors';
+import { retry as promiseRetry } from '@myfinances/core/shared/retry';
 
 type ProplessComponent = ComponentType<Record<string, never>>;
 type LoadComponentProps<K extends string> = {

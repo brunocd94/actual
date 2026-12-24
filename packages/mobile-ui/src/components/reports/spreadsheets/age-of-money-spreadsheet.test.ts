@@ -1,4 +1,4 @@
-import type { RuleConditionEntity } from '@actual-app/core/types/models';
+import type { RuleConditionEntity } from '@myfinances/core/types/models';
 import { describe, expect, it } from 'vitest';
 
 import {

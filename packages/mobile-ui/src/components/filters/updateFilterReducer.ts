@@ -1,5 +1,5 @@
-import { FIELD_TYPES, makeValue } from '@actual-app/core/shared/rules';
-import type { RuleConditionEntity } from '@actual-app/core/types/models';
+import { FIELD_TYPES, makeValue } from '@myfinances/core/shared/rules';
+import type { RuleConditionEntity } from '@myfinances/core/types/models';
 
 import {
   normalizeAmountRange,

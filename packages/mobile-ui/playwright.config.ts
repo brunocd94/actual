@@ -42,7 +42,7 @@ export default defineConfig({
         cwd: path.join(__dirname, '..', '..'),
         command: process.env.E2E_USE_BUILD
           ? `PORT=${e2ePort} node packages/mobile-ui/bin/serve-build.mjs`
-          : 'yarn workspace @actual-app/mobile-ui start',
+          : 'yarn workspace @myfinances/mobile-ui start',
         url: `http://localhost:${e2ePort}`,
         reuseExistingServer: !process.env.CI,
         stdout: 'ignore',

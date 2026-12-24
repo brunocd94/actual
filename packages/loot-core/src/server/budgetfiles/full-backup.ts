@@ -83,7 +83,7 @@ export async function exportFullBackup(
   }
   if (!budgets.length) throw new Error('No budgets are available to back up');
   const allowedSettings = new Set([
-    'actual-mobile-fab-position',
+    'myfinances-mobile-fab-position',
     ...budgets.flatMap(id => backupLocalPrefKeys.map(key => `${id}-${key}`)),
   ]);
   const includedSettings = Object.fromEntries(

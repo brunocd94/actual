@@ -2,10 +2,10 @@
 import React, { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import type { UserAvailable } from '@actual-app/core/types/models';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { UserAvailable } from '@myfinances/core/types/models';
 
 import { Checkbox } from '#components/forms';
 import { Cell, Row } from '#components/table';

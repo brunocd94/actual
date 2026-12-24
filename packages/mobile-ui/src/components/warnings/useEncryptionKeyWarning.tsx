@@ -28,7 +28,7 @@ export function useEncryptionKeyWarning(): TitlebarWarning | null {
   const needsUpgrade = useEncryptionKeyNeedsUpgrade({
     enabled:
       (isAdmin || isFileOwner) &&
-      isAtLeastMinVersion(window.Actual.ACTUAL_VERSION) &&
+      isAtLeastMinVersion(window.MyFinances.MYFINANCES_VERSION) &&
       isAtLeastMinVersion(serverVersion),
   });
 

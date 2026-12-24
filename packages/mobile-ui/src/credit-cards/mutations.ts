@@ -1,5 +1,5 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import type { CreditCardEntity } from '@actual-app/core/types/models';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { CreditCardEntity } from '@myfinances/core/types/models';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { accountQueries } from '#accounts';

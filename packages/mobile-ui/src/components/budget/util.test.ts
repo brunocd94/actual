@@ -1,5 +1,5 @@
-import { theme } from '@actual-app/components/theme';
-import { setNumberFormat } from '@actual-app/core/shared/util';
+import { theme } from '@myfinances/components/theme';
+import { setNumberFormat } from '@myfinances/core/shared/util';
 
 import {
   getGoalDifference,

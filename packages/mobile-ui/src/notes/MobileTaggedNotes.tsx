@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Text } from '@actual-app/components/text';
+import { Text } from '@myfinances/components/text';
 
 import { useTagCSS } from '#hooks/useTagCSS';
 

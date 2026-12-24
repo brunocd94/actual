@@ -223,7 +223,7 @@ export async function postBinary(url, data, headers) {
       method: 'POST',
       body: Platform.isBrowser ? data : Buffer.from(data),
       headers: {
-        'Content-Type': 'application/actual-sync',
+        'Content-Type': 'application/myfinances-sync',
         ...headers,
       },
     });

@@ -1,9 +1,9 @@
 import {
   generateCategory,
   generateCategoryGroup,
-} from '@actual-app/core/mocks';
-import { initServer } from '@actual-app/core/platform/client/connection';
-import type { CategoryGroupEntity } from '@actual-app/core/types/models';
+} from '@myfinances/core/mocks';
+import { initServer } from '@myfinances/core/platform/client/connection';
+import type { CategoryGroupEntity } from '@myfinances/core/types/models';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
@@ -15,7 +15,7 @@ import { CategoryAutocomplete } from './CategoryAutocomplete';
 
 // CategoryItem reads each category's balance from the spreadsheet.
 vi.mock(
-  '@actual-app/core/platform/client/connection',
+  '@myfinances/core/platform/client/connection',
   () => import('#mocks/connection'),
 );
 

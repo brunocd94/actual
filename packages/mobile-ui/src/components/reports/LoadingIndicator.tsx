@@ -1,10 +1,10 @@
 import React from 'react';
 
-import { Block } from '@actual-app/components/block';
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Block } from '@myfinances/components/block';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 type LoadingIndicatorProps = {
   message?: string;

@@ -1,4 +1,4 @@
-import type { DataEntity } from '@actual-app/core/types/models';
+import type { DataEntity } from '@myfinances/core/types/models';
 import { renderHook } from '@testing-library/react';
 
 import type { QueryDataEntity } from '#components/reports/ReportOptions';
@@ -7,7 +7,7 @@ import { SpreadsheetProvider, useSpreadsheet } from '#hooks/useSpreadsheet';
 import { createCustomSpreadsheet } from './custom-spreadsheet';
 import { fetchSpreadsheetQueryData } from './fetchSpreadsheetQueryData';
 
-vi.mock('@actual-app/core/platform/client/connection', () => ({
+vi.mock('@myfinances/core/platform/client/connection', () => ({
   send: vi.fn().mockResolvedValue({ filters: [] }),
   listen: vi.fn(() => vi.fn()),
 }));

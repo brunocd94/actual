@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { Button } from '@actual-app/components/button';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 // The box every view on the home screen is drawn in.
 export function HomeCard({

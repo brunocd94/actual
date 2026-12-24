@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
+import { Button } from '@myfinances/components/button';
 import {
   SvgCog,
   SvgNotifications,
   SvgUser,
-} from '@actual-app/components/icons/v1';
+} from '@myfinances/components/icons/v1';
 
 import { useNavigate } from '#hooks/useNavigate';
 import {

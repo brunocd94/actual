@@ -1,5 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "include": ["bin/*.mts"],
-  "exclude": ["node_modules"]
-}

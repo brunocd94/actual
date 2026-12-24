@@ -78,11 +78,11 @@ export const Toggle = ({
               height: '12px',
               borderRadius: '100px',
               transition: '0.2s',
-              // oxlint-disable-next-line actual/no-color-literals
+              // oxlint-disable-next-line myfinances/no-color-literals
               boxShadow: '0 0 2px 0 rgba(10, 10, 10, 0.29)',
               backgroundColor: isDisabled
                 ? theme.checkboxToggleDisabled
-                : // oxlint-disable-next-line actual/no-color-literals
+                : // oxlint-disable-next-line myfinances/no-color-literals
                   '#fff',
             },
             isOn && {

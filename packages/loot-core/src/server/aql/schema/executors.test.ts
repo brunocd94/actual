@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { setClock } from '@actual-app/crdt';
+import { setClock } from '@myfinances/crdt';
 import fc from 'fast-check';
 
 import * as arbs from '#mocks/arbitrary-schema';

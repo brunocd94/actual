@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 import { render, screen } from '@testing-library/react';
 
 import { TestProviders } from '#mocks';

@@ -1,5 +1,5 @@
-import { DEFAULT_COLOR_SET } from '@actual-app/components/color-picker';
-import type { TagEntity } from '@actual-app/core/types/models';
+import { DEFAULT_COLOR_SET } from '@myfinances/components/color-picker';
+import type { TagEntity } from '@myfinances/core/types/models';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -13,7 +13,7 @@ import { tagQueries } from '#tags';
 
 import { TagColorModal } from './TagColorModal';
 
-vi.mock('@actual-app/components/hooks/useResponsive', () => ({
+vi.mock('@myfinances/components/hooks/useResponsive', () => ({
   useResponsive: () => ({ isNarrowWidth: true }),
 }));
 

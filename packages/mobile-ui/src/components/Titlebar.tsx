@@ -1,15 +1,15 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { Route, Routes, useLocation } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgArrowLeft } from '@actual-app/components/icons/v1';
-import { SvgNavigationMenu } from '@actual-app/components/icons/v2';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import * as Platform from '@actual-app/core/shared/platform';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { SvgArrowLeft } from '@myfinances/components/icons/v1';
+import { SvgNavigationMenu } from '@myfinances/components/icons/v2';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import * as Platform from '@myfinances/core/shared/platform';
 
 import { TitlebarWarnings } from '#components/warnings/TitlebarWarnings';
 import { useGlobalPref } from '#hooks/useGlobalPref';

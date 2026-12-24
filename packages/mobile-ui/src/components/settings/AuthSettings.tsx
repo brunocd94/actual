@@ -1,9 +1,9 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
+import { Button } from '@myfinances/components/button';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
 
 import { useLoginMethod, useMultiuserEnabled } from '#components/ServerContext';
 import { useSyncServerStatus } from '#hooks/useSyncServerStatus';

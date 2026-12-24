@@ -136,7 +136,7 @@ test.describe('Mobile Reports', () => {
       );
       await page.evaluate(() => {
         localStorage.setItem(
-          'actual-google-account',
+          'myfinances-google-account',
           JSON.stringify({
             id: 'test-user',
             email: 'test@example.test',

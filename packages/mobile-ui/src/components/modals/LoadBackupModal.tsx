@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Block } from '@actual-app/components/block';
-import { Button } from '@actual-app/components/button';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { listen, send } from '@actual-app/core/platform/client/connection';
-import type { Backup } from '@actual-app/core/server/budgetfiles/backups';
+import { Block } from '@myfinances/components/block';
+import { Button } from '@myfinances/components/button';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { listen, send } from '@myfinances/core/platform/client/connection';
+import type { Backup } from '@myfinances/core/server/budgetfiles/backups';
 
 import { loadBackup, makeBackup } from '#budgetfiles/budgetfilesSlice';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';

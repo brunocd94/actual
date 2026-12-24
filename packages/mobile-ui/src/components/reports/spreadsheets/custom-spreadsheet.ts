@@ -1,5 +1,5 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import * as monthUtils from '@actual-app/core/shared/months';
+import { send } from '@myfinances/core/platform/client/connection';
+import * as monthUtils from '@myfinances/core/shared/months';
 import type {
   AccountEntity,
   balanceTypeOpType,
@@ -13,8 +13,8 @@ import type {
   RuleConditionEntity,
   sortByOpType,
   TagEntity,
-} from '@actual-app/core/types/models';
-import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+} from '@myfinances/core/types/models';
+import type { SyncedPrefs } from '@myfinances/core/types/prefs';
 import * as d from 'date-fns';
 
 import {

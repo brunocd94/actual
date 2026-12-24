@@ -1,4 +1,4 @@
-import { q } from '@actual-app/core/shared/query';
+import { q } from '@myfinances/core/shared/query';
 
 import { transactionsSearch } from './index';
 

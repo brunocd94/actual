@@ -4,8 +4,8 @@ description: Local-first personal finance, built around envelope budgeting
 # All color values are the light-theme palette mapping; dark and midnight
 # remap the same semantic roles via `theme.*` tokens (see The Semantic Token Rule).
 colors:
-  actual-purple: '#8719e0'
-  actual-purple-hover: '#7300c3'
+  myfinances-purple: '#8719e0'
+  myfinances-purple-hover: '#7300c3'
   navy-ink: '#102a43'
   navy-slate: '#627d98'
   navy-mist: '#e8ecf0'
@@ -51,12 +51,12 @@ spacing:
   xl: '24px'
 components:
   button-primary:
-    backgroundColor: '{colors.actual-purple}'
+    backgroundColor: '{colors.myfinances-purple}'
     textColor: '{colors.surface-white}'
     rounded: '{rounded.sm}'
     padding: '5px 10px'
   button-primary-hover:
-    backgroundColor: '{colors.actual-purple-hover}'
+    backgroundColor: '{colors.myfinances-purple-hover}'
     textColor: '{colors.surface-white}'
   button-normal:
     backgroundColor: '{colors.surface-white}'
@@ -229,7 +229,7 @@ The core surface of the app. White rows on 1px Navy Mist borders, Frost hover, p
 - **Do** route every color through `theme.*` semantic tokens so light, dark, and midnight themes all work. Test all three.
 - **Do** wrap standalone financial numbers in `FinancialText` or apply `styles.tnum`.
 - **Do** keep components compact and quick: 4px radii, 5-10px paddings, instant hover/press states.
-- **Do** reuse the existing component library (`@actual-app/components`) before writing new UI.
+- **Do** reuse the existing component library (`@myfinances/components`) before writing new UI.
 - **Do** keep My Finances Purple scarce: primary action and selection only.
 - **Do** respect the breakpoints: 512px (small), 730px (medium), 1100px (wide); mobile touch targets are at least 40px tall.
 

@@ -4,27 +4,27 @@ import type { FormEvent } from 'react';
 import { Form } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { ColorPicker } from '@actual-app/components/color-picker';
-import { FormError } from '@actual-app/components/form-error';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
+import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { ColorPicker } from '@myfinances/components/color-picker';
+import { FormError } from '@myfinances/components/form-error';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 import {
   SvgChart,
   SvgCheveronLeft,
   SvgCreditCard,
   SvgPiggyBank,
   SvgWallet,
-} from '@actual-app/components/icons/v1';
-import { InitialFocus } from '@actual-app/components/initial-focus';
-import { InlineField } from '@actual-app/components/inline-field';
-import { Input } from '@actual-app/components/input';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
-import { toRelaxedNumber } from '@actual-app/core/shared/util';
-import { css } from '@emotion/css';
+} from '@myfinances/components/icons/v1';
+import { InitialFocus } from '@myfinances/components/initial-focus';
+import { InlineField } from '@myfinances/components/inline-field';
+import { Input } from '@myfinances/components/input';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { radius, spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
+import { toRelaxedNumber } from '@myfinances/core/shared/util';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { accountGroupQueries } from '#account-groups';

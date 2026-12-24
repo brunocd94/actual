@@ -1,15 +1,15 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import type { RefObject, UIEventHandler } from 'react';
 
-import { Block } from '@actual-app/components/block';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { View } from '@actual-app/components/view';
+import { Block } from '@myfinances/components/block';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { View } from '@myfinances/components/view';
 import type {
   balanceTypeOpType,
   DataEntity,
   GroupedEntity,
   RuleConditionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 import { ReportTableHeader } from './ReportTableHeader';
 import { ReportTableList } from './ReportTableList';

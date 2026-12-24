@@ -1,10 +1,10 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { Paragraph } from '@actual-app/components/paragraph';
-import { Text } from '@actual-app/components/text';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { Text } from '@myfinances/components/text';
+import { View } from '@myfinances/components/view';
 
 import { closeBudget } from '#budgetfiles/budgetfilesSlice';
 import { Modal, ModalHeader, ModalTitle } from '#components/common/Modal';

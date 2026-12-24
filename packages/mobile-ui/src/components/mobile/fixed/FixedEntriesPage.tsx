@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { View } from '@myfinances/components/view';
 
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';

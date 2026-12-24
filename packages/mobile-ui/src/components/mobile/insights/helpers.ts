@@ -1,4 +1,4 @@
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 export function suggestCategoryFromHistory(
   payeeId: string | null | undefined,

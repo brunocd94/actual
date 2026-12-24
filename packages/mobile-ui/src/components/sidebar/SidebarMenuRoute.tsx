@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { spacing } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { spacing } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
 
 import { Page } from '#components/Page';
 import { SettingsPageTitle } from '#components/settings/SettingsPageTitle';

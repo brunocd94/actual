@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { createContext, useContext, useEffect, useMemo } from 'react';
 
-import { listen, send } from '@actual-app/core/platform/client/connection';
-import type { Query } from '@actual-app/core/shared/query';
+import { listen, send } from '@myfinances/core/platform/client/connection';
+import type { Query } from '@myfinances/core/shared/query';
 import { LRUCache } from 'lru-cache';
 
 type SpreadsheetContextValue = ReturnType<typeof makeSpreadsheet>;

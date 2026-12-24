@@ -9,8 +9,8 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import type { NavigateFunction } from 'react-router';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import { q } from '@actual-app/core/shared/query';
+import { send } from '@myfinances/core/platform/client/connection';
+import { q } from '@myfinances/core/shared/query';
 import { bindActionCreators } from '@reduxjs/toolkit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 

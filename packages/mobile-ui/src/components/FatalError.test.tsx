@@ -1,4 +1,4 @@
-import { LazyLoadFailedError } from '@actual-app/core/shared/errors';
+import { LazyLoadFailedError } from '@myfinances/core/shared/errors';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -48,7 +48,7 @@ describe('FatalError', () => {
     const error = {
       type: 'app-init-failure',
       DocumentDirFailure: true,
-      path: 'C:\\Users\\peter\\Documents\\Actual',
+      path: 'C:\\Users\\peter\\Documents\\MyFinances',
       code: 'EPERM',
       message: 'EPERM: operation not permitted, mkdir',
     };
@@ -57,7 +57,7 @@ describe('FatalError', () => {
 
     expect(screen.getByText('Data folder unavailable')).toBeInTheDocument();
     expect(
-      screen.getByText('C:\\Users\\peter\\Documents\\Actual'),
+      screen.getByText('C:\\Users\\peter\\Documents\\MyFinances'),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Access to this folder was denied/),
@@ -69,14 +69,16 @@ describe('FatalError', () => {
     const error = {
       type: 'app-init-failure',
       DocumentDirFailure: true,
-      path: '/home/peter/blocked/Actual',
+      path: '/home/peter/blocked/MyFinances',
       code: 'ENOTDIR',
       message: 'ENOTDIR: not a directory, mkdir',
     };
 
     render(<FatalError error={error} />, { wrapper: TestProviders });
 
-    expect(screen.getByText('/home/peter/blocked/Actual')).toBeInTheDocument();
+    expect(
+      screen.getByText('/home/peter/blocked/MyFinances'),
+    ).toBeInTheDocument();
     expect(screen.getByText(/ENOTDIR/)).toBeInTheDocument();
     expect(
       screen.queryByText(/Access to this folder was denied/),

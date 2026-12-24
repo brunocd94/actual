@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';

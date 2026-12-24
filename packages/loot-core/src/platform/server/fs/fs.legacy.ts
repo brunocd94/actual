@@ -37,7 +37,7 @@ export const migrationsPath: string = '/migrations';
 export const demoBudgetPath: string = '/demo-budget';
 export { join };
 export { getDocumentDir, getBudgetDir } from './shared';
-export const getDataDir = () => process.env.ACTUAL_DATA_DIR;
+export const getDataDir = () => process.env.MYFINANCES_DATA_DIR;
 
 // The active document dir is persisted alongside the built-in /documents
 let customPersistedRoot: string | null = null;

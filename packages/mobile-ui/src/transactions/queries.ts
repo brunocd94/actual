@@ -1,5 +1,5 @@
-import type { Query } from '@actual-app/core/shared/query';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import type { Query } from '@myfinances/core/shared/query';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 import { infiniteQueryOptions, keepPreviousData } from '@tanstack/react-query';
 
 import { aqlQuery } from '#queries/aqlQuery';

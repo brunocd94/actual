@@ -10,21 +10,21 @@ import {
 import { Trans, useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router';
 
-import { Button } from '@actual-app/components/button';
+import { css } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
 import {
   SvgAdd,
   SvgCheveronDown,
   SvgCheveronRight,
   SvgPiggyBank,
-} from '@actual-app/components/icons/v1';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { TextOneLine } from '@actual-app/components/text-one-line';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
-import type { AccountEntity } from '@actual-app/core/types/models';
-import { css } from '@emotion/css';
+} from '@myfinances/components/icons/v1';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { TextOneLine } from '@myfinances/components/text-one-line';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import * as monthUtils from '@myfinances/core/shared/months';
+import type { AccountEntity } from '@myfinances/core/types/models';
 
 import { useMoveAccountMutation, useSyncAndDownloadMutation } from '#accounts';
 import { isAccountFailedSync } from '#accounts/syncStatus';

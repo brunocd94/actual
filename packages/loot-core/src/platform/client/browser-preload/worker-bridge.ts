@@ -241,7 +241,7 @@ export class WorkerBridge {
         string,
         (...args: unknown[]) => void
       >;
-      // oxlint-disable-next-line actual/prefer-logger-over-console
+      // oxlint-disable-next-line myfinances/prefer-logger-over-console
       const method = consoleByLevel[level] || console.log;
       method(...(msg.args as unknown[]));
       return;

@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { deserializeClock, getClock } from '@actual-app/crdt';
+import { deserializeClock, getClock } from '@myfinances/crdt';
 import { v4 as uuidv4 } from 'uuid';
 
 import { expectSnapshotWithDiffer } from '#mocks/util';

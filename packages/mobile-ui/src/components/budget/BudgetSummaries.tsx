@@ -8,9 +8,9 @@ import React, {
 } from 'react';
 import { animated, useSpring } from 'react-spring';
 
-import { View, viewStyles } from '@actual-app/components/view';
-import { addMonths, subMonths } from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
+import { View, viewStyles } from '@myfinances/components/view';
+import { addMonths, subMonths } from '@myfinances/core/shared/months';
 
 import { useResizeObserver } from '#hooks/useResizeObserver';
 

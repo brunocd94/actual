@@ -1,4 +1,4 @@
-import type { Query } from '@actual-app/core/shared/query';
+import type { Query } from '@myfinances/core/shared/query';
 
 export type Spreadsheets = {
   account: {

@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-import { send } from '@actual-app/core/platform/client/connection';
-import type { AccountEntity } from '@actual-app/core/types/models';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { AccountEntity } from '@myfinances/core/types/models';
 
 import { useSyncAndDownloadMutation } from '#accounts';
 import { sync } from '#app/appSlice';

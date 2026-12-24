@@ -1,11 +1,11 @@
 import React from 'react';
 import { animated, useTransition } from 'react-spring';
 
-import { Block } from '@actual-app/components/block';
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
+import { Block } from '@myfinances/components/block';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { useSelector } from '#redux';
 

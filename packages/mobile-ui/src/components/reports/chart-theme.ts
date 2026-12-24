@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 
 import { useReducedMotion } from '#hooks/useReducedMotion';
 

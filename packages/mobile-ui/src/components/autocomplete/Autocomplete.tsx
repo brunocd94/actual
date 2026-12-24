@@ -7,16 +7,16 @@ import type {
   ReactNode,
 } from 'react';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgRemove } from '@actual-app/components/icons/v2';
-import { Input } from '@actual-app/components/input';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { View, viewStyles } from '@actual-app/components/view';
-import { getNormalisedString } from '@actual-app/core/shared/normalisation';
 import { css, cx } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { SvgRemove } from '@myfinances/components/icons/v2';
+import { Input } from '@myfinances/components/input';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { View, viewStyles } from '@myfinances/components/view';
+import { getNormalisedString } from '@myfinances/core/shared/normalisation';
 import Downshift from 'downshift';
 import type { StateChangeTypes } from 'downshift';
 

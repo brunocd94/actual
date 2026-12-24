@@ -5,21 +5,21 @@ import { createMemFs } from './memfs';
 describe('memfs', () => {
   it('creates directories and lists children', () => {
     const fs = createMemFs();
-    fs.mkdirp('/documents/Actual/budget');
-    fs.writeFile('/documents/Actual/budget/metadata.json', '{}');
-    fs.writeFile('/documents/Actual/budget/db.sqlite', null);
+    fs.mkdirp('/documents/MyFinances/budget');
+    fs.writeFile('/documents/MyFinances/budget/metadata.json', '{}');
+    fs.writeFile('/documents/MyFinances/budget/db.sqlite', null);
     fs.writeFile('/uploads/file.csv', new Uint8Array([1, 2, 3]));
 
     expect(fs.readdir('/')).toEqual(
       expect.arrayContaining(['documents', 'uploads']),
     );
-    expect(fs.readdir('/documents/Actual')).toEqual(['budget']);
-    expect(fs.readdir('/documents/Actual/budget').sort()).toEqual([
+    expect(fs.readdir('/documents/MyFinances')).toEqual(['budget']);
+    expect(fs.readdir('/documents/MyFinances/budget').sort()).toEqual([
       'db.sqlite',
       'metadata.json',
     ]);
-    expect(fs.isDirectory('/documents/Actual')).toBe(true);
-    expect(fs.readFile('/documents/Actual/budget/db.sqlite')).toBe(null);
+    expect(fs.isDirectory('/documents/MyFinances')).toBe(true);
+    expect(fs.readFile('/documents/MyFinances/budget/db.sqlite')).toBe(null);
     expect(fs.readFile('/missing')).toBe(undefined);
   });
 

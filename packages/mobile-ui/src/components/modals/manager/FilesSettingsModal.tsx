@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgPencil1 } from '@actual-app/components/icons/v2';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { SvgPencil1 } from '@myfinances/components/icons/v2';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { loadAllFiles } from '#budgetfiles/budgetfilesSlice';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
@@ -21,7 +21,7 @@ function FileLocationSettings() {
   const dispatch = useDispatch();
 
   async function onChooseDocumentDir() {
-    const chosenDirectory = await window.Actual.openFileDialog({
+    const chosenDirectory = await window.MyFinances.openFileDialog({
       properties: ['openDirectory'],
     });
 

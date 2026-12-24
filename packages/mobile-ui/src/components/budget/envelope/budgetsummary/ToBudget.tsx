@@ -1,8 +1,8 @@
 import React, { useCallback, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
 
-import { Popover } from '@actual-app/components/popover';
-import { View } from '@actual-app/components/view';
+import { Popover } from '@myfinances/components/popover';
+import { View } from '@myfinances/components/view';
 
 import { CoverMenu } from '#components/budget/envelope/CoverMenu';
 import { useEnvelopeSheetValue } from '#components/budget/envelope/EnvelopeBudgetComponents';

@@ -1,15 +1,15 @@
-import { evalArithmetic } from '@actual-app/core/shared/arithmetic';
-import { currentDay } from '@actual-app/core/shared/months';
+import { evalArithmetic } from '@myfinances/core/shared/arithmetic';
+import { currentDay } from '@myfinances/core/shared/months';
 import {
   amountToInteger,
   integerToCurrencyWithDecimal,
-} from '@actual-app/core/shared/util';
-import type { CurrencyAmount } from '@actual-app/core/shared/util';
+} from '@myfinances/core/shared/util';
+import type { CurrencyAmount } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   CategoryEntity,
   TransactionEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { isValid as isDateValid, parseISO } from 'date-fns';
 
 export type SerializedTransaction = Omit<TransactionEntity, 'date'> & {

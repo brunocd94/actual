@@ -1,5 +1,5 @@
-import { send } from '@actual-app/core/platform/client/connection';
-import type { TagEntity } from '@actual-app/core/types/models';
+import { send } from '@myfinances/core/platform/client/connection';
+import type { TagEntity } from '@myfinances/core/types/models';
 import { queryOptions } from '@tanstack/react-query';
 
 export const tagQueries = {

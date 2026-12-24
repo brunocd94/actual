@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { getNormalisedString } from '@actual-app/core/shared/normalisation';
-import type { AccountEntity } from '@actual-app/core/types/models';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { getNormalisedString } from '@myfinances/core/shared/normalisation';
+import type { AccountEntity } from '@myfinances/core/types/models';
 
 import { AutomaticSyncSettings } from '#components/banksync/AutomaticSyncSettings';
 import {

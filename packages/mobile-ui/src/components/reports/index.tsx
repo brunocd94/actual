@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { View } from '@actual-app/components/view';
+import { View } from '@myfinances/components/view';
 
 import { LoadComponent } from '#components/util/LoadComponent';
 

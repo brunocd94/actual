@@ -3,14 +3,14 @@ import {
   dayFromDate,
   firstDayOfMonth,
   monthFromDate,
-} from '@actual-app/core/shared/months';
+} from '@myfinances/core/shared/months';
 import type {
   AverageTemplate,
   CopyTemplate,
   Template,
   Weekday,
   WeeklyAverageTemplate,
-} from '@actual-app/core/types/models/templates';
+} from '@myfinances/core/types/models/templates';
 
 import type { Action } from './actions';
 import type { DisplayTemplateType, ReducerState } from './constants';

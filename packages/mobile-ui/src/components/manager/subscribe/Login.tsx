@@ -3,21 +3,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
-import { Button, ButtonWithLoading } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import { SvgCheveronDown } from '@actual-app/components/icons/v1';
-import { BigInput, ResponsiveInput } from '@actual-app/components/input';
-import { Menu } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
-import { isElectron } from '@actual-app/core/shared/environment';
-import * as Platform from '@actual-app/core/shared/platform';
-import type { OpenIdConfig } from '@actual-app/core/types/models';
+import { Button, ButtonWithLoading } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
+import { SvgCheveronDown } from '@myfinances/components/icons/v1';
+import { BigInput, ResponsiveInput } from '@myfinances/components/input';
+import { Menu } from '@myfinances/components/menu';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
+import { isElectron } from '@myfinances/core/shared/environment';
+import * as Platform from '@myfinances/core/shared/platform';
+import type { OpenIdConfig } from '@myfinances/core/types/models';
 
 import { Link } from '#components/common/Link';
 import {
@@ -100,7 +100,7 @@ function PasswordLogin({ setError, dispatch }) {
 // gesture has expired by the time the sign-in request resolves.)
 async function getOpenIdReturnUrl() {
   if (isElectron()) {
-    return window.Actual.startOAuthServer();
+    return window.MyFinances.startOAuthServer();
   }
   if (Platform.isNativeMobileApp) {
     return 'actualbudget://localhost';
@@ -154,7 +154,7 @@ function OpenIdLogin({ setError }) {
       setError(error);
     } else {
       if (isElectron()) {
-        window.Actual?.openURLInBrowser(redirectUrl);
+        window.MyFinances?.openURLInBrowser(redirectUrl);
       } else {
         window.location.href = redirectUrl;
       }

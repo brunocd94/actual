@@ -1,4 +1,4 @@
-import type { LocalPrefs } from '@actual-app/core/types/prefs';
+import type { LocalPrefs } from '@myfinances/core/types/prefs';
 import { useLocalStorage } from 'usehooks-ts';
 
 import { useMetadataPref } from './useMetadataPref';

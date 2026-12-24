@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Paragraph } from '@actual-app/components/paragraph';
-import { View } from '@actual-app/components/view';
-import { send } from '@actual-app/core/platform/client/connection';
+import { Paragraph } from '@myfinances/components/paragraph';
+import { View } from '@myfinances/components/view';
+import { send } from '@myfinances/core/platform/client/connection';
 
 import { Error as ErrorAlert } from '#components/alerts';
 import { useUrlParam } from '#hooks/useUrlParam';

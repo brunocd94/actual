@@ -13,19 +13,19 @@ import {
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import { SvgLogo } from '@actual-app/components/icons/logo';
-import { SvgDelete } from '@actual-app/components/icons/v0';
-import { Input } from '@actual-app/components/input';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { TextOneLine } from '@actual-app/components/text-one-line';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing, tokens } from '@actual-app/components/tokens';
-import { View } from '@actual-app/components/view';
 import { css, keyframes } from '@emotion/css';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
+import { SvgLogo } from '@myfinances/components/icons/logo';
+import { SvgDelete } from '@myfinances/components/icons/v0';
+import { Input } from '@myfinances/components/input';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { TextOneLine } from '@myfinances/components/text-one-line';
+import { theme } from '@myfinances/components/theme';
+import { radius, spacing, tokens } from '@myfinances/components/tokens';
+import { View } from '@myfinances/components/view';
 import { AutoTextSize } from 'auto-text-size';
 
 import { FeatureErrorFallback } from '#components/FeatureErrorFallback';
@@ -110,7 +110,7 @@ const mobileSheetHandleStyle: CSSProperties = {
   width: 36,
   height: 4,
   borderRadius: radius.pill,
-  // oxlint-disable-next-line actual/theme-token-roles
+  // oxlint-disable-next-line myfinances/theme-token-roles
   backgroundColor: theme.pageTextSubdued,
   alignSelf: 'center',
   marginTop: spacing.sm,
@@ -350,7 +350,7 @@ function getOverlayBackgroundStyle({
 }: OverlayBackgroundStyleOptions): CSSProperties {
   // On mobile, we disable the blurred background for performance reasons.
   if (isNarrowWidth) {
-    // oxlint-disable-next-line actual/no-color-literals
+    // oxlint-disable-next-line myfinances/no-color-literals
     return { backgroundColor: 'rgba(0, 0, 0, 0.4)' };
   }
   // On desktop, only the top modal blurs: each stacked backdrop filter
@@ -360,7 +360,7 @@ function getOverlayBackgroundStyle({
   }
   // The modal directly below the top one gets a plain dim, equal to brightness(0.9).
   if (isDirectlyBelowTopModal) {
-    // oxlint-disable-next-line actual/no-color-literals
+    // oxlint-disable-next-line myfinances/no-color-literals
     return { backgroundColor: 'rgba(0, 0, 0, 0.1)' };
   }
   return {};

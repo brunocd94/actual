@@ -1,5 +1,5 @@
-import type { ObjectExpression } from '@actual-app/core/shared/query';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import type { ObjectExpression } from '@myfinances/core/shared/query';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 export type TransactionTypeFilter = 'income' | 'expense' | 'transfer';
 

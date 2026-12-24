@@ -1,8 +1,8 @@
 import { Trans } from 'react-i18next';
 
-import { Block } from '@actual-app/components/block';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Block } from '@myfinances/components/block';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { FinancialText } from '#components/FinancialText';
 import { ReportCard } from '#components/reports/ReportCard';

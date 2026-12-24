@@ -1,4 +1,4 @@
-import type { DashboardWidgetEntity } from '@actual-app/core/types/models';
+import type { DashboardWidgetEntity } from '@myfinances/core/types/models';
 import { useQuery } from '@tanstack/react-query';
 
 import { dashboardQueries } from '#reports';

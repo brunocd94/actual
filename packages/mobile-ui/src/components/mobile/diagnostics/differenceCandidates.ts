@@ -1,4 +1,4 @@
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 /**
  * Entries that could explain why an account differs from the bank by

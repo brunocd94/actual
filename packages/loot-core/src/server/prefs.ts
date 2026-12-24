@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { Timestamp } from '@actual-app/crdt';
+import { Timestamp } from '@myfinances/crdt';
 
 import * as fs from '#platform/server/fs';
 import type { MetadataPrefs } from '#types/prefs';

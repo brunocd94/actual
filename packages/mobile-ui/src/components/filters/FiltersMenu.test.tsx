@@ -8,7 +8,7 @@ import { TestProviders } from '#mocks';
 import { FilterEditor } from './FiltersMenu';
 
 // The app is always narrow; this suite covers the wide layout
-vi.mock('@actual-app/components/hooks/useResponsive', () => ({
+vi.mock('@myfinances/components/hooks/useResponsive', () => ({
   useResponsive: () => ({
     atLeastMediumWidth: true,
     isNarrowWidth: false,

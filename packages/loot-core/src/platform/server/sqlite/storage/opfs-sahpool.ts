@@ -37,7 +37,7 @@ import type { MigrationProgress, SqliteFileStore } from './types';
 // handles, which are exclusive; a Web Lock per pool makes the conflict
 // explicit instead of a failed install.
 
-export const POOL_ROOT = 'actual/pools';
+export const POOL_ROOT = 'myfinances/pools';
 // A terminated worker releases its access handles asynchronously, so
 // taking them right after a tab hand-over can fail; retry with backoff
 const RETRY_DELAYS_MS = [0, 100, 250, 500, 1000, 2000, 3000];
@@ -103,7 +103,7 @@ export function createOpfsStore({
 
   function installPool(dirId: string): Promise<SAHPoolUtil> {
     const options: PoolOptions = {
-      name: `actual-${dirId}`,
+      name: `myfinances-${dirId}`,
       directory: `${POOL_ROOT}/${dirId}`,
       initialCapacity: 6,
       clearOnInit: false,

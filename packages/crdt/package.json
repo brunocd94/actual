@@ -1,5 +1,5 @@
 {
-  "name": "@actual-app/crdt",
+  "name": "@myfinances/crdt",
   "version": "3.1.4",
   "description": "CRDT layer of My Finances",
   "license": "MIT",

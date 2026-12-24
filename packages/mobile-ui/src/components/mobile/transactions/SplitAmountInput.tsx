@@ -1,8 +1,8 @@
 import type { FocusEvent } from 'react';
 import { memo, useEffect, useState } from 'react';
 
-import { styles } from '@actual-app/components/styles';
-import { amountToInteger, integerToAmount } from '@actual-app/core/shared/util';
+import { styles } from '@myfinances/components/styles';
+import { amountToInteger, integerToAmount } from '@myfinances/core/shared/util';
 
 import { AmountInput as LegacyAmountInput } from '#components/util/AmountInput';
 import { useSyncedPref } from '#hooks/useSyncedPref';

@@ -40,7 +40,7 @@ export const disableAnimationsInitScript = () => {
  * loot-core/src/platform/client/browser-preload/storage-backend.ts.
  */
 export const E2E_STORAGE_BACKEND = process.env.E2E_STORAGE_BACKEND;
-const STORAGE_BACKEND_KEY = 'actual:storage-backend';
+const STORAGE_BACKEND_KEY = 'myfinances:storage-backend';
 /** A test that drives the flag itself sets this in sessionStorage first. */
 export const MANUAL_STORAGE_BACKEND_FLAG = 'e2e-manual-storage-backend';
 

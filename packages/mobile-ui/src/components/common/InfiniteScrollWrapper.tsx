@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import type { ReactNode, UIEvent } from 'react';
 
-import { View } from '@actual-app/components/view';
+import { View } from '@myfinances/components/view';
 
 type InfiniteScrollWrapperProps = {
   loadMore?: () => void;

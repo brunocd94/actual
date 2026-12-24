@@ -21,19 +21,19 @@ import type {
 } from 'react';
 import { AutoSizer } from 'react-virtualized-auto-sizer';
 
-import { Button } from '@actual-app/components/button';
-import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import { SvgDelete, SvgExpandArrow } from '@actual-app/components/icons/v0';
-import { SvgCheckmark } from '@actual-app/components/icons/v1';
-import { Input } from '@actual-app/components/input';
-import { Menu } from '@actual-app/components/menu';
-import type { MenuItem } from '@actual-app/components/menu';
-import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
-import type { CSSProperties } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
+import { SvgDelete, SvgExpandArrow } from '@myfinances/components/icons/v0';
+import { SvgCheckmark } from '@myfinances/components/icons/v1';
+import { Input } from '@myfinances/components/input';
+import { Menu } from '@myfinances/components/menu';
+import type { MenuItem } from '@myfinances/components/menu';
+import { Popover } from '@myfinances/components/popover';
+import { styles } from '@myfinances/components/styles';
+import type { CSSProperties } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
 
 import { useFormat } from '#hooks/useFormat';
 import type { FormatType } from '#hooks/useFormat';
@@ -317,7 +317,7 @@ const inputCellStyle = {
 
 const readonlyInputStyle = {
   backgroundColor: 'transparent',
-  // oxlint-disable-next-line actual/theme-token-roles
+  // oxlint-disable-next-line myfinances/theme-token-roles
   '::selection': { backgroundColor: theme.formInputTextReadOnlySelection },
 };
 

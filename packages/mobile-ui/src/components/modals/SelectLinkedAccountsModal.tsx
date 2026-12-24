@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { Input } from '@actual-app/components/input';
-import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
-import { Tooltip } from '@actual-app/components/tooltip';
-import { View } from '@actual-app/components/view';
-import { currentDay, subDays } from '@actual-app/core/shared/months';
-import { amountToInteger, MAX_SAFE_NUMBER } from '@actual-app/core/shared/util';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
+import { Button } from '@myfinances/components/button';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { Input } from '@myfinances/components/input';
+import { SpaceBetween } from '@myfinances/components/space-between';
+import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { spacing } from '@myfinances/components/tokens';
+import { Tooltip } from '@myfinances/components/tooltip';
+import { View } from '@myfinances/components/view';
+import { currentDay, subDays } from '@myfinances/core/shared/months';
+import { amountToInteger, MAX_SAFE_NUMBER } from '@myfinances/core/shared/util';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   SyncServerAkahuAccount,
@@ -21,7 +21,7 @@ import type {
   SyncServerGoCardlessAccount,
   SyncServerPluggyAiAccount,
   SyncServerSimpleFinAccount,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 import { format as formatDate, parseISO } from 'date-fns';
 
 import {

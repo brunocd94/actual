@@ -2,13 +2,13 @@ import React, { useMemo } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { SvgFilter } from '@actual-app/components/icons/v1';
-import { Label } from '@actual-app/components/label';
-import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { View } from '@actual-app/components/view';
-import type { IntegerAmount } from '@actual-app/core/shared/util';
-import type { TransactionEntity } from '@actual-app/core/types/models';
+import { SvgFilter } from '@myfinances/components/icons/v1';
+import { Label } from '@myfinances/components/label';
+import { Text } from '@myfinances/components/text';
+import { theme } from '@myfinances/components/theme';
+import { View } from '@myfinances/components/view';
+import type { IntegerAmount } from '@myfinances/core/shared/util';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import { PullToRefresh } from '#components/mobile/PullToRefresh';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';

@@ -1,6 +1,6 @@
 import { Trans } from 'react-i18next';
 
-import type { Template } from '@actual-app/core/types/models/templates';
+import type { Template } from '@myfinances/core/types/models/templates';
 
 import { BySaveAutomationReadOnly } from './editor/BySaveAutomationReadOnly';
 import { FixedAutomationReadOnly } from './editor/FixedAutomationReadOnly';

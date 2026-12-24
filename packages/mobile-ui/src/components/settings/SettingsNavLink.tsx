@@ -1,12 +1,12 @@
 import type { ComponentType, SVGProps } from 'react';
 import { NavLink } from 'react-router';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
-import { SvgCheveronRight } from '@actual-app/components/icons/v1';
-import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
 import { css } from '@emotion/css';
+import { useResponsive } from '@myfinances/components/hooks/useResponsive';
+import { SvgCheveronRight } from '@myfinances/components/icons/v1';
+import { styles } from '@myfinances/components/styles';
+import { theme } from '@myfinances/components/theme';
+import { radius, spacing } from '@myfinances/components/tokens';
 
 type SettingsNavLinkProps = {
   title: string;

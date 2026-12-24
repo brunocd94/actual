@@ -1,7 +1,7 @@
 import type {
   AccountEntity,
   BankSyncProviders,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 export type SyncProviders = BankSyncProviders | 'unlinked';
 export type GroupedBankSyncAccounts = Partial<

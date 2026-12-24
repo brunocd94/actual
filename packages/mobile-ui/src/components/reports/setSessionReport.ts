@@ -1,4 +1,4 @@
-import type { CustomReportEntity } from '@actual-app/core/types/models';
+import type { CustomReportEntity } from '@myfinances/core/types/models';
 
 type SessionReport = Partial<CustomReportEntity> & {
   savedStatus?: 'saved' | 'modified';

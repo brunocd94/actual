@@ -1,14 +1,14 @@
 import type { PointerEvent } from 'react';
 
-import { Button } from '@actual-app/components/button';
-import { DEFAULT_COLOR_SET } from '@actual-app/components/color-picker';
-import { SvgCheckmark } from '@actual-app/components/icons/v1';
-import { Text } from '@actual-app/components/text';
-import { View } from '@actual-app/components/view';
+import { Button } from '@myfinances/components/button';
+import { DEFAULT_COLOR_SET } from '@myfinances/components/color-picker';
+import { SvgCheckmark } from '@myfinances/components/icons/v1';
+import { Text } from '@myfinances/components/text';
+import { View } from '@myfinances/components/view';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
-} from '@actual-app/core/types/models';
+} from '@myfinances/core/types/models';
 
 function getCategoryColor(value?: string | null) {
   if (value && /^#[\da-f]{6}$/i.test(value)) return value;

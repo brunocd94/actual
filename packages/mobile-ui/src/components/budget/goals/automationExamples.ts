@@ -4,8 +4,8 @@ import {
   dayFromDate,
   firstDayOfMonth,
   monthFromDate,
-} from '@actual-app/core/shared/months';
-import type { Template } from '@actual-app/core/types/models/templates';
+} from '@myfinances/core/shared/months';
+import type { Template } from '@myfinances/core/types/models/templates';
 import { uniqueId } from 'es-toolkit/compat';
 
 import type { DisplayTemplateType } from './constants';

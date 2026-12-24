@@ -6,7 +6,7 @@ import {
   serializeClock,
   setClock,
   Timestamp,
-} from '@actual-app/crdt';
+} from '@myfinances/crdt';
 import { LRUCache } from 'lru-cache';
 import { v4 as uuidv4 } from 'uuid';
 

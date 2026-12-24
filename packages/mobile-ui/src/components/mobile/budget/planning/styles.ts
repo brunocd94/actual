@@ -1,4 +1,4 @@
-import { theme } from '@actual-app/components/theme';
+import { theme } from '@myfinances/components/theme';
 
 export const planningCardStyle = {
   flexShrink: 0,

@@ -1,6 +1,5 @@
 import { useWindowSize } from 'usehooks-ts';
 
-
 export function useResponsive() {
   const { height, width } = useWindowSize({
     debounceDelay: 250,
