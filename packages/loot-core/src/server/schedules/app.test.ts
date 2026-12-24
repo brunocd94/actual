@@ -15,7 +15,7 @@ import {
 import * as monthUtils from '#shared/months';
 import { q } from '#shared/query';
 import { getNextDate } from '#shared/schedules';
-import type { RecurConfig } from '#types/models';
+import type { RecurConfig, RuleConditionEntity } from '#types/models';
 import type { ServerEvents } from '#types/server-events';
 
 import {
@@ -1011,6 +1011,97 @@ describe('schedule app', () => {
           nextDate: '2017-01-01',
           completed: false,
         });
+      });
+
+      it('clears the transaction and advances when the user confirms it', async () => {
+        const accountId = await db.insertAccount({ name: 'Checking' });
+        await db.insertCategoryGroup({ id: 'bills-group', name: 'Bills' });
+        const categoryId = await db.insertCategory({
+          name: 'Rent',
+          cat_group: 'bills-group',
+        });
+        const id = await createSchedule({
+          conditions: [
+            { op: 'is', field: 'account', value: accountId },
+            { op: 'is', field: 'amount', value: -10000 },
+            { op: 'is', field: 'date', value: monthly('2017-01-01') },
+          ],
+          category: categoryId,
+        });
+
+        await postTransactionForSchedule({ id, confirm: true });
+
+        const { data: transactions } = await aqlQuery(
+          q('transactions')
+            .filter({ schedule: id })
+            .select(['date', 'cleared', 'category']),
+        );
+        const {
+          data: [schedule],
+        } = await aqlQuery(q('schedules').filter({ id }).select(['next_date']));
+
+        expect(transactions).toEqual([
+          expect.objectContaining({
+            date: '2017-01-01',
+            cleared: true,
+            category: categoryId,
+          }),
+        ]);
+        expect(schedule.next_date).toBe('2017-02-01');
+      });
+
+      it('clears both sides of a confirmed transfer', async () => {
+        const source = await db.insertAccount({ name: 'Checking' });
+        const target = await db.insertAccount({ name: 'Savings' });
+        await db.insertPayee({ name: '', transfer_acct: source });
+        const payee = await db.insertPayee({
+          name: '',
+          transfer_acct: target,
+        });
+        const id = await createSchedule({
+          conditions: [
+            { op: 'is', field: 'payee', value: payee },
+            { op: 'is', field: 'account', value: source },
+            { op: 'is', field: 'amount', value: -10000 },
+            { op: 'is', field: 'date', value: monthly('2017-01-01') },
+          ],
+        });
+
+        await postTransactionForSchedule({ id, confirm: true });
+
+        const { data: transactions } = await aqlQuery(
+          q('transactions').select(['amount', 'cleared']),
+        );
+        expect(transactions).toHaveLength(2);
+        expect(transactions.every(t => t.cleared)).toBe(true);
+      });
+
+      it('changes and removes the category of a schedule', async () => {
+        const accountId = await db.insertAccount({ name: 'Checking' });
+        const conditions: RuleConditionEntity[] = [
+          { op: 'is', field: 'account', value: accountId },
+          { op: 'is', field: 'amount', value: -10000 },
+          { op: 'is', field: 'date', value: monthly('2017-01-10') },
+        ];
+        const id = await createSchedule({ conditions, category: 'first' });
+        const categoryActions = async () => {
+          const {
+            data: [schedule],
+          } = await aqlQuery(q('schedules').filter({ id }).select('*'));
+          return schedule._actions
+            .filter(action => action.op === 'set')
+            .map(action => action.value);
+        };
+
+        await updateSchedule({
+          schedule: { id },
+          conditions,
+          category: 'second',
+        });
+        expect(await categoryActions()).toEqual(['second']);
+
+        await updateSchedule({ schedule: { id }, conditions, category: null });
+        expect(await categoryActions()).toEqual([]);
       });
 
       it('uses the posting day when the day changes during the post', async () => {

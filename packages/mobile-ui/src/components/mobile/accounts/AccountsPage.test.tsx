@@ -56,16 +56,16 @@ it('opens account transactions and reveals editing only after a right swipe', as
   expect(navigate).toHaveBeenCalledWith('/accounts/bank');
 
   const row = screen.getByTestId('account-list-item');
-  fireEvent.touchStart(row, { touches: [{ clientX: 20, clientY: 10 }] });
-  fireEvent.touchMove(row, { touches: [{ clientX: 80, clientY: 10 }] });
-  fireEvent.touchEnd(row, { changedTouches: [{ clientX: 80, clientY: 10 }] });
+  fireEvent.pointerDown(row, { clientX: 20, clientY: 10 });
+  fireEvent.pointerMove(row, { clientX: 100, clientY: 10 });
+  fireEvent.pointerUp(row, { clientX: 100, clientY: 10 });
   await user.click(screen.getByRole('button', { name: 'Editar conta' }));
   expect(store.getState().modals.modalStack).toEqual([
     { name: 'add-local-account', options: { accountId: 'bank' } },
   ]);
-  fireEvent.touchStart(row, { touches: [{ clientX: 80, clientY: 10 }] });
-  fireEvent.touchMove(row, { touches: [{ clientX: 20, clientY: 10 }] });
-  fireEvent.touchEnd(row, { changedTouches: [{ clientX: 20, clientY: 10 }] });
+  fireEvent.pointerDown(row, { clientX: 80, clientY: 10 });
+  fireEvent.pointerMove(row, { clientX: 20, clientY: 10 });
+  fireEvent.pointerUp(row, { clientX: 20, clientY: 10 });
   expect(
     screen.queryByRole('button', { name: 'Editar conta' }),
   ).not.toBeInTheDocument();

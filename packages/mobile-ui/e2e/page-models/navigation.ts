@@ -80,7 +80,11 @@ export class Navigation {
   }
 
   async goToReportsPage() {
-    await this.page.getByRole('link', { name: 'Reports' }).click();
+    // No menu links to the reports page, so it is opened by its route.
+    await this.page.evaluate(() => {
+      window.history.pushState({}, '', '/reports');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
 
     return new ReportsPage(this.page);
   }

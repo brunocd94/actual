@@ -193,6 +193,8 @@ export function getHasTransactionsQuery(schedules) {
 }
 
 type ScheduleRuleOptions = IRuleOptions & {
+  byMonthOfYear?: number[];
+  byDayOfMonth?: number[];
   frequency: string;
   interval?: number;
   byHourOfDay?: number[];
@@ -229,27 +231,69 @@ export function recurConfigToRSchedule(config) {
     case 'weekly':
       // Nothing to do
       return [base];
-    case 'monthly':
+    case 'monthly': {
+      const startDay = base.start.getDate();
       if (config.patterns && config.patterns.length > 0) {
         const days = config.patterns.filter(p => p.type === 'day');
         const dayNames = config.patterns.filter(p => p.type !== 'day');
 
         return [
-          days.length > 0 && { ...base, byDayOfMonth: days.map(p => p.value) },
-          dayNames.length > 0 && {
-            ...base,
-            byDayOfWeek: dayNames.map(p => [abbrevDay(p.type), p.value]),
-          },
-        ].filter(Boolean);
-      } else {
-        // Nothing to do
-        return [base];
+          ...days.flatMap(p => monthlyDayRules(base, config, p.value)),
+          ...(dayNames.length > 0
+            ? [
+                {
+                  ...base,
+                  byDayOfWeek: dayNames.map(p => [abbrevDay(p.type), p.value]),
+                },
+              ]
+            : []),
+        ];
       }
+      return startDay > 28 ? monthlyDayRules(base, config, startDay) : [base];
+    }
     case 'yearly':
+      // February 29 falls on the 28th in common years.
+      if (base.start.getMonth() === 1 && base.start.getDate() === 29) {
+        return [{ ...base, byMonthOfYear: [2], byDayOfMonth: [-1] }];
+      }
       return [base];
     default:
       throw new Error('Invalid recurring date config');
   }
+}
+
+// Rules for "every month on this day". A month without the day uses its last
+// one, instead of being skipped.
+function monthlyDayRules(
+  base: ScheduleRuleOptions,
+  config,
+  day: number,
+): ScheduleRuleOptions[] {
+  if (day < 29) {
+    return [{ ...base, byDayOfMonth: [day] } as ScheduleRuleOptions];
+  }
+  if (day > 30) {
+    return [{ ...base, byDayOfMonth: [-1] } as ScheduleRuleOptions];
+  }
+
+  // Two rules would each count their own occurrences, so a limited schedule is
+  // turned into one that ends on the day of its last occurrence.
+  const { count, ...rule } = base;
+  if (count != null) {
+    const startMonth = monthUtils.getMonth(config.start);
+    const skipped = day < base.start.getDate() ? 1 : 0;
+    const lastMonth = monthUtils.addMonths(
+      startMonth,
+      (skipped + count - 1) * (base.interval || 1),
+    );
+    const monthEnd = Number(monthUtils.lastDayOfMonth(lastMonth).slice(8));
+    rule.end = monthUtils.parseDate(`${lastMonth}-${Math.min(day, monthEnd)}`);
+  }
+
+  return [
+    { ...rule, byDayOfMonth: [day] },
+    { ...rule, byMonthOfYear: [2], byDayOfMonth: [-1] },
+  ] as ScheduleRuleOptions[];
 }
 
 export function extractScheduleConds(conditions) {

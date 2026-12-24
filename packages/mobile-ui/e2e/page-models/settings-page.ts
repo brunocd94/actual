@@ -1,13 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-type SettingsSection =
-  | 'General'
-  | 'Payees'
-  | 'Rules'
-  | 'Bank Sync'
-  | 'Tags'
-  | 'Advanced'
-  | 'Experimental';
+type SettingsSection = 'General' | 'Rules' | 'Bank Sync' | 'Advanced';
 
 export class SettingsPage {
   readonly page: Page;
@@ -15,7 +8,6 @@ export class SettingsPage {
   readonly settingsNav: Locator;
   readonly backButton: Locator;
   readonly exportDataButton: Locator;
-  readonly switchBudgetTypeButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -24,9 +16,6 @@ export class SettingsPage {
     this.backButton = page.getByRole('button', { name: 'Back' });
     this.exportDataButton = this.settings.getByRole('button', {
       name: 'Export data',
-    });
-    this.switchBudgetTypeButton = this.settings.getByRole('button', {
-      name: /^Switch to (envelope|tracking) budgeting$/i,
     });
   }
 
@@ -53,27 +42,5 @@ export class SettingsPage {
   async exportData() {
     await this.goToSection('General');
     await this.exportDataButton.click();
-  }
-
-  async useBudgetType(budgetType: 'Envelope' | 'Tracking') {
-    await this.goToSection('General');
-    await this.switchBudgetTypeButton.waitFor();
-
-    const buttonText = await this.switchBudgetTypeButton.textContent();
-    if (buttonText?.includes(budgetType.toLowerCase())) {
-      await this.switchBudgetTypeButton.click();
-    }
-  }
-
-  async enableExperimentalFeature(featureName: string) {
-    await this.goToSection('Experimental');
-
-    const featureCheckbox = this.page.getByRole('checkbox', {
-      name: featureName,
-    });
-    await featureCheckbox.waitFor({ state: 'visible' });
-    if (!(await featureCheckbox.isChecked())) {
-      await featureCheckbox.click();
-    }
   }
 }

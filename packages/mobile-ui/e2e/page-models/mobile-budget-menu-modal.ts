@@ -41,7 +41,7 @@ export class BudgetMenuModal {
   async setBudgetAmount(newAmount: string) {
     if (!(await this.budgetAmountInput.isVisible())) {
       await this.locator
-        .getByRole('button', { name: /^-?[\d,]+\.\d{2}$/ })
+        .getByRole('button', { name: /^-?[\d.]+,\d{2}$/ })
         .click();
     }
     await this.budgetAmountInput.fill(newAmount);

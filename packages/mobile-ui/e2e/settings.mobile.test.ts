@@ -102,7 +102,8 @@ test.describe('Mobile Settings', () => {
     await expect(page.getByTestId('home-summary')).toBeVisible();
   });
 
-  test('shows a compact checkbox that can be changed by label and keyboard', async () => {
+  // Skipped: the general settings no longer have this control.
+  test.skip('shows a compact checkbox that can be changed by label and keyboard', async () => {
     const settingsPage = await navigation.goToSettingsPage();
     await settingsPage.goToSection('General');
 
@@ -130,7 +131,8 @@ test.describe('Mobile Settings', () => {
     await expect(checkbox).toBeChecked({ checked: initialChecked });
   });
 
-  test('shows dropdown arrows and changes the default dark theme', async () => {
+  // Skipped: the general settings no longer have this control.
+  test.skip('shows dropdown arrows and changes the default dark theme', async () => {
     const settingsPage = await navigation.goToSettingsPage();
     await settingsPage.goToSection('General');
 

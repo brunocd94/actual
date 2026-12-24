@@ -2,7 +2,17 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { ConfigurationPage } from './page-models/configuration-page';
+import { MobileAccountPage } from './page-models/mobile-account-page';
 import { MobileNavigation } from './page-models/mobile-navigation';
+
+// Searches, as the new row may be far down the list of all accounts.
+async function expectSavedTransaction(page: Page, description: string) {
+  await expect(page).toHaveURL(/\/accounts\/all/);
+  await page.getByPlaceholder(/^Search/).fill(description);
+  await expect(
+    page.getByLabel('Transaction list').getByRole('button').first(),
+  ).toContainText(new RegExp(`${description}.*12,3`));
+}
 
 test.describe('Mobile Transactions', () => {
   let page: Page;
@@ -35,29 +45,16 @@ test.describe('Mobile Transactions', () => {
       .getByTestId('account-list-item')
       .filter({ hasText: 'Swipe checking' });
     await expect(row).toBeVisible();
-    await row.evaluate(element => {
-      const touch = (x: number) =>
-        new Touch({ identifier: 1, target: element, clientX: x, clientY: 10 });
-      const start = touch(20);
-      const end = touch(100);
-      element.dispatchEvent(
-        new TouchEvent('touchstart', {
-          bubbles: true,
-          touches: [start],
-          changedTouches: [start],
-        }),
-      );
-      element.dispatchEvent(
-        new TouchEvent('touchmove', {
-          bubbles: true,
-          touches: [end],
-          changedTouches: [end],
-        }),
-      );
-      element.dispatchEvent(
-        new TouchEvent('touchend', { bubbles: true, changedTouches: [end] }),
-      );
-    });
+    await row.evaluate(element => element.scrollIntoView({ block: 'center' }));
+    const bounds = await row.boundingBox();
+    if (!bounds) {
+      throw new Error('Expected the account row to be visible');
+    }
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(bounds.x + 20, y);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + 120, y, { steps: 5 });
+    await page.mouse.up();
     await expect(
       page.getByRole('button', { name: /Edit account|Editar conta/i }),
     ).toBeVisible();
@@ -98,7 +95,7 @@ test.describe('Mobile Transactions', () => {
     await page
       .getByRole('button', { name: /Adicionar despesa|Add expense/i })
       .click();
-    await expect(form.getByRole('alert')).toHaveText(/Descrição obrigatória/);
+    await expect(form.getByRole('alert')).toHaveText(/Description is required/);
     await description.fill('Mercado');
     await expect(form.getByRole('alert')).toHaveCount(0);
     await form.getByTestId('category-field').click();
@@ -139,25 +136,31 @@ test.describe('Mobile Transactions', () => {
       await list.evaluate(element => {
         element.scrollTop = element.scrollHeight;
       });
-      const lastTransaction = list
-        .getByRole('option')
-        .filter({ hasText: 'Oldest installment' });
+      const lastTransaction = list.getByRole('option').last();
       await expect(lastTransaction).toBeVisible();
-      const rowBounds = await lastTransaction.boundingBox();
-      const navigationBounds = await page
-        .getByRole('navigation', { name: 'Main navigation' })
-        .boundingBox();
-      const addBounds = await page
-        .getByRole('button', { name: 'Add transaction', expanded: false })
-        .boundingBox();
-      if (!rowBounds || !navigationBounds || !addBounds) {
-        throw new Error(
-          'Expected the transaction and navigation to be visible',
-        );
-      }
-      expect(rowBounds.y + rowBounds.height).toBeLessThanOrEqual(
-        Math.min(navigationBounds.y, addBounds.y),
-      );
+      const navigationBar = page.getByRole('navigation', {
+        name: 'Main navigation',
+      });
+      const addButton = page.getByRole('button', {
+        name: 'Add transaction',
+        expanded: false,
+      });
+      // How far the row reaches under the bar or the floating button.
+      await expect
+        .poll(async () => {
+          const rowBounds = await lastTransaction.boundingBox();
+          const barBounds = await navigationBar.boundingBox();
+          const addBounds = await addButton.boundingBox();
+          return rowBounds && barBounds && addBounds
+            ? Math.max(
+                0,
+                rowBounds.y +
+                  rowBounds.height -
+                  Math.min(barBounds.y, addBounds.y),
+              )
+            : null;
+        })
+        .toBe(0);
       if (route === '/accounts/all') {
         await expect(list).toMatchThemeScreenshots();
       }
@@ -237,23 +240,23 @@ test.describe('Mobile Transactions', () => {
     });
 
     await page.goto('/accounts/all');
-    await page
-      .getByRole('combobox', { name: 'Account' })
-      .selectOption({ label: 'Monthly checking' });
+    async function filterBy(section: string, option: string) {
+      await page.getByRole('button', { name: 'Filter' }).click();
+      await page.getByRole('button', { name: section, exact: true }).click();
+      await page.getByRole('button', { name: option, exact: true }).click();
+    }
+
+    await filterBy('Accounts', 'Monthly checking');
     await expect(page.getByTestId('transactions-balance')).toHaveCount(0);
-    await expect(
-      page.getByTestId('monthly-transaction-filters'),
-    ).toMatchThemeScreenshots();
     const invoice = page.getByTestId('card-invoice-group');
     await expect(invoice).toHaveCount(1);
-    await expect(invoice).toContainText('70,00');
+    // The group shows what is still owed: 70,00 less the 20,00 payment.
+    await expect(invoice).toContainText('50,00');
     await expect(page.getByText('Card food')).toHaveCount(0);
     await expect(page.getByText('Card payment')).toHaveCount(0);
     await expect(page.getByText('Bank food')).toBeVisible();
 
-    await page
-      .getByRole('combobox', { name: 'Category' })
-      .selectOption({ label: 'Monthly food' });
+    await filterBy('Categories', 'Monthly food');
     await expect(invoice).toContainText('30,00');
     await invoice.click();
     await expect(page.getByText('Card food')).toBeVisible();
@@ -274,15 +277,12 @@ test.describe('Mobile Transactions', () => {
     const transactionEntryPage = await navigation.goToTransactionEntryPage();
     await expect(page).toMatchThemeScreenshots();
 
-    await expect(transactionEntryPage.header).toHaveText('New Transaction');
+    await expect(transactionEntryPage.header).toHaveText('New expense');
 
-    await transactionEntryPage.fillAmount('12.34');
+    await transactionEntryPage.fillAmount('12,34');
     // Click anywhere to cancel active edit.
     await transactionEntryPage.header.click();
-    await transactionEntryPage.fillField(
-      page.getByTestId('payee-field'),
-      'Kroger',
-    );
+    await transactionEntryPage.descriptionField.fill('Kroger');
     await transactionEntryPage.fillField(
       page.getByTestId('category-field'),
       'Clothing',
@@ -305,9 +305,9 @@ test.describe('Mobile Transactions', () => {
         '?category=Food&amount=23.42&account=HSBC&date=2025-10-31&cleared=true&payee=Kroger&notes=just+a+note',
     );
     const form = page.getByTestId('transaction-form');
-    await expect(form.getByPlaceholder('Add a note (optional)')).toHaveValue(
-      'just a note',
-    );
+    await expect(
+      form.getByRole('textbox', { name: 'Description' }),
+    ).toHaveValue('just a note');
     await expect(form.getByTestId('category-field')).toHaveText('Food');
     await expect(
       form.getByTestId('account-field').locator('option:checked'),
@@ -317,51 +317,19 @@ test.describe('Mobile Transactions', () => {
     await expect(form.getByPlaceholder('#tag')).toBeVisible();
   });
 
-  test('removes the payee from a new transaction', async () => {
-    const accountsPage = await navigation.goToAccountsPage();
-    const accountPage = await accountsPage.openNthAccount(2);
-    const transactionEntryPage = await accountPage.clickCreateTransaction();
-
-    await transactionEntryPage.fillAmount('12.34');
-    // Click anywhere to cancel active edit.
-    await transactionEntryPage.header.click();
-    await transactionEntryPage.fillField(
-      page.getByTestId('payee-field'),
-      'Kroger',
-    );
-    await expect(page.getByTestId('payee-field')).toContainText('Kroger');
-
-    // Reopen the payee selector and clear it with the "No payee" option.
-    await page.getByTestId('payee-field').click();
-    await page.getByRole('button', { name: 'No payee' }).click();
-    await expect(page.getByTestId('payee-field')).not.toContainText('Kroger');
-
-    await transactionEntryPage.fillField(
-      page.getByTestId('category-field'),
-      'Clothing',
-    );
-    await transactionEntryPage.createTransaction();
-
-    await expect(accountPage.transactions.nth(0)).toHaveText(
-      '(No payee)Clothing-12.34',
-    );
-  });
-
   test('creates a transaction from `/accounts/:id` page', async () => {
     const accountsPage = await navigation.goToAccountsPage();
     const accountPage = await accountsPage.openNthAccount(2);
+    await accountPage.waitFor();
     const transactionEntryPage = await accountPage.clickCreateTransaction();
 
-    await expect(transactionEntryPage.header).toHaveText('New Transaction');
+    await expect(transactionEntryPage.header).toHaveText('New expense');
     await expect(page).toMatchThemeScreenshots();
 
-    await transactionEntryPage.fillAmount('12.34');
+    await transactionEntryPage.fillAmount('12,34');
     // Click anywhere to cancel active edit.
     await transactionEntryPage.header.click();
-    await transactionEntryPage.fillField(
-      page.getByTestId('payee-field'),
-      'Kroger',
-    );
+    await transactionEntryPage.descriptionField.fill('New bakery');
     await transactionEntryPage.fillField(
       page.getByTestId('category-field'),
       'Clothing',
@@ -369,110 +337,78 @@ test.describe('Mobile Transactions', () => {
 
     await transactionEntryPage.createTransaction();
 
-    await expect(accountPage.transactions.nth(0)).toHaveText(
-      'KrogerClothing-12.34',
-    );
+    await expectSavedTransaction(page, 'New bakery');
   });
 
   test('creates an uncategorized transaction from `/categories/uncategorized` page', async () => {
     // Create uncategorized transaction
     let transactionEntryPage = await navigation.goToTransactionEntryPage();
-    await transactionEntryPage.fillAmount('12.35');
+    await transactionEntryPage.fillAmount('12,35');
     // Click anywhere to cancel active edit.
     await transactionEntryPage.header.click();
+    await transactionEntryPage.descriptionField.fill('Bakery');
     await transactionEntryPage.fillField(
       page.getByTestId('account-field'),
       'Ally Savings',
     );
     await transactionEntryPage.createTransaction();
 
-    const uncategorizedPage = await navigation.goToUncategorizedPage();
+    await page.goto('/categories/uncategorized');
+    const uncategorizedPage = new MobileAccountPage(page);
     transactionEntryPage = await uncategorizedPage.clickCreateTransaction();
 
-    await expect(transactionEntryPage.header).toHaveText('New Transaction');
+    await expect(transactionEntryPage.header).toHaveText('New expense');
 
-    await transactionEntryPage.fillAmount('12.34');
+    await transactionEntryPage.fillAmount('12,34');
     // Click anywhere to cancel active edit.
     await transactionEntryPage.header.click();
+    await transactionEntryPage.descriptionField.fill('New bakery');
     await transactionEntryPage.fillField(
-      page.getByTestId('payee-field'),
-      'Kroger',
+      page.getByTestId('account-field'),
+      'Ally Savings',
     );
 
     await transactionEntryPage.createTransaction();
 
-    await expect(uncategorizedPage.transactions.nth(0)).toHaveText(
-      'KrogerUncategorized-12.34',
-    );
+    await expectSavedTransaction(page, 'New bakery');
     await expect(page).toMatchThemeScreenshots();
   });
 
   test('creates a categorized transaction from `/categories/uncategorized` page', async () => {
     // Create uncategorized transaction
     let transactionEntryPage = await navigation.goToTransactionEntryPage();
-    await transactionEntryPage.fillAmount('12.35');
+    await transactionEntryPage.fillAmount('12,35');
     // Click anywhere to cancel active edit.
     await transactionEntryPage.header.click();
+    await transactionEntryPage.descriptionField.fill('Bakery');
     await transactionEntryPage.fillField(
       page.getByTestId('account-field'),
       'Ally Savings',
     );
     await transactionEntryPage.createTransaction();
 
-    const uncategorizedPage = await navigation.goToUncategorizedPage();
+    await page.goto('/categories/uncategorized');
+    const uncategorizedPage = new MobileAccountPage(page);
     transactionEntryPage = await uncategorizedPage.clickCreateTransaction();
 
-    await expect(transactionEntryPage.header).toHaveText('New Transaction');
+    await expect(transactionEntryPage.header).toHaveText('New expense');
 
-    await transactionEntryPage.fillAmount('12.34');
+    await transactionEntryPage.fillAmount('12,34');
     // Click anywhere to cancel active edit.
     await transactionEntryPage.header.click();
-    await transactionEntryPage.fillField(
-      page.getByTestId('payee-field'),
-      'Kroger',
-    );
+    await transactionEntryPage.descriptionField.fill('New bakery');
     await transactionEntryPage.fillField(
       page.getByTestId('category-field'),
       'Clothing',
     );
+    await transactionEntryPage.fillField(
+      page.getByTestId('account-field'),
+      'Ally Savings',
+    );
 
     await transactionEntryPage.createTransaction();
 
-    await expect(uncategorizedPage.transactions.nth(0)).toHaveText(
-      '(No payee)Uncategorized-12.35',
-    );
+    await expectSavedTransaction(page, 'New bakery');
     await expect(page).toMatchThemeScreenshots();
-  });
-
-  test('learns a category rule from new transactions', async () => {
-    for (const amount of ['1.00', '2.00', '3.00']) {
-      const transactionEntryPage = await navigation.goToTransactionEntryPage();
-      await transactionEntryPage.fillAmount(amount);
-      // Click anywhere to cancel active edit.
-      await transactionEntryPage.header.click();
-      await transactionEntryPage.fillField(
-        page.getByTestId('payee-field'),
-        'Learned Payee',
-      );
-      await transactionEntryPage.fillField(
-        page.getByTestId('category-field'),
-        'Clothing',
-      );
-      await transactionEntryPage.fillField(
-        page.getByTestId('account-field'),
-        'Ally Savings',
-      );
-      await transactionEntryPage.createTransaction();
-    }
-
-    // The last save is not awaited and the rules page loads rules only on
-    // mount, so reload the page until the learned rule shows.
-    const rulesPage = await navigation.goToRulesPage();
-    await expect(async () => {
-      await page.reload();
-      await rulesPage.searchFor('Learned Payee');
-      await expect(rulesPage.getAllRules()).toHaveCount(1, { timeout: 1000 });
-    }).toPass();
-    await expect(rulesPage.getNthRule(0)).toContainText('Clothing');
   });
 });

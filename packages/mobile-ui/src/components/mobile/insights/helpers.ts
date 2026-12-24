@@ -5,32 +5,6 @@ import type {
 } from '@actual-app/core/types/models';
 import { t } from 'i18next';
 
-export type ForecastPoint = {
-  days: number;
-  balance: number;
-};
-
-export function calculateBalanceForecast(
-  currentBalance: number,
-  scheduledNet: number,
-  horizonDays: number,
-) {
-  if (horizonDays <= 0) {
-    return [{ days: 0, balance: currentBalance }];
-  }
-  const points: ForecastPoint[] = [{ days: 0, balance: currentBalance }];
-  for (const days of [7, 30, 90]) {
-    if (days <= horizonDays) {
-      const ratio = days / horizonDays;
-      points.push({
-        days,
-        balance: currentBalance + Math.round(scheduledNet * ratio),
-      });
-    }
-  }
-  return points;
-}
-
 export type Inconsistency = {
   id: string;
   severity: 'high' | 'medium' | 'low';

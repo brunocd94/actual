@@ -28,6 +28,7 @@ import { envelopeBudget, trackingBudget } from '#spreadsheet/bindings';
 import { BalanceCell } from './BalanceCell';
 import { BudgetCell } from './BudgetCell';
 import { getColumnWidth, ROW_HEIGHT } from './BudgetTable';
+import { CategoryProgress } from './planning/CategoryProgress';
 import { SpentCell } from './SpentCell';
 
 type ExpenseCategoryNameProps = {
@@ -455,13 +456,7 @@ export function ExpenseCategoryListItem({
     >
       <View
         style={{
-          height: ROW_HEIGHT,
           borderColor: theme.tableBorder,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingLeft: 5,
-          paddingRight: 5,
           borderBottomWidth: 1,
           opacity: isHidden ? 0.5 : undefined,
           backgroundColor: monthUtils.isCurrentMonth(month)
@@ -469,21 +464,33 @@ export function ExpenseCategoryListItem({
             : theme.budgetOtherMonth,
         }}
       >
-        <ExpenseCategoryName
-          category={category}
-          onEditCategory={onEditCategory}
-          show3Columns={show3Columns}
-        />
-        <ExpenseCategoryCells
-          key={`${category.id}-${show3Columns}-${showBudgetedColumn}`}
-          category={category}
-          month={month}
-          onBudgetAction={onBudgetAction}
-          show3Columns={show3Columns}
-          showBudgetedColumn={showBudgetedColumn}
-          onOpenBalanceMenu={onOpenBalanceMenu}
-          onShowActivity={onShowActivity}
-        />
+        <View
+          style={{
+            height: ROW_HEIGHT,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingLeft: 5,
+            paddingRight: 5,
+          }}
+        >
+          <ExpenseCategoryName
+            category={category}
+            onEditCategory={onEditCategory}
+            show3Columns={show3Columns}
+          />
+          <ExpenseCategoryCells
+            key={`${category.id}-${show3Columns}-${showBudgetedColumn}`}
+            category={category}
+            month={month}
+            onBudgetAction={onBudgetAction}
+            show3Columns={show3Columns}
+            showBudgetedColumn={showBudgetedColumn}
+            onOpenBalanceMenu={onOpenBalanceMenu}
+            onShowActivity={onShowActivity}
+          />
+        </View>
+        <CategoryProgress category={category} month={month} />
       </View>
     </GridListItem>
   );

@@ -61,7 +61,8 @@ export function CategoryFilterList({
           selectedGroups.includes(group.id) &&
           !children.some(child => selected.includes(child.id));
         return (
-          <View key={group.id}>
+          // A long list scrolls instead of squeezing the groups together.
+          <View key={group.id} style={{ flexShrink: 0 }}>
             {onSelectGroup ? (
               <Button
                 variant="bare"

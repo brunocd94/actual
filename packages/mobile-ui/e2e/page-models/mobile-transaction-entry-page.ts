@@ -7,6 +7,7 @@ export class MobileTransactionEntryPage {
   readonly header: Locator;
   readonly amountField: Locator;
   readonly transactionForm: Locator;
+  readonly descriptionField: Locator;
   readonly footer: Locator;
   readonly addTransactionButton: Locator;
 
@@ -15,9 +16,12 @@ export class MobileTransactionEntryPage {
     this.header = page.getByRole('heading');
     this.transactionForm = page.getByTestId('transaction-form');
     this.amountField = this.transactionForm.getByTestId('amount-input');
+    this.descriptionField = this.transactionForm.getByRole('textbox', {
+      name: 'Description',
+    });
     this.footer = page.getByTestId('transaction-form-footer');
     this.addTransactionButton = this.footer.getByRole('button', {
-      name: 'Add transaction',
+      name: /^Add (expense|income|card expense)$/,
     });
   }
 
@@ -42,17 +46,12 @@ export class MobileTransactionEntryPage {
       await fieldLocator.selectOption({ label: content });
       return;
     }
+    // The category field opens a list of buttons.
     await fieldLocator.click();
-    const comboboxInput = this.page.getByRole('combobox').locator('input');
-    // pressSequentially + option click: fill()+Enter breaks the autocomplete
-    // highlight and selects "None"/wrong entry under CPU contention.
-    await comboboxInput.pressSequentially(content);
     await this.page
-      .getByRole('option')
-      .filter({ hasText: content })
-      .first()
+      .getByRole('dialog')
+      .getByRole('button', { name: content, exact: true })
       .click();
-    await comboboxInput.waitFor({ state: 'hidden' });
     await fieldLocator.filter({ hasText: content }).waitFor();
   }
 

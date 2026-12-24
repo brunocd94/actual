@@ -52,6 +52,8 @@ describe('SettingsNav', () => {
       '/settings/general',
       '/settings/categories',
       '/settings/google-drive',
+      '/fixed',
+      '/diagnostics',
       '/settings/rules',
       '/settings/bank-sync',
     ]);
@@ -72,6 +74,8 @@ describe('SettingsNav', () => {
       '/settings/general',
       '/settings/categories',
       '/settings/google-drive',
+      '/fixed',
+      '/diagnostics',
       '/settings/rules',
       '/settings/bank-sync',
     ]);

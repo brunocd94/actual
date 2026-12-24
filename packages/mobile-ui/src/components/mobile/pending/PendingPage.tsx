@@ -22,10 +22,10 @@ import { MobilePageHeader, Page } from '#components/Page';
 import { useCreditCardInvoices, useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
+import type { UseFormatResult } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { useSchedules } from '#hooks/useSchedules';
-import type { UseFormatResult } from '#hooks/useFormat';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
 export type PendingSchedule = {
@@ -82,6 +82,12 @@ export function PendingPage() {
   const pendingInvoices = getPendingInvoices(invoices);
   const today = monthUtils.currentDay();
 
+  // Recurring schedules are fixed entries; one-off ones use the full editor.
+  function openSchedule(schedule: ScheduleEntity) {
+    const base = typeof schedule._date === 'object' ? 'fixed' : 'schedules';
+    void navigate(`/${base}/${schedule.id}`);
+  }
+
   const missed = pendingSchedules.filter(item => item.status === 'missed');
   const dueToday = pendingSchedules.filter(
     item =>
@@ -124,7 +130,7 @@ export function PendingPage() {
               accounts={accounts}
               payees={payees}
               format={format}
-              onOpen={schedule => void navigate(`/schedules/${schedule.id}`)}
+              onOpen={openSchedule}
             />
             <PendingSection
               title={t('Vencem hoje')}
@@ -134,7 +140,7 @@ export function PendingPage() {
               accounts={accounts}
               payees={payees}
               format={format}
-              onOpen={schedule => void navigate(`/schedules/${schedule.id}`)}
+              onOpen={openSchedule}
             />
             <PendingSection
               title={t('Próximas')}
@@ -144,7 +150,7 @@ export function PendingPage() {
               accounts={accounts}
               payees={payees}
               format={format}
-              onOpen={schedule => void navigate(`/schedules/${schedule.id}`)}
+              onOpen={openSchedule}
             />
             <PendingInvoiceSection
               invoices={pendingInvoices}
@@ -278,10 +284,7 @@ function PendingSection({
                 </Text>
                 <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
                   {schedule.next_date
-                    ? monthUtils.format(
-                        schedule.next_date,
-                        'dd/MM/yyyy',
-                      )
+                    ? monthUtils.format(schedule.next_date, 'dd/MM/yyyy')
                     : ''}
                   {account?.name ? ` · ${account.name}` : ''}
                 </Text>

@@ -2,9 +2,11 @@ import { useTranslation } from 'react-i18next';
 
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import {
+  SvgCalendar,
   SvgCloud,
   SvgCog,
   SvgFolder,
+  SvgSearch,
 } from '@actual-app/components/icons/v1';
 import { theme } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
@@ -65,6 +67,16 @@ export function SettingsNav() {
         title={t('Google Drive')}
         Icon={SvgCloud}
         to="/settings/google-drive"
+      />
+      <SettingsNavLink
+        title={t('Lançamentos fixos')}
+        Icon={SvgCalendar}
+        to="/fixed"
+      />
+      <SettingsNavLink
+        title={t('Diagnósticos')}
+        Icon={SvgSearch}
+        to="/diagnostics"
       />
       {menuItems.map(item => (
         <SettingsNavLink

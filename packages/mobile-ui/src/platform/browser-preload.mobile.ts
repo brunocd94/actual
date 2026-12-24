@@ -5,6 +5,15 @@
 // The apps run the same web app, so this starts from the browser preload and
 // replaces only what has to go through the native shell.
 import './browser-preload.js';
+import { Capacitor } from '@capacitor/core';
+
 import { saveFileInNativeApp } from '#util/saveFileInNativeApp';
 
-window.Actual.saveFile = saveFileInNativeApp;
+const saveFileInBrowser = window.Actual.saveFile;
+
+// The same build also runs in a desktop browser during development, where there
+// is no native shell to save through.
+window.Actual.saveFile = (...args) =>
+  Capacitor.isNativePlatform()
+    ? saveFileInNativeApp(...args)
+    : saveFileInBrowser(...args);

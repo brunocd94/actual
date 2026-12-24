@@ -75,6 +75,7 @@ import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import {
   FieldLabel,
   InputField,
+  mobileFieldStyle,
   TapField,
   ToggleField,
 } from '#components/mobile/MobileForms';
@@ -290,6 +291,7 @@ type FooterProps = {
   isFuture: boolean;
   isCardPurchase: boolean;
   isIncome: boolean;
+  isTransfer: boolean;
   onEditField: (
     id: TransactionEntity['id'],
     field: 'category' | 'payee' | 'account' | 'date' | 'amount' | 'notes',
@@ -310,6 +312,7 @@ function Footer({
   isFuture,
   isCardPurchase,
   isIncome,
+  isTransfer,
 }: FooterProps) {
   const { t } = useTranslation();
   const [transaction, ...childTransactions] = transactions;
@@ -334,9 +337,7 @@ function Footer({
         paddingRight: styles.mobileEditingPadding,
         paddingTop: 10,
         paddingBottom: 'calc(10px + env(safe-area-inset-bottom))',
-        backgroundColor: theme.tableHeaderBackground,
-        borderTopWidth: 1,
-        borderColor: theme.tableBorder,
+        backgroundColor: theme.mobilePageBackground,
         gap: 8,
       }}
     >
@@ -426,6 +427,16 @@ function Footer({
             <Trans>Select account</Trans>
           </Text>
         </Button>
+      ) : isTransfer && !transaction.payee ? (
+        <Button
+          variant="primary"
+          style={{ height: styles.mobileMinHeight }}
+          isDisabled
+        >
+          <Text style={styles.text}>
+            <Trans>Escolha a conta de destino</Trans>
+          </Text>
+        </Button>
       ) : isAdding ? (
         <Button
           variant="primary"
@@ -440,11 +451,13 @@ function Footer({
               marginLeft: 5,
             }}
           >
-            {isIncome
-              ? t('Add income')
-              : isCardPurchase
-                ? t('Add card expense')
-                : t('Add expense')}
+            {isTransfer
+              ? t('Adicionar transferência')
+              : isIncome
+                ? t('Add income')
+                : isCardPurchase
+                  ? t('Add card expense')
+                  : t('Add expense')}
           </Text>
         </Button>
       ) : (
@@ -716,6 +729,7 @@ ChildTransactionEdit.displayName = 'ChildTransactionEdit';
 type TransactionEditInnerProps = {
   isAdding: boolean;
   isIncome: boolean;
+  isTransfer: boolean;
   isCardPurchase: boolean;
   creditCards: CreditCardEntity[];
   accounts: AccountEntity[];
@@ -744,6 +758,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
   function TransactionEditInner({
     isAdding,
     isIncome,
+    isTransfer,
     isCardPurchase,
     creditCards,
     accounts,
@@ -778,9 +793,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const noteRef = useRef<HTMLInputElement | null>(null);
     const tagRef = useRef<HTMLInputElement | null>(null);
     const [installments, setInstallments] = useState(1);
-    const [isFixedExpense, setIsFixedExpense] = useState(false);
-    const [observation, setObservation] = useState('');
-    const [showDetails, setShowDetails] = useState(false);
     const [descriptionError, setDescriptionError] = useState(false);
 
     useEffect(() => {
@@ -791,6 +803,11 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     }, []);
 
     const [transaction, ...childTransactions] = transactions;
+    const accountLabel = isTransfer
+      ? t('Conta de origem')
+      : isIncome
+        ? t('Account')
+        : t('Account or credit card');
     const initialTags = parseNotes(transaction.notes ?? '').filter(
       segment => segment.type === 'tag',
     );
@@ -878,6 +895,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       if (
         isAdding &&
         !isIncome &&
+        !isTransfer &&
         !(noteRef.current?.value ?? initialDescription).trim()
       ) {
         setDescriptionError(true);
@@ -1116,6 +1134,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     }, [
       isAdding,
       isIncome,
+      isTransfer,
       initialDescription,
       currentCard,
       installments,
@@ -1539,90 +1558,16 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       <Page
         header={
           <MobilePageHeader
-            style={{
-              backgroundColor: theme.mobileHeaderBackground,
-              height: `calc(128px + env(safe-area-inset-top))`,
-              paddingBottom: 12,
-            }}
             title={
-              <View
-                style={{
-                  alignItems: 'center',
-                  width: '100%',
-                  paddingTop: 2,
-                  gap: 8,
-                }}
-              >
-                <View style={{ fontSize: 16, fontWeight: 700 }}>
-                  {isCardPurchase
-                    ? t('Nova despesa cartão')
-                    : isIncome
-                      ? t('Nova receita')
-                      : isAdding
-                        ? t('Nova despesa')
-                        : t('Transaction')}
-                </View>
-                <View
-                  style={{
-                    alignItems: 'center',
-                    gap: 2,
-                    marginTop: 4,
-                  }}
-                >
-                  <View
-                    style={{
-                      fontSize: 12,
-                      opacity: 0.7,
-                      color: theme.mobileHeaderText,
-                    }}
-                  >
-                    {isIncome
-                      ? t('Valor da receita')
-                      : isCardPurchase
-                        ? t('Valor da despesa cartão')
-                        : t('Valor da despesa')}
-                  </View>
-                  <View
-                    data-transaction-header-value
-                    style={{
-                      fontSize: 38,
-                      fontWeight: 700,
-                      lineHeight: '40px',
-                      color: isIncome
-                        ? theme.reportsNumberPositive
-                        : theme.reportsNumberNegative,
-                    }}
-                  >
-                    <AmountInput
-                      value={transaction.amount}
-                      negate={!isIncome}
-                      disabled={
-                        !!editingField &&
-                        editingField !== getFieldName(transaction.id, 'amount')
-                      }
-                      autoFocus={isAdding}
-                      disableNativeAutoFocusOnIOS
-                      onFocus={() =>
-                        onRequestActiveEdit(
-                          getFieldName(transaction.id, 'amount'),
-                        )
-                      }
-                      onBlur={() => onClearActiveEdit()}
-                      onChange={onTotalAmountUpdate}
-                      variant="large"
-                      style={{
-                        fontSize: 38,
-                        lineHeight: '40px',
-                        color: isIncome
-                          ? theme.reportsNumberPositive
-                          : theme.reportsNumberNegative,
-                        border: 0,
-                        minHeight: 40,
-                      }}
-                    />
-                  </View>
-                </View>
-              </View>
+              isTransfer
+                ? t('Nova transferência')
+                : isCardPurchase
+                  ? t('Nova despesa cartão')
+                  : isIncome
+                    ? t('Nova receita')
+                    : isAdding
+                      ? t('Nova despesa')
+                      : t('Transaction')
             }
             leftContent={<MobileBackButton />}
           />
@@ -1642,6 +1587,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             onEditField={onEditFieldInner}
             isCardPurchase={isCardPurchase}
             isIncome={isIncome}
+            isTransfer={isTransfer}
           />
         }
         padding={0}
@@ -1649,23 +1595,66 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
         <View
           data-testid="transaction-form"
           data-transaction-type={isIncome ? 'income' : 'expense'}
-          style={{
-            flexShrink: 0,
-            marginTop: -8,
-            marginHorizontal: 12,
-            marginBottom: 12,
-            padding: 10,
-            borderWidth: 1,
-            borderColor: theme.formInputBorder,
-            borderRadius: 16,
-            backgroundColor: theme.tableBackground,
-          }}
+          style={{ flexShrink: 0, paddingBottom: 12 }}
         >
+          <View>
+            <FieldLabel
+              title={
+                isTransfer
+                  ? t('Valor da transferência')
+                  : isIncome
+                    ? t('Valor da receita')
+                    : isCardPurchase
+                      ? t('Valor da despesa cartão')
+                      : t('Valor da despesa')
+              }
+            />
+            <View
+              data-transaction-header-value
+              style={{
+                ...mobileFieldStyle,
+                width: 'auto',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: `0 ${styles.mobileEditingPadding}px`,
+                padding: 8,
+              }}
+            >
+              <AmountInput
+                value={transaction.amount}
+                negate={!isIncome}
+                disabled={
+                  !!editingField &&
+                  editingField !== getFieldName(transaction.id, 'amount')
+                }
+                autoFocus={isAdding}
+                disableNativeAutoFocusOnIOS
+                onFocus={() =>
+                  onRequestActiveEdit(getFieldName(transaction.id, 'amount'))
+                }
+                onBlur={() => onClearActiveEdit()}
+                onChange={onTotalAmountUpdate}
+                variant="large"
+                style={{
+                  fontSize: 32,
+                  lineHeight: '36px',
+                  color: isTransfer
+                    ? theme.formInputText
+                    : isIncome
+                      ? theme.reportsNumberPositive
+                      : theme.reportsNumberNegative,
+                  border: 0,
+                  minHeight: 36,
+                }}
+              />
+            </View>
+          </View>
+
           <View>
             <FieldLabel title={t('Description')} style={{ marginTop: 10 }} />
             <InputField
               ref={noteRef}
-              required={isAdding && !isIncome}
+              required={isAdding && !isIncome && !isTransfer}
               aria-invalid={descriptionError}
               aria-label={t('Description')}
               placeholder={t('Add a description')}
@@ -1700,7 +1689,131 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             )}
           </View>
 
-          {!transaction.is_parent && (
+          <View style={{ margin: `0 ${styles.mobileEditingPadding}px` }}>
+            <FieldLabel title={accountLabel} style={{ padding: 0 }} />
+            <select
+              aria-label={accountLabel}
+              data-testid="account-field"
+              value={transaction.account ?? ''}
+              disabled={!!editingField}
+              onChange={event => {
+                setInstallments(1);
+                void onUpdateInner(
+                  transaction,
+                  'account',
+                  event.currentTarget.value || null,
+                );
+              }}
+              style={mobileFieldStyle}
+            >
+              <option value="">
+                <Trans>Select an account</Trans>
+              </option>
+              <optgroup label={t('Accounts')}>
+                {accounts
+                  .filter(
+                    item =>
+                      (!item.closed || item.id === transaction.account) &&
+                      !creditCards.some(
+                        card => card.card_account_id === item.id,
+                      ),
+                  )
+                  .map(item => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+              </optgroup>
+              {!isIncome &&
+                !isTransfer &&
+                creditCards.filter(
+                  card =>
+                    card.card_account_id &&
+                    (!card.tombstone ||
+                      card.card_account_id === transaction.account),
+                ).length > 0 && (
+                  <optgroup label={t('Credit cards')}>
+                    {creditCards
+                      .filter(
+                        card =>
+                          card.card_account_id &&
+                          (!card.tombstone ||
+                            card.card_account_id === transaction.account),
+                      )
+                      .map(card => (
+                        <option
+                          key={card.id}
+                          value={card.card_account_id ?? ''}
+                        >
+                          {card.brand ? `${card.brand} · ` : ''}
+                          {card.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                )}
+            </select>
+            {isTransfer && (
+              <>
+                <FieldLabel
+                  title={t('Conta de destino')}
+                  style={{ padding: 0 }}
+                />
+                <select
+                  aria-label={t('Conta de destino')}
+                  value={getTransferAccount(transaction)?.id ?? ''}
+                  disabled={!!editingField}
+                  onChange={event => {
+                    const payee = payees.find(
+                      item => item.transfer_acct === event.currentTarget.value,
+                    );
+                    void onUpdateInner(transaction, 'payee', payee?.id ?? null);
+                  }}
+                  style={mobileFieldStyle}
+                >
+                  <option value="">
+                    <Trans>Select an account</Trans>
+                  </option>
+                  {accounts
+                    .filter(
+                      item => !item.closed && item.id !== transaction.account,
+                    )
+                    .map(item => (
+                      <option key={item.id} value={item.id}>
+                        {creditCards.find(
+                          card => card.card_account_id === item.id,
+                        )?.name ?? item.name}
+                      </option>
+                    ))}
+                </select>
+              </>
+            )}
+            {currentCard &&
+              !transaction.is_parent &&
+              (() => {
+                const purchaseDate =
+                  unserializedTransactions[0]?.date || monthUtils.currentDay();
+                const { closingDate, dueDate } = getPurchaseInvoiceDates(
+                  purchaseDate,
+                  currentCard.closing_day,
+                  currentCard.due_day,
+                );
+                return (
+                  <Text
+                    style={{
+                      marginTop: 8,
+                      fontSize: 12,
+                      color: theme.pageTextSubdued,
+                    }}
+                  >
+                    <Trans>Compra</Trans> {formatInvoiceDateBR(purchaseDate)} ·{' '}
+                    <Trans>Fatura</Trans> {formatInvoiceDateBR(closingDate)} ·{' '}
+                    {t('vence')} {formatInvoiceDateBR(dueDate)}
+                  </Text>
+                );
+              })()}
+          </View>
+
+          {!transaction.is_parent && !isTransfer && (
             <View>
               <FieldLabel title={t('Category')} style={{ marginTop: 10 }} />
               <TapField
@@ -1727,107 +1840,62 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             </View>
           )}
 
-          {isCardPurchase && (
-            <>
-              <Button
-                variant="bare"
-                onPress={() => setShowDetails(value => !value)}
+          {isCardPurchase && isAdding && (
+            <View data-transaction-details>
+              <View
                 style={{
-                  alignSelf: 'center',
-                  minHeight: 44,
-                  marginTop: 8,
-                  color: theme.accentText,
+                  margin: `10px ${styles.mobileEditingPadding}px 0`,
+                  padding: '0 12px',
+                  minHeight: 58,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  borderRadius: 8,
+                  backgroundColor: theme.formInputBackground,
                 }}
               >
-                <Trans>MAIS DETALHES</Trans>
-              </Button>
-              {showDetails && (
-                <View data-transaction-details>
-                  <View
+                <Text style={{ fontWeight: 600 }}>
+                  <Trans>Parcelado</Trans>
+                </Text>
+                <ToggleField
+                  id="card-installments"
+                  isOn={installments > 1}
+                  onToggle={isOn => setInstallments(isOn ? 2 : 1)}
+                />
+              </View>
+              {installments > 1 && (
+                <View
+                  style={{ margin: `10px ${styles.mobileEditingPadding}px 0` }}
+                >
+                  <select
+                    aria-label={t('Parcelas')}
+                    value={installments}
+                    onChange={event =>
+                      setInstallments(
+                        Number.parseInt(event.currentTarget.value, 10),
+                      )
+                    }
                     style={{
-                      margin: '10px 8px 0',
-                      padding: '0 12px',
+                      width: '100%',
                       minHeight: 58,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      borderRadius: 12,
-                      backgroundColor: theme.tableRowHeaderBackground,
+                      padding: '0 12px',
+                      border: 0,
+                      borderRadius: 8,
+                      backgroundColor: theme.formInputBackground,
+                      color: theme.tableText,
                     }}
                   >
-                    <Text style={{ fontWeight: 600 }}>
-                      <Trans>Parcelado</Trans>
-                    </Text>
-                    <ToggleField
-                      id="card-installments"
-                      isOn={installments > 1}
-                      onToggle={isOn => setInstallments(isOn ? 2 : 1)}
-                    />
-                  </View>
-                  {installments > 1 && (
-                    <View style={{ margin: '10px 8px 0' }}>
-                      <select
-                        aria-label={t('Parcelas')}
-                        value={installments}
-                        onChange={event =>
-                          setInstallments(
-                            Number.parseInt(event.currentTarget.value, 10),
-                          )
-                        }
-                        style={{
-                          width: '100%',
-                          minHeight: 58,
-                          padding: '0 12px',
-                          border: 0,
-                          borderRadius: 12,
-                          backgroundColor: theme.tableRowHeaderBackground,
-                          color: theme.tableText,
-                        }}
-                      >
-                        {Array.from(
-                          { length: 24 },
-                          (_, index) => index + 2,
-                        ).map(count => (
-                          <option key={count} value={count}>
-                            {t('{{count}} parcelas', { count })}
-                          </option>
-                        ))}
-                      </select>
-                    </View>
-                  )}
-                  <View
-                    style={{
-                      margin: '10px 8px 0',
-                      padding: '0 12px',
-                      minHeight: 58,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      borderRadius: 12,
-                      backgroundColor: theme.tableRowHeaderBackground,
-                    }}
-                  >
-                    <Text style={{ fontWeight: 600 }}>
-                      <Trans>Despesa fixa</Trans>
-                    </Text>
-                    <ToggleField
-                      id="fixed-expense"
-                      isOn={isFixedExpense}
-                      onToggle={setIsFixedExpense}
-                    />
-                  </View>
-                  <View style={{ margin: '10px 8px 0' }}>
-                    <InputField
-                      placeholder={t('Observação')}
-                      value={observation}
-                      onChange={event =>
-                        setObservation(event.currentTarget.value)
-                      }
-                    />
-                  </View>
+                    {Array.from({ length: 24 }, (_, index) => index + 2).map(
+                      count => (
+                        <option key={count} value={count}>
+                          {t('{{count}} parcelas', { count })}
+                        </option>
+                      ),
+                    )}
+                  </select>
                 </View>
               )}
-            </>
+            </View>
           )}
 
           {suggestedCategoryId &&
@@ -1887,138 +1955,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
               }
             />
           ))}
-
-          {transaction.amount !== 0 && childTransactions.length === 0 && (
-            <View style={{ alignItems: 'center' }}>
-              <Button
-                variant="bare"
-                isDisabled={!!editingField}
-                style={{
-                  height: 40,
-                  borderWidth: 0,
-                  marginLeft: styles.mobileEditingPadding,
-                  marginRight: styles.mobileEditingPadding,
-                  marginTop: 10,
-                  backgroundColor: 'transparent',
-                }}
-                onPress={() => onSplit(transaction.id)}
-              >
-                <SvgSplit
-                  width={17}
-                  height={17}
-                  style={{ color: theme.formLabelText }}
-                />
-                <Text
-                  style={{
-                    marginLeft: 5,
-                    userSelect: 'none',
-                    color: theme.formLabelText,
-                  }}
-                >
-                  <Trans>Split</Trans>
-                </Text>
-              </Button>
-            </View>
-          )}
-
-          <View style={{ margin: '0 8px' }}>
-            <FieldLabel
-              title={isIncome ? t('Account') : t('Account or credit card')}
-              style={{ marginTop: 10, padding: 0 }}
-            />
-            <select
-              aria-label={isIncome ? t('Account') : t('Account or credit card')}
-              data-testid="account-field"
-              value={transaction.account ?? ''}
-              disabled={!!editingField}
-              onChange={event => {
-                setInstallments(1);
-                void onUpdateInner(
-                  transaction,
-                  'account',
-                  event.currentTarget.value || null,
-                );
-              }}
-              style={{
-                width: '100%',
-                minHeight: styles.mobileMinHeight,
-                padding: '0 12px',
-                border: `1px solid ${theme.formInputBorderSelected}`,
-                borderRadius: 10,
-                backgroundColor: theme.formInputBackground,
-                color: theme.formInputText,
-              }}
-            >
-              <option value="">
-                <Trans>Select an account</Trans>
-              </option>
-              <optgroup label={t('Accounts')}>
-                {accounts
-                  .filter(
-                    item =>
-                      (!item.closed || item.id === transaction.account) &&
-                      !creditCards.some(
-                        card => card.card_account_id === item.id,
-                      ),
-                  )
-                  .map(item => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-              </optgroup>
-              {!isIncome &&
-                creditCards.filter(
-                  card =>
-                    card.card_account_id &&
-                    (!card.tombstone ||
-                      card.card_account_id === transaction.account),
-                ).length > 0 && (
-                  <optgroup label={t('Credit cards')}>
-                    {creditCards
-                      .filter(
-                        card =>
-                          card.card_account_id &&
-                          (!card.tombstone ||
-                            card.card_account_id === transaction.account),
-                      )
-                      .map(card => (
-                        <option
-                          key={card.id}
-                          value={card.card_account_id ?? ''}
-                        >
-                          {card.brand ? `${card.brand} · ` : ''}
-                          {card.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                )}
-            </select>
-            {currentCard &&
-              !transaction.is_parent &&
-              (() => {
-                const purchaseDate =
-                  unserializedTransactions[0]?.date || monthUtils.currentDay();
-                const { closingDate, dueDate } = getPurchaseInvoiceDates(
-                  purchaseDate,
-                  currentCard.closing_day,
-                  currentCard.due_day,
-                );
-                return (
-                  <Text
-                    style={{
-                      marginTop: 8,
-                      fontSize: 12,
-                      color: theme.pageTextSubdued,
-                    }}
-                  >
-                    <Trans>Compra</Trans> {formatInvoiceDateBR(purchaseDate)} ·{' '}
-                    <Trans>Fatura</Trans> {formatInvoiceDateBR(closingDate)} ·{' '}
-                    {t('vence')} {formatInvoiceDateBR(dueDate)}
-                  </Text>
-                );
-              })()}
-          </View>
 
           <View style={{ flexDirection: 'row' }}>
             <View style={{ flex: 1 }}>
@@ -2283,12 +2219,17 @@ function TransactionEditUnconnected({
                 : searchParamAccount ||
                   locationState?.accountId ||
                   lastTransaction?.account) ?? null;
-            return searchParams.get('type') === 'income' &&
+            return ['income', 'transfer'].includes(
+              searchParams.get('type') ?? '',
+            ) &&
               creditCards.some(card => card.card_account_id === selectedAccount)
               ? null
               : selectedAccount;
           })(),
-          category: searchParamCategory || locationState?.categoryId || null,
+          category:
+            searchParams.get('type') === 'transfer'
+              ? null
+              : searchParamCategory || locationState?.categoryId || null,
           amount: searchParams.get('type') === 'income' ? amount : -amount,
           cleared: searchParams.get('cleared') === 'true',
           notes: searchParams.get('notes') || '',
@@ -2711,6 +2652,8 @@ function TransactionEditUnconnected({
     return null;
   }
 
+  const isTransfer =
+    isAdding.current && searchParams.get('type') === 'transfer';
   const isCardPurchase =
     searchParams.get('type') === 'card' ||
     creditCards.some(card => card.card_account_id === transactions[0]?.account);
@@ -2730,6 +2673,7 @@ function TransactionEditUnconnected({
           (isAdding.current && searchParams.get('type') === 'income') ||
           (!isAdding.current && !isCardPurchase && transactions[0].amount > 0)
         }
+        isTransfer={isTransfer}
         isCardPurchase={isCardPurchase}
         creditCards={creditCards}
         categories={categories}

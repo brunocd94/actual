@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { mergeProps } from 'react-aria';
 import type { ListBoxItemRenderProps } from 'react-aria-components';
@@ -26,6 +26,8 @@ import {
 } from '@react-aria/interactions';
 
 import { makeAmountFullStyle } from '#components/budget/util';
+import { SwipeToEdit } from '#components/mobile/SwipeToEdit';
+import type { SwipeHandle } from '#components/mobile/SwipeToEdit';
 import { useAccount } from '#hooks/useAccount';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCachedSchedules } from '#hooks/useCachedSchedules';
@@ -95,10 +97,11 @@ export function TransactionListItem({
   const isPreview = isPreviewId(transaction?.id || '');
   const { schedules = [] } = useCachedSchedules();
 
+  const swipeRef = useRef<SwipeHandle>(null);
   const { longPressProps } = useLongPress({
     accessibilityDescription: 'Long press to select multiple transactions',
     onLongPress: () => {
-      if (isPreview) {
+      if (isPreview || swipeRef.current?.isSwiping()) {
         return;
       }
 
@@ -108,6 +111,9 @@ export function TransactionListItem({
 
   const { pressProps } = usePress({
     onPress: () => {
+      if (swipeRef.current?.consumeSwipe()) {
+        return;
+      }
       onPress(transaction!);
     },
   });
@@ -178,7 +184,7 @@ export function TransactionListItem({
     t('Transaction');
   const description = `${baseDescription}${getInstallmentLabel(installmentInfo) ? ` ${getInstallmentLabel(installmentInfo)}` : ''}`;
 
-  return (
+  const row = (
     <View
       style={{
         flexDirection: 'row',
@@ -389,6 +395,19 @@ export function TransactionListItem({
           </Button>
         ))}
     </View>
+  );
+
+  return (
+    <SwipeToEdit
+      label={t('Edit')}
+      editLabel={t('Editar transação')}
+      releaseLabel={t('Solte para editar')}
+      isDisabled={isPreview || !!invoiceName}
+      ref={swipeRef}
+      onEdit={() => onPress(transaction)}
+    >
+      {row}
+    </SwipeToEdit>
   );
 }
 

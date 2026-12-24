@@ -903,3 +903,57 @@ describe('schedules', () => {
     });
   });
 });
+
+describe('days missing from a month', () => {
+  function occurrences(
+    config: { start: string } & Record<string, unknown>,
+    end = '2027-05-01',
+  ) {
+    return getOccurrencesBetween(
+      { op: 'isapprox', value: { patterns: [], ...config } },
+      config.start,
+      end,
+    );
+  }
+
+  it.each([
+    ['2027-01-29', ['2027-01-29', '2027-02-28', '2027-03-29', '2027-04-29']],
+    ['2027-01-30', ['2027-01-30', '2027-02-28', '2027-03-30', '2027-04-30']],
+    ['2027-01-31', ['2027-01-31', '2027-02-28', '2027-03-31', '2027-04-30']],
+  ])('moves a monthly %s to the last day', (start, expected) => {
+    expect(occurrences({ start, frequency: 'monthly' })).toEqual(expected);
+  });
+
+  it('does not repeat February 29 in a leap year', () => {
+    expect(
+      occurrences({ start: '2028-01-29', frequency: 'monthly' }, '2028-04-01'),
+    ).toEqual(['2028-01-29', '2028-02-29', '2028-03-29']);
+  });
+
+  it('applies to the days of a pattern', () => {
+    expect(
+      occurrences({
+        start: '2027-02-01',
+        frequency: 'monthly',
+        patterns: [{ type: 'day', value: 30 }],
+      }),
+    ).toEqual(['2027-02-28', '2027-03-30', '2027-04-30']);
+  });
+
+  it('keeps the number of occurrences of a limited schedule', () => {
+    expect(
+      occurrences({
+        start: '2027-01-30',
+        frequency: 'monthly',
+        endMode: 'after_n_occurrences',
+        endOccurrences: 3,
+      }),
+    ).toEqual(['2027-01-30', '2027-02-28', '2027-03-30']);
+  });
+
+  it('moves a yearly February 29 to the 28th', () => {
+    expect(
+      occurrences({ start: '2028-02-29', frequency: 'yearly' }, '2030-12-31'),
+    ).toEqual(['2028-02-29', '2029-02-28', '2030-02-28']);
+  });
+});

@@ -67,6 +67,7 @@
     "#components/mobile/utils": "./src/components/mobile/utils.ts",
     "#components/modals/BudgetAutomationsModal/migrateTemplatesToAutomations": "./src/components/modals/BudgetAutomationsModal/migrateTemplatesToAutomations.ts",
     "#components/mobile/insights/helpers": "./src/components/mobile/insights/helpers.ts",
+    "#components/mobile/transactions/installments": "./src/components/mobile/transactions/installments.ts",
     "#components/mobile/tags/utils": "./src/components/mobile/tags/utils.ts",
     "#components/mobile/transactions/monthlyInvoiceGroups": "./src/components/mobile/transactions/monthlyInvoiceGroups.ts",
     "#components/mobile/transactions/useOpenMobileTransaction": "./src/components/mobile/transactions/useOpenMobileTransaction.ts",

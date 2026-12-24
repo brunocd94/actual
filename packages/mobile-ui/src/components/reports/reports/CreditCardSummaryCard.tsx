@@ -3,7 +3,6 @@ import { Trans } from 'react-i18next';
 import { Block } from '@actual-app/components/block';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
-import { integerToAmount } from '@actual-app/core/shared/util';
 
 import { FinancialText } from '#components/FinancialText';
 import { ReportCard } from '#components/reports/ReportCard';
@@ -71,7 +70,7 @@ export function CreditCardSummaryCard({
                   color: theme.pageText,
                 }}
               >
-                {format(integerToAmount(totalAmount), 'financial')}
+                {format(totalAmount, 'financial')}
               </FinancialText>
               <View style={{ gap: 8 }}>
                 {cardTotals.map(card => (
@@ -95,7 +94,7 @@ export function CreditCardSummaryCard({
                       {card.name}
                     </span>
                     <FinancialText>
-                      {format(integerToAmount(card.amount), 'financial')}
+                      {format(card.amount, 'financial')}
                     </FinancialText>
                   </View>
                 ))}

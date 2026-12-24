@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useMemo, useRef } from 'react';
 import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
 import type { DragItem } from 'react-aria';
 import {
@@ -15,7 +15,6 @@ import {
   SvgAdd,
   SvgCheveronDown,
   SvgCheveronRight,
-  SvgCog,
   SvgPiggyBank,
 } from '@actual-app/components/icons/v1';
 import { styles } from '@actual-app/components/styles';
@@ -34,6 +33,8 @@ import { FinancialText } from '#components/FinancialText';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { PullToRefresh } from '#components/mobile/PullToRefresh';
+import { SwipeToEdit } from '#components/mobile/SwipeToEdit';
+import type { SwipeHandle } from '#components/mobile/SwipeToEdit';
 import { MobilePageHeader, Page } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
@@ -173,28 +174,7 @@ function AccountListItem({
   const { value: account } = props;
   const { t } = useTranslation();
   const format = useFormat();
-  const [showSettings, setShowSettings] = useState(false);
-  const didSwipe = useRef(false);
-  const swipeStart = useRef<{ x: number; y: number } | null>(null);
-
-  function startSwipe(x: number, y: number) {
-    swipeStart.current = { x, y };
-    didSwipe.current = false;
-  }
-
-  function moveSwipe(x: number, y: number, last = false) {
-    if (!swipeStart.current) return false;
-    const dx = x - swipeStart.current.x;
-    const dy = y - swipeStart.current.y;
-    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return false;
-    didSwipe.current = true;
-    if (last) {
-      setShowSettings(dx > 0);
-      swipeStart.current = null;
-    }
-    return true;
-  }
-
+  const swipeRef = useRef<SwipeHandle>(null);
   if (!account) {
     return null;
   }
@@ -211,54 +191,18 @@ function AccountListItem({
       {...props}
     >
       {itemProps => (
-        <View
-          style={{ flexDirection: 'row', touchAction: 'pan-y' }}
-          onTouchStartCapture={event => {
-            const touch = event.touches[0];
-            if (touch) startSwipe(touch.clientX, touch.clientY);
-          }}
-          onTouchMoveCapture={event => {
-            const touch = event.touches[0];
-            if (touch && moveSwipe(touch.clientX, touch.clientY)) {
-              event.stopPropagation();
-            }
-          }}
-          onTouchEndCapture={event => {
-            const touch = event.changedTouches[0];
-            if (touch && moveSwipe(touch.clientX, touch.clientY, true)) {
-              event.stopPropagation();
-            }
-            swipeStart.current = null;
-          }}
-          onTouchCancelCapture={() => {
-            swipeStart.current = null;
-          }}
-          onPointerDownCapture={event => {
-            if (event.pointerType !== 'mouse') return;
-            startSwipe(event.clientX, event.clientY);
-            event.currentTarget.setPointerCapture?.(event.pointerId);
-          }}
-          onPointerMoveCapture={event => {
-            if (
-              event.pointerType === 'mouse' &&
-              moveSwipe(event.clientX, event.clientY)
-            ) {
-              event.stopPropagation();
-            }
-          }}
-          onPointerUpCapture={event => {
-            if (event.pointerType !== 'mouse') return;
-            if (moveSwipe(event.clientX, event.clientY, true)) {
-              event.stopPropagation();
-            }
-            swipeStart.current = null;
-          }}
+        <SwipeToEdit
+          label={t('Edit')}
+          editLabel={t('Edit account')}
+          releaseLabel={t('Solte para editar')}
+          ref={swipeRef}
+          onEdit={() => onEdit(account)}
         >
           <Button
             {...itemProps}
             style={{
               height: ROW_HEIGHT,
-              flex: 1,
+              width: '100%',
               minWidth: 0,
               backgroundColor: theme.tableBackground,
               border: 'none',
@@ -268,8 +212,7 @@ function AccountListItem({
             }}
             data-testid="account-list-item"
             onPress={() => {
-              if (didSwipe.current) {
-                didSwipe.current = false;
+              if (swipeRef.current?.consumeSwipe()) {
                 return;
               }
               onSelect(account);
@@ -333,7 +276,11 @@ function AccountListItem({
                 </Text>
               ) : (
                 <View
-                  style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}
+                  style={{
+                    flexDirection: 'row',
+                    gap: 4,
+                    alignItems: 'center',
+                  }}
                 >
                   <Text style={{ fontSize: 11, color: theme.pageTextSubdued }}>
                     <Trans>Projected</Trans>:
@@ -354,7 +301,10 @@ function AccountListItem({
                               format,
                             )
                           }
-                          style={{ fontSize: 11, color: theme.pageTextSubdued }}
+                          style={{
+                            fontSize: 11,
+                            color: theme.pageTextSubdued,
+                          }}
                           data-testid="account-projected-balance"
                         />
                       )
@@ -364,17 +314,7 @@ function AccountListItem({
               )}
             </View>
           </Button>
-          {showSettings && (
-            <Button
-              variant="bare"
-              aria-label={t('Edit account')}
-              style={{ width: 44, height: ROW_HEIGHT, flexShrink: 0 }}
-              onPress={() => onEdit(account)}
-            >
-              <SvgCog width={20} height={20} />
-            </Button>
-          )}
-        </View>
+        </SwipeToEdit>
       )}
     </ListBoxItem>
   );

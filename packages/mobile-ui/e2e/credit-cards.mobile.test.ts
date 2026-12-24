@@ -12,6 +12,7 @@ test.describe('Mobile Credit Cards', () => {
     await page.goto('/');
     await new ConfigurationPage(page).createTestFile();
     await page.goto('/cards');
+    await page.getByRole('heading', { name: 'Credit cards' }).waitFor();
   });
 
   test.afterEach(async () => {
@@ -70,7 +71,9 @@ test.describe('Mobile Credit Cards', () => {
 
   test('uses one destination and assigns installments to consecutive invoices', async () => {
     const cardId = await page.evaluate(async () => {
-      const account = await window.$send('account-create', { name: 'Checking' });
+      const account = await window.$send('account-create', {
+        name: 'Checking',
+      });
       return window.$send('credit-card-create', {
         name: 'Monthly card',
         accountId: account,
@@ -91,30 +94,39 @@ test.describe('Mobile Credit Cards', () => {
     );
     const destination = page.getByTestId('account-field');
     await expect(destination).toHaveCount(1);
-    await expect(destination.locator('option:checked')).toHaveText('Monthly card');
-    await page.getByRole('combobox', { name: 'Parcelas' }).selectOption('3');
-    await page.getByRole('heading', { name: 'New Transaction' }).click();
-    await page.getByRole('button', { name: 'Add transaction' }).click();
+    await expect(destination.locator('option:checked')).toHaveText(
+      'Monthly card',
+    );
+    await page.locator('label[for="card-installments"]').click();
+    await page
+      .getByRole('combobox', { name: 'Installments' })
+      .selectOption('3');
+    await page.getByRole('textbox', { name: 'Description' }).fill('Laptop');
+    await page.getByRole('button', { name: 'Add card expense' }).click();
 
     await expect
       .poll(async () => {
-        const invoices = await page.evaluate(
-          () => window.$send('credit-card-invoices-get', { asOf: '2016-04-30' }),
+        const invoices = await page.evaluate(() =>
+          window.$send('credit-card-invoices-get', { asOf: '2016-04-30' }),
         );
         return invoices
-          .filter(invoice => invoice.card_id === cardId && invoice.total_amount > 0)
+          .filter(
+            invoice => invoice.card_id === cardId && invoice.total_amount > 0,
+          )
           .map(invoice => [invoice.due_date, invoice.total_amount]);
       })
       .toEqual([
-        ['2016-02-05', 3334],
-        ['2016-03-05', 3334],
-        ['2016-04-05', 3333],
+        ['2016-02-05', 3333],
+        ['2016-03-05', 3333],
+        ['2016-04-05', 3335],
       ]);
   });
 
   test('quality: installment edits offer one or all and keep cents stable', async () => {
     const cardId = await page.evaluate(async () => {
-      const account = await window.$send('account-create', { name: 'Checking' });
+      const account = await window.$send('account-create', {
+        name: 'Checking',
+      });
       return window.$send('credit-card-create', {
         name: 'Installment card',
         accountId: account,
@@ -125,10 +137,14 @@ test.describe('Mobile Credit Cards', () => {
     });
 
     await page.goto(
-      `/transactions/new?type=card&card=${cardId}&date=2016-01-31&amount=100.01`,
+      `/transactions/new?type=card&card=${cardId}&date=2017-01-31&amount=100.01`,
     );
-    await page.getByRole('combobox', { name: 'Parcelas' }).selectOption('3');
-    await page.getByRole('button', { name: 'Add transaction' }).click();
+    await page.locator('label[for="card-installments"]').click();
+    await page
+      .getByRole('combobox', { name: 'Installments' })
+      .selectOption('3');
+    await page.getByRole('textbox', { name: 'Description' }).fill('Laptop');
+    await page.getByRole('button', { name: 'Add card expense' }).click();
 
     await expect
       .poll(async () =>
@@ -136,21 +152,27 @@ test.describe('Mobile Credit Cards', () => {
           async invoiceCardId =>
             (
               await window.$send('credit-card-invoices-get', {
-                asOf: '2016-04-30',
+                asOf: '2017-04-30',
               })
             )
               .filter(
                 invoice =>
-                  invoice.card_id === invoiceCardId &&
-                  invoice.total_amount > 0,
+                  invoice.card_id === invoiceCardId && invoice.total_amount > 0,
               )
               .map(invoice => invoice.total_amount),
           cardId,
         ),
       )
-      .toEqual([3334, 3334, 3333]);
+      .toEqual([3333, 3333, 3335]);
 
+    // A card purchase is listed inside the invoice of the month it falls due.
     await page.goto('/accounts/all');
+    await page.getByRole('button', { name: /^Select month/ }).click();
+    await page
+      .locator('[data-month-picker]')
+      .getByRole('button', { name: 'February 2017' })
+      .click();
+    await page.getByTestId('card-invoice-group').click();
     await expect(page.getByText('(1/3)').first()).toBeVisible();
   });
 });

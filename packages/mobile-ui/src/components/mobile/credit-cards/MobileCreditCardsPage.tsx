@@ -40,6 +40,7 @@ import i18n from 'i18next';
 
 import { MODAL_Z_INDEX } from '#components/common/Modal';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
+import { FieldLabel, mobileFieldStyle } from '#components/mobile/MobileForms';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { MobilePageHeader, Page } from '#components/Page';
 import {
@@ -837,6 +838,7 @@ function CreditCardEditor({
           <Text
             style={{
               ...styles.largeText,
+              color: theme.pageText,
               display: 'block',
               marginBottom: spacing.lg,
             }}
@@ -849,7 +851,7 @@ function CreditCardEditor({
               value={name}
               onChange={event => setName(event.currentTarget.value)}
               autoFocus
-              style={{ borderWidth: 0 }}
+              style={mobileFieldStyle}
             />
           </EditorField>
           <EditorField label={t('Institution')}>
@@ -857,7 +859,7 @@ function CreditCardEditor({
               aria-label={t('Institution')}
               value={institution}
               onChange={event => setInstitution(event.currentTarget.value)}
-              style={{ borderWidth: 0 }}
+              style={mobileFieldStyle}
             />
           </EditorField>
           <EditorField label={t('Card brand')}>
@@ -865,15 +867,7 @@ function CreditCardEditor({
               aria-label={t('Card brand')}
               value={brand}
               onChange={event => setBrand(event.currentTarget.value)}
-              style={{
-                width: '100%',
-                minHeight: styles.mobileMinHeight,
-                padding: spacing.sm,
-                border: 'none',
-                borderRadius: radius.sm,
-                backgroundColor: theme.formInputBackground,
-                color: theme.formInputText,
-              }}
+              style={mobileFieldStyle}
             >
               {CREDIT_CARD_BRANDS.map(item => (
                 <option key={item} value={item}>
@@ -887,15 +881,7 @@ function CreditCardEditor({
               aria-label={t('Payment account')}
               value={accountId}
               onChange={event => setAccountId(event.currentTarget.value)}
-              style={{
-                width: '100%',
-                minHeight: styles.mobileMinHeight,
-                padding: spacing.sm,
-                border: 'none',
-                borderRadius: radius.sm,
-                backgroundColor: theme.formInputBackground,
-                color: theme.formInputText,
-              }}
+              style={mobileFieldStyle}
             >
               <option value="">
                 <Trans>Select an account</Trans>
@@ -915,7 +901,7 @@ function CreditCardEditor({
               step="0.01"
               value={limit}
               onChange={event => setLimit(event.currentTarget.value)}
-              style={{ borderWidth: 0 }}
+              style={mobileFieldStyle}
             />
           </EditorField>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
@@ -927,7 +913,7 @@ function CreditCardEditor({
                 max="31"
                 value={closingDay}
                 onChange={event => setClosingDay(event.currentTarget.value)}
-                style={{ borderWidth: 0 }}
+                style={mobileFieldStyle}
               />
             </EditorField>
             <EditorField label={t('Due day')}>
@@ -938,7 +924,7 @@ function CreditCardEditor({
                 max="31"
                 value={dueDay}
                 onChange={event => setDueDay(event.currentTarget.value)}
-                style={{ borderWidth: 0 }}
+                style={mobileFieldStyle}
               />
             </EditorField>
           </View>
@@ -1062,18 +1048,9 @@ function EditorField({
   children: ReactNode;
 }) {
   return (
-    <View style={{ gap: spacing.xs, marginBottom: spacing.md }}>
-      <Text style={{ color: theme.pageTextLight }}>{label}</Text>
-      <View
-        style={{
-          borderWidth: 2,
-          borderColor: theme.formInputBorderSelected,
-          borderRadius: radius.sm,
-          overflow: 'hidden',
-        }}
-      >
-        {children}
-      </View>
+    <View style={{ flex: 1, marginBottom: spacing.md }}>
+      <FieldLabel title={label} flush style={{ padding: 0 }} />
+      {children}
     </View>
   );
 }

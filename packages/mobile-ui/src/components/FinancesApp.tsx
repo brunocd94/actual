@@ -2,7 +2,7 @@ import React, { useEffect, useEffectEvent, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
-import { Route, Routes, useHref, useLocation } from 'react-router';
+import { Navigate, Route, Routes, useHref, useLocation } from 'react-router';
 
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { theme } from '@actual-app/components/theme';
@@ -32,17 +32,16 @@ import { MobileBankSyncAccountEditPage } from './mobile/banksync/MobileBankSyncA
 import { FinancialCalculatorPage } from './mobile/calculator/FinancialCalculatorPage';
 import { FinancialCalendarPage } from './mobile/calendar/FinancialCalendarPage';
 import { MobileCategoriesPage } from './mobile/categories/MobileCategoriesPage';
-import { MonthlyComparisonPage } from './mobile/comparison/MonthlyComparisonPage';
 import { FixedCardExpensesPage } from './mobile/credit-cards/FixedCardExpensesPage';
 import { InvoiceCleanupPage } from './mobile/credit-cards/InvoiceCleanupPage';
 import { MobileCreditCardsPage } from './mobile/credit-cards/MobileCreditCardsPage';
 import { DiagnosticsPage } from './mobile/diagnostics/DiagnosticsPage';
-import { BalanceForecastPage } from './mobile/forecast/BalanceForecastPage';
+import { FixedEntriesPage } from './mobile/fixed/FixedEntriesPage';
+import { FixedEntryEditPage } from './mobile/fixed/FixedEntryEditPage';
 import { MobileNavTabs } from './mobile/MobileNavTabs';
 import { PendingPage } from './mobile/pending/PendingPage';
 import { ReconciliationPage } from './mobile/reconciliation/ReconciliationPage';
 import { ExpenseChartPage } from './mobile/reports/ExpenseChartPage';
-import { RecurringTransfersPage } from './mobile/schedules/RecurringTransfersPage';
 import { GlobalSearchPage } from './mobile/search/GlobalSearchPage';
 import { MoveTransactionsPage } from './mobile/transactions/MoveTransactionsPage';
 import { TransactionEdit } from './mobile/transactions/TransactionEdit';
@@ -314,9 +313,11 @@ export function FinancesApp() {
                       </SidebarMenuRoute>
                     }
                   />
+                  <Route path="/fixed" element={<FixedEntriesPage />} />
+                  <Route path="/fixed/:id" element={<FixedEntryEditPage />} />
                   <Route
                     path="/recurring-transfers"
-                    element={<RecurringTransfersPage />}
+                    element={<Navigate to="/fixed?tab=transfer" replace />}
                   />
                   <Route
                     path="/schedules/:id"
@@ -404,19 +405,11 @@ export function FinancesApp() {
                     path="/move-transactions"
                     element={<MoveTransactionsPage />}
                   />
-                  <Route
-                    path="/balance-forecast"
-                    element={<BalanceForecastPage />}
-                  />
                   <Route path="/search" element={<GlobalSearchPage />} />
                   <Route path="/diagnostics" element={<DiagnosticsPage />} />
                   <Route
                     path="/reconciliation"
                     element={<ReconciliationPage />}
-                  />
-                  <Route
-                    path="/monthly-comparison"
-                    element={<MonthlyComparisonPage />}
                   />
                   <Route
                     path="/calculator"
@@ -610,11 +603,9 @@ export function FinancesApp() {
                 <Route path="/calendar" element={<MobileNavTabs />} />
                 <Route path="/expense-chart" element={<MobileNavTabs />} />
                 <Route path="/move-transactions" element={<MobileNavTabs />} />
-                <Route path="/balance-forecast" element={<MobileNavTabs />} />
                 <Route path="/search" element={<MobileNavTabs />} />
                 <Route path="/diagnostics" element={<MobileNavTabs />} />
                 <Route path="/reconciliation" element={<MobileNavTabs />} />
-                <Route path="/monthly-comparison" element={<MobileNavTabs />} />
                 <Route path="/calculator" element={<MobileNavTabs />} />
                 <Route path="/monthly-balance" element={<MobileNavTabs />} />
                 <Route path="/settings/*" element={<MobileNavTabs />} />
@@ -624,10 +615,7 @@ export function FinancesApp() {
                   element={<MobileNavTabs />}
                 />
                 <Route path="/schedules" element={<MobileNavTabs />} />
-                <Route
-                  path="/recurring-transfers"
-                  element={<MobileNavTabs />}
-                />
+                <Route path="/fixed" element={<MobileNavTabs />} />
                 <Route path="*" element={null} />
               </Routes>
             </MobilePageHeaderProvider>

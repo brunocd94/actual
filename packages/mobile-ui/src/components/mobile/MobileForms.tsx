@@ -25,10 +25,10 @@ export function FieldLabel({ title, flush, style }: FieldLabelProps) {
   return (
     <Text
       style={{
-        marginBottom: 5,
-        marginTop: flush ? 0 : 10,
-        fontSize: 14,
-        color: theme.tableRowHeaderText,
+        marginBottom: 4,
+        marginTop: flush ? 0 : 12,
+        fontSize: 12,
+        color: theme.pageTextSubdued,
         padding: `0 ${styles.mobileEditingPadding}px`,
         userSelect: 'none',
         ...style,
@@ -39,13 +39,26 @@ export function FieldLabel({ title, flush, style }: FieldLabelProps) {
   );
 }
 
-const valueStyle = {
-  borderWidth: 2,
-  borderColor: theme.formInputBorderSelected,
-  marginLeft: 8,
-  marginRight: 8,
-  height: styles.mobileMinHeight,
+// The look shared by every field of the mobile creation and edit forms.
+export const mobileFieldStyle: CSSProperties = {
+  width: '100%',
+  minHeight: styles.mobileMinHeight,
+  padding: '0 12px',
+  border: '1px solid transparent',
+  borderRadius: 8,
+  backgroundColor: theme.formInputBackground,
+  color: theme.formInputText,
 };
+
+const valueStyle = {
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'transparent',
+  borderRadius: 8,
+  marginLeft: styles.mobileEditingPadding,
+  marginRight: styles.mobileEditingPadding,
+  height: styles.mobileMinHeight,
+} as const;
 
 export const hideNativeDateIconClassName = css({
   '&::-webkit-calendar-picker-indicator': {
@@ -127,7 +140,7 @@ export function InputField({
           backgroundColor: disabled
             ? // oxlint-disable-next-line actual/theme-token-roles
               theme.formInputTextReadOnlySelection
-            : theme.tableBackground,
+            : theme.formInputBackground,
         }}
       >
         {iconStart && <View style={iconStyle}>{iconStart}</View>}
@@ -183,7 +196,7 @@ export function InputField({
         backgroundColor: disabled
           ? // oxlint-disable-next-line actual/theme-token-roles
             theme.formInputTextReadOnlySelection
-          : theme.tableBackground,
+          : theme.formInputBackground,
       }}
       {...props}
     />
@@ -205,7 +218,7 @@ const defaultTapFieldClassName = () =>
     ...valueStyle,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.tableBackground,
+    backgroundColor: theme.formInputBackground,
     '&[data-disabled]': {
       // oxlint-disable-next-line actual/theme-token-roles
       backgroundColor: theme.formInputTextReadOnlySelection,

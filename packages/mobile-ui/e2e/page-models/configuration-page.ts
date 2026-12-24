@@ -13,13 +13,16 @@ export class ConfigurationPage {
     this.heading = page.getByRole('heading');
   }
 
+  // A budget filled with sample accounts, categories and transactions.
   async createTestFile() {
+    // The welcome button shows that the app is ready to receive commands.
     await this.page
-      .getByRole('button', {
-        name: 'Set up my finances',
-        exact: true,
-      })
-      .click();
+      .getByRole('button', { name: 'Set up my finances', exact: true })
+      .waitFor();
+    await this.page.evaluate(() =>
+      window.$send('create-budget', { testMode: true }),
+    );
+    await this.page.reload();
 
     await this.page.getByRole('link', { name: /^(Home|Principal)$/ }).waitFor();
     await this.page.goto('/budget');

@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 
-test('opens, edits and restores a separate demonstration budget', async ({
+// Skipped: the app no longer offers the demonstration on screen.
+test.skip('opens, edits and restores a separate demonstration budget', async ({
   browser,
 }) => {
   test.setTimeout(120000);

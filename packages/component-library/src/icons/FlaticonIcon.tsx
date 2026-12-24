@@ -37,6 +37,10 @@ const specialNames: Record<string, string> = {
   cheverondown: 'angle-small-down',
   cheveronup: 'angle-small-up',
   expandarrow: 'angle-small-down',
+  pencil1: 'pencil',
+  pencilwrite: 'edit',
+  pencilwritealternate: 'edit',
+  informationoutline: 'info',
 };
 
 function toKebabCase(value: string) {

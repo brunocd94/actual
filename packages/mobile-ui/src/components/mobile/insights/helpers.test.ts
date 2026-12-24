@@ -5,21 +5,11 @@ import type {
 import { describe, expect, it } from 'vitest';
 
 import {
-  calculateBalanceForecast,
   findTransactionInconsistencies,
   suggestCategoryFromHistory,
 } from './helpers';
 
 describe('financial insights helpers', () => {
-  it('builds 7, 30 and 90 day forecast points', () => {
-    expect(calculateBalanceForecast(100000, 90000, 90)).toEqual([
-      { days: 0, balance: 100000 },
-      { days: 7, balance: 107000 },
-      { days: 30, balance: 130000 },
-      { days: 90, balance: 190000 },
-    ]);
-  });
-
   it('finds duplicates and uncategorized expenses', () => {
     const account = { id: 'account', name: 'Conta' } as AccountEntity;
     const transactions = [

@@ -45,6 +45,7 @@ import {
   ModalTitle,
 } from '#components/common/Modal';
 import { Checkbox } from '#components/forms';
+import { FieldLabel, mobileFieldStyle } from '#components/mobile/MobileForms';
 import { CalculatorAmountInput } from '#components/mobile/transactions/CalculatorAmountInput';
 import { CALCULATOR_KEYBOARD_HEIGHT } from '#components/mobile/transactions/CalculatorKeyboard';
 import { validateAccountName } from '#components/util/accountValidation';
@@ -238,7 +239,7 @@ export function CreateLocalAccountModal({
     return (
       <Modal
         name="add-local-account"
-        presentation="sheet"
+        presentation="page"
         wrapperProps={{
           style: isCalculatorEnabled
             ? { paddingBottom: CALCULATOR_KEYBOARD_HEIGHT }
@@ -249,7 +250,8 @@ export function CreateLocalAccountModal({
           <Form data-account-form onSubmit={onSubmit}>
             <View
               style={{
-                height: 50,
+                height: 56,
+                flexShrink: 0,
                 flexDirection: 'row',
                 alignItems: 'center',
                 paddingInline: spacing.sm,
@@ -275,77 +277,68 @@ export function CreateLocalAccountModal({
                   color: theme.accentContrast,
                 }}
               >
-                <Trans>Nova Conta</Trans>
+                {accountId ? t('Edit account') : <Trans>Nova Conta</Trans>}
               </Text>
             </View>
 
             <View style={{ padding: spacing.lg, gap: spacing.md }}>
-              <View>
-                <Text
-                  style={{
-                    color: theme.pageTextSubdued,
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  <Trans>Saldo atual da conta</Trans>
-                </Text>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'baseline',
-                    gap: spacing.sm,
-                    minHeight: 62,
-                    borderWidth: 1,
-                    borderColor: theme.formLabelBackground,
-                    borderRadius: radius.sm,
-                    paddingInline: spacing.md,
-                  }}
-                >
-                  <Text style={{ fontSize: 30, fontWeight: 700 }}>R$</Text>
-                  <Input
-                    name="balance"
-                    aria-label={t('Saldo atual da conta')}
-                    inputMode="decimal"
-                    value={balance}
-                    className={borderlessInputClassName}
-                    onChangeValue={setBalance}
-                    onUpdate={value => {
-                      const nextBalance = value.trim();
-                      setBalance(nextBalance);
-                      if (validateBalance(nextBalance) && balanceError) {
-                        setBalanceError(false);
-                      }
-                    }}
-                    style={{
-                      flex: 1,
-                      fontSize: 30,
-                      fontWeight: 700,
-                      borderWidth: 0,
-                      backgroundColor: 'transparent',
-                      padding: 0,
-                    }}
+              {!accountId && (
+                <View>
+                  <FieldLabel
+                    title={t('Saldo atual da conta')}
+                    flush
+                    style={{ padding: 0 }}
                   />
+                  <View
+                    style={{
+                      ...mobileFieldStyle,
+                      width: 'auto',
+                      flexDirection: 'row',
+                      alignItems: 'baseline',
+                      gap: spacing.sm,
+                      padding: '8px 12px',
+                    }}
+                  >
+                    <Text style={{ fontSize: 30, fontWeight: 700 }}>R$</Text>
+                    <Input
+                      name="balance"
+                      aria-label={t('Saldo atual da conta')}
+                      inputMode="decimal"
+                      value={balance}
+                      className={borderlessInputClassName}
+                      onChangeValue={setBalance}
+                      onUpdate={value => {
+                        const nextBalance = value.trim();
+                        setBalance(nextBalance);
+                        if (validateBalance(nextBalance) && balanceError) {
+                          setBalanceError(false);
+                        }
+                      }}
+                      style={{
+                        flex: 1,
+                        fontSize: 30,
+                        fontWeight: 700,
+                        borderWidth: 0,
+                        backgroundColor: 'transparent',
+                        padding: 0,
+                      }}
+                    />
+                  </View>
                 </View>
-              </View>
+              )}
 
               <View>
-                <Text
-                  style={{
-                    color: theme.pageTextSubdued,
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  <Trans>Descrição</Trans>
-                </Text>
+                <FieldLabel
+                  title={t('Descrição')}
+                  flush
+                  style={{ padding: 0 }}
+                />
                 <View
                   style={{
+                    ...mobileFieldStyle,
+                    width: 'auto',
                     flexDirection: 'row',
                     alignItems: 'center',
-                    minHeight: 62,
-                    borderWidth: 2,
-                    borderColor: theme.formInputBorderSelected,
-                    borderRadius: radius.sm,
-                    paddingInline: spacing.md,
                   }}
                 >
                   <Input
@@ -364,52 +357,41 @@ export function CreateLocalAccountModal({
                 </View>
               </View>
 
-              <View>
-                <Text
-                  style={{
-                    color: theme.pageTextSubdued,
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  <Trans>Tipo da conta</Trans>
-                </Text>
-                <Button
-                  variant="bare"
-                  onPress={() => setShowAccountTypes(true)}
-                  style={{
-                    minHeight: 62,
-                    justifyContent: 'flex-start',
-                    gap: spacing.md,
-                    paddingInline: spacing.md,
-                    borderWidth: 2,
-                    borderColor: theme.formInputBorderSelected,
-                    borderRadius: radius.sm,
-                  }}
-                >
-                  <Text style={{ flex: 1, textAlign: 'left' }}>
-                    {selectedAccountType.label}
-                  </Text>
-                  <Text style={{ color: theme.pageTextSubdued }}>›</Text>
-                </Button>
-              </View>
+              {!accountId && (
+                <View>
+                  <FieldLabel
+                    title={t('Tipo da conta')}
+                    flush
+                    style={{ padding: 0 }}
+                  />
+                  <Button
+                    variant="bare"
+                    onPress={() => setShowAccountTypes(true)}
+                    style={{
+                      ...mobileFieldStyle,
+                      justifyContent: 'flex-start',
+                      gap: spacing.md,
+                    }}
+                  >
+                    <Text style={{ flex: 1, textAlign: 'left' }}>
+                      {selectedAccountType.label}
+                    </Text>
+                    <Text style={{ color: theme.pageTextSubdued }}>›</Text>
+                  </Button>
+                </View>
+              )}
 
               <View>
-                <Text
-                  style={{
-                    color: theme.pageTextSubdued,
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  <Trans>Cor da conta</Trans>
-                </Text>
+                <FieldLabel
+                  title={t('Cor da conta')}
+                  flush
+                  style={{ padding: 0 }}
+                />
                 <View
                   style={{
-                    borderWidth: 2,
-                    borderColor: theme.formInputBorderSelected,
-                    borderRadius: radius.sm,
-                    minHeight: 62,
+                    ...mobileFieldStyle,
+                    width: 'auto',
                     justifyContent: 'center',
-                    paddingInline: spacing.md,
                   }}
                 >
                   <ColorPicker
@@ -547,31 +529,17 @@ export function CreateLocalAccountModal({
 
             <View
               style={{
-                alignItems: 'center',
+                padding: `0 ${spacing.lg}px`,
                 paddingBottom: `calc(${spacing.lg}px + env(safe-area-inset-bottom))`,
               }}
             >
               <Button
                 type="submit"
                 variant="primary"
-                aria-label={t('Create account')}
-                style={{
-                  width: 72,
-                  height: 72,
-                  borderRadius: radius.pill,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
+                aria-label={accountId ? t('Save') : t('Create account')}
+                style={{ minHeight: styles.mobileMinHeight }}
               >
-                <Text
-                  style={{
-                    color: theme.mobileContentText,
-                    fontSize: 34,
-                    fontWeight: 700,
-                  }}
-                >
-                  ✓
-                </Text>
+                <Trans>Save</Trans>
               </Button>
             </View>
           </Form>

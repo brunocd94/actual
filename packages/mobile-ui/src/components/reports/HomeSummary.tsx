@@ -295,65 +295,6 @@ export function HomeSummary({ month }: { month: string }) {
       ) : (
         <>
           <View
-            data-testid="home-financial-tools"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-              gap: 8,
-              paddingTop: 4,
-              borderTop: `1px solid ${theme.settingsCardBorder}`,
-            }}
-          >
-            <Button
-              variant="normal"
-              onPress={() => void navigate('/balance-forecast')}
-              style={{
-                minHeight: 34,
-                height: 34,
-                justifyContent: 'center',
-                border: `1px solid ${theme.settingsCardBorder}`,
-              }}
-            >
-              <Trans>Previsão</Trans>
-            </Button>
-            <Button
-              variant="normal"
-              onPress={() => void navigate('/diagnostics')}
-              style={{
-                minHeight: 34,
-                height: 34,
-                justifyContent: 'center',
-                border: `1px solid ${theme.settingsCardBorder}`,
-              }}
-            >
-              <Trans>Diagnósticos</Trans>
-            </Button>
-            <Button
-              variant="normal"
-              onPress={() => void navigate('/search')}
-              style={{
-                minHeight: 34,
-                height: 34,
-                justifyContent: 'center',
-                border: `1px solid ${theme.settingsCardBorder}`,
-              }}
-            >
-              <Trans>Pesquisar</Trans>
-            </Button>
-            <Button
-              variant="normal"
-              onPress={() => void navigate('/monthly-comparison')}
-              style={{
-                minHeight: 34,
-                height: 34,
-                justifyContent: 'center',
-                border: `1px solid ${theme.settingsCardBorder}`,
-              }}
-            >
-              <Trans>Comparação</Trans>
-            </Button>
-          </View>
-          <View
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',

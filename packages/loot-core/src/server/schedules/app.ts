@@ -175,6 +175,19 @@ function updateActions(
   return changed ? updated : null;
 }
 
+// Replaces the schedule's plain `set category` action. `null` removes it.
+function setCategoryAction(
+  actions: RuleActionEntity[],
+  category: string | null,
+): RuleActionEntity[] {
+  const others = actions.filter(
+    action => !(action.op === 'set' && action.field === 'category'),
+  );
+  return category
+    ? [...others, { op: 'set', field: 'category', value: category }]
+    : others;
+}
+
 export async function getRuleForSchedule(id: string | null): Promise<Rule> {
   if (id == null) {
     throw new Error('Schedule not attached to a rule');
@@ -343,9 +356,11 @@ async function allowAutoPostingToRunAgainToday(postsTransaction: boolean) {
 export async function createSchedule({
   schedule = null,
   conditions = [],
+  category,
 }: {
   schedule?: Partial<ScheduleEntity> | null;
   conditions?: RuleConditionEntity[];
+  category?: string | null;
 } = {}): Promise<ScheduleEntity['id']> {
   const scheduleId = schedule?.id || uuidv4();
 
@@ -376,7 +391,10 @@ export async function createSchedule({
     stage: null,
     conditionsOp: 'and',
     conditions,
-    actions: [{ op: 'link-schedule', value: scheduleId }],
+    actions: setCategoryAction(
+      [{ op: 'link-schedule', value: scheduleId }],
+      category ?? null,
+    ),
   });
 
   const now = Date.now();
@@ -405,10 +423,12 @@ export async function updateSchedule({
   schedule,
   conditions,
   resetNextDate,
+  category,
 }: {
   schedule: Partial<ScheduleEntity> & Pick<ScheduleEntity, 'id'>;
   conditions?: RuleConditionEntity[];
   resetNextDate?: boolean;
+  category?: string | null;
 }) {
   if (schedule.rule) {
     throw new Error('You cannot change the rule of a schedule');
@@ -451,7 +471,12 @@ export async function updateSchedule({
       const oldConditions = rule.serialize().conditions;
       const newConditions = updateConditions(oldConditions, conditions);
 
-      const newActions = updateActions(newConditions, rule.serialize().actions);
+      const actions = rule.serialize().actions;
+      const syncedActions = updateActions(newConditions, actions);
+      const newActions =
+        category === undefined
+          ? syncedActions
+          : setCategoryAction(syncedActions ?? actions, category);
 
       await updateRule({
         id: rule.id,
@@ -596,9 +621,13 @@ function onApplySync(oldValues, newValues) {
 export async function postTransactionForSchedule({
   id,
   today,
+  confirm,
 }: {
   id: string;
   today?: boolean;
+  // The user confirmed this occurrence: post it as cleared and move on to the
+  // next one right away.
+  confirm?: boolean;
 }) {
   const { data } = await aqlQuery(q('schedules').filter({ id }).select('*'));
   const schedule = data[0];
@@ -614,11 +643,15 @@ export async function postTransactionForSchedule({
     amount: getScheduledAmount(schedule._amount),
     date: today ? postDay : schedule.next_date,
     schedule: schedule.id,
-    cleared: false,
+    cleared: confirm === true,
+    ...(confirm && getCategoryAction(schedule._actions)),
   };
 
   if (transaction.account) {
-    await addTransactions(transaction.account, [transaction]);
+    const addedIds = await addTransactions(transaction.account, [transaction]);
+    if (confirm) {
+      await clearTransferSides(addedIds);
+    }
   }
 
   // Posting before the due date pays the upcoming occurrence. Move on to the
@@ -626,11 +659,29 @@ export async function postTransactionForSchedule({
   // shows as unpaid again whenever the transaction is dated before
   // `next_date`.
   const { date: dateCond } = extractScheduleConds(schedule._conditions);
-  if (dateCond && schedule.next_date > postDay) {
+  if (dateCond && (confirm || schedule.next_date > postDay)) {
     if (getNextDateAfter(dateCond, schedule.next_date) != null) {
       await skipNextDate({ id });
     } else {
       await updateSchedule({ schedule: { id, completed: true } });
+    }
+  }
+}
+
+function getCategoryAction(actions: RuleActionEntity[] = []) {
+  const action = actions.find(a => a.op === 'set' && a.field === 'category');
+  return action ? { category: action.value as string } : null;
+}
+
+// The other side of a transfer is created uncleared.
+async function clearTransferSides(ids: string[]) {
+  for (const id of ids) {
+    const transaction = await db.getTransaction(id);
+    if (transaction?.transfer_id) {
+      await db.updateTransaction({
+        id: transaction.transfer_id,
+        cleared: true,
+      });
     }
   }
 }

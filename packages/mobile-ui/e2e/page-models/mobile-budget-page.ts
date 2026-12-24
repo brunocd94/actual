@@ -1,3 +1,4 @@
+import * as monthUtils from '@actual-app/core/shared/months';
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
@@ -10,13 +11,9 @@ import { EnvelopeBudgetSummaryModal } from './mobile-envelope-budget-summary-mod
 import { TrackingBudgetSummaryModal } from './mobile-tracking-budget-summary-modal';
 
 export class MobileBudgetPage {
-  readonly MONTH_HEADER_DATE_FORMAT = 'MMMM/yyyy';
-
   readonly page: Page;
   readonly heading: Locator;
-  readonly previousMonthButton: Locator;
   readonly selectedBudgetMonthButton: Locator;
-  readonly nextMonthButton: Locator;
   readonly budgetPageMenuButton: Locator;
   readonly budgetTableHeader: Locator;
   readonly toBudgetButton: Locator;
@@ -38,15 +35,11 @@ export class MobileBudgetPage {
     // Page header locators
 
     this.heading = page.getByRole('heading');
-    this.previousMonthButton = this.heading.getByRole('button', {
-      name: 'Previous month',
-    });
-    this.selectedBudgetMonthButton = this.heading.locator('button[data-month]');
-    this.nextMonthButton = this.heading.getByRole('button', {
-      name: 'Next month',
+    this.selectedBudgetMonthButton = page.getByRole('button', {
+      name: /^Select month:/,
     });
     this.budgetPageMenuButton = page.getByRole('button', {
-      name: 'Budget page menu',
+      name: 'More options',
     });
 
     // Budget table locators
@@ -127,15 +120,17 @@ export class MobileBudgetPage {
   }
 
   async getSelectedMonth() {
-    const selectedMonth = await this.heading
-      .locator('[data-month]')
-      .getAttribute('data-month');
+    // "Select month: January/2017"
+    const label =
+      await this.selectedBudgetMonthButton.getAttribute('aria-label');
+    const [monthName, year] = label?.split(': ')[1]?.split('/') ?? [];
+    const monthNumber = new Date(`${monthName} 1, ${year}`).getMonth() + 1;
 
-    if (!selectedMonth) {
+    if (!monthNumber) {
       throw new Error('Failed to get the selected month.');
     }
 
-    return selectedMonth;
+    return `${year}-${String(monthNumber).padStart(2, '0')}`;
   }
 
   async openBudgetPageMenu() {
@@ -251,45 +246,38 @@ export class MobileBudgetPage {
     }
   }
 
-  async #waitForNewMonthToLoad({
-    currentMonth,
-    errorMessage,
-  }: {
-    currentMonth: string;
-    errorMessage: string;
-  }) {
-    await expect(
-      this.heading.locator('[data-month]'),
-      errorMessage,
-    ).not.toHaveAttribute('data-month', currentMonth);
+  // Picks a month in the panel under the page header.
+  async selectMonth(month: string) {
+    const [year, monthNumber] = month.split('-').map(Number);
+    const fullName = new Date(year, monthNumber - 1).toLocaleString('en-US', {
+      month: 'long',
+      year: 'numeric',
+    });
+    const currentYear = Number((await this.getSelectedMonth()).slice(0, 4));
 
-    return this.getSelectedMonth();
+    await this.selectedBudgetMonthButton.click();
+    for (let shown = currentYear; shown > year; shown--) {
+      await this.page.getByRole('button', { name: 'Previous' }).click();
+    }
+    for (let shown = currentYear; shown < year; shown++) {
+      await this.page.getByRole('button', { name: 'Next' }).click();
+    }
+    await this.page.getByRole('button', { name: fullName }).click();
+    await expect.poll(() => this.getSelectedMonth()).toBe(month);
+
+    return month;
   }
 
   async goToPreviousMonth() {
-    const currentMonth = await this.getSelectedMonth();
-
-    await this.previousMonthButton.click();
-
-    return await this.#waitForNewMonthToLoad({
-      currentMonth,
-      errorMessage: 'Failed to navigate to the previous month.',
-    });
-  }
-
-  async openMonthMenu() {
-    await this.selectedBudgetMonthButton.click();
+    return this.selectMonth(
+      monthUtils.prevMonth(await this.getSelectedMonth()),
+    );
   }
 
   async goToNextMonth() {
-    const currentMonth = await this.getSelectedMonth();
-
-    await this.nextMonthButton.click();
-
-    return await this.#waitForNewMonthToLoad({
-      currentMonth,
-      errorMessage: 'Failed to navigate to the next month.',
-    });
+    return this.selectMonth(
+      monthUtils.nextMonth(await this.getSelectedMonth()),
+    );
   }
 
   async #getButtonForEnvelopeBudgetSummary({

@@ -32,6 +32,7 @@ export function useOpenMobileTransaction() {
                   await send('schedule/post-transaction', {
                     id: parts[1],
                     today,
+                    confirm: true,
                   });
                   dispatch(
                     collapseModals({

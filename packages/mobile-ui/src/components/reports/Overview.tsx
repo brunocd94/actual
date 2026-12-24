@@ -58,6 +58,7 @@ import {
   HomeProfileButton,
   HomeSettingsButton,
 } from './HomeActions';
+import { HomeMonthlyComparison } from './HomeMonthlyComparison';
 import { HomeMonthPicker } from './HomeMonthPicker';
 import { HomeSummary } from './HomeSummary';
 import { LoadingIndicator } from './LoadingIndicator';
@@ -650,6 +651,10 @@ export function Overview({ dashboard }: OverviewProps) {
       ) : (
         <div>
           <HomeSummary key={selectedMonth} month={selectedMonth} />
+          <HomeMonthlyComparison
+            key={`comparison-${selectedMonth}`}
+            month={selectedMonth}
+          />
           <View
             data-testid="reports-overview"
             innerRef={containerRef}

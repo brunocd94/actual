@@ -1,20 +1,15 @@
-import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { MobileAccountPage } from './mobile-account-page';
 import { MobileAccountsPage } from './mobile-accounts-page';
 import { MobileBankSyncPage } from './mobile-bank-sync-page';
 import { MobileBudgetPage } from './mobile-budget-page';
-import { MobilePayeesPage } from './mobile-payees-page';
 import { MobileReportsPage } from './mobile-reports-page';
 import { MobileRulesPage } from './mobile-rules-page';
 import { MobileSchedulesPage } from './mobile-schedules-page';
-import { MobileTagsPage } from './mobile-tags-page';
 import { MobileTransactionEntryPage } from './mobile-transaction-entry-page';
 import { SettingsPage } from './settings-page';
 
-const NAVBAR_ROWS = 2;
-const NAV_LINKS_HIDDEN_BY_DEFAULT = ['Reports', 'Schedules', 'Settings'];
 const ROUTES_BY_PAGE = {
   Budget: '/budget',
   Accounts: '/accounts',
@@ -27,76 +22,10 @@ const ROUTES_BY_PAGE = {
 export class MobileNavigation {
   readonly page: Page;
   readonly heading: Locator;
-  readonly navbar: Locator;
-  readonly mainContentSelector: string;
-  readonly navbarSelector: string;
 
   constructor(page: Page) {
     this.page = page;
     this.heading = page.getByRole('heading');
-    this.navbar = page.locator('[data-navbar-state]');
-    this.mainContentSelector = '[role=main]';
-    this.navbarSelector = '[data-navbar-state]';
-  }
-
-  async dragNavbarUp() {
-    const mainContentBoundingBox = await this.page
-      .locator(this.mainContentSelector)
-      .boundingBox();
-
-    if (!mainContentBoundingBox) {
-      throw new Error('Unable to get bounding box of main content.');
-    }
-
-    const navbarBoundingBox = await this.page
-      .locator(this.navbarSelector)
-      .boundingBox();
-
-    if (!navbarBoundingBox) {
-      throw new Error('Unable to get bounding box of navbar.');
-    }
-
-    await this.page.dragAndDrop(this.navbarSelector, this.mainContentSelector, {
-      sourcePosition: { x: 1, y: 0 },
-      targetPosition: {
-        x: 1,
-        y: mainContentBoundingBox.height - navbarBoundingBox.height,
-      },
-    });
-  }
-
-  async dragNavbarDown() {
-    const boundingBox = await this.page
-      .locator(this.navbarSelector)
-      .boundingBox();
-
-    if (!boundingBox) {
-      throw new Error('Unable to get bounding box of navbar.');
-    }
-
-    await this.page.dragAndDrop(this.navbarSelector, this.navbarSelector, {
-      sourcePosition: { x: 1, y: 0 },
-      targetPosition: {
-        x: 1,
-        // Only scroll until bottom of screen i.e. bottom of first navbar row.
-        y: boundingBox.height / NAVBAR_ROWS,
-      },
-    });
-
-    await expect(this.navbar).not.toHaveAttribute('data-navbar-state', 'open');
-  }
-
-  async hasNavbarState(...states: string[]) {
-    if ((await this.navbar.count()) === 0) {
-      // No navbar on page.
-      return false;
-    }
-
-    const dataNavbarState = await this.navbar.getAttribute('data-navbar-state');
-    if (!dataNavbarState) {
-      throw new Error('Navbar does not have data-navbar-state attribute.');
-    }
-    return states.includes(dataNavbarState);
   }
 
   async navigateToPage<T extends { waitFor: Locator['waitFor'] }>(
@@ -110,51 +39,29 @@ export class MobileNavigation {
       return pageInstance;
     }
 
-    const mobileLinkNames: Partial<Record<keyof typeof ROUTES_BY_PAGE, RegExp>> =
-      {
-        Budget: /^(Budget|Planejamento)$/,
-        Accounts: /^(Accounts|Contas)$/,
-        Transaction: /^(Transaction|Nova despesa|Transações)$/,
-        Reports: /^(Reports|Principal)$/,
-        Schedules: /^(Schedules|Planejamento)$/,
-        Settings: /^(Settings|Configurações)$/,
-      };
+    // Pages with a tab in the bottom bar. The others are reached by address,
+    // without reloading the app.
+    const tabNames: Partial<Record<keyof typeof ROUTES_BY_PAGE, string>> = {
+      Budget: 'Planning',
+      Accounts: 'Accounts',
+    };
+    const tabName = tabNames[pageName];
+    const tab = tabName
+      ? this.page
+          .getByRole('navigation', { name: 'Main navigation' })
+          .getByRole('link', { name: tabName, exact: true })
+      : null;
 
-    if (this.page.viewportSize()?.width <= 700) {
-      const linkName = mobileLinkNames[pageName];
-      const mobileLink = linkName
-        ? this.page
-            .getByRole('navigation', { name: 'Main navigation' })
-            .getByRole('link', { name: linkName })
-        : null;
-      if (mobileLink && (await mobileLink.count()) > 0) {
-        await mobileLink.evaluate(el => (el as HTMLElement).click());
-        await pageInstance.waitFor();
-        return pageInstance;
-      }
+    if (tab && (await tab.count()) > 0) {
+      await tab.click();
+    } else {
+      await this.page.evaluate(route => {
+        window.history.pushState({}, '', route);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }, ROUTES_BY_PAGE[pageName]);
     }
-
-    await this.navbar.waitFor();
-
-    const navbarStates = NAV_LINKS_HIDDEN_BY_DEFAULT.includes(pageName)
-      ? ['default', 'hidden']
-      : ['hidden'];
-
-    if (await this.hasNavbarState(...navbarStates)) {
-      await this.dragNavbarUp();
-    }
-
-    const link = this.navbar.getByRole('link', { name: pageName });
-    // Click via evaluate: the navbar uses react-spring transforms, so
-    // Playwright's viewport-stability check rejects mid-animation clicks.
-    await link.evaluate(el => (el as HTMLElement).click());
 
     await pageInstance.waitFor();
-
-    if (await this.hasNavbarState('open')) {
-      await this.dragNavbarDown();
-    }
-
     return pageInstance;
   }
 
@@ -191,24 +98,6 @@ export class MobileNavigation {
       'Reports',
       () => new MobileReportsPage(this.page),
     );
-  }
-
-  async goToPayeesPage() {
-    const settingsPage = await this.goToSettingsPage();
-    await settingsPage.goToSection('Payees');
-
-    const payeesPage = new MobilePayeesPage(this.page);
-    await payeesPage.waitFor();
-    return payeesPage;
-  }
-
-  async goToTagsPage() {
-    const settingsPage = await this.goToSettingsPage();
-    await settingsPage.goToSection('Tags');
-
-    const tagsPage = new MobileTagsPage(this.page);
-    await tagsPage.waitFor();
-    return tagsPage;
   }
 
   async goToSchedulesPage() {

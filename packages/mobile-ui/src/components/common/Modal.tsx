@@ -45,6 +45,16 @@ const mobileSheetContainerStyle: CSSProperties = {
   ...styles.shadowSheet,
 };
 
+const mobilePageContainerStyle: CSSProperties = {
+  minWidth: '100%',
+  maxWidth: '100%',
+  minHeight: 'var(--visual-viewport-height)',
+  maxHeight: 'var(--visual-viewport-height)',
+  padding: 0,
+  borderRadius: 0,
+  backgroundColor: theme.mobilePageBackground,
+};
+
 const SHEET_EXIT_MS = 360;
 const KEYBOARD_FOLLOW_TRANSITION = '560ms cubic-bezier(0.22, 1, 0.36, 1)';
 
@@ -109,7 +119,8 @@ const mobileSheetHandleStyle: CSSProperties = {
 };
 
 type ModalProps = ComponentPropsWithRef<typeof ReactAriaModal> & {
-  presentation?: 'dialog' | 'sheet';
+  // `page` covers the screen like the other mobile creation screens.
+  presentation?: 'dialog' | 'sheet' | 'page';
   ariaLabelledBy?: string;
   name: string;
   isLoading?: boolean;
@@ -140,6 +151,7 @@ export const Modal = ({
   const { t } = useTranslation();
   const { isNarrowWidth } = useResponsive();
   const isSheet = presentation === 'sheet' && isNarrowWidth;
+  const isPage = presentation === 'page' && isNarrowWidth;
   const viewport = useVisualViewport();
   const {
     isHidden,
@@ -170,7 +182,7 @@ export const Modal = ({
     }
     isClosingRef.current = true;
     const finishClose = () => {
-      if (isSheet) {
+      if (isSheet || isPage) {
         dispatch(collapseModals({ rootModalName: name }));
       } else {
         closeModal();
@@ -231,7 +243,7 @@ export const Modal = ({
           style={{
             display: 'flex',
             marginTop: 'env(safe-area-inset-top, 0px)',
-            alignItems: isSheet ? 'stretch' : 'center',
+            alignItems: isSheet || isPage ? 'stretch' : 'center',
             height: 'var(--visual-viewport-height)',
             // Follow the on-screen keyboard instead of snapping.
             ...(isNarrowWidth &&
@@ -246,7 +258,10 @@ export const Modal = ({
             ref={sheetRef}
             className={isAnimatedSheet ? mobileSheetModalClassName : undefined}
             // Auto margins never push an oversized modal above the container.
-            style={{ marginTop: 'auto', marginBottom: isSheet ? 0 : 'auto' }}
+            style={{
+              marginTop: isPage ? 0 : 'auto',
+              marginBottom: isSheet || isPage ? 0 : 'auto',
+            }}
           >
             {modalProps => (
               <Dialog
@@ -280,6 +295,7 @@ export const Modal = ({
                     overflowY: 'auto',
                     ...styles.shadowLarge,
                     ...(isSheet && mobileSheetContainerStyle),
+                    ...(isPage && mobilePageContainerStyle),
                     ...containerProps?.style,
                   }}
                 >

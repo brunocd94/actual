@@ -29,10 +29,14 @@ export class MobileAccountPage {
     this.transactions = this.transactionList.getByRole('button');
     this.selectedCount = page.getByText(/^\d+ transactions? selected$/);
     this.loadingMore = page.getByLabel('Loading more transactions...');
-    this.createTransactionButton = page.getByRole('button', {
-      name: 'Add Transaction',
-    });
-    this.accountMenuButton = this.heading.getByRole('button');
+    // The floating button of the app has the same name.
+    this.createTransactionButton = page
+      .getByRole('button', { name: 'Add transaction' })
+      .first();
+    this.accountMenuButton = this.heading
+      .getByRole('button')
+      .filter({ hasText: /\S/ })
+      .first();
     this.reconcilingBanner = page.getByTestId('reconciling-banner');
     this.reconcilingBannerAllReconciled =
       this.reconcilingBanner.getByText('All reconciled!');

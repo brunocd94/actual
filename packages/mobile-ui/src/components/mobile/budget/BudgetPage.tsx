@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import { GridList, GridListItem } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 
 import { Button } from '@actual-app/components/button';
 import { Card } from '@actual-app/components/card';
@@ -63,6 +64,10 @@ import { useDispatch } from '#redux';
 import { envelopeBudget } from '#spreadsheet/bindings';
 
 import { BudgetTable, PILL_STYLE } from './BudgetTable';
+import { EvolutionView } from './planning/EvolutionView';
+import { ForecastView } from './planning/ForecastView';
+import { isPlanningView, PlanningTabs } from './planning/PlanningTabs';
+import { TimelineView } from './planning/TimelineView';
 
 function isBudgetType(input?: string): input is 'envelope' | 'tracking' {
   return ['envelope', 'tracking'].includes(input);
@@ -71,6 +76,9 @@ function isBudgetType(input?: string): input is 'envelope' | 'tracking' {
 export function BudgetPage() {
   const { t } = useTranslation();
   const locale = useLocale();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const viewParam = searchParams.get('view');
+  const view = isPlanningView(viewParam) ? viewParam : 'month';
   const {
     data: { list: categories, grouped: categoryGroups } = {
       list: [],
@@ -498,37 +506,48 @@ export function BudgetPage() {
         />
       }
     >
-      <MobileMonthPicker
-        month={startMonth}
-        minDate={monthBounds.start}
-        maxDate={monthBounds.end}
-        onChange={onChangeMonth}
+      <PlanningTabs
+        view={view}
+        onChange={next => setSearchParams({ view: next }, { replace: true })}
       />
-      <SheetNameProvider name={monthUtils.sheetForMonth(startMonth)}>
-        <SyncRefresh
-          onSync={async () => {
-            void dispatch(sync());
-          }}
-        >
-          {({ onRefresh }) => (
-            <>
-              <Banners month={startMonth} onBudgetAction={onBudgetAction} />
-              <BudgetTable
-                // This key forces the whole table rerender when the number
-                // format changes
-                key={`${numberFormat}${hideFraction}`}
-                categoryGroups={categoryGroups}
-                month={startMonth}
-                onShowBudgetSummary={onShowBudgetSummary}
-                onBudgetAction={onBudgetAction}
-                onRefresh={onRefresh}
-                onEditCategoryGroup={onOpenCategoryGroupMenuModal}
-                onEditCategory={onOpenCategoryMenuModal}
-              />
-            </>
-          )}
-        </SyncRefresh>
-      </SheetNameProvider>
+      {(view === 'month' || view === 'timeline') && (
+        <MobileMonthPicker
+          month={startMonth}
+          minDate={monthBounds.start}
+          maxDate={monthBounds.end}
+          onChange={onChangeMonth}
+        />
+      )}
+      {view === 'forecast' && <ForecastView />}
+      {view === 'timeline' && <TimelineView month={startMonth} />}
+      {view === 'evolution' && <EvolutionView />}
+      {view === 'month' && (
+        <SheetNameProvider name={monthUtils.sheetForMonth(startMonth)}>
+          <SyncRefresh
+            onSync={async () => {
+              void dispatch(sync());
+            }}
+          >
+            {({ onRefresh }) => (
+              <>
+                <Banners month={startMonth} onBudgetAction={onBudgetAction} />
+                <BudgetTable
+                  // This key forces the whole table rerender when the number
+                  // format changes
+                  key={`${numberFormat}${hideFraction}`}
+                  categoryGroups={categoryGroups}
+                  month={startMonth}
+                  onShowBudgetSummary={onShowBudgetSummary}
+                  onBudgetAction={onBudgetAction}
+                  onRefresh={onRefresh}
+                  onEditCategoryGroup={onOpenCategoryGroupMenuModal}
+                  onEditCategory={onOpenCategoryMenuModal}
+                />
+              </>
+            )}
+          </SyncRefresh>
+        </SheetNameProvider>
+      )}
     </Page>
   );
 }
