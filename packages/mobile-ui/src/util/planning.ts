@@ -24,6 +24,7 @@ export type PlanningTransaction = {
   payee_name: string | null;
   transfer_acct: string | null;
   schedule: string | null;
+  notes?: string | null;
 };
 
 type Money = {
@@ -292,6 +293,35 @@ export function buildTimeline({
   }
 
   return events.sort((left, right) => left.date.localeCompare(right.date));
+}
+
+export type CalendarDay = {
+  date: string;
+  income: number;
+  expenses: number;
+  // Movement of the day that no event already shows.
+  transactions: PlanningTransaction[];
+  events: TimelineEvent[];
+};
+
+// One entry for each day of the month with money moving or something due.
+export function buildCalendarDays(
+  transactions: readonly PlanningTransaction[],
+  events: readonly TimelineEvent[],
+): CalendarDay[] {
+  const dates = [...transactions, ...events].map(item => item.date);
+  const eventIds = new Set(events.map(event => event.id));
+
+  return [...new Set(dates)].sort().map(date => {
+    const ofDay = transactions.filter(item => item.date === date);
+    return {
+      date,
+      income: ofDay.reduce((sum, item) => sum + Math.max(0, item.amount), 0),
+      expenses: ofDay.reduce((sum, item) => sum - Math.min(0, item.amount), 0),
+      transactions: ofDay.filter(item => !eventIds.has(item.id)),
+      events: events.filter(event => event.date === date),
+    };
+  });
 }
 
 // How much a category will exceed its budget if spending keeps the same pace.

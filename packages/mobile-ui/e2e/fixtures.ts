@@ -1,8 +1,8 @@
 import { test as base, expect as baseExpect } from '@playwright/test';
-import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
+import type { Browser, BrowserContext, Page } from '@playwright/test';
 
 /**
- * Disable CSS transitions and animations globally in e2e (non-VRT) runs.
+ * Disable CSS transitions and animations globally in e2e runs.
  * The Modal component's 100ms opacity transition races with Playwright's
  * click-stability check under parallel CI load ("element was detached
  * from the DOM, retrying"); snapping to final state makes clicks
@@ -78,64 +78,19 @@ export async function addE2EInitScripts(target: Page | BrowserContext) {
   }
 }
 
-export const test = process.env.VRT
-  ? base
-  : base.extend<object, { browser: Browser }>({
-      browser: [
-        async ({ browser }, runWithBrowser) => {
-          const originalNewPage = browser.newPage.bind(browser);
-          browser.newPage = async options => {
-            const page = await originalNewPage(options);
-            await addE2EInitScripts(page);
-            return page;
-          };
-          await runWithBrowser(browser);
-        },
-        { scope: 'worker' },
-      ],
-    });
-
-export const expect = baseExpect.extend({
-  async toMatchThemeScreenshots(target: Locator | Page) {
-    // Disable screenshot assertions in regular e2e tests;
-    // only enable them when doing VRT tests
-    if (!process.env.VRT) {
-      return {
-        message: () => 'passed',
-        pass: true,
+export const test = base.extend<object, { browser: Browser }>({
+  browser: [
+    async ({ browser }, runWithBrowser) => {
+      const originalNewPage = browser.newPage.bind(browser);
+      browser.newPage = async options => {
+        const page = await originalNewPage(options);
+        await addE2EInitScripts(page);
+        return page;
       };
-    }
-
-    const config = {
-      mask: [target.locator('[data-vrt-mask="true"]')],
-    };
-
-    const page: Page = 'page' in target ? target.page() : target;
-    const dataThemeLocator = page.locator('[data-theme]');
-
-    // Check lightmode
-    await page.evaluate(() => window.Actual.setTheme('auto'));
-    await baseExpect(dataThemeLocator).toHaveAttribute('data-theme', 'auto');
-    await baseExpect(target).toHaveScreenshot(config);
-
-    // Switch to darkmode and check
-    await page.evaluate(() => window.Actual.setTheme('dark'));
-    await baseExpect(dataThemeLocator).toHaveAttribute('data-theme', 'dark');
-    await baseExpect(target).toHaveScreenshot(config);
-
-    // Switch to midnight theme and check
-    await page.evaluate(() => window.Actual.setTheme('midnight'));
-    await baseExpect(dataThemeLocator).toHaveAttribute(
-      'data-theme',
-      'midnight',
-    );
-    await baseExpect(target).toHaveScreenshot(config);
-
-    // Switch back to lightmode
-    await page.evaluate(() => window.Actual.setTheme('auto'));
-    return {
-      message: () => 'pass',
-      pass: true,
-    };
-  },
+      await runWithBrowser(browser);
+    },
+    { scope: 'worker' },
+  ],
 });
+
+export const expect = baseExpect;

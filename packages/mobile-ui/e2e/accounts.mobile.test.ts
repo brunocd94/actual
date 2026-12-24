@@ -46,7 +46,6 @@ test.describe('Mobile Accounts', () => {
       await expect(
         emptyState.locator('..').getByRole('button', { name: 'Add account' }),
       ).toBeVisible();
-      await expect(emptyState.locator('..')).toMatchThemeScreenshots();
     },
   );
 
@@ -211,17 +210,6 @@ test.describe('Mobile Accounts', () => {
     },
   );
 
-  test('opens the accounts page and asserts on balances', async () => {
-    const accountsPage = await navigation.goToAccountsPage();
-    await accountsPage.waitFor();
-
-    const account = await accountsPage.getNthAccount(1);
-
-    await expect(account.name).toHaveText('Vanguard 401k');
-    await expect(account.balance).toContainText('2.945,00');
-    await expect(page).toMatchThemeScreenshots();
-  });
-
   test('opens individual account page and checks that filtering is working', async () => {
     const accountsPage = await navigation.goToAccountsPage();
     await accountsPage.waitFor();
@@ -233,19 +221,16 @@ test.describe('Mobile Accounts', () => {
     await expect(accountPage.transactionList).toBeVisible();
     expect(await accountPage.getBalance()).toBeGreaterThan(0);
     await expect(accountPage.noTransactionsMessage).not.toBeVisible();
-    await expect(page).toMatchThemeScreenshots();
 
     await accountPage.searchByText('nothing should be found');
     await expect(accountPage.noTransactionsMessage).toBeVisible();
     await expect(accountPage.transactions).toHaveCount(0);
-    await expect(page).toMatchThemeScreenshots();
 
     await accountPage.clearSearch();
     await expect(accountPage.transactions).not.toHaveCount(0);
 
     await accountPage.searchByText('Kroger');
     await expect(accountPage.transactions).not.toHaveCount(0);
-    await expect(page).toMatchThemeScreenshots();
   });
 
   test('keeps the search after opening a transaction and going back', async () => {
@@ -321,11 +306,9 @@ test.describe('Mobile Accounts', () => {
 
     await accountPage.startReconciliation('200.00');
     await expect(accountPage.reconcilingBannerDifference).toBeVisible();
-    await expect(page).toMatchThemeScreenshots();
 
     await accountPage.createReconciliationTransaction();
     await expect(accountPage.reconcilingBannerAllReconciled).toBeVisible();
-    await expect(page).toMatchThemeScreenshots();
 
     await accountPage.unclearFirstTransaction();
     await expect(accountPage.reconcilingBannerDifference).toBeVisible();

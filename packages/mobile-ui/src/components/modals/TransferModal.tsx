@@ -5,7 +5,6 @@ import { Button } from '@actual-app/components/button';
 import { InitialFocus } from '@actual-app/components/initial-focus';
 import { styles } from '@actual-app/components/styles';
 import { View } from '@actual-app/components/view';
-import { amountToInteger, integerToAmount } from '@actual-app/core/shared/util';
 import type { IntegerAmount } from '@actual-app/core/shared/util';
 
 import {
@@ -14,10 +13,8 @@ import {
 } from '#components/budget/util';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { FieldLabel, TapField } from '#components/mobile/MobileForms';
-import { CalculatorAmountInput } from '#components/mobile/transactions/CalculatorAmountInput';
 import { AmountInput } from '#components/util/AmountInput';
 import { useCategories } from '#hooks/useCategories';
-import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { pushModal } from '#modals/modalsSlice';
 import type { Modal as ModalType } from '#modals/modalsSlice';
@@ -35,7 +32,6 @@ export function TransferModal({
 }: TransferModalProps) {
   const { t } = useTranslation();
   const [hideFraction] = useSyncedPref('hideFraction');
-  const mobileCalculatorEnabled = useFeatureFlag('mobileCalculator');
 
   const { data: { grouped: originalCategoryGroups } = { grouped: [] } } =
     useCategories();
@@ -95,12 +91,7 @@ export function TransferModal({
   };
 
   return (
-    <Modal
-      name="transfer"
-      wrapperProps={{
-        style: mobileCalculatorEnabled ? { paddingBottom: '30vh' } : undefined,
-      }}
-    >
+    <Modal name="transfer">
       {({ state }) => (
         <>
           <ModalHeader
@@ -110,30 +101,18 @@ export function TransferModal({
           <View>
             <View>
               <FieldLabel title={t('Transfer this amount:')} />
-              {mobileCalculatorEnabled ? (
-                <CalculatorAmountInput
-                  variant="signed"
-                  value={integerToAmount(amount)}
-                  autoFocus
-                  autoFocusDelay={150}
-                  style={{ ...amountStyle, height: styles.mobileMinHeight }}
-                  onChange={newAmount => setAmount(amountToInteger(newAmount))}
+              <InitialFocus>
+                <AmountInput
+                  value={amount}
+                  autoDecimals={String(hideFraction) !== 'true'}
+                  style={amountStyle}
+                  inputStyle={{
+                    height: styles.mobileMinHeight,
+                  }}
+                  onUpdate={setAmount}
                   onEnter={onAmountEnter}
                 />
-              ) : (
-                <InitialFocus>
-                  <AmountInput
-                    value={amount}
-                    autoDecimals={String(hideFraction) !== 'true'}
-                    style={amountStyle}
-                    inputStyle={{
-                      height: styles.mobileMinHeight,
-                    }}
-                    onUpdate={setAmount}
-                    onEnter={onAmountEnter}
-                  />
-                </InitialFocus>
-              )}
+              </InitialFocus>
             </View>
 
             <FieldLabel title="To:" />

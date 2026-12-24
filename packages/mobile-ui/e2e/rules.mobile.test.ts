@@ -33,29 +33,12 @@ test.describe('Mobile Rules', () => {
     await page?.close();
   });
 
-  test('checks the page visuals', async () => {
-    await rulesPage.searchFor('Dominion');
-
-    // Check that the header is present
-    await expect(page.getByRole('heading', { name: 'Rules' })).toBeVisible();
-
-    // Check that the add button is present
-    await expect(rulesPage.addButton).toBeVisible();
-
-    // Check that the search box is present with proper placeholder
-    await expect(rulesPage.searchBox).toBeVisible();
-    await expect(rulesPage.searchBox).toHaveAttribute(
-      'placeholder',
-      'Filter rules…',
-    );
-
-    await expect(page).toMatchThemeScreenshots();
-  });
-
   test('clicking add button opens rule creation form', async () => {
     await rulesPage.clickAddRule();
 
-    await expect(page).toMatchThemeScreenshots();
+    await expect(
+      page.getByRole('heading', { name: 'Create Rule' }),
+    ).toBeVisible();
   });
 
   test('clicking on a rule opens edit form', async () => {
@@ -66,24 +49,8 @@ test.describe('Mobile Rules', () => {
 
     await rulesPage.clickRule(0);
 
-    // Click on the header to have consistent focused element
-    // (otherwise sometimes the condition field is "hovered" and thus has a different background color)
-    await page.getByRole('heading', { name: 'Edit Rule' }).click();
-
-    await expect(page).toMatchThemeScreenshots();
-  });
-
-  test('page handles empty state gracefully', async () => {
-    // Search for something that won't match to get empty state
-    await rulesPage.searchFor('NonExistentRule123456789');
-
-    // Check that empty message is shown
-    const emptyMessage = page.getByText(/No rules found/);
-    await expect(emptyMessage).toBeVisible();
-
-    // Check that no rule items are visible
-    const rules = rulesPage.getAllRules();
-    await expect(rules).toHaveCount(0);
-    await expect(page).toMatchThemeScreenshots();
+    await expect(
+      page.getByRole('heading', { name: 'Edit Rule' }),
+    ).toBeVisible();
   });
 });

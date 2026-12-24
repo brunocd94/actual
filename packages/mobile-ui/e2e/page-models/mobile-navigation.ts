@@ -1,12 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { MobileAccountPage } from './mobile-account-page';
 import { MobileAccountsPage } from './mobile-accounts-page';
-import { MobileBankSyncPage } from './mobile-bank-sync-page';
 import { MobileBudgetPage } from './mobile-budget-page';
 import { MobileReportsPage } from './mobile-reports-page';
 import { MobileRulesPage } from './mobile-rules-page';
-import { MobileSchedulesPage } from './mobile-schedules-page';
 import { MobileTransactionEntryPage } from './mobile-transaction-entry-page';
 import { SettingsPage } from './settings-page';
 
@@ -79,13 +76,6 @@ export class MobileNavigation {
     );
   }
 
-  async goToUncategorizedPage() {
-    const button = this.page.getByRole('button', { name: 'Categorize' });
-    await button.click();
-
-    return new MobileAccountPage(this.page);
-  }
-
   async goToTransactionEntryPage() {
     return await this.navigateToPage(
       'Transaction',
@@ -100,13 +90,6 @@ export class MobileNavigation {
     );
   }
 
-  async goToSchedulesPage() {
-    return this.navigateToPage(
-      'Schedules',
-      () => new MobileSchedulesPage(this.page),
-    );
-  }
-
   async goToRulesPage() {
     const settingsPage = await this.goToSettingsPage();
     await settingsPage.goToSection('Rules');
@@ -114,15 +97,6 @@ export class MobileNavigation {
     const rulesPage = new MobileRulesPage(this.page);
     await rulesPage.waitFor();
     return rulesPage;
-  }
-
-  async goToBankSyncPage() {
-    const settingsPage = await this.goToSettingsPage();
-    await settingsPage.goToSection('Bank Sync');
-
-    const bankSyncPage = new MobileBankSyncPage(this.page);
-    await bankSyncPage.waitFor();
-    return bankSyncPage;
   }
 
   async goToSettingsPage() {

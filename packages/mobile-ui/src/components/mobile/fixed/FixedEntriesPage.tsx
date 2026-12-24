@@ -36,10 +36,11 @@ export function FixedEntriesPage() {
     >
       <View
         style={{
-          flex: 1,
+          // Grows with its content, so the page scrolls past the navigation.
+          flexShrink: 0,
           gap: 12,
           padding: 12,
-          paddingBottom: MOBILE_NAV_HEIGHT,
+          paddingBottom: MOBILE_NAV_HEIGHT + 12,
         }}
       >
         <View style={{ flexDirection: 'row', flexShrink: 0, gap: 6 }}>

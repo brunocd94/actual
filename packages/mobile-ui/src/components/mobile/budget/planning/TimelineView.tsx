@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
+import { Button } from '@actual-app/components/button';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 
 import { useLocale } from '#hooks/useLocale';
-import { buildTimeline } from '#util/planning';
+import { useNavigate } from '#hooks/useNavigate';
+import { buildCalendarDays, buildTimeline } from '#util/planning';
 import type { TimelineEvent } from '#util/planning';
 
 import { Money } from './Money';
@@ -21,6 +24,8 @@ import {
 export function TimelineView({ month }: { month: string }) {
   const { t } = useTranslation();
   const locale = useLocale();
+  const navigate = useNavigate();
+  const [openDate, setOpenDate] = useState<string | null>(null);
   const today = monthUtils.currentDay();
   const data = usePlanningData(month);
   const posted = useTransactionRows(
@@ -33,9 +38,27 @@ export function TimelineView({ month }: { month: string }) {
       schedule: { $ne: null },
     }),
   );
+  // Transfers and opening balances are not money earned or spent.
+  const movement = useTransactionRows(
+    `movement:${month}`,
+    transactionsQuery().filter({
+      $and: [
+        { date: { $gte: monthUtils.firstDayOfMonth(month) } },
+        { date: { $lte: monthUtils.lastDayOfMonth(month) } },
+      ],
+      'account.offbudget': false,
+      'payee.transfer_acct': null,
+      starting_balance_flag: false,
+    }),
+  );
   const totals = useMonthTotals([month]);
 
-  if (data.isLoading || posted.isPending || totals.isPending) {
+  if (
+    data.isLoading ||
+    posted.isPending ||
+    movement.isPending ||
+    totals.isPending
+  ) {
     return (
       <View style={planningViewStyle}>
         <Trans>Loading...</Trans>
@@ -49,6 +72,7 @@ export function TimelineView({ month }: { month: string }) {
     today,
     postedTransactions: posted.data ?? [],
   });
+  const days = buildCalendarDays(movement.data ?? [], events);
   const total = totals.data?.[0];
   const income = total?.income ?? 0;
   const spent = total?.spent ?? 0;
@@ -114,41 +138,91 @@ export function TimelineView({ month }: { month: string }) {
         ))}
       </View>
 
-      {events.length === 0 ? (
+      {days.length === 0 ? (
         <Text style={{ color: theme.pageTextSubdued, textAlign: 'center' }}>
-          <Trans>Nenhum fechamento ou lançamento fixo neste mês.</Trans>
+          <Trans>Nenhum movimento neste mês</Trans>
         </Text>
       ) : (
-        <View style={planningCardStyle}>
-          {events.map(event => (
-            <View
-              key={event.id}
+        days.map(day => (
+          <View
+            key={day.date}
+            style={planningCardStyle}
+            data-testid="calendar-day"
+          >
+            <Button
+              variant="bare"
+              aria-expanded={openDate === day.date}
+              isDisabled={day.transactions.length === 0}
+              onPress={() =>
+                setOpenDate(openDate === day.date ? null : day.date)
+              }
               style={{
-                flexDirection: 'row',
-                gap: 10,
-                paddingLeft: 10,
-                borderLeft: `3px solid ${
-                  event.status === 'overdue'
-                    ? theme.reportsNumberNegative
-                    : event.status === 'pending'
-                      ? theme.pageTextSubdued
-                      : theme.reportsNumberPositive
-                }`,
+                justifyContent: 'space-between',
+                gap: 8,
+                padding: 0,
+                color: theme.pageText,
               }}
             >
-              <Text style={{ width: 48, color: theme.pageTextSubdued }}>
-                {monthUtils.format(event.date, 'dd MMM', locale)}
+              <Text style={{ fontWeight: 700 }}>
+                {monthUtils.format(day.date, 'EEE, dd MMM', locale)}
               </Text>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text>{getTitle(event)}</Text>
-                <Text style={{ fontSize: 11, color: theme.pageTextSubdued }}>
-                  {getStatus(event)}
-                </Text>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                {day.income > 0 && <Money value={day.income} isColored />}
+                {day.expenses > 0 && <Money value={-day.expenses} isColored />}
               </View>
-              <Money value={event.amount} isColored={event.amount > 0} />
-            </View>
-          ))}
-        </View>
+            </Button>
+
+            {openDate === day.date &&
+              day.transactions.map(transaction => (
+                <Button
+                  key={transaction.id}
+                  variant="bare"
+                  onPress={() =>
+                    void navigate(`/transactions/${transaction.id}`)
+                  }
+                  style={{
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    padding: '4px 0',
+                    color: theme.pageText,
+                  }}
+                >
+                  <Text style={{ flex: 1, textAlign: 'left' }}>
+                    {transaction.notes ||
+                      transaction.payee_name ||
+                      t('Transaction')}
+                  </Text>
+                  <Money value={transaction.amount} />
+                </Button>
+              ))}
+
+            {day.events.map(event => (
+              <View
+                key={event.id}
+                style={{
+                  flexDirection: 'row',
+                  gap: 10,
+                  paddingLeft: 10,
+                  borderLeft: `3px solid ${
+                    event.status === 'overdue'
+                      ? theme.reportsNumberNegative
+                      : event.status === 'pending'
+                        ? theme.pageTextSubdued
+                        : theme.reportsNumberPositive
+                  }`,
+                }}
+              >
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text>{getTitle(event)}</Text>
+                  <Text style={{ fontSize: 11, color: theme.pageTextSubdued }}>
+                    {getStatus(event)}
+                  </Text>
+                </View>
+                <Money value={event.amount} isColored={event.amount > 0} />
+              </View>
+            ))}
+          </View>
+        ))
       )}
     </View>
   );

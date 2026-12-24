@@ -2,11 +2,13 @@ import { useTranslation } from 'react-i18next';
 
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import {
+  SvgCalculator,
   SvgCalendar,
   SvgCloud,
   SvgCog,
   SvgFolder,
   SvgSearch,
+  SvgSwap,
 } from '@actual-app/components/icons/v1';
 import { theme } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
@@ -72,6 +74,16 @@ export function SettingsNav() {
         title={t('Lançamentos fixos')}
         Icon={SvgCalendar}
         to="/fixed"
+      />
+      <SettingsNavLink
+        title={t('Mover transações')}
+        Icon={SvgSwap}
+        to="/move-transactions"
+      />
+      <SettingsNavLink
+        title={t('Calculadora financeira')}
+        Icon={SvgCalculator}
+        to="/calculator"
       />
       <SettingsNavLink
         title={t('Diagnósticos')}

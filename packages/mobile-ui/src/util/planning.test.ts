@@ -7,6 +7,7 @@ import type {
 } from '@actual-app/core/types/models';
 
 import {
+  buildCalendarDays,
   buildForecast,
   buildTimeline,
   getPaceOverrun,
@@ -87,6 +88,52 @@ describe('buildForecast', () => {
     expect(months[1].items.map(item => [item.name, item.date])).toEqual([
       ['rent', '2026-02-05'],
       ['streaming', '2026-02-10'],
+    ]);
+  });
+});
+
+describe('buildCalendarDays', () => {
+  it('adds up each day and keeps the events beside the movement', () => {
+    const transaction = {
+      account: 'cash',
+      payee_name: null,
+      transfer_acct: null,
+      schedule: null,
+    };
+    const days = buildCalendarDays(
+      [
+        { ...transaction, id: 'salary', date: '2026-01-05', amount: 5000 },
+        { ...transaction, id: 'rent', date: '2026-01-05', amount: -2000 },
+      ],
+      [
+        {
+          id: 'rent',
+          date: '2026-01-05',
+          kind: 'fixed',
+          status: 'posted',
+          name: 'Rent',
+          amount: -2000,
+        },
+        {
+          id: 'due',
+          date: '2026-01-10',
+          kind: 'due',
+          status: 'pending',
+          name: 'Visa',
+          amount: -900,
+        },
+      ],
+    );
+
+    expect(days).toMatchObject([
+      {
+        date: '2026-01-05',
+        income: 5000,
+        expenses: 2000,
+        transactions: [{ id: 'salary' }],
+        events: [{ id: 'rent' }],
+      },
+      { date: '2026-01-10', income: 0, expenses: 0, events: [{ id: 'due' }] },
     ]);
   });
 });

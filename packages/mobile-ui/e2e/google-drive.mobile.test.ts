@@ -25,7 +25,6 @@ test('offers Google Drive restore during Android onboarding', async ({
     name: 'Restaurar do Google Drive',
   });
   await expect(restore).toBeVisible();
-  await expect(restore.locator('..')).toMatchThemeScreenshots();
   page.once('dialog', dialog => dialog.dismiss());
   await restore.click();
   await expect(restore).toBeVisible();

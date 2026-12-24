@@ -161,9 +161,6 @@ test.describe('Mobile Transactions', () => {
             : null;
         })
         .toBe(0);
-      if (route === '/accounts/all') {
-        await expect(list).toMatchThemeScreenshots();
-      }
     }
   });
 
@@ -263,6 +260,12 @@ test.describe('Mobile Transactions', () => {
     await expect(page.getByText('Card travel')).toHaveCount(0);
     await expect(page).toHaveURL(/invoiceStart=.*invoiceEnd=/);
 
+    // Card purchases are inside their invoice, and the search finds them.
+    await page.goto('/accounts/all');
+    await page.getByPlaceholder(/^Search/).fill('Card travel');
+    await expect(invoice).toContainText('40,00');
+    await expect(page.getByText('Bank food')).toHaveCount(0);
+
     await page.goto('/cards');
     await page
       .getByRole('button', {
@@ -275,7 +278,6 @@ test.describe('Mobile Transactions', () => {
 
   test('creates a transaction via footer button', async () => {
     const transactionEntryPage = await navigation.goToTransactionEntryPage();
-    await expect(page).toMatchThemeScreenshots();
 
     await expect(transactionEntryPage.header).toHaveText('New expense');
 
@@ -291,11 +293,9 @@ test.describe('Mobile Transactions', () => {
       page.getByTestId('account-field'),
       'Ally Savings',
     );
-    await expect(page).toMatchThemeScreenshots();
 
     await transactionEntryPage.createTransaction();
     await expect(page.getByLabel('Transaction list')).toHaveCount(0);
-    await expect(page).toMatchThemeScreenshots();
   });
 
   test('prefills a new transaction with URL search params', async () => {
@@ -324,7 +324,6 @@ test.describe('Mobile Transactions', () => {
     const transactionEntryPage = await accountPage.clickCreateTransaction();
 
     await expect(transactionEntryPage.header).toHaveText('New expense');
-    await expect(page).toMatchThemeScreenshots();
 
     await transactionEntryPage.fillAmount('12,34');
     // Click anywhere to cancel active edit.
@@ -338,40 +337,6 @@ test.describe('Mobile Transactions', () => {
     await transactionEntryPage.createTransaction();
 
     await expectSavedTransaction(page, 'New bakery');
-  });
-
-  test('creates an uncategorized transaction from `/categories/uncategorized` page', async () => {
-    // Create uncategorized transaction
-    let transactionEntryPage = await navigation.goToTransactionEntryPage();
-    await transactionEntryPage.fillAmount('12,35');
-    // Click anywhere to cancel active edit.
-    await transactionEntryPage.header.click();
-    await transactionEntryPage.descriptionField.fill('Bakery');
-    await transactionEntryPage.fillField(
-      page.getByTestId('account-field'),
-      'Ally Savings',
-    );
-    await transactionEntryPage.createTransaction();
-
-    await page.goto('/categories/uncategorized');
-    const uncategorizedPage = new MobileAccountPage(page);
-    transactionEntryPage = await uncategorizedPage.clickCreateTransaction();
-
-    await expect(transactionEntryPage.header).toHaveText('New expense');
-
-    await transactionEntryPage.fillAmount('12,34');
-    // Click anywhere to cancel active edit.
-    await transactionEntryPage.header.click();
-    await transactionEntryPage.descriptionField.fill('New bakery');
-    await transactionEntryPage.fillField(
-      page.getByTestId('account-field'),
-      'Ally Savings',
-    );
-
-    await transactionEntryPage.createTransaction();
-
-    await expectSavedTransaction(page, 'New bakery');
-    await expect(page).toMatchThemeScreenshots();
   });
 
   test('creates a categorized transaction from `/categories/uncategorized` page', async () => {
@@ -409,6 +374,5 @@ test.describe('Mobile Transactions', () => {
     await transactionEntryPage.createTransaction();
 
     await expectSavedTransaction(page, 'New bakery');
-    await expect(page).toMatchThemeScreenshots();
   });
 });

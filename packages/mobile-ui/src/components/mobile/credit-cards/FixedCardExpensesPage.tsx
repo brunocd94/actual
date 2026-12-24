@@ -31,7 +31,9 @@ export function FixedCardExpensesPage() {
       }
       padding={0}
     >
-      <View style={{ padding: 12, paddingBottom: MOBILE_NAV_HEIGHT }}>
+      <View
+        style={{ flexShrink: 0, padding: 12, paddingBottom: MOBILE_NAV_HEIGHT }}
+      >
         {card?.card_account_id && (
           <FixedEntriesList type="expense" accountId={card.card_account_id} />
         )}

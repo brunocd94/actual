@@ -21,7 +21,7 @@ export function PlanningTabs({
   const tabs: { id: PlanningViewId; label: string }[] = [
     { id: 'month', label: t('Mês') },
     { id: 'forecast', label: t('Previsão') },
-    { id: 'timeline', label: t('Fechamentos') },
+    { id: 'timeline', label: t('Calendário') },
     { id: 'evolution', label: t('Evolução') },
   ];
 

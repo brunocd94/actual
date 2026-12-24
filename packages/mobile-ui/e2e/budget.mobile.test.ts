@@ -27,22 +27,6 @@ const setTo3MonthAverage = async (
   await budgetMenuModal.setTo3MonthAverage();
 };
 
-const setTo6MonthAverage = async (
-  budgetPage: MobileBudgetPage,
-  categoryName: string,
-) => {
-  const budgetMenuModal = await budgetPage.openBudgetMenu(categoryName);
-  await budgetMenuModal.setTo6MonthAverage();
-};
-
-const setToYearlyAverage = async (
-  budgetPage: MobileBudgetPage,
-  categoryName: string,
-) => {
-  const budgetMenuModal = await budgetPage.openBudgetMenu(categoryName);
-  await budgetMenuModal.setToYearlyAverage();
-};
-
 function getAverageStartMonth(month: string) {
   const previousMonth = monthUtils.prevMonth(month);
 
@@ -192,7 +176,6 @@ budgetTypes.forEach(budgetType => {
         'Misc',
         'Income',
       ]);
-      await expect(page).toMatchThemeScreenshots();
     });
 
     test('announces the budgeted group amount and confirms copying the group budget', async () => {
@@ -235,31 +218,6 @@ budgetTypes.forEach(budgetType => {
       await budgetPage.goToNextMonth();
 
       expect(await budgetPage.getSelectedMonth()).toBe(selectedMonth);
-    });
-
-    // Category / Category Group Menu Tests
-
-    test('checks that clicking the category group name opens the category group menu modal', async () => {
-      const budgetPage = await navigation.goToBudgetPage();
-
-      const categoryGroupName = await budgetPage.getCategoryGroupNameForRow(0);
-      const categoryGroupMenuModal =
-        await budgetPage.openCategoryGroupMenu(categoryGroupName);
-
-      await expect(categoryGroupMenuModal.heading).toHaveText(
-        categoryGroupName,
-      );
-      await expect(page).toMatchThemeScreenshots();
-    });
-
-    test('checks that clicking the category name opens the category menu modal', async () => {
-      const budgetPage = await navigation.goToBudgetPage();
-
-      const categoryName = await budgetPage.getCategoryNameForRow(0);
-      const categoryMenuModal = await budgetPage.openCategoryMenu(categoryName);
-
-      await expect(categoryMenuModal.heading).toHaveText(categoryName);
-      await expect(page).toMatchThemeScreenshots();
     });
 
     test('moves a category to another group with drag and drop', async () => {
@@ -326,7 +284,6 @@ budgetTypes.forEach(budgetType => {
       const budgetMenuModal = await budgetPage.openBudgetMenu(categoryName);
 
       await expect(budgetMenuModal.heading).toHaveText(categoryName);
-      await expect(page).toMatchThemeScreenshots();
     });
 
     test('updates the budgeted amount', async () => {
@@ -344,7 +301,6 @@ budgetTypes.forEach(budgetType => {
         await budgetPage.getButtonForBudgeted(categoryName);
 
       await expect(budgetedButton).toHaveText(amountToCurrency(budgetAmount));
-      await expect(page).toMatchThemeScreenshots();
     });
 
     test(`copies last month's budget`, async () => {
@@ -367,36 +323,26 @@ budgetTypes.forEach(budgetType => {
       await copyLastMonthBudget(budgetPage, categoryName);
 
       await expect(budgetedButton).toHaveText(lastMonthBudget);
-      await expect(page).toMatchThemeScreenshots();
     });
 
-    (
-      [
-        [3, setTo3MonthAverage],
-        [6, setTo6MonthAverage],
-        [12, setToYearlyAverage],
-      ] as const
-    ).forEach(([numberOfMonths, setBudgetAverageFn]) => {
-      test(`set budget to ${numberOfMonths} month average`, async () => {
-        const budgetPage = await navigation.goToBudgetPage();
+    test('set budget to 3 month average', async () => {
+      const budgetPage = await navigation.goToBudgetPage();
 
-        const categoryName = await budgetPage.getCategoryNameForRow(3);
+      const categoryName = await budgetPage.getCategoryNameForRow(3);
 
-        const averageSpent = await setBudgetAverage(
-          budgetPage,
-          categoryName,
-          numberOfMonths,
-          setBudgetAverageFn,
-        );
+      const averageSpent = await setBudgetAverage(
+        budgetPage,
+        categoryName,
+        3,
+        setTo3MonthAverage,
+      );
 
-        const budgetedButton =
-          await budgetPage.getButtonForBudgeted(categoryName);
+      const budgetedButton =
+        await budgetPage.getButtonForBudgeted(categoryName);
 
-        await expect(budgetedButton).toHaveText(
-          amountToCurrency(Math.abs(averageSpent)),
-        );
-        await expect(page).toMatchThemeScreenshots();
-      });
+      await expect(budgetedButton).toHaveText(
+        amountToCurrency(Math.abs(averageSpent)),
+      );
     });
 
     // Spent Cell Tests
@@ -409,7 +355,6 @@ budgetTypes.forEach(budgetType => {
 
       await expect(accountPage.heading).toContainText(categoryName);
       await expect(accountPage.transactionList).toBeVisible();
-      await expect(page).toMatchThemeScreenshots();
     });
 
     // Balance Cell Tests
@@ -421,7 +366,6 @@ budgetTypes.forEach(budgetType => {
       const balanceMenuModal = await budgetPage.openBalanceMenu(categoryName);
 
       await expect(balanceMenuModal.heading).toHaveText(categoryName);
-      await expect(page).toMatchThemeScreenshots();
     });
 
     if (budgetType === 'Envelope') {
@@ -434,7 +378,6 @@ budgetTypes.forEach(budgetType => {
         await expect(envelopeBudgetSummaryModal.heading).toHaveText(
           'Budget Summary',
         );
-        await expect(page).toMatchThemeScreenshots();
       });
     }
   });

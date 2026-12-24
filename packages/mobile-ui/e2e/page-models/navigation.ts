@@ -1,12 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { AccountPage } from './account-page';
-import { BankSyncPage } from './bank-sync-page';
 import { BudgetPage } from './budget-page';
-import { PayeesPage } from './payees-page';
 import { ReportsPage } from './reports-page';
 import { RulesPage } from './rules-page';
-import { SchedulesPage } from './schedules-page';
 import { SettingsPage } from './settings-page';
 
 type AccountEntry = {
@@ -71,14 +68,6 @@ export class Navigation {
     this.page = page;
   }
 
-  async goToAccountPage(accountName: string) {
-    await this.page
-      .getByRole('link', { name: new RegExp(`^${accountName}`) })
-      .click();
-
-    return new AccountPage(this.page);
-  }
-
   async goToReportsPage() {
     // No menu links to the reports page, so it is opened by its route.
     await this.page.evaluate(() => {
@@ -97,31 +86,11 @@ export class Navigation {
     return budgetPage;
   }
 
-  async goToSchedulesPage() {
-    await this.page.getByRole('link', { name: 'Schedules' }).click();
-
-    return new SchedulesPage(this.page);
-  }
-
   async goToRulesPage() {
     const settingsPage = await this.goToSettingsPage();
     await settingsPage.goToSection('Rules');
 
     return new RulesPage(this.page);
-  }
-
-  async goToPayeesPage() {
-    const settingsPage = await this.goToSettingsPage();
-    await settingsPage.goToSection('Payees');
-
-    return new PayeesPage(this.page);
-  }
-
-  async goToBankSyncPage() {
-    const settingsPage = await this.goToSettingsPage();
-    await settingsPage.goToSection('Bank Sync');
-
-    return new BankSyncPage(this.page);
   }
 
   async goToSettingsPage() {

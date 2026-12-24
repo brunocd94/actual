@@ -91,7 +91,7 @@ export function FixedEntriesList({
   }
 
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ flexShrink: 0, gap: 12 }}>
       <View
         style={{
           alignItems: 'center',
@@ -153,7 +153,7 @@ export function FixedEntriesList({
                 onPress={() => void navigate(`/fixed/${schedule.id}`)}
                 style={{
                   width: '100%',
-                  padding: 0,
+                  padding: '0 2px',
                   justifyContent: 'space-between',
                   textAlign: 'left',
                   gap: 8,

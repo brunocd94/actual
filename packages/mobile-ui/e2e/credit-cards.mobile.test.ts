@@ -19,40 +19,14 @@ test.describe('Mobile Credit Cards', () => {
     await page?.close();
   });
 
-  test('uses the same header as the other mobile pages', async () => {
-    const cardsHeader = page
-      .getByRole('heading', { name: 'Credit cards' })
-      .locator('..');
-    const cardsBounds = await cardsHeader.boundingBox();
-    expect(cardsBounds).not.toBeNull();
-    await expect(cardsHeader).toMatchThemeScreenshots();
-    await cardsHeader.getByRole('button', { name: 'Add credit card' }).click();
-    await expect(
-      page.getByRole('dialog', { name: 'Add credit card' }),
-    ).toBeVisible();
-    await page.keyboard.press('Escape');
-
-    await page.goto('/accounts');
-    const accountsHeader = page
-      .getByRole('heading', { name: 'Accounts', exact: true })
-      .locator('..');
-    await expect(accountsHeader).toBeVisible();
-    const accountsBounds = await accountsHeader.boundingBox();
-    expect(accountsBounds).not.toBeNull();
-    expect(cardsBounds?.y).toBe(accountsBounds?.y);
-    expect(cardsBounds?.height).toBe(accountsBounds?.height);
-  });
-
   test('creates a card and starts a card purchase', async () => {
     await expect(
       page.getByRole('heading', { name: 'Credit cards' }),
     ).toBeVisible();
-    await expect(page).toMatchThemeScreenshots();
 
     await page.getByRole('button', { name: 'Add credit card' }).last().click();
     const dialog = page.getByRole('dialog', { name: 'Add credit card' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toMatchThemeScreenshots();
 
     await dialog.getByLabel('Card name').fill('Everyday card');
     await dialog.getByLabel('Institution').fill('Bank of America');

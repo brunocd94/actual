@@ -1,10 +1,8 @@
 import React, { useEffect, useEffectEvent, useRef } from 'react';
-import type { ReactElement } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useHref, useLocation } from 'react-router';
 
-import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as undo from '@actual-app/core/platform/client/undo';
@@ -16,7 +14,6 @@ import { useAutomaticBankSync } from '#hooks/useAutomaticBankSync';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useMetaThemeColor } from '#hooks/useMetaThemeColor';
-import { useNavigate } from '#hooks/useNavigate';
 import { ScrollProvider } from '#hooks/useScrollListener';
 import { addNotification } from '#notifications/notificationsSlice';
 import { useDispatch, useSelector } from '#redux';
@@ -30,7 +27,6 @@ import { FeatureErrorFallback } from './FeatureErrorFallback';
 import { MonthlyBalancePage } from './mobile/balance/MonthlyBalancePage';
 import { MobileBankSyncAccountEditPage } from './mobile/banksync/MobileBankSyncAccountEditPage';
 import { FinancialCalculatorPage } from './mobile/calculator/FinancialCalculatorPage';
-import { FinancialCalendarPage } from './mobile/calendar/FinancialCalendarPage';
 import { MobileCategoriesPage } from './mobile/categories/MobileCategoriesPage';
 import { FixedCardExpensesPage } from './mobile/credit-cards/FixedCardExpensesPage';
 import { InvoiceCleanupPage } from './mobile/credit-cards/InvoiceCleanupPage';
@@ -40,63 +36,24 @@ import { FixedEntriesPage } from './mobile/fixed/FixedEntriesPage';
 import { FixedEntryEditPage } from './mobile/fixed/FixedEntryEditPage';
 import { MobileNavTabs } from './mobile/MobileNavTabs';
 import { PendingPage } from './mobile/pending/PendingPage';
-import { ReconciliationPage } from './mobile/reconciliation/ReconciliationPage';
 import { ExpenseChartPage } from './mobile/reports/ExpenseChartPage';
-import { GlobalSearchPage } from './mobile/search/GlobalSearchPage';
 import { MoveTransactionsPage } from './mobile/transactions/MoveTransactionsPage';
 import { TransactionEdit } from './mobile/transactions/TransactionEdit';
 import { Notifications } from './Notifications';
 import { MobilePageHeaderProvider, MobilePageHeaderSlot } from './Page';
 import { Reports } from './reports';
 import { ReportsDashboardRouter } from './reports/ReportsDashboardRouter';
-import { NarrowAlternate, WideComponent } from './responsive';
+import { NarrowAlternate } from './responsive';
 import { useMultiuserEnabled } from './ServerContext';
 import {
-  CategorySettings,
   GeneralSettings,
   GoogleDriveBackupSettingsPage,
   Settings,
   SettingsIndex,
 } from './settings';
-import { FloatableSidebar } from './sidebar';
 import { SidebarMenuRoute } from './sidebar/SidebarMenuRoute';
-import { useSidebar } from './sidebar/SidebarProvider';
 import { StartPageRedirect } from './StartPageRedirect';
 import { Titlebar } from './Titlebar';
-
-function NarrowNotSupported({
-  redirectTo = '/budget',
-  children,
-}: {
-  redirectTo?: string;
-  children: ReactElement;
-}) {
-  const { isNarrowWidth } = useResponsive();
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (isNarrowWidth) {
-      void navigate(redirectTo);
-    }
-  }, [isNarrowWidth, navigate, redirectTo]);
-  return isNarrowWidth ? null : children;
-}
-
-function WideNotSupported({
-  children,
-  redirectTo = '/budget',
-}: {
-  redirectTo?: string;
-  children: ReactElement;
-}) {
-  const { isNarrowWidth } = useResponsive();
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (!isNarrowWidth) {
-      void navigate(redirectTo);
-    }
-  }, [isNarrowWidth, navigate, redirectTo]);
-  return isNarrowWidth ? children : null;
-}
 
 function RouterBehaviors() {
   const location = useLocation();
@@ -109,8 +66,6 @@ function RouterBehaviors() {
 }
 
 export function FinancesApp() {
-  const { isNarrowWidth } = useResponsive();
-  const sidebar = useSidebar();
   useMetaThemeColor(theme.mobileViewTheme);
 
   const location = useLocation();
@@ -221,8 +176,6 @@ export function FinancesApp() {
           flex: 1,
         }}
       >
-        <FloatableSidebar />
-
         <View
           style={{
             color: theme.pageText,
@@ -230,24 +183,9 @@ export function FinancesApp() {
             flex: 1,
             overflow: 'hidden',
             width: '100%',
-            // The wide layout has no header of its own to absorb the status
-            // bar in the mobile apps (zero elsewhere); the narrow layout's
-            // page header handles it.
-            ...(!isNarrowWidth && {
-              paddingTop: 'env(safe-area-inset-top)',
-              paddingRight: 'env(safe-area-inset-right)',
-              // A floating sidebar overlays this pane instead of sitting
-              // beside it, so the pane itself reaches the left edge.
-              ...(sidebar.floating && {
-                paddingLeft: 'env(safe-area-inset-left)',
-              }),
-            }),
           }}
         >
-          <ScrollProvider
-            isDisabled={!isNarrowWidth}
-            scrollableRef={scrollableRef}
-          >
+          <ScrollProvider scrollableRef={scrollableRef}>
             <MobilePageHeaderProvider>
               <View
                 ref={scrollableRef}
@@ -269,7 +207,7 @@ export function FinancesApp() {
                 />
                 <Notifications />
                 <BankSyncStatus />
-                {isNarrowWidth && <MobilePageHeaderSlot />}
+                <MobilePageHeaderSlot />
 
                 <Routes>
                   <Route path="/" element={<StartPageRedirect />} />
@@ -326,9 +264,7 @@ export function FinancesApp() {
                         FallbackComponent={FeatureErrorFallback}
                         resetKeys={[location.pathname]}
                       >
-                        <WideNotSupported>
-                          <NarrowAlternate name="ScheduleEdit" />
-                        </WideNotSupported>
+                        <NarrowAlternate name="ScheduleEdit" />
                       </ErrorBoundary>
                     }
                   />
@@ -340,9 +276,7 @@ export function FinancesApp() {
                         FallbackComponent={FeatureErrorFallback}
                         resetKeys={[location.pathname]}
                       >
-                        <WideNotSupported redirectTo="/settings/rules">
-                          <NarrowAlternate name="RuleEdit" />
-                        </WideNotSupported>
+                        <NarrowAlternate name="RuleEdit" />
                       </ErrorBoundary>
                     }
                   />
@@ -353,9 +287,7 @@ export function FinancesApp() {
                         FallbackComponent={FeatureErrorFallback}
                         resetKeys={[location.pathname]}
                       >
-                        <WideNotSupported redirectTo="/settings/bank-sync">
-                          <MobileBankSyncAccountEditPage />
-                        </WideNotSupported>
+                        <MobileBankSyncAccountEditPage />
                       </ErrorBoundary>
                     }
                   />
@@ -366,9 +298,7 @@ export function FinancesApp() {
                         FallbackComponent={FeatureErrorFallback}
                         resetKeys={[location.pathname]}
                       >
-                        <WideNotSupported redirectTo="/settings/categories">
-                          <NarrowAlternate name="TagEdit" />
-                        </WideNotSupported>
+                        <NarrowAlternate name="TagEdit" />
                       </ErrorBoundary>
                     }
                   />
@@ -399,18 +329,12 @@ export function FinancesApp() {
                     }
                   />
                   <Route path="/pending" element={<PendingPage />} />
-                  <Route path="/calendar" element={<FinancialCalendarPage />} />
                   <Route path="/expense-chart" element={<ExpenseChartPage />} />
                   <Route
                     path="/move-transactions"
                     element={<MoveTransactionsPage />}
                   />
-                  <Route path="/search" element={<GlobalSearchPage />} />
                   <Route path="/diagnostics" element={<DiagnosticsPage />} />
-                  <Route
-                    path="/reconciliation"
-                    element={<ReconciliationPage />}
-                  />
                   <Route
                     path="/calculator"
                     element={<FinancialCalculatorPage />}
@@ -428,13 +352,7 @@ export function FinancesApp() {
                     />
                     <Route
                       path="categories"
-                      element={
-                        isNarrowWidth ? (
-                          <MobileCategoriesPage />
-                        ) : (
-                          <CategorySettings />
-                        )
-                      }
+                      element={<MobileCategoriesPage />}
                     />
                     <Route
                       path="schedules"
@@ -478,15 +396,6 @@ export function FinancesApp() {
                   </Route>
 
                   <Route
-                    path="/gocardless/link"
-                    element={
-                      <NarrowNotSupported>
-                        <WideComponent name="GoCardlessLink" />
-                      </NarrowNotSupported>
-                    }
-                  />
-
-                  <Route
                     path="/enablebanking/auth_callback"
                     element={<EnableBankingCallback />}
                   />
@@ -515,14 +424,7 @@ export function FinancesApp() {
                     }
                   />
 
-                  <Route
-                    path="/cards"
-                    element={
-                      <WideNotSupported redirectTo="/accounts">
-                        <MobileCreditCardsPage />
-                      </WideNotSupported>
-                    }
-                  />
+                  <Route path="/cards" element={<MobileCreditCardsPage />} />
                   <Route
                     path="/cards/:cardId/fixed-expenses"
                     element={<FixedCardExpensesPage />}
@@ -539,9 +441,7 @@ export function FinancesApp() {
                         FallbackComponent={FeatureErrorFallback}
                         resetKeys={[location.pathname]}
                       >
-                        <WideNotSupported>
-                          <TransactionEdit />
-                        </WideNotSupported>
+                        <TransactionEdit />
                       </ErrorBoundary>
                     }
                   />
@@ -600,12 +500,9 @@ export function FinancesApp() {
                   element={<MobileNavTabs />}
                 />
                 <Route path="/pending" element={<MobileNavTabs />} />
-                <Route path="/calendar" element={<MobileNavTabs />} />
                 <Route path="/expense-chart" element={<MobileNavTabs />} />
                 <Route path="/move-transactions" element={<MobileNavTabs />} />
-                <Route path="/search" element={<MobileNavTabs />} />
                 <Route path="/diagnostics" element={<MobileNavTabs />} />
-                <Route path="/reconciliation" element={<MobileNavTabs />} />
                 <Route path="/calculator" element={<MobileNavTabs />} />
                 <Route path="/monthly-balance" element={<MobileNavTabs />} />
                 <Route path="/settings/*" element={<MobileNavTabs />} />

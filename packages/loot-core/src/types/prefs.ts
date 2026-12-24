@@ -7,8 +7,6 @@ export type FeatureFlag =
   | 'currency'
   | 'customThemes'
   | 'sankeyReport'
-  | 'mobileCalculator'
-  | 'monteCarloReport'
   | 'nativeAppFeatures';
 
 /**

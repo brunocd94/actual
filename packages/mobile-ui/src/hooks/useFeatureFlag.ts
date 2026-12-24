@@ -11,8 +11,6 @@ const DEFAULT_FEATURE_FLAG_STATE: Record<FeatureFlag, boolean> = {
   currency: false,
   customThemes: false,
   sankeyReport: true,
-  mobileCalculator: false,
-  monteCarloReport: false,
   nativeAppFeatures: false,
 };
 

@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useParams, useSearchParams } from 'react-router';
 
@@ -483,7 +482,6 @@ function Footer({
 }
 
 type ChildTransactionEditProps = {
-  keyboardHeader: ReactNode;
   transaction: TransactionEntity;
   negate: boolean;
   amountFocused: boolean;
@@ -523,7 +521,6 @@ const ChildTransactionEdit = forwardRef<
       onEditField,
       onUpdate,
       onDelete,
-      keyboardHeader,
     },
     ref,
   ) => {
@@ -579,7 +576,6 @@ const ChildTransactionEdit = forwardRef<
           >
             <FieldLabel title={t('Amount')} style={{ padding: 0 }} />
             <SplitAmountInput
-              keyboardHeader={keyboardHeader}
               disabled={
                 !!editingField &&
                 editingField !== getFieldName(transaction.id, 'amount')
@@ -1552,8 +1548,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     );
     const dateDefaultValue = monthUtils.dayFromDate(transactionDate);
 
-    const remaining = transaction.error?.difference ?? 0;
-
     return (
       <Page
         header={
@@ -1941,18 +1935,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
               onUpdate={onUpdateInner}
               onEditField={onEditFieldInner}
               onDelete={onDeleteInner}
-              keyboardHeader={
-                <FillRemainingButton
-                  remaining={remaining}
-                  onPress={() => {
-                    void onUpdateInner(
-                      childTrans,
-                      'amount',
-                      integerToAmount(remaining),
-                    );
-                  }}
-                />
-              }
             />
           ))}
 
@@ -2718,35 +2700,3 @@ export const TransactionEdit = () => {
     </SingleActiveEditFormProvider>
   );
 };
-
-function FillRemainingButton({
-  remaining,
-  onPress,
-}: {
-  readonly remaining: number;
-  readonly onPress: () => void;
-}) {
-  return (
-    <Button
-      variant="primary"
-      style={{ height: styles.mobileMinHeight }}
-      onPress={onPress}
-      isDisabled={remaining === 0}
-    >
-      <SvgSplit width={17} height={17} />
-      <Text
-        style={{
-          ...styles.text,
-          marginLeft: 6,
-        }}
-      >
-        <Trans>
-          Use remaining:{' '}
-          {{
-            amount: integerToCurrency(Math.abs(remaining)),
-          }}
-        </Trans>
-      </Text>
-    </Button>
-  );
-}

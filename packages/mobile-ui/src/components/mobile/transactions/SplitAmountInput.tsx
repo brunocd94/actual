@@ -1,14 +1,11 @@
-import type { FocusEvent, ReactNode } from 'react';
+import type { FocusEvent } from 'react';
 import { memo, useEffect, useState } from 'react';
 
 import { styles } from '@actual-app/components/styles';
 import { amountToInteger, integerToAmount } from '@actual-app/core/shared/util';
 
 import { AmountInput as LegacyAmountInput } from '#components/util/AmountInput';
-import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useSyncedPref } from '#hooks/useSyncedPref';
-
-import { CalculatorAmountInput } from './CalculatorAmountInput';
 
 export type SplitAmountInputProps = {
   value: number;
@@ -17,7 +14,6 @@ export type SplitAmountInputProps = {
   onChange?: (value: number) => void;
   onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
   onBlur?: (event: FocusEvent<HTMLElement>) => void;
-  keyboardHeader?: ReactNode;
   autoFocus?: boolean;
   disabled?: boolean;
 };
@@ -31,9 +27,7 @@ export const SplitAmountInput = memo(function SplitAmountInput({
   onEnter,
   onFocus,
   value,
-  keyboardHeader,
 }: SplitAmountInputProps) {
-  const mobileCalculatorEnabled = useFeatureFlag('mobileCalculator');
   const [hideFraction] = useSyncedPref('hideFraction');
   const [focused, setFocused] = useState(autoFocus);
 
@@ -42,28 +36,6 @@ export const SplitAmountInput = memo(function SplitAmountInput({
       setFocused(true);
     }
   }, [autoFocus]);
-
-  if (mobileCalculatorEnabled) {
-    return (
-      <CalculatorAmountInput
-        autoFocus={autoFocus}
-        disabled={disabled}
-        keyboardHeader={keyboardHeader}
-        negate={negate}
-        onBlur={onBlur}
-        onChange={onChange}
-        onEnter={onEnter}
-        onFocus={onFocus}
-        style={{
-          ...styles.smallText,
-          marginRight: 8,
-          textAlign: 'right',
-          minWidth: 0,
-        }}
-        value={value}
-      />
-    );
-  }
 
   return (
     <LegacyAmountInput

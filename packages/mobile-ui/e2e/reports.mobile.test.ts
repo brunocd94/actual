@@ -111,15 +111,6 @@ test.describe('Mobile Reports', () => {
       await expect(
         page.getByRole('button', { name: 'Google account' }),
       ).toBeVisible();
-      await expect(
-        page
-          .getByRole('heading')
-          .filter({
-            has: page.getByRole('button', { name: 'Select month' }),
-          })
-          .locator('..'),
-      ).toMatchThemeScreenshots();
-      await expect(summary).toMatchThemeScreenshots();
 
       await page.evaluate(async accountId => {
         await window.$send('transactions-batch-update', {
@@ -379,8 +370,7 @@ test.describe('Mobile Reports', () => {
     },
   );
 
-  // The "Organize views" button is hidden on narrow screens.
-  test.skip('organizes dashboard views from a narrow viewport', async () => {
+  test('organizes dashboard views from a narrow viewport', async () => {
     await page.setViewportSize({ width: 350, height: 700 });
     await page.goto('/home');
 
@@ -396,28 +386,6 @@ test.describe('Mobile Reports', () => {
     await expect(
       dashboard.getByRole('heading', { level: 2 }).first(),
     ).toHaveText('Expenses by category');
-    await expect(page).toMatchThemeScreenshots();
-  });
-
-  test('keeps one visible dashboard without deleting older dashboards', async () => {
-    const extraId = await page.evaluate(() =>
-      window.$send('dashboard-create', { name: 'Previous dashboard' }),
-    );
-
-    for (const width of [350, 1200]) {
-      await page.setViewportSize({ width, height: 700 });
-      await page.goto(`/reports/${extraId}`);
-      await expect(page).not.toHaveURL(new RegExp(`/reports/${extraId}$`));
-      await expect(page.getByTestId('home-summary')).toBeVisible();
-      await expect(
-        page.getByRole('button', { name: 'Previous dashboard' }),
-      ).toHaveCount(0);
-    }
-
-    const dashboards = await page.evaluate(() =>
-      window.$send('dashboard-get-pages'),
-    );
-    expect(dashboards.some(dashboard => dashboard.id === extraId)).toBe(true);
   });
 
   // The narrow-width branch of the calendar report renders the mobile

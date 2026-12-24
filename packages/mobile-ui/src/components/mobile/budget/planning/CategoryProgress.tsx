@@ -68,6 +68,7 @@ export function CategoryProgress({
         <View
           style={{
             flexDirection: 'row',
+            alignItems: 'baseline',
             gap: 4,
             fontSize: 11,
             color: theme.warningText,

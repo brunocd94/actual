@@ -23,6 +23,7 @@ export function useTransactionRows(key: string, query: Query) {
           'amount',
           'account',
           'schedule',
+          'notes',
           { payee_name: 'payee.name' },
           { transfer_acct: 'payee.transfer_acct' },
         ]),

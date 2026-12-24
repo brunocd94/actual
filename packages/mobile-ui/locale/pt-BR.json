@@ -1,4 +1,5 @@
 {
+  "Data da compra": "Data da compra",
   "\"before\" or \"after\" (optional, uses app settings)": "\"before\" ou \"after\" (opcional, usa as configurações do app)",
   "(+{{numHiddenPayees}} more)": "(+{{numHiddenPayees}} mais)",
   "(after weekend)": "(após o fim de semana)",
@@ -533,6 +534,7 @@
   "Calculates the principal portion of a loan payment for a given period.": "Calcula a parcela de principal de um pagamento de empréstimo em um período.",
   "Calendar": "Calendário",
   "Calendar card": "Cartão de calendário",
+  "Calendário": "Calendário",
   "Calendário financeiro": "Calendário financeiro",
   "Can also assign ownership of a budget to another person, ensuring efficient budget management.": "Também pode transferir a propriedade de um orçamento para outra pessoa, garantindo uma gestão eficiente.",
   "Can do everything that Basic users can. In addition, they have the ability to add new users to the directory and access budget files from all users.": "Pode fazer tudo o que os usuários Básicos fazem. Além disso, pode adicionar novos usuários ao diretório e acessar os arquivos de orçamento de todos os usuários.",
@@ -3001,6 +3003,7 @@
   "UTF-16 LE": "UTF-16 LE",
   "UTF-8": "UTF-8",
   "Utilities": "Contas de consumo",
+  "Ver por categoria": "Ver por categoria",
   "Valor": "Valor",
   "Valor calculado": "Valor calculado",
   "Valor da despesa": "Valor da despesa",

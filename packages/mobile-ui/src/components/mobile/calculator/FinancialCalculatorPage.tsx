@@ -7,10 +7,14 @@ import { Input } from '@actual-app/components/input';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import { currencyToAmount } from '@actual-app/core/shared/util';
 
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
+import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
+import { useFormat } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
+import { formatAccountAmount } from '#util/formatAccountAmount';
 
 export function calculateInstallmentPlan(
   totalCents: number,
@@ -39,13 +43,14 @@ export function calculatePercentage(amount: number, percent: number) {
 export function FinancialCalculatorPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const format = useFormat();
   const [total, setTotal] = useState('0');
   const [installments, setInstallments] = useState('1');
   const [percent, setPercent] = useState('10');
 
   const totalCents = useMemo(() => {
-    const normalized = Number(total.replace(',', '.'));
-    return Number.isFinite(normalized) ? Math.round(normalized * 100) : 0;
+    // Reads the number format of the app, as in "1.234,56".
+    return Math.round((currencyToAmount(total) ?? 0) * 100);
   }, [total]);
   const installmentCount = useMemo(
     () => Math.max(1, Number.parseInt(installments, 10) || 1),
@@ -67,7 +72,15 @@ export function FinancialCalculatorPage() {
       }
       padding={0}
     >
-      <View style={{ flex: 1, gap: 12, padding: 12 }}>
+      <View
+        style={{
+          // Grows with its content, so the page scrolls past the navigation.
+          flexShrink: 0,
+          gap: 12,
+          padding: 12,
+          paddingBottom: MOBILE_NAV_HEIGHT + 12,
+        }}
+      >
         <CalculatorField label={t('Valor total')}>
           <Input
             aria-label={t('Valor total')}
@@ -113,7 +126,7 @@ export function FinancialCalculatorPage() {
                 {index + 1}/{installmentCount}
               </Text>
               <Text style={{ fontWeight: 700 }}>
-                R$ {(amount / 100).toFixed(2)}
+                {formatAccountAmount(amount, format)}
               </Text>
             </View>
           ))}
@@ -144,7 +157,7 @@ export function FinancialCalculatorPage() {
             <Trans>Valor calculado</Trans>
           </Text>
           <Text style={{ fontSize: 22, fontWeight: 700 }}>
-            R$ {(percentValue / 100).toFixed(2)}
+            {formatAccountAmount(percentValue, format)}
           </Text>
         </View>
 

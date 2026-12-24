@@ -289,16 +289,30 @@ function MonthlyTransactionsContent() {
         (transaction.date >= cardStart && transaction.date <= cardEnd),
     ),
   ];
+  const normalizedSearch = getNormalisedString(search.trim());
+  function matchesSearch(transaction: TransactionEntity) {
+    const payee = payees.find(item => item.id === transaction.payee);
+    const account = accounts.find(item => item.id === transaction.account);
+    const category = categories.find(item => item.id === transaction.category);
+    // Tags are written in the notes.
+    return [transaction.notes, payee?.name, account?.name, category?.name].some(
+      value =>
+        value ? getNormalisedString(value).includes(normalizedSearch) : false,
+    );
+  }
   const invoiceGroups = buildMonthlyInvoiceGroups(
     selectedCards,
     typeFilter === 'transfer' ? [] : monthInvoices,
     [...(cardResult.data ?? []), ...cardPreviews],
-    { includePaid: allMonths },
+    {
+      includePaid: allMonths,
+      onlyListedPurchases: !!(categoryFilter || groupFilter),
+      matchesSearch: normalizedSearch ? matchesSearch : undefined,
+    },
   );
   const invoiceNames = new Map(
     invoiceGroups.map(group => [group.transaction.id, group.card.name]),
   );
-  const normalizedSearch = getNormalisedString(search.trim());
   const transactions = [
     ...(allMonths
       ? history.isPlaceholderData
@@ -321,22 +335,9 @@ function MonthlyTransactionsContent() {
       ) {
         return false;
       }
-      if (!normalizedSearch) return true;
-      if (allMonths && !invoiceNames.has(transaction.id)) return true;
-
-      const payee = payees.find(item => item.id === transaction.payee);
-      const account = accounts.find(item => item.id === transaction.account);
-      const category = categories.find(
-        item => item.id === transaction.category,
-      );
-      return [
-        transaction.notes,
-        payee?.name,
-        account?.name,
-        category?.name,
-      ].some(value =>
-        value ? getNormalisedString(value).includes(normalizedSearch) : false,
-      );
+      // Invoice groups were already searched, purchase by purchase.
+      if (!normalizedSearch || invoiceNames.has(transaction.id)) return true;
+      return allMonths || matchesSearch(transaction);
     })
     .sort((a, b) => b.date.localeCompare(a.date));
   const displayedTransactions = allMonths

@@ -1,4 +1,5 @@
 {
+  "Data da compra": "Purchase date",
   "\"before\" or \"after\" (optional, uses app settings)": "\"before\" or \"after\" (optional, uses app settings)",
   "(+{{numHiddenPayees}} more)": "(+{{numHiddenPayees}} more)",
   "(after weekend)": "(after weekend)",
@@ -510,6 +511,7 @@
   "Calculates the principal portion of a loan payment for a given period.": "Calculates the principal portion of a loan payment for a given period.",
   "Calendar": "Calendar",
   "Calendar card": "Calendar card",
+  "Calendário": "Calendar",
   "Calendário financeiro": "Financial calendar",
   "Can also assign ownership of a budget to another person, ensuring efficient budget management.": "Can also assign ownership of a budget to another person, ensuring efficient budget management.",
   "Can do everything that Basic users can. In addition, they have the ability to add new users to the directory and access budget files from all users.": "Can do everything that Basic users can. In addition, they have the ability to add new users to the directory and access budget files from all users.",
@@ -2954,6 +2956,7 @@
   "UTF-16 LE": "UTF-16 LE",
   "UTF-8": "UTF-8",
   "Utilities": "Utilities",
+  "Ver por categoria": "See by category",
   "Valor": "Amount",
   "Valor calculado": "Calculated amount",
   "Valor da despesa": "Expense amount",

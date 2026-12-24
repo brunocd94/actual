@@ -14,14 +14,20 @@ export function buildMonthlyInvoiceGroups(
   cards: CreditCardEntity[],
   invoices: CreditCardInvoice[],
   transactions: readonly TransactionEntity[],
-  { includePaid = false }: { includePaid?: boolean } = {},
+  {
+    includePaid = false,
+    onlyListedPurchases = false,
+    matchesSearch,
+  }: {
+    includePaid?: boolean;
+    onlyListedPurchases?: boolean;
+    matchesSearch?: (purchase: TransactionEntity) => boolean;
+  } = {},
 ): MonthlyInvoiceGroup[] {
   return invoices.flatMap(invoice => {
     const card = cards.find(item => item.id === invoice.card_id);
-    const amount = includePaid
-      ? invoice.total_amount
-      : invoice.remaining_amount;
-    if (!card?.card_account_id || amount <= 0) {
+    const owed = includePaid ? invoice.total_amount : invoice.remaining_amount;
+    if (!card?.card_account_id || owed <= 0) {
       return [];
     }
 
@@ -32,7 +38,21 @@ export function buildMonthlyInvoiceGroups(
         transaction.date <= invoice.closing_date &&
         !transaction.is_parent,
     );
-    if (purchases.length === 0) {
+    const listed = matchesSearch ? purchases.filter(matchesSearch) : purchases;
+    if (listed.length === 0) {
+      return [];
+    }
+
+    // A filtered list shows only its own purchases. Payments settle the whole
+    // invoice, so they cannot be split between them. Scheduled previews are
+    // left out, as they are from the invoice totals.
+    const amount =
+      onlyListedPurchases || listed.length < purchases.length
+        ? -listed
+            .filter(transaction => !transaction.id.startsWith('preview/'))
+            .reduce((total, transaction) => total + transaction.amount, 0)
+        : owed;
+    if (amount <= 0) {
       return [];
     }
 

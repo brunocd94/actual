@@ -4,16 +4,17 @@ import type { FocusEvent } from 'react';
 import { styles } from '@actual-app/components/styles';
 import * as Platform from '@actual-app/core/shared/platform';
 
-import { useFeatureFlag } from '#hooks/useFeatureFlag';
-
-import { CalculatorAmountInput } from './CalculatorAmountInput';
-import type { CalculatorAmountInputProps } from './CalculatorAmountInput';
 import { FocusableAmountInput } from './FocusableAmountInput';
+import type { FocusableAmountInputProps } from './FocusableAmountInput';
 
 export type AmountInputProps = Omit<
-  CalculatorAmountInputProps,
-  'onFocus' | 'onEnter'
+  FocusableAmountInputProps,
+  'onFocus' | 'onEnter' | 'focused'
 > & {
+  autoFocus?: boolean;
+  negate?: boolean;
+  onChange?: (value: number) => void;
+  variant?: 'normal' | 'large';
   disableNativeAutoFocusOnIOS?: boolean;
   onEnter?: () => void;
   onFocus?: (event?: FocusEvent<HTMLInputElement>) => void;
@@ -23,7 +24,6 @@ export const AmountInput = memo(function AmountInput({
   autoFocus = false,
   disableNativeAutoFocusOnIOS = false,
   disabled,
-  discardOnBlur,
   inputRef,
   negate = false,
   onBlur,
@@ -34,7 +34,6 @@ export const AmountInput = memo(function AmountInput({
   variant = 'normal',
   ...props
 }: AmountInputProps) {
-  const mobileCalculatorEnabled = useFeatureFlag('mobileCalculator');
   const fallbackAutoFocus =
     autoFocus && !(disableNativeAutoFocusOnIOS && Platform.isIOSAgent);
   const [focused, setFocused] = useState(fallbackAutoFocus);
@@ -44,26 +43,6 @@ export const AmountInput = memo(function AmountInput({
       setFocused(true);
     }
   }, [fallbackAutoFocus]);
-
-  if (mobileCalculatorEnabled) {
-    return (
-      <CalculatorAmountInput
-        {...props}
-        autoFocus={autoFocus}
-        autoFocusIndirect={disableNativeAutoFocusOnIOS}
-        disabled={disabled}
-        discardOnBlur={discardOnBlur}
-        inputRef={inputRef}
-        negate={negate}
-        onBlur={onBlur}
-        onChange={onChange}
-        onEnter={onEnter}
-        onFocus={onFocus}
-        value={value}
-        variant={variant}
-      />
-    );
-  }
 
   return (
     <FocusableAmountInput

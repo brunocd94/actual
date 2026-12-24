@@ -1,13 +1,5 @@
 # AGENTS.md - Guide for AI Agents Working with My Finances
 
-## Visual master documentation
-
-Before creating or changing an app screen, use and update
-[visual.html](./packages/mobile-ui/docs/visual.html). It is the source of truth
-for screens, routes, colors, typography, fields, menus, icons, spacing and
-interaction patterns. After documenting a screen in that HTML, apply the same
-change in the React implementation.
-
 This guide provides comprehensive information for AI agents (like Cursor) working with the My Finances codebase.
 
 ## Project Overview
@@ -471,14 +463,8 @@ Run `yarn lint` to check. All rules — including the custom `actual/*` rules
 
 - Located in `packages/mobile-ui/e2e/`
 - Use Playwright test runner
-- Visual regression snapshots in `*-snapshots/` directories
 - Page models in `e2e/page-models/` for reusable page interactions
 - Mobile tests have `.mobile.test.ts` suffix
-
-### Visual Regression Tests (VRT)
-
-- Snapshots stored per test file in `*-snapshots/` directories
-- Use Docker for consistent environment: `yarn vrt:docker`
 
 ## Additional Resources
 

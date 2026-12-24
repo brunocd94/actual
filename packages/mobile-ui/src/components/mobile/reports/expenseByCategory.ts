@@ -1,0 +1,100 @@
+import type { CreditCardInvoice } from '@actual-app/core/types/models';
+
+export type ExpenseEntry = {
+  amount: number;
+  category?: string | null;
+  payee?: string | null;
+};
+
+export type CardPurchase = ExpenseEntry & {
+  account: string;
+  date: string;
+};
+
+// Splits `total` proportionally to `weights`, keeping every cent.
+function distribute(total: number, weights: number[]) {
+  const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
+  let weightSoFar = 0;
+  let assigned = 0;
+  return weights.map(weight => {
+    weightSoFar += weight;
+    const upTo = Math.round((total * weightSoFar) / weightSum);
+    const share = upTo - assigned;
+    assigned = upTo;
+    return share;
+  });
+}
+
+/**
+ * The card expenses of a month by due date, as the home screen counts them:
+ * the invoice payments made in the month plus what is still owed on invoices
+ * due by its end. Each invoice's part is split by its purchases' categories.
+ */
+export function buildCardEntriesByDueDate({
+  cardAccountIds,
+  invoices,
+  previousInvoices,
+  purchases,
+  payments,
+  monthEnd,
+}: {
+  // Card id to card account id, only for the cards the home screen counts.
+  cardAccountIds: ReadonlyMap<string, string>;
+  invoices: readonly CreditCardInvoice[];
+  previousInvoices: readonly CreditCardInvoice[];
+  purchases: readonly CardPurchase[];
+  payments: number;
+  monthEnd: string;
+}): ExpenseEntry[] {
+  const paidBefore = new Map(
+    previousInvoices.map(invoice => [invoice.id, invoice.paid_amount]),
+  );
+  let pending = 0;
+  const entries = invoices.flatMap(invoice => {
+    const account = cardAccountIds.get(invoice.card_id);
+    const isDue = invoice.due_date <= monthEnd;
+    if (isDue && account) {
+      pending += invoice.remaining_amount;
+    }
+    const counted =
+      invoice.paid_amount -
+      (paidBefore.get(invoice.id) ?? 0) +
+      (isDue ? invoice.remaining_amount : 0);
+    const charges = purchases.filter(
+      purchase =>
+        purchase.account === account &&
+        purchase.date >= invoice.period_start &&
+        purchase.date <= invoice.closing_date &&
+        purchase.amount < 0,
+    );
+    if (counted <= 0 || charges.length === 0) {
+      return [];
+    }
+    const shares = distribute(
+      counted,
+      charges.map(charge => -charge.amount),
+    );
+    return charges.map((charge, index) => ({
+      category: charge.category,
+      amount: -shares[index],
+    }));
+  });
+
+  const total = payments + pending;
+  const allocated = -entries.reduce((sum, entry) => sum + entry.amount, 0);
+  if (allocated > total) {
+    // Part of an invoice was covered by earlier credit, not by this month.
+    const shares = distribute(
+      total,
+      entries.map(entry => -entry.amount),
+    );
+    return entries.map((entry, index) => ({
+      ...entry,
+      amount: -shares[index],
+    }));
+  }
+  // Payments beyond the purchases, such as an advance, have no category.
+  return allocated < total
+    ? [...entries, { category: null, amount: allocated - total }]
+    : entries;
+}

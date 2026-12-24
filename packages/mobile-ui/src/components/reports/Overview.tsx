@@ -68,10 +68,8 @@ import { CashFlowCard } from './reports/CashFlowCard';
 import { CreditCardSummaryCard } from './reports/CreditCardSummaryCard';
 import { CrossoverCard } from './reports/CrossoverCard';
 import { CustomReportListCards } from './reports/CustomReportListCards';
-import { FormulaCard } from './reports/FormulaCard';
 import { MarkdownCard } from './reports/MarkdownCard';
 import { MissingReportCard } from './reports/MissingReportCard';
-import { MonteCarloCard } from './reports/monte-carlo/MonteCarloCard';
 import { NetWorthCard } from './reports/NetWorthCard';
 import { SankeyCard } from './reports/SankeyCard';
 import { SpendingCard } from './reports/SpendingCard';
@@ -81,7 +79,6 @@ function getWidgetMinHeight(widget: DashboardWidgetEntity) {
   switch (widget.type) {
     case 'custom-report':
     case 'markdown-card':
-    case 'formula-card':
       return 1;
     case 'sankey-card':
       return 3;
@@ -92,8 +89,6 @@ function getWidgetMinHeight(widget: DashboardWidgetEntity) {
 
 function getWidgetMinWidth(widget: DashboardWidgetEntity) {
   switch (widget.type) {
-    case 'formula-card':
-      return 1;
     case 'custom-report':
     case 'markdown-card':
     case 'cash-flow-card':
@@ -113,9 +108,6 @@ export function Overview({ dashboard }: OverviewProps) {
   const dispatch = useDispatch();
   const [_firstDayOfWeekIdx] = useSyncedPref('firstDayOfWeekIdx');
   const firstDayOfWeekIdx = _firstDayOfWeekIdx || '0';
-  const monteCarloReportEnabled = useFeatureFlag('monteCarloReport');
-
-  const formulaMode = useFeatureFlag('formulaMode');
 
   const [isImporting, setIsImporting] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -836,28 +828,9 @@ export function Overview({ dashboard }: OverviewProps) {
                               onMetaChange(item, newMeta)
                             }
                           />
-                        ) : widget.type === 'formula-card' && formulaMode ? (
-                          <FormulaCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
                         ) : widget.type === 'sankey-card' &&
                           sankeyFeatureFlag ? (
                           <SankeyCard
-                            widgetId={item.i}
-                            isEditing={isEditing}
-                            meta={widget.meta}
-                            onMetaChange={newMeta =>
-                              onMetaChange(item, newMeta)
-                            }
-                          />
-                        ) : widget.type === 'monte-carlo-card' &&
-                          monteCarloReportEnabled ? (
-                          <MonteCarloCard
                             widgetId={item.i}
                             isEditing={isEditing}
                             meta={widget.meta}
@@ -884,7 +857,6 @@ export function Overview({ dashboard }: OverviewProps) {
               paddingBottom: isNarrowWidth ? MOBILE_NAV_HEIGHT + 16 : 24,
               borderTop: `1px solid ${theme.pillBorder}`,
               marginTop: 16,
-              display: isNarrowWidth ? 'none' : 'flex',
             }}
           >
             <Button
@@ -904,146 +876,132 @@ export function Overview({ dashboard }: OverviewProps) {
                 <Trans>Organize views</Trans>
               )}
             </Button>
-            <DialogTrigger>
-              <Button
-                variant="primary"
-                isDisabled={isImporting}
-                style={{
-                  minHeight: 44,
-                  borderRadius: 10,
-                  padding: '0 16px',
-                  gap: 8,
-                }}
-              >
-                <SvgAdd width={16} height={16} />
-                <Trans>Add a view</Trans>
-              </Button>
-              <Popover>
-                <Dialog>
-                  <Menu
-                    slot="close"
-                    onMenuSelect={item => {
-                      if (item === 'custom-report') {
-                        void navigate('/reports/custom');
-                        return;
-                      }
+            {!isNarrowWidth && (
+              <DialogTrigger>
+                <Button
+                  variant="primary"
+                  isDisabled={isImporting}
+                  style={{
+                    minHeight: 44,
+                    borderRadius: 10,
+                    padding: '0 16px',
+                    gap: 8,
+                  }}
+                >
+                  <SvgAdd width={16} height={16} />
+                  <Trans>Add a view</Trans>
+                </Button>
+                <Popover>
+                  <Dialog>
+                    <Menu
+                      slot="close"
+                      onMenuSelect={item => {
+                        if (item === 'custom-report') {
+                          void navigate('/reports/custom');
+                          return;
+                        }
 
-                      function isExistingCustomReport(
-                        name: string,
-                      ): name is `custom-report-${string}` {
-                        return name.startsWith('custom-report-');
-                      }
-                      if (isExistingCustomReport(item)) {
-                        const [, reportId] = item.split('custom-report-');
-                        onAddWidget<CustomReportWidget>('custom-report', {
-                          id: reportId,
-                        });
-                        return;
-                      }
+                        function isExistingCustomReport(
+                          name: string,
+                        ): name is `custom-report-${string}` {
+                          return name.startsWith('custom-report-');
+                        }
+                        if (isExistingCustomReport(item)) {
+                          const [, reportId] = item.split('custom-report-');
+                          onAddWidget<CustomReportWidget>('custom-report', {
+                            id: reportId,
+                          });
+                          return;
+                        }
 
-                      if (item === 'markdown-card') {
-                        onAddWidget<MarkdownWidget>(item, {
-                          content: `### ${t('Text Widget')}\n\n${t('Edit this widget to change the **markdown** content.')}`,
-                        });
-                        return;
-                      }
+                        if (item === 'markdown-card') {
+                          onAddWidget<MarkdownWidget>(item, {
+                            content: `### ${t('Text Widget')}\n\n${t('Edit this widget to change the **markdown** content.')}`,
+                          });
+                          return;
+                        }
 
-                      if (item === 'sankey-card') {
-                        const month = monthUtils.currentMonth();
-                        onAddWidget(item, {
-                          mode: 'spent',
-                          timeFrame: {
-                            start: month,
-                            end: month,
-                            mode: 'sliding-window',
-                          },
-                        });
-                        return;
-                      }
-
-                      onAddWidget(item);
-                    }}
-                    items={[
-                      {
-                        name: 'cash-flow-card' as const,
-                        text: t('Monthly balance'),
-                      },
-                      {
-                        name: 'sankey-card' as const,
-                        text: t('Expenses by category'),
-                      },
-                      {
-                        name: 'credit-card-summary-card' as const,
-                        text: t('Credit card invoices'),
-                      },
-                      {
-                        name: 'net-worth-card' as const,
-                        text: t('Net worth graph'),
-                      },
-                      {
-                        name: 'crossover-card' as const,
-                        text: t('Crossover point'),
-                      },
-                      {
-                        name: 'age-of-money-card' as const,
-                        text: t('Age of Money'),
-                      },
-                      {
-                        name: 'spending-card' as const,
-                        text: t('Spending analysis'),
-                      },
-                      ...(monteCarloReportEnabled
-                        ? [
-                            {
-                              name: 'monte-carlo-card' as const,
-                              text: t('Monte Carlo analysis'),
+                        if (item === 'sankey-card') {
+                          const month = monthUtils.currentMonth();
+                          onAddWidget(item, {
+                            mode: 'spent',
+                            timeFrame: {
+                              start: month,
+                              end: month,
+                              mode: 'sliding-window',
                             },
-                          ]
-                        : []),
-                      {
-                        name: 'markdown-card' as const,
-                        text: t('Text widget'),
-                      },
-                      {
-                        name: 'summary-card' as const,
-                        text: t('Summary card'),
-                      },
-                      {
-                        name: 'calendar-card' as const,
-                        text: t('Calendar card'),
-                      },
-                      ...(formulaMode
-                        ? [
-                            {
-                              name: 'formula-card' as const,
-                              text: t('Formula card'),
-                            },
-                          ]
-                        : []),
-                      ...(sankeyFeatureFlag
-                        ? [
-                            {
-                              name: 'sankey-card' as const,
-                              text: t('Sankey card'),
-                            },
-                          ]
-                        : []),
-                      {
-                        name: 'custom-report' as const,
-                        text: t('New custom report'),
-                      },
-                      ...(customReports.length
-                        ? ([Menu.line] satisfies Array<typeof Menu.line>)
-                        : []),
-                      ...customReports.map(report => ({
-                        name: `custom-report-${report.id}` as const,
-                        text: report.name,
-                      })),
-                    ]}
-                  />
-                </Dialog>
-              </Popover>
-            </DialogTrigger>
+                          });
+                          return;
+                        }
+
+                        onAddWidget(item);
+                      }}
+                      items={[
+                        {
+                          name: 'cash-flow-card' as const,
+                          text: t('Monthly balance'),
+                        },
+                        {
+                          name: 'sankey-card' as const,
+                          text: t('Expenses by category'),
+                        },
+                        {
+                          name: 'credit-card-summary-card' as const,
+                          text: t('Credit card invoices'),
+                        },
+                        {
+                          name: 'net-worth-card' as const,
+                          text: t('Net worth graph'),
+                        },
+                        {
+                          name: 'crossover-card' as const,
+                          text: t('Crossover point'),
+                        },
+                        {
+                          name: 'age-of-money-card' as const,
+                          text: t('Age of Money'),
+                        },
+                        {
+                          name: 'spending-card' as const,
+                          text: t('Spending analysis'),
+                        },
+                        {
+                          name: 'markdown-card' as const,
+                          text: t('Text widget'),
+                        },
+                        {
+                          name: 'summary-card' as const,
+                          text: t('Summary card'),
+                        },
+                        {
+                          name: 'calendar-card' as const,
+                          text: t('Calendar card'),
+                        },
+                        ...(sankeyFeatureFlag
+                          ? [
+                              {
+                                name: 'sankey-card' as const,
+                                text: t('Sankey card'),
+                              },
+                            ]
+                          : []),
+                        {
+                          name: 'custom-report' as const,
+                          text: t('New custom report'),
+                        },
+                        ...(customReports.length
+                          ? ([Menu.line] satisfies Array<typeof Menu.line>)
+                          : []),
+                        ...customReports.map(report => ({
+                          name: `custom-report-${report.id}` as const,
+                          text: report.name,
+                        })),
+                      ]}
+                    />
+                  </Dialog>
+                </Popover>
+              </DialogTrigger>
+            )}
           </View>
         </div>
       )}

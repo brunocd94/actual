@@ -317,6 +317,17 @@ export function HomeSummary({ month }: { month: string }) {
                 Math.abs((expenseUncleared ?? 0) + (paymentsUncleared ?? 0)) +
                 pendingInvoices
               }
+              footer={
+                <Button
+                  variant="bare"
+                  onPress={() =>
+                    void navigate(`/expense-chart?month=${month}`)
+                  }
+                  style={{ fontSize: 12, color: theme.pageTextLink }}
+                >
+                  <Trans>Ver por categoria</Trans>
+                </Button>
+              }
             />
           </View>
           <View
@@ -562,11 +573,13 @@ function SummaryColumn({
   direction,
   cleared,
   uncleared,
+  footer,
 }: {
   label: ReactNode;
   direction: 'income' | 'expense';
   cleared: number;
   uncleared: number;
+  footer?: ReactNode;
 }) {
   const format = useFormat();
   const isIncome = direction === 'income';
@@ -657,6 +670,7 @@ function SummaryColumn({
           </PrivacyFilter>
         </View>
       </View>
+      {footer}
     </View>
   );
 }

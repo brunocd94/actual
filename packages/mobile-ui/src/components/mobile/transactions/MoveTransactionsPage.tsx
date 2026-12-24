@@ -10,13 +10,20 @@ import * as monthUtils from '@actual-app/core/shared/months';
 import { q } from '@actual-app/core/shared/query';
 import type { TransactionEntity } from '@actual-app/core/types/models';
 
+import { FinancialText } from '#components/FinancialText';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
+import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
+import { useDateFormat } from '#hooks/useDateFormat';
+import { useFormat } from '#hooks/useFormat';
+import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
+import { usePayees } from '#hooks/usePayees';
 import { aqlQuery } from '#queries/aqlQuery';
+import { formatAccountAmount } from '#util/formatAccountAmount';
 
 export function getMovableTransactions(
   transactions: readonly TransactionEntity[],
@@ -25,7 +32,9 @@ export function getMovableTransactions(
     transaction =>
       !transaction.is_parent &&
       !transaction.is_child &&
-      !transaction.reconciled,
+      !transaction.reconciled &&
+      // Moving one side of a transfer could leave both in the same account.
+      !transaction.transfer_id,
   );
 }
 
@@ -39,6 +48,11 @@ export function MoveTransactionsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const { data: accounts = [] } = useAccounts();
   const { data: cards = [] } = useCreditCards();
+  const { data: payees = [] } = usePayees();
+  // Transactions have no time of day.
+  const dayFormat = useDateFormat().replace(' HH:mm', '');
+  const format = useFormat();
+  const locale = useLocale();
 
   useEffect(() => {
     let cancelled = false;
@@ -122,10 +136,11 @@ export function MoveTransactionsPage() {
     >
       <View
         style={{
-          flex: 1,
+          // Grows with its content, so the page scrolls past the navigation.
+          flexShrink: 0,
           gap: 12,
           padding: 12,
-          paddingBottom: MOBILE_NAV_HEIGHT,
+          paddingBottom: MOBILE_NAV_HEIGHT + 12,
         }}
       >
         <View
@@ -144,8 +159,8 @@ export function MoveTransactionsPage() {
           >
             ‹
           </Button>
-          <Text style={{ fontWeight: 700 }}>
-            {monthUtils.formatMonthYear(month)}
+          <Text style={{ fontWeight: 700, textTransform: 'capitalize' }}>
+            {monthUtils.formatMonthYear(month, locale)}
           </Text>
           <Button
             variant="bare"
@@ -226,12 +241,25 @@ export function MoveTransactionsPage() {
                 </View>
                 <View style={{ flex: 1, alignItems: 'flex-start', gap: 2 }}>
                   <Text style={{ fontWeight: 700 }}>
-                    {transaction.notes || t('Transaction')}
+                    {transaction.notes ||
+                      payees.find(payee => payee.id === transaction.payee)
+                        ?.name ||
+                      t('Transaction')}
                   </Text>
                   <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
-                    {transaction.date}
+                    {monthUtils.format(transaction.date, dayFormat)} ·{' '}
+                    {
+                      accounts.find(
+                        account => account.id === transaction.account,
+                      )?.name
+                    }
                   </Text>
                 </View>
+                <PrivacyFilter>
+                  <FinancialText style={{ marginLeft: 8, fontWeight: 700 }}>
+                    {formatAccountAmount(transaction.amount, format)}
+                  </FinancialText>
+                </PrivacyFilter>
               </Button>
             );
           })

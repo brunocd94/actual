@@ -7,8 +7,6 @@ export class BudgetMenuModal {
   readonly budgetAmountInput: Locator;
   readonly copyLastMonthBudgetButton: Locator;
   readonly setTo3MonthAverageButton: Locator;
-  readonly setTo6MonthAverageButton: Locator;
-  readonly setToYearlyAverageButton: Locator;
   readonly applyBudgetTemplateButton: Locator;
 
   constructor(locator: Locator) {
@@ -22,12 +20,6 @@ export class BudgetMenuModal {
     });
     this.setTo3MonthAverageButton = locator.getByRole('button', {
       name: 'Set to 3 month average',
-    });
-    this.setTo6MonthAverageButton = locator.getByRole('button', {
-      name: 'Set to 6 month average',
-    });
-    this.setToYearlyAverageButton = locator.getByRole('button', {
-      name: 'Set to yearly average',
     });
     this.applyBudgetTemplateButton = locator.getByRole('button', {
       name: 'Overwrite with template',
@@ -55,14 +47,6 @@ export class BudgetMenuModal {
 
   async setTo3MonthAverage() {
     await this.setTo3MonthAverageButton.click();
-  }
-
-  async setTo6MonthAverage() {
-    await this.setTo6MonthAverageButton.click();
-  }
-
-  async setToYearlyAverage() {
-    await this.setToYearlyAverageButton.click();
   }
 
   async applyBudgetTemplate() {
