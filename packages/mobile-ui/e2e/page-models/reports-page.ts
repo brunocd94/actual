@@ -11,9 +11,7 @@ export class ReportsPage {
   }
 
   async waitToLoad() {
-    return this.pageContent
-      .getByRole('button', { name: /^Monthly balance/ })
-      .waitFor();
+    return this.pageContent.getByTestId('home-view').first().waitFor();
   }
 
   async goToCalendarPage() {

@@ -1,7 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { AccountPage } from './account-page';
-import { BudgetPage } from './budget-page';
 import { ReportsPage } from './reports-page';
 import { RulesPage } from './rules-page';
 import { SettingsPage } from './settings-page';
@@ -76,14 +75,6 @@ export class Navigation {
     });
 
     return new ReportsPage(this.page);
-  }
-
-  async goToBudgetPage() {
-    await this.page.goto('/budget');
-
-    const budgetPage = new BudgetPage(this.page);
-    await budgetPage.waitFor({ state: 'visible' });
-    return budgetPage;
   }
 
   async goToRulesPage() {

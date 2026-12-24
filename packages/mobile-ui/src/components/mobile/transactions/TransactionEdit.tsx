@@ -834,8 +834,13 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const tagRef = useRef<HTMLInputElement | null>(null);
     const [installments, setInstallments] = useState(1);
     const [descriptionError, setDescriptionError] = useState(false);
-    // New entries are cleared unless dated ahead, until the user says otherwise.
-    const [clearedChoice, setClearedChoice] = useState<boolean | null>(null);
+    const [searchParams] = useSearchParams();
+    // New entries are cleared unless dated ahead, until the link or the user
+    // says otherwise.
+    const [clearedChoice, setClearedChoice] = useState<boolean | null>(() => {
+      const cleared = searchParams.get('cleared');
+      return cleared == null ? null : cleared === 'true';
+    });
     // Null until the user picks, so an existing payment keeps what it has.
     const [partialChoice, setPartialChoice] = useState<boolean | null>(null);
 
@@ -928,7 +933,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
 
     const transferAccount = getTransferAccount(transaction);
     // A positive entry on a card that is not a payment is a refund.
-    const [searchParams] = useSearchParams();
     const isRefund =
       isIncome &&
       !transferAccount &&

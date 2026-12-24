@@ -27,8 +27,6 @@ import { FeatureErrorFallback } from './FeatureErrorFallback';
 import { MonthlyBalancePage } from './mobile/balance/MonthlyBalancePage';
 import { MobileBankSyncAccountEditPage } from './mobile/banksync/MobileBankSyncAccountEditPage';
 import { MobileCategoriesPage } from './mobile/categories/MobileCategoriesPage';
-import { FixedCardExpensesPage } from './mobile/credit-cards/FixedCardExpensesPage';
-import { InvoiceCleanupPage } from './mobile/credit-cards/InvoiceCleanupPage';
 import { MobileCreditCardsPage } from './mobile/credit-cards/MobileCreditCardsPage';
 import { DiagnosticsPage } from './mobile/diagnostics/DiagnosticsPage';
 import { FixedEntriesPage } from './mobile/fixed/FixedEntriesPage';
@@ -420,14 +418,6 @@ export function FinancesApp() {
                   />
 
                   <Route path="/cards" element={<MobileCreditCardsPage />} />
-                  <Route
-                    path="/cards/:cardId/fixed-expenses"
-                    element={<FixedCardExpensesPage />}
-                  />
-                  <Route
-                    path="/cards/:cardId/invoice-cleanup"
-                    element={<InvoiceCleanupPage />}
-                  />
 
                   <Route
                     path="/transactions/:transactionId"
@@ -486,14 +476,6 @@ export function FinancesApp() {
                 <Route path="/accounts" element={<MobileNavTabs />} />
                 <Route path="/accounts/:id" element={<MobileNavTabs />} />
                 <Route path="/cards" element={<MobileNavTabs />} />
-                <Route
-                  path="/cards/:cardId/fixed-expenses"
-                  element={<MobileNavTabs />}
-                />
-                <Route
-                  path="/cards/:cardId/invoice-cleanup"
-                  element={<MobileNavTabs />}
-                />
                 <Route path="/pending" element={<MobileNavTabs />} />
                 <Route path="/expense-chart" element={<MobileNavTabs />} />
                 <Route path="/move-transactions" element={<MobileNavTabs />} />

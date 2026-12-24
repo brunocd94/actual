@@ -19,7 +19,7 @@ test.describe('Mobile Credit Cards', () => {
     await page?.close();
   });
 
-  test('creates a card and starts a card purchase', async () => {
+  test('creates a card and starts a refund', async () => {
     await expect(
       page.getByRole('heading', { name: 'Credit cards' }),
     ).toBeVisible();
@@ -39,8 +39,8 @@ test.describe('Mobile Credit Cards', () => {
     await dialog.getByRole('button', { name: 'Done' }).click();
 
     await expect(page.getByText('Everyday card')).toBeVisible();
-    await page.getByRole('button', { name: 'New expense' }).click();
-    await expect(page).toHaveURL(/\/transactions\/new\?type=card&card=/);
+    await page.getByRole('button', { name: 'Refund' }).click();
+    await expect(page).toHaveURL(/\/transactions\/new\?type=refund&card=/);
   });
 
   test('uses one destination and assigns installments to consecutive invoices', async () => {

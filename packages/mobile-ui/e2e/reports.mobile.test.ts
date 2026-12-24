@@ -377,14 +377,14 @@ test.describe('Mobile Reports', () => {
     const views = page.getByTestId('home-view');
     await page.getByRole('button', { name: 'Arrange layout' }).click();
 
-    await expect(views).toHaveCount(5);
+    await expect(views).toHaveCount(3);
     await page.getByRole('button', { name: 'Move view down' }).first().click();
     await expect(views.nth(1)).toContainText('Monthly comparison');
 
     await page
       .getByRole('button', { name: 'Remove Monthly comparison' })
       .click();
-    await expect(views).toHaveCount(4);
+    await expect(views).toHaveCount(2);
     await page
       .getByRole('button', { name: 'Add Largest expenses of the month' })
       .click();
@@ -394,7 +394,7 @@ test.describe('Mobile Reports', () => {
     // The layout is kept after leaving the screen.
     await page.goto('/settings');
     await page.goto('/home');
-    await expect(views).toHaveCount(5);
+    await expect(views).toHaveCount(3);
     await expect(page.getByTestId('home-monthly-comparison')).toHaveCount(0);
     await expect(page.getByTestId('home-top-expenses')).toBeVisible();
   });

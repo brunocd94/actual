@@ -1,7 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { MobileAccountsPage } from './mobile-accounts-page';
-import { MobileBudgetPage } from './mobile-budget-page';
 import { MobileReportsPage } from './mobile-reports-page';
 import { MobileRulesPage } from './mobile-rules-page';
 import { MobileTransactionEntryPage } from './mobile-transaction-entry-page';
@@ -60,13 +59,6 @@ export class MobileNavigation {
 
     await pageInstance.waitFor();
     return pageInstance;
-  }
-
-  async goToBudgetPage() {
-    await this.page.goto('/budget');
-    const budgetPage = new MobileBudgetPage(this.page);
-    await budgetPage.waitFor({ state: 'visible' });
-    return budgetPage;
   }
 
   async goToAccountsPage() {

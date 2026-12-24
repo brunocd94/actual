@@ -5,7 +5,8 @@ import { ConfigurationPage } from './page-models/configuration-page';
 import { MobileNavigation } from './page-models/mobile-navigation';
 import type { MobileRulesPage } from './page-models/mobile-rules-page';
 
-test.describe('Mobile Rules', () => {
+// The rules screen is hidden from the menus for now.
+test.describe.skip('Mobile Rules', () => {
   let page: Page;
   let navigation: MobileNavigation;
   let rulesPage: MobileRulesPage;

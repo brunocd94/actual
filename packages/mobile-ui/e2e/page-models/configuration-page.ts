@@ -1,7 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { BootstrapPage } from './bootstrap-page';
-import { BudgetPage } from './budget-page';
 
 export class ConfigurationPage {
   readonly page: Page;
@@ -25,11 +24,6 @@ export class ConfigurationPage {
     await this.page.reload();
 
     await this.page.getByRole('link', { name: /^(Home|Principal)$/ }).waitFor();
-    await this.page.goto('/budget');
-
-    const budgetPage = new BudgetPage(this.page);
-    await budgetPage.waitFor();
-    return budgetPage;
   }
 
   async createDemoFile() {
@@ -45,52 +39,5 @@ export class ConfigurationPage {
   async startFresh() {
     await this.page.getByRole('button', { name: 'Set up my finances' }).click();
     await this.page.getByRole('link', { name: /^(Home|Principal)$/ }).waitFor();
-    await this.page.goto('/budget');
-
-    const budgetPage = new BudgetPage(this.page);
-    await budgetPage.waitFor();
-    return budgetPage;
-  }
-
-  async importBudget(type: 'YNAB4' | 'nYNAB' | 'Actual', file: string) {
-    const fileChooserPromise = this.page.waitForEvent('filechooser');
-    await this.page.getByRole('button', { name: 'Import my budget' }).click();
-
-    switch (type) {
-      case 'YNAB4':
-        await this.page
-          .getByRole('button', {
-            name: 'YNAB4 The old unsupported desktop app',
-          })
-          .click();
-        await this.page
-          .getByRole('button', { name: 'Select zip file...' })
-          .click();
-        break;
-
-      case 'nYNAB':
-        await this.page
-          .getByRole('button', { name: 'nYNAB The newer web app' })
-          .click();
-        await this.page.getByRole('button', { name: 'Select file...' }).click();
-        break;
-
-      case 'Actual':
-        await this.page
-          .getByRole('button', {
-            name: 'My Finances Import a file exported from My Finances',
-          })
-          .click();
-        await this.page.getByRole('button', { name: 'Select file...' }).click();
-        break;
-
-      default:
-        throw new Error(`Unrecognized import type: ${String(type)}`);
-    }
-
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(file);
-
-    return new BudgetPage(this.page);
   }
 }
