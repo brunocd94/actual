@@ -31,6 +31,14 @@
                 <data android:scheme="actualbudget" />
             </intent-filter>
 
+            <!-- The Microsoft sign-in returns from the browser through this. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="org.myfinances" android:host="microsoft-auth" />
+            </intent-filter>
+
             <!-- Files offered to "Open with MyFinances" (Files, mail apps, etc.).
                  They reach the web app as a content URL; see
                  useMobileAppUrlOpen. Android has no types for OFX and QFX

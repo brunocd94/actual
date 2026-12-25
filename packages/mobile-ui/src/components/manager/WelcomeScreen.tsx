@@ -17,7 +17,7 @@ import { useReducedMotion } from '#hooks/useReducedMotion';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
 
-import { RestoreGoogleDrive } from './RestoreGoogleDrive';
+import { CloudRestore } from './CloudRestore';
 
 const fadeInUp = keyframes({
   from: { opacity: 0, transform: 'translateY(12px)' },
@@ -96,8 +96,8 @@ export function WelcomeScreen() {
           {Platform.isNativeMobileApp && Platform.isAndroid ? (
             <Trans>
               MyFinances helps you understand where your money goes. Your budget
-              stays on this device, and a backup is saved to Google Drive when
-              you open the app.
+              stays on this device, with a backup in Google Drive or OneDrive if
+              you sign in.
             </Trans>
           ) : (
             <Trans>
@@ -118,6 +118,7 @@ export function WelcomeScreen() {
           marginTop: 10,
         }}
       >
+        {Platform.isNativeMobileApp && Platform.isAndroid && <CloudRestore />}
         <Button
           variant="primary"
           autoFocus={!isNarrowWidth}
@@ -147,9 +148,6 @@ export function WelcomeScreen() {
         >
           <Trans>Import my budget</Trans>
         </Button>
-        {Platform.isNativeMobileApp && Platform.isAndroid && (
-          <RestoreGoogleDrive />
-        )}
         <Paragraph
           style={{
             color: theme.pageTextLight,

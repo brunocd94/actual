@@ -4,6 +4,7 @@ import {
   getOccurrencesBetween,
   getScheduledAmount,
 } from '@myfinances/core/shared/schedules';
+import type { ScheduleStatuses } from '@myfinances/core/shared/schedules';
 import type {
   AccountEntity,
   CreditCardEntity,
@@ -34,6 +35,7 @@ type Money = {
   payees: readonly PayeeEntity[];
   schedules: readonly ScheduleEntity[];
   invoices: readonly CreditCardInvoice[];
+  statuses?: ScheduleStatuses;
 };
 
 // The accounts of the home screen balance: open, shown in totals and holding
@@ -53,19 +55,22 @@ export function getCashAccountIds(
     .map(account => account.id);
 }
 
-// Occurrences of fixed entries that were not posted yet, before `end`.
+// Occurrences of fixed entries that were not posted yet, before `end`. One
+// that already has its transaction, confirmed or not, is left to it.
 export function getPendingOccurrences(
   schedules: readonly ScheduleEntity[],
   end: string,
+  statuses?: ScheduleStatuses,
 ) {
   return getFixedSchedules(schedules).flatMap(schedule => {
     const dateCond = extractScheduleConds(schedule._conditions ?? []).date;
     if (!dateCond || !schedule.next_date) {
       return [];
     }
-    return getOccurrencesBetween(dateCond, schedule.next_date, end).map(
-      date => ({ schedule, date }),
-    );
+    const isPosted = statuses?.get(schedule.id) === 'paid';
+    return getOccurrencesBetween(dateCond, schedule.next_date, end)
+      .filter(date => !(isPosted && date === schedule.next_date))
+      .map(date => ({ schedule, date }));
   });
 }
 
@@ -106,6 +111,7 @@ export function buildForecast({
   payees,
   schedules,
   invoices,
+  statuses,
 }: Money & {
   today: string;
   monthCount: number;
@@ -164,7 +170,11 @@ export function buildForecast({
     }
   }
 
-  for (const { schedule, date } of getPendingOccurrences(schedules, end)) {
+  for (const { schedule, date } of getPendingOccurrences(
+    schedules,
+    end,
+    statuses,
+  )) {
     const amount = getScheduledAmount(schedule._amount);
     const destination = payees.find(
       payee => payee.id === schedule._payee,
@@ -246,6 +256,7 @@ export function buildTimeline({
   payees,
   schedules,
   invoices,
+  statuses,
 }: Omit<Money, 'accounts'> & {
   month: string;
   today: string;
@@ -298,7 +309,8 @@ export function buildTimeline({
         id: transaction.id,
         date: transaction.date,
         kind: 'fixed',
-        status: 'posted',
+        // The same answer the transaction itself gives.
+        status: transaction.cleared === false ? 'pending' : 'posted',
         name: schedule ? getScheduleName(schedule, payees) : '',
         amount: transaction.amount,
       });
@@ -306,7 +318,11 @@ export function buildTimeline({
   }
 
   const end = `${monthUtils.addMonths(month, 1)}-01`;
-  for (const { schedule, date } of getPendingOccurrences(schedules, end)) {
+  for (const { schedule, date } of getPendingOccurrences(
+    schedules,
+    end,
+    statuses,
+  )) {
     if (isInMonth(date)) {
       events.push({
         id: `${schedule.id}:${date}`,

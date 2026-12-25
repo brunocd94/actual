@@ -76,7 +76,7 @@ test.describe('Mobile Settings', () => {
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByTestId('home-summary')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Google account' }).click();
+    await page.getByRole('button', { name: 'Cloud account' }).click();
     await expect(page).toHaveURL(/\/settings\/google-drive$/);
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByTestId('home-summary')).toBeVisible();

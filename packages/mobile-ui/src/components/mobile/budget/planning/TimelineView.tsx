@@ -107,7 +107,7 @@ export function TimelineView({ month }: { month: string }) {
     if (event.kind === 'closing') {
       return event.status === 'posted' ? t('Fechada') : t('Em aberto');
     }
-    return event.status === 'posted' ? t('Lançado') : t('Não efetivada');
+    return event.status === 'posted' ? t('Efetivada') : t('Não efetivada');
   }
 
   return (

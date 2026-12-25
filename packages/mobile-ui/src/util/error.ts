@@ -244,28 +244,6 @@ export function getSyncError(error: string, id: string) {
   }
 }
 
-export function getUserAccessErrors(reason: string) {
-  switch (reason) {
-    case 'unauthorized':
-      return t('You are not logged in.');
-    case 'token-expired':
-      return t('Login expired, please log in again.');
-    case 'user-cant-be-empty':
-      return t('Please select a user.');
-    case 'invalid-file-id':
-      return t('This file is invalid.');
-    case 'file-denied':
-      return t('You don`t have permissions over this file.');
-    case 'user-already-have-access':
-      return t('User already has access.');
-    default:
-      return t(
-        'An internal error occurred, sorry! Visit https://github.com/brunocd94/actual/issues for support. (ref: {{reason}})',
-        { reason },
-      );
-  }
-}
-
 export function getSecretsError(error: string, reason: string) {
   switch (reason) {
     case 'unauthorized':

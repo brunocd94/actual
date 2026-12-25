@@ -1,7 +1,9 @@
 package org.myfinances;
 
 import android.accounts.Account;
+import android.accounts.AccountManager;
 import android.app.Activity;
+import android.content.Intent;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.IntentSenderRequest;
@@ -12,12 +14,14 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.common.AccountPicker;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 @CapacitorPlugin(name = "GoogleAuth")
@@ -25,6 +29,8 @@ public class GoogleAuthPlugin extends Plugin {
 
     private ActivityResultLauncher<IntentSenderRequest> authorizationLauncher;
     private PluginCall authorizationCall;
+    private ActivityResultLauncher<Intent> accountLauncher;
+    private PluginCall accountCall;
 
     @Override
     public void load() {
@@ -36,14 +42,54 @@ public class GoogleAuthPlugin extends Plugin {
                 new ActivityResultContracts.StartIntentSenderForResult(),
                 this::handleAuthorizationResult
             );
+        accountLauncher = getActivity()
+            .getActivityResultRegistry()
+            .register(
+                "google-auth-account",
+                getActivity(),
+                new ActivityResultContracts.StartActivityForResult(),
+                this::handleAccountResult
+            );
     }
 
     @PluginMethod
     public void signIn(PluginCall call) {
+        if (accountCall != null || authorizationCall != null) {
+            call.reject("Another Google authorization is already in progress.");
+            return;
+        }
+        // Always asked, so that another account can be chosen after signing out.
+        accountCall = call;
+        saveCall(call);
+        accountLauncher.launch(
+            AccountPicker.newChooseAccountIntent(
+                new AccountPicker.AccountChooserOptions.Builder()
+                    .setAllowableAccountsTypes(Collections.singletonList("com.google"))
+                    .setAlwaysShowAccountPicker(true)
+                    .build()
+            )
+        );
+    }
+
+    private void handleAccountResult(ActivityResult result) {
+        PluginCall call = accountCall;
+        accountCall = null;
+        if (call == null) {
+            return;
+        }
+
+        String email = result.getData() == null
+            ? null
+            : result.getData().getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
+        if (result.getResultCode() != Activity.RESULT_OK || email == null) {
+            call.reject("Google authorization was canceled.");
+            return;
+        }
+
         authorize(
             call,
             Arrays.asList(new Scope("openid"), new Scope("email"), new Scope("profile")),
-            null
+            new Account(email, "com.google")
         );
     }
 

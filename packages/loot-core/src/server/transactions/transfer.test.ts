@@ -171,6 +171,29 @@ describe('Transfer', () => {
     differ.expectToMatchDiff(await getAllTransactions());
   });
 
+  test('both sides are confirmed or not together', async () => {
+    await prepareDatabase();
+    const payee = await db.first<db.DbPayee>(
+      "SELECT * FROM payees WHERE transfer_acct = 'two'",
+    );
+    const id = await db.insertTransaction({
+      account: 'one',
+      amount: 5000,
+      payee: payee.id,
+      date: '2017-01-01',
+    });
+    await transfer.onInsert(await db.getTransaction(id));
+
+    for (const cleared of [true, false]) {
+      await db.updateTransaction({ id, cleared });
+      await transfer.onUpdate(await db.getTransaction(id));
+
+      const { transfer_id } = await db.getTransaction(id);
+      const other = await db.getTransaction(transfer_id);
+      expect(!!other.cleared).toBe(cleared);
+    }
+  });
+
   test('split transfers are retained on child transactions', async () => {
     // test: first add a txn having a transfer acct payee
     // then mark it as `is_parent` and add a child txn

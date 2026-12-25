@@ -129,6 +129,8 @@ export async function updateTransfer(transaction, transferredAccount) {
     notes: transaction.notes,
     amount: -transaction.amount,
     schedule: transaction.schedule,
+    // Both sides are the same money: confirmed or not together.
+    cleared: !!transaction.cleared,
   });
 
   const categoryCleared = await clearCategory(transaction, transferredAccount);

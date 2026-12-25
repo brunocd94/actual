@@ -12,7 +12,9 @@ public class MainActivity extends BridgeActivity {
         // Plugins that come from packages register themselves; the ones
         // written in this app are added here.
         registerPlugin(AppLockPlugin.class);
+        registerPlugin(CloudBackupPlugin.class);
         registerPlugin(GoogleAuthPlugin.class);
+        registerPlugin(MicrosoftAuthPlugin.class);
         registerPlugin(ServerCertificatePlugin.class);
         registerPlugin(SoftKeyboardPlugin.class);
         super.onCreate(savedInstanceState);

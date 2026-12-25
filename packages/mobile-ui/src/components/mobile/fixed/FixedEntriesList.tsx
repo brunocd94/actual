@@ -18,7 +18,9 @@ import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
+import { useOpenPending } from '#hooks/useOpenPending';
 import { usePayees } from '#hooks/usePayees';
+import { useQuery } from '#hooks/useQuery';
 import { useSchedules } from '#hooks/useSchedules';
 import {
   getFixedEntryType,
@@ -27,6 +29,8 @@ import {
 } from '#util/fixedEntries';
 import type { FixedEntryType } from '#util/fixedEntries';
 import { formatAccountAmount } from '#util/formatAccountAmount';
+import { getWaitingTransaction } from '#util/waitingTransaction';
+import type { WaitingTransaction } from '#util/waitingTransaction';
 
 import { useConfirmFixedEntry } from './useConfirmFixedEntry';
 
@@ -50,6 +54,15 @@ export function FixedEntriesList({
   const { data: payees = [] } = usePayees();
   const { data: { list: categories } = { list: [] } } = useCategories();
   const { confirm, isConfirming } = useConfirmFixedEntry();
+  const openPending = useOpenPending();
+  const { data: uncleared } = useQuery<WaitingTransaction>(
+    () =>
+      q('transactions')
+        .filter({ cleared: false, schedule: { $ne: null } })
+        .options({ splits: 'none' })
+        .select(['id', 'date', 'account', 'schedule']),
+    [],
+  );
 
   const entries = getFixedSchedules(schedules).filter(
     schedule =>
@@ -143,7 +156,11 @@ export function FixedEntriesList({
         </Text>
       ) : (
         entries.map(schedule => {
-          const status = statuses.get(schedule.id) ?? 'scheduled';
+          // A posted occurrence still to be confirmed is not done yet.
+          const waiting = getWaitingTransaction(schedule, uncleared ?? []);
+          const status = waiting
+            ? 'scheduled'
+            : (statuses.get(schedule.id) ?? 'scheduled');
           return (
             <View
               key={schedule.id}
@@ -206,7 +223,15 @@ export function FixedEntriesList({
                 <Button
                   variant="normal"
                   isDisabled={isConfirming || status === 'paid'}
-                  onPress={() => void confirm(schedule)}
+                  onPress={() =>
+                    waiting
+                      ? openPending({
+                          account: waiting.account,
+                          date: waiting.date,
+                          transactionId: waiting.id,
+                        })
+                      : void confirm(schedule)
+                  }
                   style={{
                     minHeight: 28,
                     padding: '2px 12px',

@@ -18,6 +18,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { setAppState, sync } from '#app/appSlice';
 import { closeBudget, loadBudget } from '#budgetfiles/budgetfilesSlice';
 import { handleGlobalEvents } from '#global-events';
+import { useBackgroundBackup } from '#hooks/useBackgroundBackup';
 import { useIsTestEnv } from '#hooks/useIsTestEnv';
 import { useMetadataPref } from '#hooks/useMetadataPref';
 import { useMobileAppUrlOpen } from '#hooks/useMobileAppUrlOpen';
@@ -43,11 +44,8 @@ import {
   recordBackupAttempt,
   writeBackupScheduleState,
 } from '#util/backupSchedule';
-import {
-  backupBudgetToGoogleDrive,
-  getGoogleAccount,
-} from '#util/googleDriveBackup';
-import { getGoogleDriveBackupErrorNotification } from '#util/googleDriveBackupNotification';
+import { getCloudBackupErrorNotification } from '#util/cloudBackupNotification';
+import { backupToCloud, getCloudAccount } from '#util/cloudSync';
 import { ExposeNavigate } from '#util/router-tools';
 
 import { AppBackground } from './AppBackground';
@@ -63,7 +61,6 @@ import { SidebarProvider } from './sidebar/SidebarProvider';
 function AppInner() {
   const backupCheckMs = 60 * 1000;
   const [budgetId] = useMetadataPref('id');
-  const [budgetName] = useMetadataPref('budgetName');
   const [isDemo] = useMetadataPref('isDemo');
   useMobileAppUrlOpen();
   const [cloudFileId] = useMetadataPref('cloudFileId');
@@ -71,8 +68,9 @@ function AppInner() {
   const { showBoundary: showErrorBoundary } = useErrorBoundary();
   const dispatch = useDispatch();
   const userData = useSelector(state => state.user.data);
-  const googleBackupInProgress = useRef(false);
+  const cloudBackupInProgress = useRef(false);
   const [isAppInitialized, setIsAppInitialized] = useState(false);
+  useBackgroundBackup(isAppInitialized && !!budgetId && !isDemo);
 
   const backupCurrentBudget = async () => {
     if (
@@ -80,13 +78,13 @@ function AppInner() {
       !Platform.isAndroid ||
       !budgetId ||
       isDemo ||
-      !getGoogleAccount() ||
-      googleBackupInProgress.current
+      !getCloudAccount() ||
+      cloudBackupInProgress.current
     ) {
       return;
     }
 
-    const account = getGoogleAccount();
+    const account = getCloudAccount();
     const scheduleKey = `myfinances-google-backup:schedule:${account?.id}`;
     const state = readBackupScheduleState(scheduleKey);
     if (!isBackupDue(state, Date.now())) {
@@ -98,21 +96,21 @@ function AppInner() {
         recordBackupAttempt(state, Date.now(), isSuccess),
       );
 
-    googleBackupInProgress.current = true;
+    cloudBackupInProgress.current = true;
     try {
-      await backupBudgetToGoogleDrive(budgetId, budgetName || 'Budget');
+      await backupToCloud();
       record(true);
-      dispatch(removeNotification({ id: 'google-drive-backup-error' }));
+      dispatch(removeNotification({ id: 'cloud-backup-error' }));
     } catch (error) {
       record(false);
-      console.error('Automatic Google Drive backup failed:', error);
+      console.error('Automatic cloud backup failed:', error);
       dispatch(
         addNotification({
-          notification: getGoogleDriveBackupErrorNotification(error),
+          notification: getCloudBackupErrorNotification(error),
         }),
       );
     } finally {
-      googleBackupInProgress.current = false;
+      cloudBackupInProgress.current = false;
     }
   };
   const triggerInitialBackup = useEffectEvent(() => {

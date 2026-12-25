@@ -9,28 +9,24 @@ import {
 } from '@myfinances/components/icons/v1';
 
 import { useNavigate } from '#hooks/useNavigate';
-import {
-  getGoogleAccount,
-  googleDriveBackupUpdatedEvent,
-} from '#util/googleDriveBackup';
+import { cloudBackupUpdatedEvent, getCloudAccount } from '#util/cloudSync';
 
 export function HomeProfileButton() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [account, setAccount] = useState(() => getGoogleAccount());
+  const [account, setAccount] = useState(() => getCloudAccount());
   const [failedPicture, setFailedPicture] = useState<string | null>(null);
 
   useEffect(() => {
-    const refresh = () => setAccount(getGoogleAccount());
-    window.addEventListener(googleDriveBackupUpdatedEvent, refresh);
-    return () =>
-      window.removeEventListener(googleDriveBackupUpdatedEvent, refresh);
+    const refresh = () => setAccount(getCloudAccount());
+    window.addEventListener(cloudBackupUpdatedEvent, refresh);
+    return () => window.removeEventListener(cloudBackupUpdatedEvent, refresh);
   }, []);
 
   return (
     <Button
       variant="bare"
-      aria-label={t('Google account')}
+      aria-label={t('Cloud account')}
       onPress={() =>
         void navigate('/settings/google-drive', {
           state: { returnToHome: true },

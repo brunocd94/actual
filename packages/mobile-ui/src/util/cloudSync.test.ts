@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  backupBudgetToGoogleDrive,
-  deleteGoogleDriveBackups,
-  getGoogleAccount,
-  getLastGoogleDriveBackupAt,
-  restoreGoogleDriveBackup,
-  signInWithGoogle,
-} from './googleDriveBackup';
+  backupToCloud,
+  deleteCloudBackups,
+  getCloudAccount,
+  getLastCloudBackupAt,
+  restoreCloudBackup,
+  signInToCloud,
+} from './cloudSync';
 
 const { authorizeDrive, send, signIn } = vi.hoisted(() => ({
   authorizeDrive: vi.fn(),
@@ -25,7 +25,7 @@ const storage = new Map<string, string>();
 let existingBackupModifiedTime: string | null;
 let hasFolder: boolean;
 
-describe('backupBudgetToGoogleDrive', () => {
+describe('backupToCloud', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     storage.clear();
@@ -120,16 +120,12 @@ describe('backupBudgetToGoogleDrive', () => {
   });
 
   it('creates a Drive backup once when the exported budget changes', async () => {
-    await expect(
-      backupBudgetToGoogleDrive('budget-id', 'Home budget'),
-    ).resolves.toBe(true);
-    const lastBackupAt = getLastGoogleDriveBackupAt('budget-id');
+    await expect(backupToCloud()).resolves.toBe(true);
+    const lastBackupAt = getLastCloudBackupAt();
     expect(lastBackupAt).toBeGreaterThan(0);
 
-    await expect(
-      backupBudgetToGoogleDrive('budget-id', 'Home budget'),
-    ).resolves.toBe(false);
-    expect(getLastGoogleDriveBackupAt('budget-id')).toBe(lastBackupAt);
+    await expect(backupToCloud()).resolves.toBe(false);
+    expect(getLastCloudBackupAt()).toBe(lastBackupAt);
 
     expect(authorizeDrive).toHaveBeenCalledOnce();
     expect(authorizeDrive).toHaveBeenCalledWith({ email: 'user@example.com' });
@@ -150,35 +146,30 @@ describe('backupBudgetToGoogleDrive', () => {
       throw new Error('backup-too-large');
     });
 
-    await expect(
-      backupBudgetToGoogleDrive('budget-id', 'Home budget'),
-    ).rejects.toThrow('backup-too-large');
+    await expect(backupToCloud()).rejects.toThrow('backup-too-large');
 
     expect(authorizeDrive).not.toHaveBeenCalled();
-    expect(getLastGoogleDriveBackupAt('budget-id')).toBeNull();
+    expect(getLastCloudBackupAt()).toBeNull();
   });
 
   it('reads the Drive modification time for backups made before timestamps were saved', async () => {
-    await backupBudgetToGoogleDrive('budget-id', 'Home budget');
+    await backupToCloud();
     storage.delete(
       'myfinances-google-backup:last:google-user:actual-complete-backup',
     );
-    storage.delete('myfinances-google-backup:last:google-user:budget-id');
+    // A backup on Drive implies its folder.
+    hasFolder = true;
     existingBackupModifiedTime = '2026-12-05T20:30:00.000Z';
 
-    await expect(
-      backupBudgetToGoogleDrive('budget-id', 'Home budget'),
-    ).resolves.toBe(false);
+    await expect(backupToCloud()).resolves.toBe(false);
 
-    expect(getLastGoogleDriveBackupAt('budget-id')).toBe(
-      Date.parse(existingBackupModifiedTime),
-    );
+    expect(getLastCloudBackupAt()).toBe(Date.parse(existingBackupModifiedTime));
   });
 
   it('restores a full backup and remaps local preferences to new budget IDs', async () => {
     hasFolder = true;
     existingBackupModifiedTime = '2026-12-05T20:30:00.000Z';
-    await expect(restoreGoogleDriveBackup()).resolves.toEqual({
+    await expect(restoreCloudBackup()).resolves.toEqual({
       budgetId: 'new-id',
       budgetCount: 1,
     });
@@ -202,14 +193,14 @@ describe('backupBudgetToGoogleDrive', () => {
       return fetchImpl(input, init);
     });
 
-    await expect(restoreGoogleDriveBackup()).resolves.toEqual({
+    await expect(restoreCloudBackup()).resolves.toEqual({
       budgetId: 'new-id',
       budgetCount: 1,
     });
   });
 
   it('reports a missing backup without importing anything', async () => {
-    await expect(restoreGoogleDriveBackup()).rejects.toThrow(
+    await expect(restoreCloudBackup()).rejects.toThrow(
       'No Google Drive backup',
     );
     expect(send).not.toHaveBeenCalled();
@@ -218,9 +209,9 @@ describe('backupBudgetToGoogleDrive', () => {
   it('does not replace a complete backup before it has been restored on this device', async () => {
     hasFolder = true;
     existingBackupModifiedTime = '2026-12-05T20:30:00.000Z';
-    await expect(
-      backupBudgetToGoogleDrive('budget-id', 'Home', true),
-    ).rejects.toThrow('Restore it before replacing it');
+    await expect(backupToCloud(true)).rejects.toThrow(
+      'Restore it before replacing it',
+    );
     expect(fetch).not.toHaveBeenCalledWith(
       expect.stringContaining('?uploadType=resumable'),
       expect.anything(),
@@ -236,14 +227,12 @@ describe('backupBudgetToGoogleDrive', () => {
       }
       return fetchImpl(input, init);
     });
-    await expect(
-      backupBudgetToGoogleDrive('budget-id', 'Home'),
-    ).rejects.toThrow('Google Drive upload failed');
+    await expect(backupToCloud()).rejects.toThrow('Google Drive upload failed');
     expect(fetch).not.toHaveBeenCalledWith(
       expect.stringMatching(/drive\/v3\/files\/backup-file-id$/),
       expect.objectContaining({ method: 'PATCH' }),
     );
-    expect(getLastGoogleDriveBackupAt('budget-id')).toBeNull();
+    expect(getLastCloudBackupAt()).toBeNull();
   });
 
   it('stores the Google profile picture for the connected account', async () => {
@@ -263,13 +252,13 @@ describe('backupBudgetToGoogleDrive', () => {
       ),
     );
 
-    await signInWithGoogle();
+    await signInToCloud('google');
 
-    expect(getGoogleAccount()?.picture).toBe('https://example.com/avatar.png');
+    expect(getCloudAccount()?.picture).toBe('https://example.com/avatar.png');
   });
 });
 
-describe('deleteGoogleDriveBackups', () => {
+describe('deleteCloudBackups', () => {
   it('deletes only the app backups and disconnects the account', async () => {
     vi.resetAllMocks();
     const stored = new Map([
@@ -314,11 +303,11 @@ describe('deleteGoogleDriveBackups', () => {
       }),
     );
 
-    await deleteGoogleDriveBackups();
+    await deleteCloudBackups();
 
     // The folder stays because it still holds a file of the user's.
     expect(deleted).toEqual(['backup']);
-    expect(getGoogleAccount()).toBeNull();
+    expect(getCloudAccount()).toBeNull();
     vi.unstubAllGlobals();
   });
 });

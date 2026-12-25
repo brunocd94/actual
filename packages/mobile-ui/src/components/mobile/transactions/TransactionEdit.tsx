@@ -1802,7 +1802,9 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                   !!editingField &&
                   editingField !== getFieldName(transaction.id, 'amount')
                 }
-                autoFocus={isAdding}
+                // An amount already filled in, such as a fixed entry being
+                // confirmed, is ready to save without the keyboard.
+                autoFocus={isAdding && transaction.amount === 0}
                 disableNativeAutoFocusOnIOS
                 onFocus={() =>
                   onRequestActiveEdit(getFieldName(transaction.id, 'amount'))

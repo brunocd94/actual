@@ -73,7 +73,20 @@ exports[`Transfer > split transfers are retained on child transactions 2`] = `
       "parent_id": null,
       "payee": "id3",
       "payee_name": "",
-      "raw_synced_data": null,"
+      "raw_synced_data": null,
+@@ -27,11 +27,11 @@
+    },
+    Object {
+      "account": "two",
+      "amount": -5000,
+      "category": null,
+-     "cleared": 0,
++     "cleared": 1,
+      "date": 20170101,
+      "error": null,
+      "hide_from_totals": 0,
+      "id": "id6",
+      "imported_id": null,"
 `;
 
 exports[`Transfer > split transfers are retained on child transactions 3`] = `
@@ -141,7 +154,7 @@ exports[`Transfer > split transfers are retained on child transactions 3`] = `
       "account": "two",
       "amount": -5000,
       "category": null,
-      "cleared": 0,
+      "cleared": 1,
       "date": 20170101,"
 `;
 
@@ -374,7 +387,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
 "- First value
 + Second value
 
-@@ -2,56 +2,56 @@
+@@ -2,72 +2,72 @@
     Object {
       "account": "one",
       "amount": 5000,
@@ -441,7 +454,12 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
       "account": "two",
       "amount": -5000,
       "category": null,
-@@ -63,11 +63,11 @@
+-     "cleared": 0,
++     "cleared": 1,
+      "date": 20170101,
+      "error": null,
+      "hide_from_totals": 0,
+      "id": "id8",
       "imported_id": null,
       "imported_payee": null,
       "invoice_month": null,
@@ -483,7 +501,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 4`] = `
 +     "account": "three",
       "amount": -5000,
       "category": null,
-      "cleared": 0,
+      "cleared": 1,
       "date": 20170101,
       "error": null,"
 `;
@@ -526,7 +544,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 5`] = `
 -     "account": "three",
 -     "amount": -5000,
 -     "category": null,
--     "cleared": 0,
+-     "cleared": 1,
 -     "date": 20170101,
 -     "error": null,
 -     "hide_from_totals": 0,

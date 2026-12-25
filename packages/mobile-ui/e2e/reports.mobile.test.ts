@@ -106,7 +106,7 @@ test.describe('Mobile Reports', () => {
         page.getByRole('button', { name: 'Settings', exact: true }),
       ).toBeVisible();
       await expect(
-        page.getByRole('button', { name: 'Google account' }),
+        page.getByRole('button', { name: 'Cloud account' }),
       ).toBeVisible();
 
       await page.evaluate(async accountId => {
@@ -141,10 +141,10 @@ test.describe('Mobile Reports', () => {
             picture: 'https://example.test/avatar.svg',
           }),
         );
-        window.dispatchEvent(new Event('google-drive-backup-updated'));
+        window.dispatchEvent(new Event('cloud-backup-updated'));
       });
       const accountButton = page.getByRole('button', {
-        name: 'Google account',
+        name: 'Cloud account',
       });
       await expect(accountButton.locator('img')).toHaveAttribute(
         'src',

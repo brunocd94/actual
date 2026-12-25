@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
 
 import { Button } from '@myfinances/components/button';
 import { Menu } from '@myfinances/components/menu';
@@ -12,20 +11,14 @@ import { theme } from '@myfinances/components/theme';
 import { Tooltip } from '@myfinances/components/tooltip';
 import { View } from '@myfinances/components/view';
 import { listen } from '@myfinances/core/platform/client/connection';
-import type { RemoteFile, SyncedLocalFile } from '@myfinances/core/types/file';
 import type { TransObjectLiteral } from '@myfinances/core/types/util';
 
-import { useAuth } from '#auth/AuthProvider';
-import { Permissions } from '#auth/types';
 import { closeBudget } from '#budgetfiles/budgetfilesSlice';
 import { useMetadataPref } from '#hooks/useMetadataPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useDispatch, useSelector } from '#redux';
 import { getUserData, signOut } from '#users/usersSlice';
-import {
-  getLastGoogleDriveBackupAt,
-  googleDriveBackupUpdatedEvent,
-} from '#util/googleDriveBackup';
+import { cloudBackupUpdatedEvent, getLastCloudBackupAt } from '#util/cloudSync';
 
 import { PrivacyFilter } from './PrivacyFilter';
 import { useMultiuserEnabled, useServerURL } from './ServerContext';
@@ -45,30 +38,19 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
   const serverUrl = useServerURL();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [budgetId] = useMetadataPref('id');
-  const [cloudFileId] = useMetadataPref('cloudFileId');
-  const location = useLocation();
-  const { hasPermission } = useAuth();
   const multiuserEnabled = useMultiuserEnabled();
-  const allFiles = useSelector(state => state.budgetfiles.allFiles || []);
-  const remoteFiles = allFiles.filter(
-    f => f.state === 'remote' || f.state === 'synced' || f.state === 'detached',
-  ) as (SyncedLocalFile | RemoteFile)[];
-  const currentFile = remoteFiles.find(f => f.cloudFileId === cloudFileId);
   const hasSyncedPrefs = useSelector(state => state.prefs.synced);
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(null);
 
   useEffect(() => {
     const refreshBackupStatus = () => {
-      setLastBackupAt(budgetId ? getLastGoogleDriveBackupAt(budgetId) : null);
+      setLastBackupAt(budgetId ? getLastCloudBackupAt() : null);
     };
 
     refreshBackupStatus();
-    window.addEventListener(googleDriveBackupUpdatedEvent, refreshBackupStatus);
+    window.addEventListener(cloudBackupUpdatedEvent, refreshBackupStatus);
     return () =>
-      window.removeEventListener(
-        googleDriveBackupUpdatedEvent,
-        refreshBackupStatus,
-      );
+      window.removeEventListener(cloudBackupUpdatedEvent, refreshBackupStatus);
   }, [budgetId]);
 
   const initializeUserData = useCallback(async () => {
@@ -111,15 +93,6 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
         await onCloseBudget();
         void navigate('/login');
         break;
-      case 'user-access':
-        void navigate('/user-access');
-        break;
-      case 'user-directory':
-        void navigate('/user-directory');
-        break;
-      case 'index':
-        void navigate('/');
-        break;
       case 'sign-out':
         void dispatch(signOut());
         break;
@@ -151,8 +124,6 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
   };
 
   const getMenuItems = (): (MenuItem | typeof Menu.line)[] => {
-    const isAdmin = hasPermission(Permissions.ADMINISTRATOR);
-
     const baseMenu: (MenuItem | typeof Menu.line)[] = [];
     if (
       serverUrl &&
@@ -164,39 +135,7 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
     if (serverUrl) {
       baseMenu.push({ name: 'sign-out', text: t('Sign out') });
     }
-    const adminMenu: (MenuItem | typeof Menu.line)[] = [];
-    if (multiuserEnabled && isAdmin) {
-      if (!budgetId && location.pathname !== '/') {
-        adminMenu.push({ name: 'index', text: t('View file list') });
-      } else if (
-        serverUrl &&
-        !userData?.offline &&
-        location.pathname !== '/user-directory'
-      ) {
-        adminMenu.push({ name: 'user-directory', text: t('User Directory') });
-      }
-    }
-
-    if (
-      multiuserEnabled &&
-      ((currentFile && userData && currentFile.owner === userData.userId) ||
-        isAdmin) &&
-      serverUrl &&
-      !userData?.offline &&
-      cloudFileId &&
-      location.pathname !== '/user-access'
-    ) {
-      adminMenu.push({
-        name: 'user-access',
-        text: t('User Access Management'),
-      });
-    }
-
-    if (adminMenu.length > 0) {
-      adminMenu.push(Menu.line);
-    }
-
-    return [...adminMenu, ...baseMenu];
+    return baseMenu;
   };
 
   const backupDate = lastBackupAt
@@ -209,8 +148,8 @@ export function LoggedInUser({ hideIfNoServer, style }: LoggedInUserProps) {
     ? t('Last backup: {{date}}', { date: backupDate })
     : t('No backup yet');
   const backupTooltip = backupDate
-    ? t('Last Google Drive backup: {{date}}', { date: backupDate })
-    : t('No Google Drive backup yet');
+    ? t('Last cloud backup: {{date}}', { date: backupDate })
+    : t('No cloud backup yet');
   const menuItems = getMenuItems().filter(Boolean);
 
   return (

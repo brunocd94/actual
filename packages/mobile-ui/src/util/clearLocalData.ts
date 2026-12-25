@@ -3,12 +3,12 @@ import { send } from '@myfinances/core/platform/client/connection';
 import { closeBudget } from '#budgetfiles/budgetfilesSlice';
 import type { AppDispatch } from '#redux/store';
 
-import { disconnectGoogleAccount } from './googleDriveBackup';
+import { disconnectCloudAccount } from './cloudSync';
 
 // Removes every budget and preference kept on this device and starts over.
 export async function clearLocalData(dispatch: AppDispatch) {
   // First, so that no automatic backup sends the emptied app over the cloud one.
-  disconnectGoogleAccount();
+  disconnectCloudAccount();
   await dispatch(closeBudget()).unwrap();
 
   const budgets = await send('get-budgets');

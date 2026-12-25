@@ -26,9 +26,9 @@ import { AppLockSettings } from './AppLockSettings';
 import { AuthSettings } from './AuthSettings';
 import { Backups } from './Backups';
 import { ClearData } from './ClearData';
+import { CloudBackupSettings } from './CloudBackup';
 import { EncryptionSettings } from './Encryption';
 import { ExportBudget } from './Export';
-import { GoogleDriveBackupSettings } from './GoogleDriveBackup';
 import { LanguageSettings } from './LanguageSettings';
 import { SettingsBackButton } from './SettingsBackButton';
 import { SettingsGroup } from './SettingsGroup';
@@ -142,12 +142,12 @@ export function GeneralSettings() {
   );
 }
 
-export function GoogleDriveBackupSettingsPage() {
+export function CloudBackupSettingsPage() {
   const { t } = useTranslation();
 
   return (
-    <SettingsSections title={t('Google Drive')}>
-      <GoogleDriveBackupSettings />
+    <SettingsSections title={t('Cloud backup')}>
+      <CloudBackupSettings />
     </SettingsSections>
   );
 }

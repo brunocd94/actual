@@ -175,6 +175,35 @@ describe('buildTimeline', () => {
   });
 });
 
+describe('buildTimeline status of a posted fixed entry', () => {
+  const rent = fixed('rent', 'cash', -600);
+  const posted = {
+    id: 'posted',
+    date: '2026-01-05',
+    amount: -600,
+    account: 'cash',
+    payee_name: null,
+    transfer_acct: null,
+    schedule: 'rent',
+  };
+  const build = (cleared: boolean) =>
+    buildTimeline({
+      month: '2026-01',
+      today: '2026-01-08',
+      postedTransactions: [{ ...posted, cleared }],
+      cards,
+      payees,
+      schedules: [rent],
+      invoices: [],
+      statuses: new Map([['rent', 'paid']]),
+    }).map(event => [event.id, event.status]);
+
+  it('follows whether its transaction is confirmed, listed only once', () => {
+    expect(build(true)).toEqual([['posted', 'posted']]);
+    expect(build(false)).toEqual([['posted', 'pending']]);
+  });
+});
+
 describe('getPaceOverrun', () => {
   it('projects the spending pace to the end of the month', () => {
     expect(

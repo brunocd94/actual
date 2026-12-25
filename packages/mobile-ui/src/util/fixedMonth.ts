@@ -67,14 +67,12 @@ export function getFixedMonthEntries({
   });
 
   const end = `${monthUtils.addMonths(month, 1)}-01`;
-  const projected = getPendingOccurrences(schedules, end).flatMap(
+  const projected = getPendingOccurrences(schedules, end, statuses).flatMap(
     ({ schedule, date }) => {
-      const isPosted =
-        date === schedule.next_date && statuses.get(schedule.id) === 'paid';
       const isListed =
         date < end &&
         (monthUtils.getMonth(date) === month || (isCurrent && date < today));
-      if (isPosted || !isListed) {
+      if (!isListed) {
         return [];
       }
       return {

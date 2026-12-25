@@ -8,8 +8,6 @@ import { View } from '@myfinances/components/view';
 import * as undo from '@myfinances/core/platform/client/undo';
 
 import { sync } from '#app/appSlice';
-import { ProtectedRoute } from '#auth/ProtectedRoute';
-import { Permissions } from '#auth/types';
 import { ConfirmFixedEntryRoute } from '#components/mobile/fixed/ConfirmFixedEntryRoute';
 import { useAutomaticBankSync } from '#hooks/useAutomaticBankSync';
 import { useMetaThemeColor } from '#hooks/useMetaThemeColor';
@@ -17,8 +15,6 @@ import { ScrollProvider } from '#hooks/useScrollListener';
 import { addNotification } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
 
-import { UserAccessPage } from './admin/UserAccess/UserAccessPage';
-import { UserDirectoryPage } from './admin/UserDirectory/UserDirectoryPage';
 import { BankSyncStatus } from './BankSyncStatus';
 import { ContextMenu } from './ContextMenu';
 import { EnableBankingCallback } from './EnableBankingCallback';
@@ -40,10 +36,9 @@ import { MobilePageHeaderProvider, MobilePageHeaderSlot } from './Page';
 import { Reports } from './reports';
 import { ReportsDashboardRouter } from './reports/ReportsDashboardRouter';
 import { NarrowAlternate } from './responsive';
-import { useMultiuserEnabled } from './ServerContext';
 import {
+  CloudBackupSettingsPage,
   GeneralSettings,
-  GoogleDriveBackupSettingsPage,
   Settings,
   SettingsIndex,
 } from './settings';
@@ -67,8 +62,6 @@ export function FinancesApp() {
   const location = useLocation();
   const dispatch = useDispatch();
   const { t } = useTranslation();
-
-  const multiuserEnabled = useMultiuserEnabled();
 
   useAutomaticBankSync();
 
@@ -244,7 +237,7 @@ export function FinancesApp() {
                     <Route path="general" element={<GeneralSettings />} />
                     <Route
                       path="google-drive"
-                      element={<GoogleDriveBackupSettingsPage />}
+                      element={<CloudBackupSettingsPage />}
                     />
                     <Route
                       path="categories"
@@ -319,29 +312,6 @@ export function FinancesApp() {
                       </ErrorBoundary>
                     }
                   />
-                  {multiuserEnabled && (
-                    <Route
-                      path="/user-directory"
-                      element={
-                        <ProtectedRoute
-                          permission={Permissions.ADMINISTRATOR}
-                          element={<UserDirectoryPage />}
-                        />
-                      }
-                    />
-                  )}
-                  {multiuserEnabled && (
-                    <Route
-                      path="/user-access"
-                      element={
-                        <ProtectedRoute
-                          permission={Permissions.ADMINISTRATOR}
-                          validateOwner
-                          element={<UserAccessPage />}
-                        />
-                      }
-                    />
-                  )}
                   {/* redirect all other traffic to the budget page */}
                   <Route path="/*" element={<StartPageRedirect />} />
                 </Routes>

@@ -43,7 +43,9 @@ export function transactionsQuery() {
 // Accounts, cards, fixed entries and every card invoice up to `lastMonth`.
 export function usePlanningData(lastMonth: string) {
   const schedulesQuery = useMemo(() => q('schedules').select('*'), []);
-  const { schedules, isLoading } = useSchedules({ query: schedulesQuery });
+  const { schedules, statuses, isLoading } = useSchedules({
+    query: schedulesQuery,
+  });
   const accounts = useAccounts();
   const payees = usePayees();
   const cards = useCreditCards();
@@ -55,6 +57,7 @@ export function usePlanningData(lastMonth: string) {
 
   return {
     schedules,
+    statuses,
     accounts: accounts.data ?? [],
     payees: payees.data ?? [],
     cards: cards.data ?? [],

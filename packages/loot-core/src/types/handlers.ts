@@ -40,9 +40,9 @@ export type Handlers = {} & ServerHandlers &
   RulesHandlers &
   SchedulesHandlers &
   TransactionHandlers &
-  AdminHandlers &
   ToolsHandlers &
   AccountHandlers &
+  AdminHandlers &
   AccountGroupsHandlers &
   PayeesHandlers &
   SpreadsheetHandlers &

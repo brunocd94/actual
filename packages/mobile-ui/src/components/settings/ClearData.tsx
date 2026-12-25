@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { addNotification } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
 import { clearLocalData } from '#util/clearLocalData';
+import { deleteCloudBackups } from '#util/cloudSync';
 import { getErrorNotification } from '#util/errorNotification';
-import { deleteGoogleDriveBackups } from '#util/googleDriveBackup';
 
 import { ClearDataRow } from './ClearDataRow';
 
@@ -43,10 +43,10 @@ export function ClearData() {
       <ClearDataRow
         title={t('Limpar dados na nuvem')}
         description={t(
-          'Apaga definitivamente os backups do app no Google Drive e desconecta a conta. Os dados deste aparelho continuam.',
+          'Apaga os backups do app na conta conectada e sai dela. No OneDrive, o arquivo vai para a lixeira. Os dados deste aparelho continuam.',
         )}
         onConfirm={async () => {
-          await deleteGoogleDriveBackups();
+          await deleteCloudBackups();
           dispatch(
             addNotification({
               notification: {

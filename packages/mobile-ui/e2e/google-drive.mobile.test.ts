@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-test('offers Google Drive restore during Android onboarding', async ({
+test('offers cloud sign-in and restore during Android onboarding', async ({
   browser,
 }) => {
   const page = await browser.newPage({
@@ -21,13 +21,12 @@ test('offers Google Drive restore during Android onboarding', async ({
     });
   });
   await page.goto('/');
-  const restore = page.getByRole('button', {
-    name: 'Restaurar do Google Drive',
-  });
-  await expect(restore).toBeVisible();
-  page.once('dialog', dialog => dialog.dismiss());
-  await restore.click();
-  await expect(restore).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Entrar com Google' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Entrar com Microsoft' }),
+  ).toBeVisible();
   await page.close();
 });
 

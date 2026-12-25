@@ -4,4 +4,7 @@
     <string name="title_activity_main">MyFinances</string>
     <string name="package_name">org.myfinances</string>
     <string name="custom_url_scheme">org.myfinances</string>
+    <!-- Application (client) ID of the app registered at Microsoft. Empty hides
+         the OneDrive option. See docs/MICROSOFT_ONEDRIVE_SETUP.md. -->
+    <string name="microsoft_client_id" translatable="false"></string>
 </resources>

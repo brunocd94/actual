@@ -8,18 +8,11 @@ import { tokens } from '@myfinances/components/tokens';
 import { View } from '@myfinances/components/view';
 
 import { setAppState } from '#app/appSlice';
-import { ProtectedRoute } from '#auth/ProtectedRoute';
-import { Permissions } from '#auth/types';
-import {
-  BackToFileListButton,
-  UserDirectoryPage,
-} from '#components/admin/UserDirectory/UserDirectoryPage';
 import { AppBackground } from '#components/AppBackground';
 import { LoggedInUser } from '#components/LoggedInUser';
 import { Notifications } from '#components/Notifications';
 import {
   useHasLoadedServerURL,
-  useMultiuserEnabled,
   useServerURL,
   useServerVersion,
 } from '#components/ServerContext';
@@ -69,7 +62,6 @@ export function ManagementApp() {
   const files = useSelector(state => state.budgetfiles.allFiles);
   const isLoading = useSelector(state => state.app.loadingText !== null);
   const userData = useSelector(state => state.user.data);
-  const multiuserEnabled = useMultiuserEnabled();
   const serverURL = useServerURL();
   const hasLoadedServerURL = useHasLoadedServerURL();
 
@@ -135,21 +127,6 @@ export function ManagementApp() {
                     <Route path="/" element={<WelcomeScreen />} />
                   )}
 
-                  {multiuserEnabled && (
-                    <Route
-                      path="/user-directory"
-                      element={
-                        <ProtectedRoute
-                          permission={Permissions.ADMINISTRATOR}
-                          element={
-                            <UserDirectoryPage
-                              bottomContent={<BackToFileListButton />}
-                            />
-                          }
-                        />
-                      }
-                    />
-                  )}
                   {/* Redirect all other pages to this route */}
                   <Route path="/*" element={<Navigate to="/" />} />
                 </Routes>
@@ -187,17 +164,6 @@ export function ManagementApp() {
                   element={<Navigate to="/" replace />}
                 />
                 <Route path="/bootstrap" element={<Bootstrap />} />
-                {multiuserEnabled && (
-                  <Route
-                    path="/userdirectory"
-                    element={
-                      <ProtectedRoute
-                        permission={Permissions.ADMINISTRATOR}
-                        element={<UserDirectoryPage />}
-                      />
-                    }
-                  />
-                )}
 
                 {/* Redirect all other pages to this route */}
                 <Route

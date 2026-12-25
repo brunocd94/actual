@@ -15,11 +15,3 @@ export type UserEntityDropdown = {
   userName: string;
   displayName?: string;
 };
-
-export type UserAvailable = {
-  userId: string;
-  displayName?: string;
-  userName: string;
-  haveAccess?: number;
-  owner?: number;
-};

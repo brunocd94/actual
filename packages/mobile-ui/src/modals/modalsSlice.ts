@@ -10,14 +10,11 @@ import type {
   CategoryGroupEntity,
   GoCardlessToken,
   NewRuleEntity,
-  NewUserEntity,
   NoteEntity,
   RuleEntity,
   ScheduleEntity,
   SyncServerEnableBankingAccount,
   TransactionEntity,
-  UserAccessEntity,
-  UserEntity,
 } from '@myfinances/core/types/models';
 import type { CleanupTemplate } from '@myfinances/core/types/models/cleanup-templates';
 import type { Template } from '@myfinances/core/types/models/templates';
@@ -683,26 +680,6 @@ export type Modal =
       name: 'copy-widget-to-dashboard';
       options: {
         onSelect: (dashboardId: string) => void;
-      };
-    }
-  | {
-      name: 'edit-user';
-      options: {
-        user: UserEntity | NewUserEntity;
-        onSave: (user: UserEntity) => void;
-      };
-    }
-  | {
-      name: 'edit-access';
-      options: {
-        access: UserAccessEntity;
-        onSave: (userAccess: UserAccessEntity) => void;
-      };
-    }
-  | {
-      name: 'transfer-ownership';
-      options: {
-        onSave: () => void;
       };
     }
   | {

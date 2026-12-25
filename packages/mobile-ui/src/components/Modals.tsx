@@ -31,10 +31,8 @@ import { CopyWidgetToDashboardModal } from './modals/CopyWidgetToDashboardModal'
 import { CreateAccountModal } from './modals/CreateAccountModal';
 import { CreateEncryptionKeyModal } from './modals/CreateEncryptionKeyModal';
 import { CreateLocalAccountModal } from './modals/CreateLocalAccountModal';
-import { EditUserAccess } from './modals/EditAccess';
 import { EditFieldModal } from './modals/EditFieldModal';
 import { EditRuleModal } from './modals/EditRuleModal';
-import { EditUserFinanceApp } from './modals/EditUser';
 import { EnableBankingExternalMsgModal } from './modals/EnableBankingExternalMsgModal';
 import { EnableBankingInitialiseModal } from './modals/EnableBankingInitialiseModal';
 import { FixEncryptionKeyModal } from './modals/FixEncryptionKeyModal';
@@ -66,7 +64,6 @@ import { SimpleFinInitialiseModal } from './modals/SimpleFinInitialiseModal';
 import { StorageMigrationFailedModal } from './modals/StorageMigrationFailedModal';
 import { TagColorModal } from './modals/TagColorModal';
 import { TransactionTableColumnsModal } from './modals/TransactionTableColumnsModal';
-import { TransferOwnership } from './modals/TransferOwnership';
 import { CategoryLearning } from './payees/CategoryLearning';
 import { DiscoverSchedules } from './schedules/DiscoverSchedules';
 import { PostsOfflineNotification } from './schedules/PostsOfflineNotification';
@@ -283,15 +280,6 @@ export function Modals() {
 
         case 'storage-migration-failed':
           return <StorageMigrationFailedModal key={key} {...modal.options} />;
-
-        case 'edit-access':
-          return <EditUserAccess key={key} {...modal.options} />;
-
-        case 'edit-user':
-          return <EditUserFinanceApp key={key} {...modal.options} />;
-
-        case 'transfer-ownership':
-          return <TransferOwnership key={key} {...modal.options} />;
 
         case 'api-key':
           return <ApiKeyModal key={key} {...modal.options} />;

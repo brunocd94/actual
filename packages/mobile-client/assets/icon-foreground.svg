@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.75" y2="1">
+<stop offset="0" stop-color="#9b52ff"/><stop offset="0.32" stop-color="#451cab"/><stop offset="0.62" stop-color="#2a0f6e"/><stop offset="1" stop-color="#1c0850"/>
+</linearGradient>
+<linearGradient id="wallet" gradientUnits="userSpaceOnUse" x1="0" y1="160" x2="0" y2="580">
+<stop offset="0" stop-color="#c9a2ff"/><stop offset="0.45" stop-color="#a26bff"/><stop offset="0.78" stop-color="#7a35f0"/><stop offset="1" stop-color="#7a35f0" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="fin" gradientUnits="userSpaceOnUse" x1="0" y1="540" x2="0" y2="715">
+<stop offset="0" stop-color="#e9d3ff"/><stop offset="1" stop-color="#b57cf5"/>
+</linearGradient>
+<linearGradient id="swoosh" gradientUnits="userSpaceOnUse" x1="280" y1="0" x2="825" y2="0">
+<stop offset="0" stop-color="#b98af5"/><stop offset="0.6" stop-color="#dcb8ff"/><stop offset="1" stop-color="#7a35f0"/>
+</linearGradient>
+</defs>
+<g transform="translate(512 512) scale(0.66) translate(-518 -524)">
+<g fill="none" stroke="url(#wallet)" stroke-linecap="round" stroke-linejoin="round" stroke-width="54">
+<path d="M236 362 C242 340 256 328 282 319 L668 172 C722 154 750 186 758 214 L770 264"/>
+<path d="M232 530 V376 C232 345 250 340 282 336 L796 299 C836 298 862 322 862 362 V560"/>
+</g>
+<circle cx="830" cy="462" r="43" fill="#2f1178" stroke="#a672ff" stroke-width="36"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="47">
+<g stroke="#fff">
+<path d="M160 698 L224 556 Q232 540 236 557 L262 655 L350 561 Q374 540 368 572 L332 698"/>
+<path d="M420 597 L438 686 M517 597 L450 716 Q422 768 383 773"/>
+</g>
+<g stroke="url(#fin)">
+<path d="M540 697 L584 562 Q589 546 607 546 L668 544 M568 627 L636 623"/>
+<path d="M683 698 L704 608"/>
+<path d="M742 698 L766 598 M758 636 Q788 594 828 594 Q866 597 858 637 L843 698"/>
+</g>
+</g>
+<circle cx="724" cy="542" r="25" fill="#d9b8ff"/>
+<path d="M283 887 C385 812 520 764 660 754 C744 748 802 756 826 779 C770 768 690 772 608 791 C498 815 390 845 283 887 Z" fill="url(#swoosh)"/>
+</g>
+</svg>

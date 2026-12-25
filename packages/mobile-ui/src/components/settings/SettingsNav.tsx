@@ -67,7 +67,7 @@ export function SettingsNav() {
         to="/settings/categories"
       />
       <SettingsNavLink
-        title={t('Google Drive')}
+        title={t('Cloud backup')}
         Icon={SvgCloud}
         to="/settings/google-drive"
       />
