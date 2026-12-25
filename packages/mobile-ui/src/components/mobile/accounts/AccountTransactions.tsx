@@ -34,6 +34,7 @@ import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
 import { useLocale } from '#hooks/useLocale';
+import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { getSchedulesQuery } from '#hooks/useSchedules';
 import { useSheetValue } from '#hooks/useSheetValue';
@@ -56,6 +57,7 @@ import {
   getTransactionTypeQuery,
   matchesTransactionType,
 } from './transactionTypeFilter';
+import { useProjectedInvoices } from './useProjectedInvoices';
 
 export function AccountTransactions({
   account,
@@ -237,6 +239,8 @@ function TransactionListWithPreviews({
   });
 
   const syncAndDownload = useSyncAndDownloadMutation();
+  const projected = useProjectedInvoices(account.id);
+  const navigate = useNavigate();
   const onRefresh = useCallback(() => {
     if (account.id) {
       syncAndDownload.mutate({ id: account.id });
@@ -371,7 +375,20 @@ function TransactionListWithPreviews({
       : previewTransactionsToDisplay.concat(
           transactions.filter(t => !t.is_child),
         );
-  if (isCreditCard) {
+  // Invoices still to pay stand among the entries, on their due dates. They
+  // have no category and are expenses, so they leave narrower lists alone.
+  const showProjected =
+    !isCreditCard &&
+    !isSearching &&
+    !isReconciling &&
+    !categoryFilter &&
+    !groupFilter &&
+    (!typeFilter || typeFilter === 'expense') &&
+    projected.rows.length > 0;
+  if (showProjected) {
+    transactionsToDisplay.push(...projected.rows);
+  }
+  if (isCreditCard || showProjected) {
     transactionsToDisplay.sort((a, b) => b.date.localeCompare(a.date));
   }
 
@@ -413,6 +430,13 @@ function TransactionListWithPreviews({
         isReconciling={isReconciling}
         onToggleTransactionCleared={onToggleTransactionCleared}
         showBalance={!isCreditCard}
+        invoiceNames={showProjected ? projected.names : undefined}
+        onOpenInvoice={id => {
+          const path = projected.getPath(id);
+          if (path) {
+            void navigate(path);
+          }
+        }}
         headerContent={
           invoiceDue ? (
             <div style={{ textAlign: 'center', padding: 8 }}>

@@ -42,7 +42,10 @@ export function useAccountBalanceSummary(month: string) {
     if (card?.account_id) {
       pendingByAccount.set(
         card.account_id,
-        (pendingByAccount.get(card.account_id) ?? 0) + invoice.remaining_amount,
+        (pendingByAccount.get(card.account_id) ?? 0) +
+          invoice.remaining_amount +
+          (invoice.projected_amount ?? 0) -
+          (invoice.scheduled_amount ?? 0),
       );
     }
   }

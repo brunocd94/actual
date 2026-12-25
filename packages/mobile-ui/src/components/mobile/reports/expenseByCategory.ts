@@ -52,16 +52,23 @@ export function buildCardEntriesByDueDate({
     previousInvoices.map(invoice => [invoice.id, invoice.paid_amount]),
   );
   let pending = 0;
+  let excluded = 0;
   const entries = invoices.flatMap(invoice => {
     const account = cardAccountIds.get(invoice.card_id);
     const isDue = invoice.due_date <= monthEnd;
     if (isDue && account) {
       pending += invoice.remaining_amount;
     }
-    const counted =
+    const owed =
       invoice.paid_amount -
       (paidBefore.get(invoice.id) ?? 0) +
       (isDue ? invoice.remaining_amount : 0);
+    // Purchases left out of totals take their part with them.
+    const hidden = account
+      ? Math.min(Math.max(owed, 0), invoice.excluded_amount ?? 0)
+      : 0;
+    excluded += hidden;
+    const counted = owed - hidden;
     const charges = purchases.filter(
       purchase =>
         purchase.account === account &&
@@ -81,7 +88,7 @@ export function buildCardEntriesByDueDate({
     }));
   });
 
-  const total = payments + pending;
+  const total = Math.max(0, payments + pending - excluded);
   const allocated = -entries.reduce((sum, entry) => sum + entry.amount, 0);
   if (allocated > total) {
     // Part of an invoice was covered by earlier credit, not by this month.

@@ -5,6 +5,7 @@ import * as d from 'date-fns';
 
 import type { useSpreadsheet } from '#hooks/useSpreadsheet';
 import { aqlQuery } from '#queries/aqlQuery';
+import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
 
 type MonthlyAgg = { date: string; amount: number };
 
@@ -134,6 +135,7 @@ export function createCrossoverSpreadsheet({
             { date: { $lte: monthUtils.lastDayOfMonth(end) } },
           ],
         })
+        .filter(COUNTED_IN_TOTALS)
         .groupBy({ $month: '$date' })
         .select([
           { date: { $month: '$date' } },

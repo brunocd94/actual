@@ -9,6 +9,7 @@ exports[`Transfer > split transfers are retained on child transactions 1`] = `
     "cleared": 1,
     "date": 20170101,
     "error": null,
+    "hide_from_totals": 0,
     "id": "id5",
     "imported_id": null,
     "imported_payee": null,
@@ -34,6 +35,7 @@ exports[`Transfer > split transfers are retained on child transactions 1`] = `
     "cleared": 0,
     "date": 20170101,
     "error": null,
+    "hide_from_totals": 0,
     "id": "id6",
     "imported_id": null,
     "imported_payee": null,
@@ -59,7 +61,7 @@ exports[`Transfer > split transfers are retained on child transactions 2`] = `
 "- First value
 + Second value
 
-@@ -9,11 +9,11 @@
+@@ -10,11 +10,11 @@
       "id": "id5",
       "imported_id": null,
       "imported_payee": null,
@@ -78,7 +80,7 @@ exports[`Transfer > split transfers are retained on child transactions 3`] = `
 "- First value
 + Second value
 
-@@ -23,10 +23,60 @@
+@@ -24,10 +24,62 @@
       "starting_balance_flag": 0,
       "tombstone": 0,
       "transfer_id": "id6",
@@ -90,6 +92,7 @@ exports[`Transfer > split transfers are retained on child transactions 3`] = `
 +     "cleared": 1,
 +     "date": 20170101,
 +     "error": null,
++     "hide_from_totals": 0,
 +     "id": "id7",
 +     "imported_id": null,
 +     "imported_payee": null,
@@ -115,6 +118,7 @@ exports[`Transfer > split transfers are retained on child transactions 3`] = `
 +     "cleared": 0,
 +     "date": 20170101,
 +     "error": null,
++     "hide_from_totals": 0,
 +     "id": "id8",
 +     "imported_id": null,
 +     "imported_payee": null,
@@ -150,6 +154,7 @@ exports[`Transfer > transfers are properly de-categorized 1`] = `
     "cleared": 1,
     "date": 20170101,
     "error": null,
+    "hide_from_totals": 0,
     "id": "id6",
     "imported_id": null,
     "imported_payee": null,
@@ -175,7 +180,7 @@ exports[`Transfer > transfers are properly de-categorized 2`] = `
 "- First value
 + Second value
 
-@@ -10,18 +10,43 @@
+@@ -11,18 +11,44 @@
       "imported_id": null,
       "imported_payee": null,
       "invoice_month": null,
@@ -183,15 +188,18 @@ exports[`Transfer > transfers are properly de-categorized 2`] = `
       "is_parent": 0,
 -     "notes": null,
 +     "notes": "hi",
-+     "parent_id": null,
+      "parent_id": null,
+-     "payee": "id5",
+-     "payee_name": "Non-transfer",
 +     "payee": "id4",
 +     "payee_name": "",
-+     "raw_synced_data": null,
-+     "reconciled": 0,
-+     "schedule": null,
-+     "sort_order": 123456789,
-+     "starting_balance_flag": 0,
-+     "tombstone": 0,
+      "raw_synced_data": null,
+      "reconciled": 0,
+      "schedule": null,
+      "sort_order": 123456789,
+      "starting_balance_flag": 0,
+      "tombstone": 0,
+-     "transfer_id": null,
 +     "transfer_id": "id7",
 +   },
 +   Object {
@@ -201,6 +209,7 @@ exports[`Transfer > transfers are properly de-categorized 2`] = `
 +     "cleared": 1,
 +     "date": 20170101,
 +     "error": null,
++     "hide_from_totals": 0,
 +     "id": "id7",
 +     "imported_id": null,
 +     "imported_payee": null,
@@ -208,18 +217,15 @@ exports[`Transfer > transfers are properly de-categorized 2`] = `
 +     "is_child": 0,
 +     "is_parent": 0,
 +     "notes": "hi",
-      "parent_id": null,
--     "payee": "id5",
--     "payee_name": "Non-transfer",
++     "parent_id": null,
 +     "payee": "id2",
 +     "payee_name": "",
-      "raw_synced_data": null,
-      "reconciled": 0,
-      "schedule": null,
-      "sort_order": 123456789,
-      "starting_balance_flag": 0,
-      "tombstone": 0,
--     "transfer_id": null,
++     "raw_synced_data": null,
++     "reconciled": 0,
++     "schedule": null,
++     "sort_order": 123456789,
++     "starting_balance_flag": 0,
++     "tombstone": 0,
 +     "transfer_id": "id6",
     },
   ]"
@@ -239,9 +245,9 @@ exports[`Transfer > transfers are properly de-categorized 3`] = `
       "cleared": 1,
       "date": 20170101,
       "error": null,
+      "hide_from_totals": 0,
       "id": "id6",
-      "imported_id": null,
-@@ -12,22 +12,22 @@
+@@ -13,22 +13,22 @@
       "invoice_month": null,
       "is_child": 0,
       "is_parent": 0,
@@ -277,6 +283,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 1`] = `
     "cleared": 1,
     "date": 20170101,
     "error": null,
+    "hide_from_totals": 0,
     "id": "id6",
     "imported_id": null,
     "imported_payee": null,
@@ -302,7 +309,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 2`] = `
 "- First value
 + Second value
 
-@@ -22,6 +22,56 @@
+@@ -23,6 +23,58 @@
       "sort_order": 123456789,
       "starting_balance_flag": 0,
       "tombstone": 0,
@@ -315,6 +322,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 2`] = `
 +     "cleared": 1,
 +     "date": 20170101,
 +     "error": null,
++     "hide_from_totals": 0,
 +     "id": "id7",
 +     "imported_id": null,
 +     "imported_payee": null,
@@ -340,6 +348,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 2`] = `
 +     "cleared": 0,
 +     "date": 20170101,
 +     "error": null,
++     "hide_from_totals": 0,
 +     "id": "id8",
 +     "imported_id": null,
 +     "imported_payee": null,
@@ -365,7 +374,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
 "- First value
 + Second value
 
-@@ -2,54 +2,54 @@
+@@ -2,56 +2,56 @@
     Object {
       "account": "one",
       "amount": 5000,
@@ -374,6 +383,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
 -     "date": 20170101,
 +     "date": 20170105,
       "error": null,
+      "hide_from_totals": 0,
 -     "id": "id6",
 +     "id": "id7",
       "imported_id": null,
@@ -404,6 +414,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
       "cleared": 1,
       "date": 20170101,
       "error": null,
+      "hide_from_totals": 0,
 -     "id": "id7",
 +     "id": "id6",
       "imported_id": null,
@@ -430,7 +441,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
       "account": "two",
       "amount": -5000,
       "category": null,
-@@ -60,11 +60,11 @@
+@@ -63,11 +63,11 @@
       "imported_id": null,
       "imported_payee": null,
       "invoice_month": null,
@@ -449,7 +460,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 4`] = `
 "- First value
 + Second value
 
-@@ -12,11 +12,11 @@
+@@ -13,11 +13,11 @@
       "invoice_month": null,
       "is_child": 0,
       "is_parent": 0,
@@ -462,7 +473,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 4`] = `
       "reconciled": 0,
       "schedule": null,
       "sort_order": 123456789,
-@@ -48,11 +48,11 @@
+@@ -50,11 +50,11 @@
       "starting_balance_flag": 0,
       "tombstone": 0,
       "transfer_id": null,
@@ -481,7 +492,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 5`] = `
 "- First value
 + Second value
 
-@@ -12,19 +12,19 @@
+@@ -13,19 +13,19 @@
       "invoice_month": null,
       "is_child": 0,
       "is_parent": 0,
@@ -504,7 +515,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 5`] = `
       "account": "one",
       "amount": 5000,
       "category": null,
-@@ -46,32 +46,7 @@
+@@ -48,33 +48,7 @@
       "schedule": null,
       "sort_order": 123456789,
       "starting_balance_flag": 0,
@@ -518,6 +529,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 5`] = `
 -     "cleared": 0,
 -     "date": 20170101,
 -     "error": null,
+-     "hide_from_totals": 0,
 -     "id": "id8",
 -     "imported_id": null,
 -     "imported_payee": null,
@@ -543,7 +555,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 6`] = `
 "- First value
 + Second value
 
-@@ -12,19 +12,44 @@
+@@ -13,19 +13,45 @@
       "invoice_month": null,
       "is_child": 0,
       "is_parent": 0,
@@ -553,12 +565,13 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 6`] = `
 -     "payee_name": "Not transferred anymore",
 +     "payee": "id3",
 +     "payee_name": "",
-+     "raw_synced_data": null,
-+     "reconciled": 0,
-+     "schedule": null,
-+     "sort_order": 123456789,
-+     "starting_balance_flag": 0,
-+     "tombstone": 0,
+      "raw_synced_data": null,
+      "reconciled": 0,
+      "schedule": null,
+      "sort_order": 123456789,
+      "starting_balance_flag": 0,
+      "tombstone": 0,
+-     "transfer_id": null,
 +     "transfer_id": "id10",
 +   },
 +   Object {
@@ -568,6 +581,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 6`] = `
 +     "cleared": 1,
 +     "date": 20170105,
 +     "error": null,
++     "hide_from_totals": 0,
 +     "id": "id10",
 +     "imported_id": null,
 +     "imported_payee": null,
@@ -578,13 +592,12 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 6`] = `
 +     "parent_id": null,
 +     "payee": "id2",
 +     "payee_name": "",
-      "raw_synced_data": null,
-      "reconciled": 0,
-      "schedule": null,
-      "sort_order": 123456789,
-      "starting_balance_flag": 0,
-      "tombstone": 0,
--     "transfer_id": null,
++     "raw_synced_data": null,
++     "reconciled": 0,
++     "schedule": null,
++     "sort_order": 123456789,
++     "starting_balance_flag": 0,
++     "tombstone": 0,
 +     "transfer_id": "id7",
     },
     Object {
@@ -597,7 +610,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
 "- First value
 + Second value
 
-@@ -2,60 +2,10 @@
+@@ -2,62 +2,10 @@
     Object {
       "account": "one",
       "amount": 5000,
@@ -605,6 +618,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
       "cleared": 1,
 -     "date": 20170105,
 -     "error": null,
+-     "hide_from_totals": 0,
 -     "id": "id7",
 -     "imported_id": null,
 -     "imported_payee": null,
@@ -630,6 +644,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
 -     "cleared": 1,
 -     "date": 20170105,
 -     "error": null,
+-     "hide_from_totals": 0,
 -     "id": "id10",
 -     "imported_id": null,
 -     "imported_payee": null,
@@ -655,7 +670,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
 -     "cleared": 1,
       "date": 20170101,
       "error": null,
+      "hide_from_totals": 0,
       "id": "id6",
-      "imported_id": null,
-      "imported_payee": null,"
+      "imported_id": null,"
 `;

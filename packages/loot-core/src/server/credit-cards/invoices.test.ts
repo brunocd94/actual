@@ -167,3 +167,69 @@ describe('calculateCreditCardInvoices', () => {
     });
   });
 });
+
+describe('unconfirmed charges', () => {
+  it('stay out of the invoice and are reported as projected', () => {
+    const invoices = calculateCreditCardInvoices(
+      { id: 'card', closing_day: 10, due_day: 20 },
+      [
+        { date: '2026-03-02', amount: -5000, isPayment: false },
+        {
+          date: '2026-03-03',
+          amount: -2990,
+          isPayment: false,
+          isCleared: false,
+        },
+      ],
+      '2026-03-05',
+    );
+
+    expect(invoices).toMatchObject([
+      { total_amount: 5000, remaining_amount: 5000, projected_amount: 2990 },
+    ]);
+  });
+});
+
+describe('purchases left out of totals', () => {
+  it('stay in the invoice and are reported apart', () => {
+    const invoices = calculateCreditCardInvoices(
+      { id: 'card', closing_day: 10, due_day: 20 },
+      [
+        { date: '2026-03-02', amount: -5000, isPayment: false },
+        {
+          date: '2026-03-03',
+          amount: -1000,
+          isPayment: false,
+          isHidden: true,
+        },
+      ],
+      '2026-03-05',
+    );
+
+    expect(invoices).toMatchObject([
+      { total_amount: 6000, remaining_amount: 6000, excluded_amount: 1000 },
+    ]);
+  });
+});
+
+describe('payments not confirmed yet', () => {
+  it('leave the invoice open and report what they will cover', () => {
+    const invoices = calculateCreditCardInvoices(
+      { id: 'card', closing_day: 10, due_day: 20 },
+      [
+        { date: '2026-03-02', amount: -4000, isPayment: false },
+        {
+          date: '2026-03-04',
+          amount: 1000,
+          isPayment: true,
+          isCleared: false,
+        },
+      ],
+      '2026-03-05',
+    );
+
+    expect(invoices).toMatchObject([
+      { remaining_amount: 4000, scheduled_amount: 1000 },
+    ]);
+  });
+});

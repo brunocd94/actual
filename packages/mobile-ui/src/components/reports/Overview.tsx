@@ -19,9 +19,13 @@ import { useSyncedPref } from '#hooks/useSyncedPref';
 import { useUpdateDashboardWidgetMutation } from '#reports/mutations';
 
 import { BalanceTrendView } from './home/BalanceTrendView';
+import { CreditCardsView } from './home/CreditCardsView';
+import { FreeToSpendView } from './home/FreeToSpendView';
 import { HomeViews } from './home/HomeViews';
 import type { HomeViewDefinition } from './home/HomeViews';
-import { SavingsView } from './home/SavingsView';
+import { InstallmentsView } from './home/InstallmentsView';
+import { SpendingPaceView } from './home/SpendingPaceView';
+import { SubscriptionsView } from './home/SubscriptionsView';
 import { TopExpensesView } from './home/TopExpensesView';
 import { UpcomingView } from './home/UpcomingView';
 import {
@@ -36,7 +40,6 @@ import { LoadingIndicator } from './LoadingIndicator';
 import { AgeOfMoneyCard } from './reports/AgeOfMoneyCard';
 import { CalendarCard } from './reports/CalendarCard';
 import { CashFlowCard } from './reports/CashFlowCard';
-import { CreditCardSummaryCard } from './reports/CreditCardSummaryCard';
 import { CrossoverCard } from './reports/CrossoverCard';
 import { CustomReportListCards } from './reports/CustomReportListCards';
 import { MarkdownCard } from './reports/MarkdownCard';
@@ -85,7 +88,6 @@ export function Overview({ dashboard }: OverviewProps) {
   const widgetNames: Partial<Record<DashboardWidgetEntity['type'], string>> = {
     'cash-flow-card': t('Monthly balance'),
     'sankey-card': t('Expenses by category'),
-    'credit-card-summary-card': t('Credit card invoices'),
     'net-worth-card': t('Net worth graph'),
     'crossover-card': t('Crossover point'),
     'age-of-money-card': t('Age of Money'),
@@ -141,11 +143,6 @@ export function Overview({ dashboard }: OverviewProps) {
               meta={widget.meta}
               onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
             />
-          ) : widget.type === 'credit-card-summary-card' ? (
-            <CreditCardSummaryCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-            />
           ) : widget.type === 'spending-card' ? (
             <SpendingCard
               widgetId={widget.id}
@@ -200,6 +197,8 @@ export function Overview({ dashboard }: OverviewProps) {
         widget.type !== 'balance-forecast-card' &&
         // The monthly comparison already shows the monthly balance.
         widget.type !== 'cash-flow-card' &&
+        // The card summary is a view of its own.
+        widget.type !== 'credit-card-summary-card' &&
         widget.type !== 'budget-analysis-card',
     )
     .sort((a, b) => a.y - b.y || a.x - b.x)
@@ -212,13 +211,47 @@ export function Overview({ dashboard }: OverviewProps) {
         id: `widget:${widget.id}`,
         name,
         description: t('Relatório detalhado, abre ao tocar.'),
-        // The invoices are already summed up at the top of the screen.
-        isDefault: widget.type !== 'credit-card-summary-card',
+        isDefault: true,
         render: isArranging => renderWidget(widget, isArranging),
       };
     });
 
   const views: HomeViewDefinition[] = [
+    {
+      id: 'free-to-spend',
+      name: t('Livre até o fim do mês'),
+      description: t('O saldo sem as faturas e despesas que ainda vão vencer.'),
+      isDefault: true,
+      render: () => <FreeToSpendView />,
+    },
+    {
+      id: 'cards',
+      name: t('Resumo dos cartões'),
+      description: t('A pagar, limite usado e disponível de cada cartão.'),
+      isDefault: true,
+      render: () => <CreditCardsView />,
+    },
+    {
+      id: 'installments',
+      name: t('Parcelas futuras'),
+      description: t('Quanto já está comprometido nos próximos meses.'),
+      isDefault: true,
+      render: () => <InstallmentsView />,
+    },
+    {
+      id: 'subscriptions',
+      name: t('Assinaturas e fixas'),
+      description: t('Total por mês e o que falta confirmar.'),
+      isDefault: true,
+      render: () => <SubscriptionsView />,
+    },
+    {
+      id: 'pace',
+      name: t('Ritmo de gastos'),
+      description: t('Este mês contra o anterior, até o mesmo dia.'),
+      isDefault: true,
+      render: () => <SpendingPaceView />,
+    },
     {
       id: 'comparison',
       name: t('Comparação mensal'),
@@ -245,16 +278,6 @@ export function Overview({ dashboard }: OverviewProps) {
       render: () => (
         <TopExpensesView key={selectedMonth} month={selectedMonth} />
       ),
-    },
-    {
-      id: 'savings',
-      name: t('Sobra por mês'),
-      description: t(
-        'Quanto sobrou da receita em cada um dos últimos 6 meses.',
-      ),
-      isDefault: false,
-      isSuggested: true,
-      render: () => <SavingsView key={selectedMonth} month={selectedMonth} />,
     },
     {
       id: 'balance-trend',

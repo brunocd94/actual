@@ -10,6 +10,8 @@ import type {
   TransactionEntity,
 } from '@myfinances/core/types/models';
 
+import { DEFAULT_PREVIEW_LENGTH } from '#util/previewLength';
+
 import { useCachedSchedules } from './useCachedSchedules';
 import { useSyncedPref } from './useSyncedPref';
 import { calculateRunningBalancesBottomUp } from './useTransactions';
@@ -85,7 +87,7 @@ export function usePreviewTransactions({
     return computeSchedulePreviewTransactions(
       schedules,
       statuses,
-      upcomingLength,
+      upcomingLength ?? DEFAULT_PREVIEW_LENGTH,
       filter,
     );
   }, [filter, isSchedulesLoading, schedules, statuses, upcomingLength]);

@@ -25,6 +25,7 @@
     "build:plugins-service": "yarn workspace plugins-service build",
     "build": "lage build",
     "build:mobile": "yarn build --scope=mobile-client",
+    "beta:android": "yarn workspace @myfinances/mobile-ui build:mobile && yarn workspace mobile-client beta:android",
     "release:android": "yarn workspace @myfinances/mobile-ui build:mobile && yarn workspace mobile-client release:android",
     "generate:i18n": "yarn workspace @myfinances/mobile-ui generate:i18n",
     "test": "lage test --continue",

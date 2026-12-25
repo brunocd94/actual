@@ -415,26 +415,6 @@ export function useUpdateCategoryGroupMutation() {
   const { t } = useTranslation();
   return useMutation({
     mutationFn: async ({ group }: UpdateCategoryGroupPayload) => {
-      const { grouped: categoryGroups } = await queryClient.ensureQueryData(
-        categoryQueries.list(),
-      );
-
-      const exists = categoryGroups.some(
-        g =>
-          g.id !== group.id &&
-          g.name.toUpperCase() === group.name.toUpperCase(),
-      );
-
-      if (exists) {
-        dispatchErrorNotification(
-          dispatch,
-          t('A category group with name "{{name}}" already exists.', {
-            name: group.name,
-          }),
-        );
-        return;
-      }
-
       // Strip off the categories field if it exist. It's not a real db
       // field but groups have this extra field in the client most of the time
       const { categories: _, ...groupNoCategories } = group;

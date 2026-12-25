@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@myfinances/components/button';
@@ -34,10 +34,10 @@ import { useFormat } from '#hooks/useFormat';
 import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
+import { useQuery } from '#hooks/useQuery';
 import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useTags } from '#hooks/useTags';
 import { pushModal } from '#modals/modalsSlice';
-import { aqlQuery } from '#queries/aqlQuery';
 import { useDispatch } from '#redux';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
@@ -45,7 +45,10 @@ import { formatAccountAmount } from '#util/formatAccountAmount';
 // every match.
 const ROW_LIMIT = 200;
 const selectStyle = {
-  minHeight: 44,
+  minHeight: 38,
+  // Lets two filters share a line.
+  width: '100%',
+  minWidth: 0,
   borderRadius: 10,
   border: `1px solid ${theme.formInputBorderSelected}`,
 };
@@ -62,11 +65,9 @@ export function MoveTransactionsPage() {
   const [action, setAction] = useState<BatchAction>('account');
   const [sourceAccountId, setSourceAccountId] = useState('');
   const [sourceCategoryId, setSourceCategoryId] = useState('');
-  const [transactions, setTransactions] = useState<TransactionEntity[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [value, setValue] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [version, setVersion] = useState(0);
   const { data: accounts = [] } = useAccounts();
   const { data: { grouped: categoryGroups } = { grouped: [] } } =
     useCategories();
@@ -78,8 +79,7 @@ export function MoveTransactionsPage() {
   const format = useFormat();
   const locale = useLocale();
 
-  useEffect(() => {
-    let cancelled = false;
+  const { data: liveTransactions } = useQuery<TransactionEntity>(() => {
     const all = q('transactions');
     const query = allMonths
       ? all
@@ -89,15 +89,9 @@ export function MoveTransactionsPage() {
             { date: { $lte: monthUtils.lastDayOfMonth(month) } },
           ],
         });
-    void aqlQuery(query.select('*')).then(result => {
-      if (!cancelled) {
-        setTransactions((result.data as TransactionEntity[]) ?? []);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [month, allMonths, version]);
+    return query.select('*');
+  }, [month, allMonths]);
+  const transactions = [...(liveTransactions ?? [])];
 
   const destinations = useMemo(() => {
     const cardAccounts = new Set(
@@ -182,7 +176,6 @@ export function MoveTransactionsPage() {
       );
       showSuccess(t('Transações atualizadas'));
       setSelectedIds(new Set());
-      setVersion(current => current + 1);
     } catch (error) {
       console.error('Unable to change transactions:', error);
       showError(t('Não foi possível alterar as transações'));
@@ -225,7 +218,7 @@ export function MoveTransactionsPage() {
         style={{
           // Grows with its content, so the page scrolls past the navigation.
           flexShrink: 0,
-          gap: 12,
+          gap: 8,
           padding: 12,
           paddingBottom: mobileNavClearance(12),
         }}
@@ -251,71 +244,97 @@ export function MoveTransactionsPage() {
           ]}
         />
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Checkbox
-            checked={allMonths}
-            onChange={() => setAllMonths(!allMonths)}
-          />
-          <Trans>Todos os meses</Trans>
-        </label>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            minHeight: 36,
+          }}
+        >
+          <View
+            style={{
+              ...(allMonths && { display: 'none' }),
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            <Button
+              variant="bare"
+              aria-label={t('Previous month')}
+              onPress={() =>
+                setMonth(current => monthUtils.subMonths(current, 1))
+              }
+              style={{ padding: '4px 10px' }}
+            >
+              ‹
+            </Button>
+            <Text style={{ fontWeight: 700, textTransform: 'capitalize' }}>
+              {monthUtils.formatMonthYear(month, locale)}
+            </Text>
+            <Button
+              variant="bare"
+              aria-label={t('Next month')}
+              onPress={() =>
+                setMonth(current => monthUtils.addMonths(current, 1))
+              }
+              style={{ padding: '4px 10px' }}
+            >
+              ›
+            </Button>
+          </View>
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              marginLeft: 'auto',
+            }}
+          >
+            <Checkbox
+              checked={allMonths}
+              onChange={() => setAllMonths(!allMonths)}
+            />
+            <Trans>Todos os meses</Trans>
+          </label>
+        </View>
 
         <View
           style={{
-            ...(allMonths && { display: 'none' }),
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: 8,
           }}
         >
-          <Button
-            variant="bare"
-            aria-label={t('Previous month')}
-            onPress={() =>
-              setMonth(current => monthUtils.subMonths(current, 1))
-            }
-          >
-            ‹
-          </Button>
-          <Text style={{ fontWeight: 700, textTransform: 'capitalize' }}>
-            {monthUtils.formatMonthYear(month, locale)}
-          </Text>
-          <Button
-            variant="bare"
-            aria-label={t('Next month')}
-            onPress={() =>
-              setMonth(current => monthUtils.addMonths(current, 1))
-            }
-          >
-            ›
-          </Button>
+          <MobileSelect
+            label={t('Da conta')}
+            value={sourceAccountId}
+            onChange={setSourceAccountId}
+            style={selectStyle}
+            groups={[
+              { options: [{ value: '', label: t('De qualquer conta') }] },
+              ...getAccountGroups(accounts, cards, accountTitles),
+            ]}
+          />
+
+          <MobileSelect
+            label={t('Da categoria')}
+            value={sourceCategoryId}
+            onChange={setSourceCategoryId}
+            style={selectStyle}
+            groups={[
+              {
+                options: [
+                  { value: '', label: t('De qualquer categoria') },
+                  { value: NO_CATEGORY, label: t('Sem categoria') },
+                ],
+              },
+              ...toOptions(categoryGroups),
+            ]}
+          />
         </View>
-
-        <MobileSelect
-          label={t('Da conta')}
-          value={sourceAccountId}
-          onChange={setSourceAccountId}
-          style={selectStyle}
-          groups={[
-            { options: [{ value: '', label: t('De qualquer conta') }] },
-            ...getAccountGroups(accounts, cards, accountTitles),
-          ]}
-        />
-
-        <MobileSelect
-          label={t('Da categoria')}
-          value={sourceCategoryId}
-          onChange={setSourceCategoryId}
-          style={selectStyle}
-          groups={[
-            {
-              options: [
-                { value: '', label: t('De qualquer categoria') },
-                { value: NO_CATEGORY, label: t('Sem categoria') },
-              ],
-            },
-            ...toOptions(categoryGroups),
-          ]}
-        />
 
         {action === 'account' && (
           <MobileSelect

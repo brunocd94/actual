@@ -35,14 +35,20 @@ type Money = {
   invoices: readonly CreditCardInvoice[];
 };
 
-// Open on-budget accounts that hold money; card ledgers are covered by invoices.
+// The accounts of the home screen balance: open, shown in totals and holding
+// money. Card ledgers are covered by invoices.
 export function getCashAccountIds(
   accounts: readonly AccountEntity[],
   cards: readonly CreditCardEntity[],
 ): string[] {
   const ledgers = new Set(cards.map(card => card.card_account_id));
   return accounts
-    .filter(account => !account.closed && !ledgers.has(account.id))
+    .filter(
+      account =>
+        !account.closed &&
+        account.include_in_total !== 0 &&
+        !ledgers.has(account.id),
+    )
     .map(account => account.id);
 }
 
@@ -128,14 +134,27 @@ export function buildForecast({
     });
   }
 
+  // Cards paid by an account left out of the balance are left out with it.
+  const skippedCards = new Set(
+    cards
+      .filter(card => card.account_id && !cash.has(card.account_id))
+      .map(card => card.id),
+  );
   for (const invoice of invoices) {
-    if (invoice.remaining_amount > 0) {
+    if (skippedCards.has(invoice.card_id)) {
+      continue;
+    }
+    const amount =
+      invoice.remaining_amount +
+      (invoice.projected_amount ?? 0) -
+      (invoice.scheduled_amount ?? 0);
+    if (amount > 0) {
       items.push({
         id: invoice.id,
         kind: 'invoice',
         date: invoice.due_date,
         name: cards.find(card => card.id === invoice.card_id)?.name ?? '',
-        amount: -invoice.remaining_amount,
+        amount: -amount,
       });
     }
   }
@@ -153,6 +172,9 @@ export function buildForecast({
     const card = cards.find(c => c.card_account_id === schedule._account);
 
     if (card) {
+      if (skippedCards.has(card.id)) {
+        continue;
+      }
       const { dueDate } = getPurchaseInvoiceDates(
         date,
         card.closing_day,
@@ -229,7 +251,10 @@ export function buildTimeline({
   const isInMonth = (date: string) => monthUtils.getMonth(date) === month;
 
   for (const invoice of invoices) {
-    if (invoice.total_amount <= 0) {
+    const expected = invoice.projected_amount ?? 0;
+    const total = invoice.total_amount + expected;
+    const remaining = invoice.remaining_amount + expected;
+    if (total <= 0) {
       continue;
     }
     const name = cards.find(card => card.id === invoice.card_id)?.name ?? '';
@@ -240,11 +265,11 @@ export function buildTimeline({
         kind: 'closing',
         status: invoice.closing_date < today ? 'posted' : 'pending',
         name,
-        amount: -invoice.total_amount,
+        amount: -total,
       });
     }
     if (isInMonth(invoice.due_date)) {
-      const isPaid = invoice.remaining_amount === 0;
+      const isPaid = remaining === 0;
       events.push({
         id: `due:${invoice.id}`,
         date: invoice.due_date,
@@ -255,7 +280,7 @@ export function buildTimeline({
             ? 'overdue'
             : 'pending',
         name,
-        amount: -(isPaid ? invoice.total_amount : invoice.remaining_amount),
+        amount: -(isPaid ? total : remaining),
       });
     }
   }

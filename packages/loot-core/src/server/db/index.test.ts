@@ -384,13 +384,16 @@ describe('Database', () => {
       expect(group.name).toBe('Bills');
     });
 
-    test('still rejects a rename onto an existing group', async () => {
+    test('allows two groups with the same name', async () => {
       await db.insertCategoryGroup({ name: 'Bills' });
       const id = await db.insertCategoryGroup({ name: 'Savings' });
 
-      await expect(
-        db.updateCategoryGroup({ id, is_income: 0, name: 'bills' }),
-      ).rejects.toThrow("'Bills' category group already exists");
+      await db.updateCategoryGroup({ id, is_income: 0, name: 'Bills' });
+
+      const groups = await db.all(
+        "SELECT id FROM category_groups WHERE name = 'Bills'",
+      );
+      expect(groups).toHaveLength(2);
     });
   });
 });

@@ -135,7 +135,7 @@ export function CreateLocalAccountModal({
   const validateBalance = balance => !balance || balance !== '-';
 
   const validateAndSetName = (name: string) => {
-    const nameError = validateAccountName(name, '', accounts);
+    const nameError = validateAccountName(name);
     if (nameError) {
       setNameError(nameError);
     } else {
@@ -165,11 +165,7 @@ export function CreateLocalAccountModal({
 
     const accountName = description.trim() || name.trim();
     // An account being edited may keep its own name.
-    const nameError = validateAccountName(
-      accountName,
-      accountId ?? '',
-      accounts,
-    );
+    const nameError = validateAccountName(accountName);
     setNameError(nameError || null);
 
     const balanceError = !validateBalance(balance);

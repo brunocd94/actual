@@ -66,6 +66,15 @@ export function getInstitutionTileColor(id: string): string | undefined {
   return TILE_COLORS[id];
 }
 
+// The logo for a bank typed as free text, as the card institution is.
+export function findInstitutionId(text: string | null | undefined) {
+  const words = ` ${normalizeSearch(text ?? '')} `;
+  return (
+    INSTITUTIONS.find(item => words.includes(` ${normalizeSearch(item.name)} `))
+      ?.id ?? OTHER_INSTITUTION_ID
+  );
+}
+
 // Lets "itau" find "Itaú".
 export function normalizeSearch(text: string) {
   return text

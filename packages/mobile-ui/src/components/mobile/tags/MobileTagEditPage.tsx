@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
 
@@ -11,7 +11,6 @@ import { View } from '@myfinances/components/view';
 import { send } from '@myfinances/core/platform/client/connection';
 import * as undo from '@myfinances/core/platform/client/undo';
 import type { TagEntity } from '@myfinances/core/types/models';
-import { useQuery } from '@tanstack/react-query';
 
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import {
@@ -29,7 +28,6 @@ import { useUndo } from '#hooks/useUndo';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
 import {
-  tagQueries,
   useCreateTagMutation,
   useRenameTagMutation,
   useUpdateTagMutation,
@@ -106,7 +104,6 @@ function TagEditForm({ tag }: TagEditFormProps) {
   const { showUndoNotification } = useUndo();
   const { showSuccess, showError } = useQuickStatus();
   const getTagCSS = useTagCSS({ ellipsis: true });
-  const errorId = useId();
   const { mutateAsync: createTag, isPending: isCreating } =
     useCreateTagMutation();
   const { mutateAsync: updateTag, isPending: isUpdating } =
@@ -119,7 +116,6 @@ function TagEditForm({ tag }: TagEditFormProps) {
   const tagsListPath = `/settings/categories${location.search}`;
   const unfilteredTagsListPath = `/settings/categories${withFilterParam(location.search, '')}`;
 
-  const { data: allTags = [] } = useQuery(tagQueries.list());
   const isMountedRef = useRef(true);
   useEffect(() => {
     isMountedRef.current = true;
@@ -157,11 +153,7 @@ function TagEditForm({ tag }: TagEditFormProps) {
     }
   }
 
-  const duplicate = allTags.find(
-    other => other.tag === name && other.id !== tag?.id,
-  );
-  const isDuplicate = duplicate != null;
-  const canSave = name !== '' && !isDuplicate && !isBusy;
+  const canSave = name !== '' && !isBusy;
 
   const withUndoReturningTo = async (
     path: string,
@@ -315,33 +307,12 @@ function TagEditForm({ tag }: TagEditFormProps) {
       <InputField
         aria-label={t('Name')}
         aria-required
-        aria-invalid={isDuplicate || undefined}
-        aria-describedby={isDuplicate ? errorId : undefined}
         autoFocus={tag == null}
         placeholder={t('Tag name')}
-        value={nameInput}
+        value={`#${nameInput}`}
         onChangeValue={value => setNameInput(sanitiseTagNameInput(value))}
         onEnter={onSave}
       />
-      {duplicate != null && (
-        <Text
-          id={errorId}
-          role="alert"
-          style={{
-            color: theme.errorText,
-            fontSize: 13,
-            marginTop: spacing.xs,
-            padding: `0 ${styles.mobileEditingPadding}px`,
-          }}
-        >
-          {duplicate.hidden ? (
-            <Trans>A hidden tag with this name already exists.</Trans>
-          ) : (
-            <Trans>A tag with this name already exists.</Trans>
-          )}
-        </Text>
-      )}
-
       <FieldLabel title={t('Color')} />
       <TapField
         aria-label={

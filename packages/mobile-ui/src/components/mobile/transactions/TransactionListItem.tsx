@@ -27,6 +27,7 @@ import {
 import { makeAmountFullStyle } from '#components/budget/util';
 import { SwipeToEdit } from '#components/mobile/SwipeToEdit';
 import type { SwipeHandle } from '#components/mobile/SwipeToEdit';
+import { useCreditCards } from '#credit-cards';
 import { useAccount } from '#hooks/useAccount';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCachedSchedules } from '#hooks/useCachedSchedules';
@@ -91,6 +92,7 @@ export function TransactionListItem({
   const displayPayee = useDisplayPayee({ transaction });
   const { data: accounts = [] } = useAccounts();
   const { data: payeesById = {} } = usePayeesById();
+  const { data: cards = [] } = useCreditCards();
   const format = useFormat();
 
   const account = useAccount(transaction?.account || '');
@@ -147,7 +149,16 @@ export function TransactionListItem({
         candidate => candidate.id === payeesById[payeeId]?.transfer_acct,
       )
     : undefined;
+  // An invoice still to be paid, listed on the account that pays it.
+  const isProjected = transaction.id.startsWith('projected-invoice:');
   const isTransfer = !!transaction.transfer_id && !!transferAccount;
+  const cardAccountIds = [transaction.account, transferAccount?.id];
+  const isCard = cards.some(
+    card =>
+      card.card_account_id && cardAccountIds.includes(card.card_account_id),
+  );
+  // An invoice summed up in a single row has nothing to confirm itself.
+  const isUncleared = !isPreview && !invoiceName && !isReconciled && !isCleared;
   const transferRoute =
     isTransfer && account && transferAccount
       ? amount < 0
@@ -192,6 +203,7 @@ export function TransactionListItem({
         width: '100%',
         height: ROW_HEIGHT,
         overflow: 'hidden',
+        ...(isProjected && { opacity: 0.75, fontStyle: 'italic' }),
         ...(itemProps.isSelected
           ? {
               borderWidth: '0 0 0 4px',
@@ -247,9 +259,6 @@ export function TransactionListItem({
           >
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <CardMarker
-                  accountIds={[transaction.account, transferAccount?.id]}
-                />
                 <TextOneLine
                   style={{
                     ...textStyle,
@@ -275,7 +284,11 @@ export function TransactionListItem({
                     textAlign: 'left',
                   }}
                 >
-                  <Trans>Credit card invoice</Trans>
+                  {isProjected ? (
+                    <Trans>Despesa projetada</Trans>
+                  ) : (
+                    <Trans>Credit card invoice</Trans>
+                  )}
                 </TextOneLine>
               ) : isPreview ? (
                 <Status status={previewStatus} isSplit={isParent || isChild} />
@@ -324,15 +337,43 @@ export function TransactionListItem({
                 >
                   {formatAccountAmount(amount, format)}
                 </Text>
-                {!isPreview && !isReconciled && !isCleared && (
-                  <SvgUncheckAll
-                    width={12}
-                    height={12}
+                {isCard ? (
+                  <View
                     style={{
-                      marginTop: 3,
-                      color: theme.numberNegative,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 3,
+                      marginTop: 1,
                     }}
-                  />
+                  >
+                    {isUncleared && (
+                      <Text
+                        style={{ fontSize: 10, color: theme.numberNegative }}
+                      >
+                        <Trans>Não efetivado</Trans>
+                      </Text>
+                    )}
+                    <CardMarker
+                      accountIds={cardAccountIds}
+                      style={{
+                        marginRight: 0,
+                        color: isUncleared
+                          ? theme.numberNegative
+                          : theme.pageTextSubdued,
+                      }}
+                    />
+                  </View>
+                ) : (
+                  isUncleared && (
+                    <SvgUncheckAll
+                      width={12}
+                      height={12}
+                      style={{
+                        marginTop: 3,
+                        color: theme.numberNegative,
+                      }}
+                    />
+                  )
                 )}
               </View>
               {showRunningBalance && runningBalance !== undefined && (

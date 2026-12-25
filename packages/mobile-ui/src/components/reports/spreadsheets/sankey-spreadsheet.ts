@@ -11,6 +11,7 @@ import { t } from 'i18next';
 import { getColorScale } from '#components/reports/chart-theme';
 import type { useSpreadsheet } from '#hooks/useSpreadsheet';
 import { aqlQuery } from '#queries/aqlQuery';
+import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
 
 type BudgetMonthCategory = {
   id: string;
@@ -673,7 +674,7 @@ async function fetchCategoryData(
                   { date: { $lte: monthUtils.lastDayOfMonth(end) } },
                 ],
               })
-              .filter({ category: category.id, starting_balance_flag: false })
+              .filter({ category: category.id, ...COUNTED_IN_TOTALS })
               .groupBy([
                 { $id: '$category' },
                 { $id: '$account' },

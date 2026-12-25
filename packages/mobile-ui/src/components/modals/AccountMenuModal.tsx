@@ -6,7 +6,6 @@ import { MobileSheetRow } from '#components/mobile/MobileSheetRow';
 import { MobileSheetSection } from '#components/mobile/MobileSheetSection';
 import { validateAccountName } from '#components/util/accountValidation';
 import { useAccount } from '#hooks/useAccount';
-import { useAccounts } from '#hooks/useAccounts';
 import { useNotes } from '#hooks/useNotes';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { pushModal } from '#modals/modalsSlice';
@@ -30,7 +29,6 @@ export function AccountMenuModal({
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const account = useAccount(accountId);
-  const { data: accounts = [] } = useAccounts();
   const notes = useNotes(`account-${accountId}`);
   const [showBalances, setShowBalances] = useSyncedPref(
     `show-balances-${accountId}`,
@@ -44,7 +42,7 @@ export function AccountMenuModal({
   }
 
   const onRename = (newName: string) => {
-    const error = validateAccountName(newName, accountId, accounts);
+    const error = validateAccountName(newName);
     if (error) {
       return error;
     }

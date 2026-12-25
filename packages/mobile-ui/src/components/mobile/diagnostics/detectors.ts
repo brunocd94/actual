@@ -194,6 +194,17 @@ export function findInconsistencies({
     const balance = balances.get(account.id) ?? 0;
     const card = cardByAccount.get(account.id);
     const base = { accountId: account.id, group: 'totals' as const };
+    // Only confirmed purchases take up a card limit.
+    const used = card
+      ? -transactions
+          .filter(
+            item =>
+              item.account === account.id &&
+              !item.is_child &&
+              item.cleared !== false,
+          )
+          .reduce((sum, item) => sum + item.amount, 0)
+      : 0;
 
     if (account.closed && balance !== 0) {
       add({
@@ -214,7 +225,7 @@ export function findInconsistencies({
           amount: formatAmount(balance),
         }),
       });
-    } else if (card && card.limit_amount > 0 && -balance > card.limit_amount) {
+    } else if (card && card.limit_amount > 0 && used > card.limit_amount) {
       add({
         ...base,
         id: `card-limit:${account.id}`,
@@ -222,7 +233,7 @@ export function findInconsistencies({
         title: t('Limite do cartão ultrapassado'),
         description: t('{{name}} · usado {{used}} de {{limit}}', {
           name: card.name,
-          used: formatAmount(-balance),
+          used: formatAmount(used),
           limit: formatAmount(card.limit_amount),
         }),
       });

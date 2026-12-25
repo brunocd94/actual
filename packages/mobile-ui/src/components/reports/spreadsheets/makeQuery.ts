@@ -1,6 +1,8 @@
 import { q } from '@myfinances/core/shared/query';
 import type { ObjectExpression } from '@myfinances/core/shared/query';
 
+import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
+
 export function makeQuery(
   name: string,
   startDate: string,
@@ -28,8 +30,8 @@ export function makeQuery(
     //Show assets or debts
     .filter(
       name === 'assets'
-        ? { amount: { $gt: 0 }, starting_balance_flag: false }
-        : { amount: { $lt: 0 } },
+        ? { amount: { $gt: 0 }, ...COUNTED_IN_TOTALS }
+        : { amount: { $lt: 0 }, ...COUNTED_IN_TOTALS },
     );
 
   const groupByFields: Array<ObjectExpression | string> = [

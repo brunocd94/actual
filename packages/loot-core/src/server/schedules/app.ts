@@ -305,21 +305,6 @@ export async function setNextDate({
 
 // Methods
 
-async function checkIfScheduleExists(name, scheduleId) {
-  const idForName = await db.first<Pick<db.DbSchedule, 'id'>>(
-    'SELECT id from schedules WHERE tombstone = 0 AND name = ?',
-    [name],
-  );
-
-  if (idForName == null) {
-    return false;
-  }
-  if (scheduleId) {
-    return idForName['id'] !== scheduleId;
-  }
-  return true;
-}
-
 function normalizeScheduleName(name) {
   const trimmedName = name?.trim();
   return trimmedName || null;
@@ -378,14 +363,6 @@ export async function createSchedule({
     ...schedule,
     name: normalizeScheduleName(schedule.name),
   };
-  if (scheduleFields) {
-    if (scheduleFields.name) {
-      if (await checkIfScheduleExists(scheduleFields.name, scheduleId)) {
-        throw new Error('Cannot create schedules with the same name');
-      }
-    }
-  }
-
   // Create the rule here based on the info
   const ruleId = await insertRule({
     stage: null,
@@ -436,12 +413,6 @@ export async function updateSchedule({
   const scheduleFields = { ...schedule };
   if ('name' in scheduleFields) {
     scheduleFields.name = normalizeScheduleName(scheduleFields.name);
-    if (
-      scheduleFields.name &&
-      (await checkIfScheduleExists(scheduleFields.name, scheduleFields.id))
-    ) {
-      throw new Error('Cannot update schedules with the same name');
-    }
   }
   let rule;
 

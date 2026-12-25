@@ -72,8 +72,11 @@ async function getCreditCardInvoices(
             transfer_acct: string | null;
             notes: string | null;
             invoice_month: string | null;
+            cleared: 1 | 0;
+            hide_from_totals: 1 | 0 | null;
           }>(
-            `SELECT t.date, t.amount, t.notes, t.invoice_month, p.transfer_acct
+            `SELECT t.date, t.amount, t.notes, t.invoice_month, t.cleared,
+                    t.hide_from_totals, p.transfer_acct
              FROM v_transactions_internal_alive t
              LEFT JOIN payees p ON p.id = t.payee
              WHERE t.account = ? AND t.is_parent = 0
@@ -91,6 +94,8 @@ async function getCreditCardInvoices(
             transaction.transfer_acct != null && transaction.amount > 0,
           carriesOver: hasPartialPaymentTag(transaction.notes),
           invoiceMonth: transaction.invoice_month,
+          isCleared: transaction.cleared === 1,
+          isHidden: transaction.hide_from_totals === 1,
         })),
         asOf,
         { includeEmpty: options.includeEmpty },
@@ -101,9 +106,9 @@ async function getCreditCardInvoices(
   return invoices.flat();
 }
 
-// How much of each limit is taken: every purchase recorded and not yet paid,
-// those of later invoices included. Money paid in or refunded only counts once
-// its date arrives.
+// How much of each limit is taken: every confirmed purchase not yet paid, those
+// of later invoices included. Money paid in or refunded only counts once its
+// date arrives.
 export async function getCreditCardUsedLimits(): Promise<
   Record<CreditCardEntity['id'], number>
 > {
@@ -113,6 +118,7 @@ export async function getCreditCardUsedLimits(): Promise<
      LEFT JOIN v_transactions_internal_alive t
        ON t.account = c.card_account_id
        AND t.is_parent = 0
+       AND t.cleared = 1
        AND (t.amount < 0 OR t.date <= ?)
      WHERE c.tombstone = 0
      GROUP BY c.id`,

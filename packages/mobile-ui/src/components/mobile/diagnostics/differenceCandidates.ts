@@ -1,12 +1,12 @@
 import type { TransactionEntity } from '@myfinances/core/types/models';
 
 /**
- * Entries that could explain why an account differs from the bank by
- * `difference` (bank minus app): an entry too many, or one still unconfirmed.
+ * Entries that could explain why the app differs from the bank by `difference`
+ * (bank minus app): an entry too many, or one still unconfirmed.
  */
 export function findDifferenceCandidates(
   transactions: readonly TransactionEntity[],
-  accountId: string,
+  accountIds: ReadonlySet<string>,
   difference: number,
 ) {
   if (difference === 0) {
@@ -15,7 +15,7 @@ export function findDifferenceCandidates(
   return transactions
     .filter(
       item =>
-        item.account === accountId &&
+        accountIds.has(item.account) &&
         !item.is_child &&
         (item.amount === -difference ||
           (!item.cleared && item.amount === difference)),

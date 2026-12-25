@@ -252,7 +252,7 @@ describe('schedule app', () => {
       expect(res.data[0].name).toBe('Mortgage');
     });
 
-    it('treats names as duplicates after trimming whitespace', async () => {
+    it('allows two schedules with the same name', async () => {
       await createSchedule({
         schedule: { name: 'Rent' },
         conditions: [
@@ -275,7 +275,7 @@ describe('schedule app', () => {
             },
           ],
         }),
-      ).rejects.toThrow(/same name/);
+      ).resolves.toEqual(expect.any(String));
     });
 
     it('updateSchedule updates a schedule', async () => {

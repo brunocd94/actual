@@ -62,7 +62,8 @@ export function OptionList({ groups, selected, onSelect }: OptionListProps) {
             ...mobileFieldStyle,
             width: 'auto',
             flexShrink: 0,
-            marginBottom: spacing.sm,
+            minHeight: 36,
+            marginBottom: spacing.xs,
           }}
         />
       )}
@@ -84,7 +85,7 @@ export function OptionList({ groups, selected, onSelect }: OptionListProps) {
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: spacing.sm,
-                padding: `${spacing.md}px ${spacing.sm}px ${spacing.xs}px`,
+                padding: `${spacing.sm}px ${spacing.sm}px 2px`,
               }}
             >
               {group.icon}
@@ -110,8 +111,9 @@ export function OptionList({ groups, selected, onSelect }: OptionListProps) {
                 onPress={() => onSelect(option.value)}
                 style={{
                   flexShrink: 0,
-                  minHeight: 48,
-                  gap: spacing.md,
+                  minHeight: 38,
+                  padding: `2px ${spacing.sm}px`,
+                  gap: spacing.sm,
                   justifyContent: 'flex-start',
                   textAlign: 'left',
                   borderBottom: `1px solid ${theme.tableBorder}`,

@@ -10,6 +10,7 @@ import type { Locale } from 'date-fns';
 
 import type { useSpreadsheet } from '#hooks/useSpreadsheet';
 import { aqlQuery } from '#queries/aqlQuery';
+import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
 
 export function summarySpreadsheet(
   start: string,
@@ -102,6 +103,7 @@ export function summarySpreadsheet(
         .filter({
           [conditionsOpKey]: filters,
         })
+        .filter(COUNTED_IN_TOTALS)
         .select([
           'date',
           { amount: { $sum: '$amount' } },
@@ -293,6 +295,7 @@ async function calculatePercentage(
       .filter({
         [conditionsOpKey]: filters,
       })
+      .filter(COUNTED_IN_TOTALS)
       .select([{ amount: { $sum: '$amount' } }]);
 
   let query = makeDivisorQuery();

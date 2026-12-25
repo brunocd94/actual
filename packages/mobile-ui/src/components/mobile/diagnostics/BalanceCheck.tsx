@@ -6,17 +6,13 @@ import { Input } from '@myfinances/components/input';
 import { Text } from '@myfinances/components/text';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
-import type {
-  AccountEntity,
-  TransactionEntity,
-} from '@myfinances/core/types/models';
+import * as monthUtils from '@myfinances/core/shared/months';
+import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import { FinancialText } from '#components/FinancialText';
 import { mobileFieldStyle } from '#components/mobile/MobileForms';
-import { getAccountGroups } from '#components/mobile/picker/accountGroups';
-import { MobileSelect } from '#components/mobile/picker/MobileSelect';
 import { PrivacyFilter } from '#components/PrivacyFilter';
-import { useCreditCards } from '#credit-cards';
+import { useAccountBalanceSummary } from '#hooks/useAccountBalanceSummary';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
 import { useMoneyInput } from '#hooks/useMoneyInput';
@@ -26,50 +22,38 @@ import { formatAccountAmount } from '#util/formatAccountAmount';
 import { findDifferenceCandidates } from './differenceCandidates';
 import { cardStyle, formatDay } from './styles';
 
-// Compares what the app holds with the balance the person reads at the bank.
+// Compares the balance of the home screen with what the banks add up to.
 export function BalanceCheck({
-  accounts,
-  balances,
+  accountIds,
   transactions,
 }: {
-  accounts: readonly AccountEntity[];
-  balances: ReadonlyMap<string, number>;
+  // The accounts that make up the balance of the home screen.
+  accountIds: ReadonlySet<string>;
   transactions: readonly TransactionEntity[];
 }) {
   const { t } = useTranslation();
   const format = useFormat();
   const navigate = useNavigate();
   const dateFormat = useDateFormat();
-  const { data: cards = [] } = useCreditCards();
-  const [accountId, setAccountId] = useState('');
+  const { cleared: balance } = useAccountBalanceSummary(
+    monthUtils.currentMonth(),
+  );
   const [bankValue, setBankValue] = useState('');
   const bankInput = useMoneyInput(bankValue, setBankValue);
 
-  const account = accounts.find(item => item.id === accountId);
-  const balance = balances.get(accountId) ?? 0;
   const typed = bankValue.trim() ? format.fromEdit(bankValue) : null;
-  const difference = account && typed != null ? typed - balance : null;
+  const difference = balance != null && typed != null ? typed - balance : null;
   const candidates =
     difference == null
       ? []
-      : findDifferenceCandidates(transactions, accountId, difference);
+      : findDifferenceCandidates(transactions, accountIds, difference);
 
   return (
     <View style={cardStyle}>
       <Text style={{ fontWeight: 700 }}>
         <Trans>Conferir saldo</Trans>
       </Text>
-      <MobileSelect
-        label={t('Conta a conferir')}
-        placeholder={t('Select an account')}
-        value={accountId}
-        onChange={setAccountId}
-        groups={getAccountGroups([...accounts], cards, {
-          accounts: t('Accounts'),
-          cards: t('Credit cards'),
-        })}
-      />
-      {account && (
+      {balance != null && (
         <>
           <Text style={{ color: theme.pageTextSubdued }}>
             <Trans>Saldo no app</Trans>:{' '}
@@ -79,8 +63,11 @@ export function BalanceCheck({
               </FinancialText>
             </PrivacyFilter>
           </Text>
+          <Text>
+            <Trans>Saldo total nos bancos</Trans>
+          </Text>
           <Input
-            aria-label={t('Saldo no banco')}
+            aria-label={t('Saldo total nos bancos')}
             {...bankInput}
             style={mobileFieldStyle}
           />

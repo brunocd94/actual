@@ -14,6 +14,7 @@ import { FinancialText } from '#components/FinancialText';
 import { indexCashFlow, runAll } from '#components/reports/util';
 import type { FormatType } from '#hooks/useFormat';
 import type { useSpreadsheet } from '#hooks/useSpreadsheet';
+import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
 
 export function simpleCashFlow(
   startMonth: string,
@@ -56,11 +57,8 @@ export function simpleCashFlow(
 
     return runAll(
       [
-        makeQuery().filter({
-          amount: { $gt: 0 },
-          starting_balance_flag: false,
-        }),
-        makeQuery().filter({ amount: { $lt: 0 } }),
+        makeQuery().filter({ amount: { $gt: 0 }, ...COUNTED_IN_TOTALS }),
+        makeQuery().filter({ amount: { $lt: 0 }, ...COUNTED_IN_TOTALS }),
       ],
       data => {
         setData({
@@ -138,8 +136,8 @@ export function cashFlowByDate(
             'account.offbudget': false,
           })
           .calculate({ $sum: '$amount' }),
-        makeQuery().filter({ amount: { $gt: 0 } }),
-        makeQuery().filter({ amount: { $lt: 0 } }),
+        makeQuery().filter({ amount: { $gt: 0 }, ...COUNTED_IN_TOTALS }),
+        makeQuery().filter({ amount: { $lt: 0 }, ...COUNTED_IN_TOTALS }),
       ],
       data => {
         setData(recalculate(data, start, fixedEnd, isConcise, locale, format));

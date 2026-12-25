@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Modal as AriaModal,
@@ -17,11 +17,7 @@ import {
   ColorPicker,
   LEGACY_CHART_COLORS,
 } from '@myfinances/components/color-picker';
-import {
-  SvgAdd,
-  SvgCreditCard,
-  SvgDotsHorizontalTriple,
-} from '@myfinances/components/icons/v1';
+import { SvgAdd, SvgCreditCard } from '@myfinances/components/icons/v1';
 import { Input } from '@myfinances/components/input';
 import { styles } from '@myfinances/components/styles';
 import { Text } from '@myfinances/components/text';
@@ -46,6 +42,8 @@ import { FieldLabel, mobileFieldStyle } from '#components/mobile/MobileForms';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { getAccountGroups } from '#components/mobile/picker/accountGroups';
 import { MobileSelect } from '#components/mobile/picker/MobileSelect';
+import { SwipeToEdit } from '#components/mobile/SwipeToEdit';
+import type { SwipeHandle } from '#components/mobile/SwipeToEdit';
 import { formatInvoiceDateBR } from '#components/mobile/transactions/installments';
 import { MobilePageHeader, Page } from '#components/Page';
 import {
@@ -58,7 +56,6 @@ import {
 } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
-import { useLocale } from '#hooks/useLocale';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useMoneyInput } from '#hooks/useMoneyInput';
 import { useNavigate } from '#hooks/useNavigate';
@@ -415,7 +412,7 @@ export function MobileCreditCardsPage() {
                       }
                       const params = new URLSearchParams({
                         type: 'transfer',
-                        account: paymentAccount.name,
+                        account: paymentAccount.id,
                         card: card.id,
                         amount: String(integerToAmount(amount)),
                       });
@@ -586,9 +583,9 @@ function CreditCardRow({
   selectedMonth: string;
 }) {
   const [isAdjusting, setIsAdjusting] = useState(false);
+  const swipeRef = useRef<SwipeHandle>(null);
   const { t } = useTranslation();
   const format = useFormat();
-  const locale = useLocale();
   const monthInvoice =
     invoices.find(invoice => invoice.due_date.startsWith(selectedMonth)) ??
     null;
@@ -607,199 +604,222 @@ function CreditCardRow({
       ? Math.min(100, Math.round((usedLimit / card.limit_amount) * 100))
       : 0;
   const remainingLimit = Math.max(card.limit_amount - usedLimit, 0);
-  const timing =
-    !invoice || !currentInvoice
-      ? null
-      : invoice.closing_date < currentInvoice.closing_date
-        ? t('Fatura passada')
-        : invoice.closing_date > currentInvoice.closing_date
-          ? t('Fatura futura')
-          : t('Fatura atual');
+
+  // A press that ends a swipe, or only closes the card, does nothing else.
+  const unlessSwiped = (action: () => void) => () => {
+    if (!swipeRef.current?.consumeSwipe()) {
+      action();
+    }
+  };
 
   return (
-    <View
-      data-testid="credit-card-row"
-      style={{
-        padding: `${spacing.sm}px ${spacing.md}px`,
-        gap: spacing.xs,
-        borderRadius: radius.sheet,
-        backgroundColor: theme.settingsCardBackground,
-        border: `1px solid ${theme.settingsCardBorder}`,
-      }}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.sm,
-        }}
+    <>
+      <SwipeToEdit
+        ref={swipeRef}
+        label={t('Edit')}
+        editLabel={t('Editar cartão')}
+        releaseLabel={t('Solte para editar')}
+        onEdit={onEdit}
       >
-        {/* Cards are dragged by holding them; this handle is only for the
-            keyboard and screen readers. */}
-        <Button
-          slot="drag"
-          variant="bare"
-          aria-label={t('Drag {{name}}', { name: card.name })}
+        <View
+          data-testid="credit-card-row"
           style={{
-            position: 'absolute',
-            width: 1,
-            height: 1,
-            minWidth: 1,
-            padding: 0,
-            overflow: 'hidden',
-            clipPath: 'inset(50%)',
-          }}
-        />
-        <Button
-          variant="bare"
-          aria-label={t('View credit card {{name}} transactions', {
-            name: card.name,
-          })}
-          isDisabled={!card.card_account_id}
-          onPress={onOpen}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            justifyContent: 'flex-start',
-            gap: spacing.sm,
-            padding: 0,
+            padding: `${spacing.sm}px ${spacing.md}px`,
+            gap: spacing.xs,
+            borderRadius: radius.sheet,
+            backgroundColor: theme.settingsCardBackground,
+            border: `1px solid ${theme.settingsCardBorder}`,
           }}
         >
           <View
             style={{
-              width: 32,
-              height: 32,
-              flexShrink: 0,
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: radius.pill,
-              backgroundColor: card.color || LEGACY_CHART_COLORS[0],
-              color: theme.mobileHeaderText,
+              gap: spacing.sm,
             }}
           >
-            <CardBrandLogo brand={card.brand ?? null} />
-          </View>
-          <View style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-            <Text style={{ fontWeight: 600 }}>{card.name}</Text>
-            {card.institution && (
-              <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
-                {card.institution}
-              </Text>
-            )}
-          </View>
-        </Button>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ fontWeight: 700, color: theme.mobileDebtText }}>
-            {formatAccountAmount(invoiceAmount, format)}
-          </Text>
-          <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
-            {monthInvoice && monthInvoice.remaining_amount > 0
-              ? t('Em aberto')
-              : t('Fatura zerada')}
-          </Text>
-          {invoice && timing && (
-            <Text
-              data-testid="invoice-reference"
-              style={{ color: theme.pageTextLight, fontSize: 11 }}
+            {/* Cards are dragged by holding them; this handle is only for the
+              keyboard and screen readers. */}
+            <Button
+              slot="drag"
+              variant="bare"
+              aria-label={t('Drag {{name}}', { name: card.name })}
+              style={{
+                position: 'absolute',
+                width: 1,
+                height: 1,
+                minWidth: 1,
+                padding: 0,
+                overflow: 'hidden',
+                clipPath: 'inset(50%)',
+              }}
+            />
+            <Button
+              variant="bare"
+              aria-label={t('View credit card {{name}} transactions', {
+                name: card.name,
+              })}
+              isDisabled={!card.card_account_id}
+              onPress={unlessSwiped(onOpen)}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                justifyContent: 'flex-start',
+                gap: spacing.sm,
+                padding: 0,
+              }}
             >
-              ({timing} ·{' '}
-              {monthUtils.format(invoice.due_date, 'MMM/yyyy', locale)})
+              <View
+                style={{
+                  width: 32,
+                  height: 32,
+                  flexShrink: 0,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: radius.pill,
+                  backgroundColor: card.color || LEGACY_CHART_COLORS[0],
+                  color: theme.mobileHeaderText,
+                }}
+              >
+                <CardBrandLogo brand={card.brand ?? null} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                <Text style={{ fontWeight: 600 }}>{card.name}</Text>
+                {card.institution && (
+                  <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
+                    {card.institution}
+                  </Text>
+                )}
+              </View>
+            </Button>
+            <Button
+              variant="bare"
+              aria-label={t('Edit credit card {{name}}', { name: card.name })}
+              onPress={onEdit}
+              style={{
+                position: 'absolute',
+                width: 1,
+                height: 1,
+                minWidth: 1,
+                padding: 0,
+                overflow: 'hidden',
+                clipPath: 'inset(50%)',
+              }}
+            />
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={{ fontWeight: 700, color: theme.mobileDebtText }}>
+                {formatAccountAmount(invoiceAmount, format)}
+              </Text>
+              {!!monthInvoice?.remaining_amount && (
+                <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
+                  <Trans>Em aberto</Trans>
+                </Text>
+              )}
+            </View>
+          </View>
+
+          {invoice && (
+            <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
+              <Trans>Fechamento</Trans>{' '}
+              {formatInvoiceDateBR(invoice.closing_date)} ·{' '}
+              <Trans>Vencimento</Trans> {formatInvoiceDateBR(invoice.due_date)}
             </Text>
           )}
-        </View>
-        <Button
-          variant="bare"
-          aria-label={t('Edit credit card {{name}}', { name: card.name })}
-          onPress={onEdit}
-        >
-          <SvgDotsHorizontalTriple width={18} height={18} />
-        </Button>
-      </View>
+          <View
+            style={{
+              width: '100%',
+              height: 6,
+              flexShrink: 0,
+              borderRadius: radius.pill,
+              overflow: 'hidden',
+              backgroundColor: theme.tableBorder,
+            }}
+          >
+            <View
+              style={{
+                width: `${usedPercent}%`,
+                height: '100%',
+                backgroundColor: theme.mobileHighlightBackground,
+              }}
+            />
+          </View>
+          <View
+            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
+          >
+            <Text style={{ color: theme.mobileContentText, fontSize: 11 }}>
+              <Trans>Usado</Trans> {formatAccountAmount(usedLimit, format)} de{' '}
+              {formatAccountAmount(card.limit_amount, format)}
+            </Text>
+            <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
+              <Trans>Restam</Trans>{' '}
+              {formatAccountAmount(remainingLimit, format)}
+            </Text>
+          </View>
 
-      {invoice && (
-        <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
-          <Trans>Fechamento</Trans> {formatInvoiceDateBR(invoice.closing_date)}{' '}
-          · <Trans>Vencimento</Trans> {formatInvoiceDateBR(invoice.due_date)}
-        </Text>
-      )}
-      <View
-        style={{
-          width: '100%',
-          height: 6,
-          flexShrink: 0,
-          borderRadius: radius.pill,
-          overflow: 'hidden',
-          backgroundColor: theme.tableBorder,
-        }}
-      >
-        <View
-          style={{
-            width: `${usedPercent}%`,
-            height: '100%',
-            backgroundColor: theme.mobileHighlightBackground,
+          {!!invoice?.projected_amount && (
+            <Text
+              data-testid="invoice-projected"
+              style={{ color: theme.pageTextLight, fontSize: 11 }}
+            >
+              <Trans>Previsto, ainda não efetivado:</Trans>{' '}
+              {formatAccountAmount(invoice.projected_amount, format)}
+            </Text>
+          )}
+
+          {!!invoice?.carried_in && (
+            <Text style={{ color: theme.warningText, fontSize: 11 }}>
+              <Trans>Inclui da fatura anterior:</Trans>{' '}
+              {formatAccountAmount(invoice.carried_in, format)}
+            </Text>
+          )}
+
+          <View
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}
+          >
+            <Button
+              variant="normal"
+              style={{ flex: '1 1 auto', minHeight: 36 }}
+              onPress={unlessSwiped(onRefund)}
+            >
+              <Trans>Estorno</Trans>
+            </Button>
+            <Button
+              variant="normal"
+              style={{ flex: '1 1 auto', minHeight: 36, whiteSpace: 'nowrap' }}
+              // Purchases only count up to today, so a later invoice has nothing
+              // to compare with yet.
+              isDisabled={
+                !invoice || invoice.period_start > monthUtils.currentDay()
+              }
+              onPress={unlessSwiped(() => setIsAdjusting(true))}
+            >
+              <Trans>Ajuste manual</Trans>
+            </Button>
+            <Button
+              variant="primary"
+              style={{ flex: '1 1 auto', minHeight: 36 }}
+              isDisabled={!paymentAccount || invoiceAmount <= 0}
+              onPress={unlessSwiped(() => onPayInvoice(invoiceAmount))}
+            >
+              <Trans>Pay invoice</Trans>
+            </Button>
+          </View>
+        </View>
+      </SwipeToEdit>
+      {isAdjusting && invoice && (
+        <AdjustAmountDialog
+          title={t('Ajuste manual')}
+          currentLabel={t('Fatura atual:')}
+          inputLabel={t('Valor correto da fatura')}
+          current={invoiceAmount}
+          onClose={() => setIsAdjusting(false)}
+          onConfirm={amount => {
+            setIsAdjusting(false);
+            onAdjustInvoice(invoice, amount);
           }}
         />
-      </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ color: theme.mobileContentText, fontSize: 11 }}>
-          <Trans>Usado</Trans> {formatAccountAmount(usedLimit, format)} de{' '}
-          {formatAccountAmount(card.limit_amount, format)}
-        </Text>
-        <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
-          <Trans>Restam</Trans> {formatAccountAmount(remainingLimit, format)}
-        </Text>
-      </View>
-
-      {!!invoice?.carried_in && (
-        <Text style={{ color: theme.warningText, fontSize: 11 }}>
-          <Trans>Inclui da fatura anterior:</Trans>{' '}
-          {formatAccountAmount(invoice.carried_in, format)}
-        </Text>
       )}
-
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <Button
-          variant="normal"
-          style={{ flex: 1, minHeight: 36 }}
-          onPress={onRefund}
-        >
-          <Trans>Estorno</Trans>
-        </Button>
-        <Button
-          variant="normal"
-          style={{ flex: 1, minHeight: 36, whiteSpace: 'nowrap' }}
-          // Purchases only count up to today, so a later invoice has nothing
-          // to compare with yet.
-          isDisabled={
-            !invoice || invoice.period_start > monthUtils.currentDay()
-          }
-          onPress={() => setIsAdjusting(true)}
-        >
-          <Trans>Ajuste manual</Trans>
-        </Button>
-        {isAdjusting && invoice && (
-          <AdjustAmountDialog
-            title={t('Ajuste manual')}
-            currentLabel={t('Fatura atual:')}
-            inputLabel={t('Valor correto da fatura')}
-            current={invoiceAmount}
-            onClose={() => setIsAdjusting(false)}
-            onConfirm={amount => {
-              setIsAdjusting(false);
-              onAdjustInvoice(invoice, amount);
-            }}
-          />
-        )}
-        <Button
-          variant="primary"
-          style={{ flex: 1, minHeight: 36 }}
-          isDisabled={!paymentAccount || invoiceAmount <= 0}
-          onPress={() => onPayInvoice(invoiceAmount)}
-        >
-          <Trans>Pay invoice</Trans>
-        </Button>
-      </View>
-    </View>
+    </>
   );
 }
 

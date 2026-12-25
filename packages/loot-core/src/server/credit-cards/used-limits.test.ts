@@ -19,11 +19,12 @@ describe('used credit limits', () => {
     const card = (await app.handlers['credit-cards-get']()).find(
       item => item.id === cardId,
     );
-    const add = (amount: number, date: string) =>
+    const add = (amount: number, date: string, cleared = true) =>
       db.insertTransaction({
         account: card?.card_account_id,
         amount,
         date,
+        cleared,
       });
 
     await add(-10000, '2000-01-05');
@@ -33,6 +34,8 @@ describe('used credit limits', () => {
     await add(4000, '2000-01-15');
     // A payment dated ahead has not left the bank yet.
     await add(5000, '2999-01-15');
+    // A subscription not billed yet takes none of the limit.
+    await add(-2990, '2000-01-08', false);
 
     expect(await app.handlers['credit-card-used-limits-get']()).toEqual({
       [cardId]: 12000,

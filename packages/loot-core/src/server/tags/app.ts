@@ -131,12 +131,16 @@ async function renameTag({
   if (existing.tag === name) {
     return id;
   }
-  if (allTags.some(t => t.id !== id && t.tag === name)) {
-    throw new Error('A tag with that name already exists');
-  }
+  // Renaming onto another tag joins the two.
+  const target = allTags.find(t => t.id !== id && t.tag === name);
 
   await batchMessages(async () => {
-    await db.updateTag({ id, tag: name });
+    if (target) {
+      await db.updateTag({ id: target.id, tombstone: 0 });
+      await db.deleteTag({ id });
+    } else {
+      await db.updateTag({ id, tag: name });
+    }
 
     for (const { id: transactionId, notes } of await db.findTags()) {
       const renamed = renameTagInNotes(notes, existing.tag, name);
@@ -146,7 +150,7 @@ async function renameTag({
     }
   });
 
-  return id;
+  return target?.id ?? id;
 }
 
 async function discoverTags(): Promise<TagEntity[]> {

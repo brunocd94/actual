@@ -7,7 +7,12 @@ import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { aqlQuery } from '#queries/aqlQuery';
-import { getCountedCardIds, getDueInvoiceAmount } from '#util/monthExpenses';
+import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
+import {
+  getCountedCardIds,
+  getDueInvoiceAmount,
+  getExcludedInvoiceAmount,
+} from '#util/monthExpenses';
 
 // Money that came in or went out of the accounts, cards aside. Transfers only
 // move it around, and the starting balance is not income.
@@ -25,7 +30,7 @@ async function sumMonth(
           ...cardAccountIds.map(id => ({ account: { $ne: id } })),
         ],
         'account.offbudget': false,
-        starting_balance_flag: false,
+        ...COUNTED_IN_TOTALS,
         ...filter,
       })
       .options({ splits: 'inline' })
@@ -63,7 +68,14 @@ async function getCashTotals(
 
   return {
     income,
-    spent: spent + payments + getDueInvoiceAmount(invoices, cardIds, month),
+    spent:
+      spent +
+      Math.max(
+        0,
+        payments +
+          getDueInvoiceAmount(invoices, cardIds, month) -
+          getExcludedInvoiceAmount(invoices, cardIds, month),
+      ),
   };
 }
 

@@ -60,24 +60,25 @@ describe('tags app', () => {
       ).rejects.toThrow('Invalid tag name');
     });
 
-    it('rejects renaming onto an existing tag', async () => {
+    it('joins renaming onto an existing tag', async () => {
       const id = await db.insertTag({
         tag: 'Food',
         color: null,
         description: null,
       });
-      await db.insertTag({
+      const otherId = await db.insertTag({
         tag: 'Groceries',
         color: null,
         description: null,
       });
 
-      await expect(
-        app.handlers['tags-rename']({ id, tag: 'Groceries' }),
-      ).rejects.toThrow('A tag with that name already exists');
+      expect(await app.handlers['tags-rename']({ id, tag: 'Groceries' })).toBe(
+        otherId,
+      );
+      expect((await db.getTags()).map(t => t.tag)).toEqual(['Groceries']);
     });
 
-    it('rejects renaming onto a deleted tag', async () => {
+    it('brings back a deleted tag renamed onto', async () => {
       const id = await db.insertTag({
         tag: 'Food',
         color: null,
@@ -90,9 +91,9 @@ describe('tags app', () => {
       });
       await app.handlers['tags-delete']({ id: deletedId });
 
-      await expect(
-        app.handlers['tags-rename']({ id, tag: 'Groceries' }),
-      ).rejects.toThrow('A tag with that name already exists');
+      await app.handlers['tags-rename']({ id, tag: 'Groceries' });
+
+      expect((await db.getTags()).map(t => t.tag)).toEqual(['Groceries']);
     });
 
     it('rejects an unknown tag', async () => {

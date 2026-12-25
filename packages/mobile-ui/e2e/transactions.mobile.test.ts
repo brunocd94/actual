@@ -328,7 +328,10 @@ test.describe('Mobile Transactions', () => {
     await expect(form.getByTestId('category-field')).toHaveText('Food');
     await expect(form.getByTestId('account-field')).toHaveText('HSBC');
     await expect(form.getByTestId('date-field')).toHaveText('31/10/2025');
-    await expect(form.getByRole('checkbox')).toBeChecked();
+    await expect(form.locator('#cleared')).toBeChecked();
+    await expect(
+      form.getByRole('checkbox', { name: 'Include in total' }),
+    ).toBeChecked();
     await expect(form.getByTestId('tags-field')).toHaveText('Select tags');
   });
 

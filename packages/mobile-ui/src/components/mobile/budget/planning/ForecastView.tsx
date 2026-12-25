@@ -8,47 +8,20 @@ import { View } from '@myfinances/components/view';
 import * as monthUtils from '@myfinances/core/shared/months';
 
 import { useLocale } from '#hooks/useLocale';
-import { buildForecast, getCashAccountIds } from '#util/planning';
 
 import { Money } from './Money';
 import { planningCardStyle, planningViewStyle } from './styles';
-import {
-  transactionsQuery,
-  usePlanningData,
-  useTransactionRows,
-} from './usePlanningData';
+import { useForecast } from './useForecast';
 
 const MONTH_COUNT = 6;
 
 export function ForecastView() {
   const { t } = useTranslation();
   const locale = useLocale();
-  const today = monthUtils.currentDay();
-  const data = usePlanningData(
-    monthUtils.addMonths(monthUtils.getMonth(today), MONTH_COUNT),
-  );
-  const cashIds = getCashAccountIds(data.accounts, data.cards);
-  // The same money as the balance on the home screen: what is cleared up to the
-  // end of this month. Everything else is still ahead.
-  const monthEnd = monthUtils.lastDayOfMonth(today);
-  const past = useTransactionRows(
-    `past:${cashIds.join()}`,
-    transactionsQuery().filter({
-      account: { $oneof: cashIds },
-      cleared: true,
-      date: { $lte: monthEnd },
-    }),
-  );
-  const future = useTransactionRows(
-    `future:${cashIds.join()}`,
-    transactionsQuery().filter({
-      account: { $oneof: cashIds },
-      $or: [{ cleared: false }, { date: { $gt: monthEnd } }],
-    }),
-  );
+  const forecast = useForecast(MONTH_COUNT);
   const [openMonth, setOpenMonth] = useState<string | null>(null);
 
-  if (data.isLoading || past.isPending || future.isPending) {
+  if (!forecast) {
     return (
       <View style={planningViewStyle}>
         <Trans>Loading...</Trans>
@@ -56,17 +29,7 @@ export function ForecastView() {
     );
   }
 
-  const balance = (past.data ?? []).reduce((sum, row) => sum + row.amount, 0);
-  const months = buildForecast({
-    ...data,
-    today,
-    monthCount: MONTH_COUNT,
-    balance,
-    // What is late and still uncleared counts from today.
-    futureTransactions: (future.data ?? []).map(transaction =>
-      transaction.date < today ? { ...transaction, date: today } : transaction,
-    ),
-  });
+  const { balance, months } = forecast;
 
   return (
     <View style={planningViewStyle} data-testid="planning-forecast">

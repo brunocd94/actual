@@ -118,6 +118,9 @@ function getSumAmountsByMonth(
        LEFT JOIN accounts a ON a.id = t.account
       WHERE t.date >= ${rangeStart} AND t.date <= ${rangeEnd}
         AND t.category IS NOT NULL
+        AND t.cleared = 1
+        AND IFNULL(t.hide_from_totals, 0) = 0
+        AND IFNULL(t.starting_balance_flag, 0) = 0
         AND a.offbudget = 0
       GROUP BY t.category, t.date / 100`,
     [],
@@ -179,7 +182,9 @@ export function createCategory(cat, sheetName, prevSheetName, start, end) {
         `SELECT SUM(amount) as amount FROM v_transactions_internal_alive t
            LEFT JOIN accounts a ON a.id = t.account
          WHERE t.date >= ${start} AND t.date <= ${end}
-           AND category = '${cat.id}' AND a.offbudget = 0`,
+           AND category = '${cat.id}' AND t.cleared = 1 AND a.offbudget = 0
+           AND IFNULL(t.hide_from_totals, 0) = 0
+           AND IFNULL(t.starting_balance_flag, 0) = 0`,
         [],
         true,
       );
@@ -225,6 +230,8 @@ function handleTransactionChange(transaction, changedFields) {
       changedFields.has('acct') ||
       changedFields.has('amount') ||
       changedFields.has('category') ||
+      changedFields.has('cleared') ||
+      changedFields.has('hide_from_totals') ||
       changedFields.has('tombstone') ||
       changedFields.has('isParent')) &&
     transaction.date &&

@@ -28,6 +28,14 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        // The version installed while the app is not published. It keeps the
+        // debug key, so it updates what is on the phone without losing data.
+        beta {
+            initWith release
+            signingConfig signingConfigs.debug
+            versionNameSuffix '-beta'
+            matchingFallbacks = ['release']
+        }
     }
 }
 

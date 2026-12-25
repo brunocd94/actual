@@ -10,6 +10,7 @@ import { CardMarker } from '#components/mobile/transactions/CardMarker';
 import { stripInstallmentMetadata } from '#components/mobile/transactions/installments';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { aqlQuery } from '#queries/aqlQuery';
+import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
 
 import { Amount } from './Amount';
 import { HomeCard } from './HomeCard';
@@ -39,7 +40,7 @@ export function TopExpensesView({ month }: { month: string }) {
             amount: { $lt: 0 },
             'account.offbudget': false,
             'payee.transfer_acct': null,
-            starting_balance_flag: false,
+            ...COUNTED_IN_TOTALS,
           })
           .orderBy({ amount: 'asc' })
           .limit(5)

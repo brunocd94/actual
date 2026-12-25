@@ -129,7 +129,7 @@ test.describe('Mobile Credit Cards', () => {
     });
 
     await page.goto(
-      `/transactions/new?type=card&card=${cardId}&date=2017-01-31&amount=100.01`,
+      `/transactions/new?type=card&card=${cardId}&date=2017-01-31&amount=100.01&cleared=true`,
     );
     await page.locator('label[for="card-installments"]').click();
     await page.getByRole('heading', { name: 'New card expense' }).click();

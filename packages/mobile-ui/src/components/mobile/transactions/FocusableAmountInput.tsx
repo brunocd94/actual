@@ -308,7 +308,10 @@ export const FocusableAmountInput = memo(function FocusableAmountInput({
   ...props
 }: FocusableAmountInputProps) {
   const format = useFormat();
-  const [isNegative, setIsNegative] = useState(true);
+  // The sign comes from the kind of entry, so it can't be switched here.
+  const isNegative = sign
+    ? sign === '-'
+    : value < 0 || (value === 0 && zeroSign === '-');
   const [liveValue, setLiveValue] = useState(Math.abs(value));
   const [prevValue, setPrevValue] = useState(value);
   if (value !== prevValue) {
@@ -328,23 +331,6 @@ export const FocusableAmountInput = memo(function FocusableAmountInput({
   const handleChangeValue = (text: string) => {
     setLiveValue(currencyToAmount(text) || 0);
     onChangeValue?.(text);
-  };
-
-  useEffect(() => {
-    if (sign) {
-      setIsNegative(sign === '-');
-    } else if (value > 0 || (zeroSign !== '-' && value === 0)) {
-      setIsNegative(false);
-    }
-  }, [sign, value, zeroSign]);
-
-  const toggleIsNegative = () => {
-    if (disabled) {
-      return;
-    }
-
-    onUpdateAmount(value, !isNegative);
-    setIsNegative(!isNegative);
   };
 
   return (
@@ -375,18 +361,6 @@ export const FocusableAmountInput = memo(function FocusableAmountInput({
       />
 
       <View>
-        {!focused && (
-          <Button
-            style={{
-              position: 'absolute',
-              right: 'calc(100% + 5px)',
-              top: '8px',
-            }}
-            onPress={toggleIsNegative}
-          >
-            {isNegative ? '-' : '+'}
-          </Button>
-        )}
         <Button
           onPress={() => onFocus?.()}
           // Defines how far touch can start away from the button

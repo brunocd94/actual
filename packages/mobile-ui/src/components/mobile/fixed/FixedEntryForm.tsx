@@ -10,7 +10,6 @@ import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 import { send, sendCatch } from '@myfinances/core/platform/client/connection';
 import * as monthUtils from '@myfinances/core/shared/months';
-import { q } from '@myfinances/core/shared/query';
 import { getScheduledAmount } from '@myfinances/core/shared/schedules';
 import { integerToCurrencyWithDecimal } from '@myfinances/core/shared/util';
 import type {
@@ -33,7 +32,6 @@ import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { useUndo } from '#hooks/useUndo';
 import { pushModal } from '#modals/modalsSlice';
-import { aqlQuery } from '#queries/aqlQuery';
 import { useDispatch } from '#redux';
 import { buildFixedDateConfig } from '#util/fixedEntries';
 import type { FixedEntryFrequency, FixedEntryType } from '#util/fixedEntries';
@@ -132,7 +130,7 @@ export function FixedEntryForm({
     const description =
       name.trim() ||
       (type === 'transfer'
-        ? ''
+        ? t('Transferência fixa')
         : (groups
             .flatMap(group => group.categories)
             .find(category => category.id === categoryId)?.name ?? ''));
@@ -161,13 +159,6 @@ export function FixedEntryForm({
     }
     if (!date) {
       return setError(t('Informe a data'));
-    }
-
-    const { data: sameName } = await aqlQuery(
-      q('schedules').filter({ name: description }).select('id'),
-    );
-    if (sameName.length > 0 && sameName[0].id !== schedule?.id) {
-      return setError(t('Já existe um lançamento com essa descrição'));
     }
 
     const payeeId = await getPayeeId(description);
@@ -289,6 +280,9 @@ export function FixedEntryForm({
       <Field label={t('Descrição')}>
         <Input
           aria-label={t('Descrição')}
+          placeholder={
+            type === 'transfer' ? t('Transferência fixa') : undefined
+          }
           value={name}
           onChange={event => setName(event.currentTarget.value)}
           style={mobileFieldStyle}

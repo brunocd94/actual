@@ -6,6 +6,7 @@ MyFinances is an Android-only, local-first personal finance app. TypeScript, Rea
 
 - `yarn start`: app in the browser on port 3001 (dev and E2E)
 - `yarn start:android`: build and run on a device
+- `yarn beta:android`: build the APK to install (`app-beta.apk`)
 - `yarn typecheck`, `yarn lint:fix`, `yarn test`
 - E2E: `yarn workspace @myfinances/mobile-ui exec playwright test --browser=chromium`
 

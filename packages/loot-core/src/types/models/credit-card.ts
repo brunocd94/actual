@@ -28,4 +28,10 @@ export type CreditCardInvoice = {
   carried_in?: number;
   // Left for the next invoice by a partial payment.
   carried_out?: number;
+  // Charges expected but not confirmed yet, outside `total_amount`.
+  projected_amount?: number;
+  // Purchases the user leaves out of expense totals, inside `total_amount`.
+  excluded_amount?: number;
+  // Covered by payments that are set up but not confirmed yet.
+  scheduled_amount?: number;
 };

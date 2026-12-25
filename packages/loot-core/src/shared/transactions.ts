@@ -46,6 +46,7 @@ export function makeChild<T extends GenericTransactionEntity>(
     date: parent.date,
     cleared: parent.cleared != null ? parent.cleared : null,
     reconciled: parent.reconciled != null ? parent.reconciled : null,
+    hide_from_totals: parent.hide_from_totals ?? false,
     starting_balance_flag:
       parent.starting_balance_flag != null
         ? parent.starting_balance_flag

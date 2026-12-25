@@ -71,6 +71,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { NoteInsertHashButton } from '#components/autocomplete/NoteInsertHashButton';
 import { NoteTagAutocomplete } from '#components/autocomplete/NoteTagAutocomplete';
+import { Checkbox } from '#components/forms';
 import { suggestCategoryFromHistory } from '#components/mobile/insights/helpers';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import {
@@ -1080,6 +1081,11 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             ),
           }));
         }
+        const isHidden = !!transactionsToSave[0]?.hide_from_totals;
+        transactionsToSave = transactionsToSave.map(item => ({
+          ...item,
+          hide_from_totals: isHidden,
+        }));
         if (isAdding) {
           transactionsToSave = realizeTempTransactions(transactionsToSave);
         }
@@ -1143,6 +1149,12 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 }
                 if (!originalBase || base.cleared !== originalBase.cleared) {
                   updated.cleared = base.cleared;
+                }
+                if (
+                  !originalBase ||
+                  base.hide_from_totals !== originalBase.hide_from_totals
+                ) {
+                  updated.hide_from_totals = base.hide_from_totals;
                 }
                 if (
                   !originalBase ||
@@ -1227,7 +1239,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                           invoiceCard,
                         )
                       : null,
-                  cleared: index === 0 ? base.cleared : false,
                   notes: addInstallmentMarker(
                     base.notes,
                     installmentGroupId,
@@ -2200,6 +2211,33 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
               </View>
             )}
           </View>
+
+          {!isTransfer &&
+            !transferAccount &&
+            !transaction.starting_balance_flag && (
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  minHeight: 44,
+                  margin: `8px ${styles.mobileEditingPadding}px 0`,
+                }}
+              >
+                <Checkbox
+                  checked={!transaction.hide_from_totals}
+                  disabled={!!editingField}
+                  onChange={() =>
+                    void onUpdateInner(
+                      transaction,
+                      'hide_from_totals',
+                      !transaction.hide_from_totals,
+                    )
+                  }
+                />
+                <Trans>Aparecer no total</Trans>
+              </label>
+            )}
 
           <View data-transaction-tags>
             <FieldLabel title={t('Tags')} style={{ marginTop: 10 }} />

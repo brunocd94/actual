@@ -66,16 +66,17 @@ describe('PendingPage', () => {
     ).toEqual(['earlier', 'later']);
   });
 
-  it('lists a transfer once and leaves card purchases out', () => {
+  it('lists a transfer once and card charges to confirm', () => {
     const transactions = [
       { id: 'bill', account: 'bank', transfer_id: null },
       { id: 'out', account: 'bank', transfer_id: 'in' },
       { id: 'in', account: 'savings', transfer_id: 'out' },
       { id: 'purchase', account: 'card', transfer_id: null },
+      { id: 'paid-in', account: 'card', transfer_id: 'paid-out' },
     ];
 
     expect(
       getUnclearedToReview(transactions, ['card']).map(item => item.id),
-    ).toEqual(['bill', 'out']);
+    ).toEqual(['bill', 'out', 'purchase']);
   });
 });

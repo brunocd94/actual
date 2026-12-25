@@ -14,6 +14,7 @@ import type { ScheduleEntity } from '@myfinances/core/types/models';
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useAccounts } from '#hooks/useAccounts';
+import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
@@ -47,6 +48,7 @@ export function FixedEntriesList({
   });
   const { data: accounts = [] } = useAccounts();
   const { data: payees = [] } = usePayees();
+  const { data: { list: categories } = { list: [] } } = useCategories();
   const { confirm, isConfirming } = useConfirmFixedEntry();
 
   const entries = getFixedSchedules(schedules).filter(
@@ -70,6 +72,13 @@ export function FixedEntriesList({
   function getTitle(schedule: ScheduleEntity) {
     const payee = payees.find(item => item.id === schedule._payee);
     return schedule.name || payee?.name || t('Lançamento fixo');
+  }
+
+  function getCategoryName(schedule: ScheduleEntity) {
+    const action = schedule._actions?.find(
+      item => item.op === 'set' && item.field === 'category',
+    );
+    return categories.find(item => item.id === action?.value)?.name;
   }
 
   function getAccountLabel(schedule: ScheduleEntity) {
@@ -162,7 +171,9 @@ export function FixedEntriesList({
                 <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                   <Text style={{ fontWeight: 700 }}>{getTitle(schedule)}</Text>
                   <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
-                    {getAccountLabel(schedule)}
+                    {[getAccountLabel(schedule), getCategoryName(schedule)]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </Text>
                   <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
                     <FrequencyLabel schedule={schedule} /> ·{' '}
@@ -197,7 +208,12 @@ export function FixedEntriesList({
                 variant="normal"
                 isDisabled={isConfirming || status === 'paid'}
                 onPress={() => void confirm(schedule)}
-                style={{ minHeight: 44 }}
+                style={{
+                  alignSelf: 'flex-end',
+                  minHeight: 32,
+                  padding: '2px 14px',
+                  fontSize: 12,
+                }}
               >
                 <Trans>Efetivar</Trans>
               </Button>

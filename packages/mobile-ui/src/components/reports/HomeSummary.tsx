@@ -15,136 +15,24 @@ import { useAccountBalances } from '#hooks/useAccountBalances';
 import { useAccountBalanceSummary } from '#hooks/useAccountBalanceSummary';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
+import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSheetValue } from '#hooks/useSheetValue';
 import { useSelector } from '#redux';
 import { isShownOnHome } from '#util/accountHome';
 import { formatAccountAmount } from '#util/formatAccountAmount';
-import { getCountedCardIds, getDueInvoiceAmount } from '#util/monthExpenses';
+import {
+  getCountedCardIds,
+  getDueInvoiceAmount,
+  getExcludedInvoiceAmount,
+} from '#util/monthExpenses';
 
+import { getCurrentDueMonth, getInvoiceColumns } from './homeInvoiceColumns';
 import { HomeInvoiceSection } from './HomeInvoiceSection';
-
-export function getNextPendingInvoice(
-  month: string,
-  invoices: Array<{
-    card_id: string;
-    due_date: string;
-    remaining_amount: number;
-  }>,
-) {
-  const start = monthUtils.firstDayOfMonth(month);
-  const end = monthUtils.lastDayOfMonth(month);
-
-  return (
-    invoices
-      .filter(
-        invoice =>
-          invoice.remaining_amount > 0 &&
-          invoice.due_date >= start &&
-          invoice.due_date <= end,
-      )
-      .sort((left, right) => left.due_date.localeCompare(right.due_date))[0] ??
-    null
-  );
-}
-
-export function getOpenAndPastInvoices<
-  TCard extends { id: string },
-  TInvoice extends {
-    card_id: string;
-    due_date: string;
-    remaining_amount: number;
-    total_amount?: number;
-    period_start?: string;
-    closing_date?: string;
-  },
->(cards: TCard[], invoices: TInvoice[], month?: string) {
-  const openByCard = cards.flatMap(card => {
-    const cardInvoices = invoices.filter(
-      invoice => invoice.card_id === card.id && invoice.remaining_amount > 0,
-    );
-    const selectedMonthEnd = month ? monthUtils.lastDayOfMonth(month) : null;
-    const open =
-      (selectedMonthEnd
-        ? cardInvoices
-            .filter(invoice => invoice.due_date <= selectedMonthEnd)
-            .sort((left, right) =>
-              right.due_date.localeCompare(left.due_date),
-            )[0]
-        : null) ??
-      cardInvoices.sort((left, right) =>
-        left.due_date.localeCompare(right.due_date),
-      )[0];
-
-    return open ? [{ card, invoice: open }] : [];
-  });
-
-  const pastByCard = cards.flatMap(card => {
-    const openInvoice = openByCard.find(
-      item => item.card.id === card.id,
-    )?.invoice;
-    if (openInvoice) {
-      const past = invoices
-        .filter(
-          invoice =>
-            invoice.card_id === card.id &&
-            invoice.remaining_amount === 0 &&
-            invoice.due_date < openInvoice.due_date,
-        )
-        .sort((left, right) => right.due_date.localeCompare(left.due_date))[0];
-      return past && (past.total_amount ?? past.remaining_amount) > 0
-        ? [{ card, invoice: past }]
-        : [];
-    }
-    const past = invoices
-      .filter(
-        invoice =>
-          invoice.card_id === card.id && invoice.remaining_amount === 0,
-      )
-      .sort((left, right) => right.due_date.localeCompare(left.due_date))[0];
-    return past && (past.total_amount ?? past.remaining_amount) > 0
-      ? [{ card, invoice: past }]
-      : [];
-  });
-
-  return { openByCard, pastByCard };
-}
-
-// The invoice after the current one, holding installments already registered.
-export function getFutureInvoices<
-  TCard extends { id: string },
-  TInvoice extends {
-    card_id: string;
-    due_date: string;
-    remaining_amount: number;
-  },
->(
-  cards: TCard[],
-  invoices: TInvoice[],
-  openByCard: Array<{ card: TCard; invoice: { due_date: string } }>,
-  month: string,
-) {
-  const monthEnd = monthUtils.lastDayOfMonth(month);
-
-  return cards.flatMap(card => {
-    const open = openByCard.find(item => item.card.id === card.id)?.invoice;
-    const after =
-      open && open.due_date > monthEnd ? open.due_date : String(monthEnd);
-    const future = invoices
-      .filter(
-        invoice =>
-          invoice.card_id === card.id &&
-          invoice.remaining_amount > 0 &&
-          invoice.due_date > after,
-      )
-      .sort((left, right) => left.due_date.localeCompare(right.due_date))[0];
-
-    return future ? [{ card, invoice: future }] : [];
-  });
-}
 
 export function HomeSummary({ month }: { month: string }) {
   const format = useFormat();
+  const locale = useLocale();
   const navigate = useNavigate();
   const { cleared: accountBalance } = useAccountBalanceSummary(month);
   const { data: accounts = [], isPending: accountsPending } = useAccounts();
@@ -179,6 +67,7 @@ export function HomeSummary({ month }: { month: string }) {
     'account.offbudget': false,
     'payee.transfer_acct': null,
     starting_balance_flag: false,
+    hide_from_totals: false,
   });
   const paymentQuery = q('transactions')
     .filter({
@@ -247,28 +136,38 @@ export function HomeSummary({ month }: { month: string }) {
       .filter({ cleared: false })
       .calculate({ $sum: '$amount' }),
   });
-  const pendingInvoices = getDueInvoiceAmount(
-    invoices,
-    getCountedCardIds(cards, accounts),
-    month,
+  const countedCardIds = getCountedCardIds(cards, accounts);
+  const pendingInvoices =
+    getDueInvoiceAmount(invoices, countedCardIds, month) +
+    getDueInvoiceAmount(
+      invoices,
+      countedCardIds,
+      month,
+      undefined,
+      'projected_amount',
+    ) -
+    // Already among the payments still to confirm.
+    getDueInvoiceAmount(
+      invoices,
+      countedCardIds,
+      month,
+      undefined,
+      'scheduled_amount',
+    );
+  // Card purchases left out of totals, taken first from what is still to pay.
+  const excluded = getExcludedInvoiceAmount(invoices, countedCardIds, month);
+  const excludedPending = Math.min(
+    excluded,
+    getDueInvoiceAmount(invoices, countedCardIds, month),
   );
-  const { openByCard, pastByCard } = getOpenAndPastInvoices(
-    cards,
-    invoices,
-    month,
-  );
-  const currentInvoiceItems = openByCard.filter(
-    item => item.invoice.remaining_amount > 0,
-  );
-  const pastInvoiceItems = pastByCard.filter(
-    item => (item.invoice.total_amount ?? item.invoice.remaining_amount) > 0,
-  );
-  const futureInvoiceItems = getFutureInvoices(
-    cards,
+  const invoiceColumns = getInvoiceColumns(
     laterInvoices,
-    openByCard,
-    month,
+    getCurrentDueMonth(cards, month, monthUtils.currentDay()),
   );
+  const toColumn = (column: { month: string; total: number }) => ({
+    total: column.total,
+    month: monthUtils.format(column.month, 'MMM/yy', locale),
+  });
   const isLoading =
     [
       incomeCleared,
@@ -339,10 +238,17 @@ export function HomeSummary({ month }: { month: string }) {
             <SummaryColumn
               label={<Trans>Expenses</Trans>}
               direction="expense"
-              cleared={Math.abs((expenseCleared ?? 0) + (paymentsCleared ?? 0))}
+              cleared={
+                Math.abs(expenseCleared ?? 0) +
+                Math.max(
+                  0,
+                  Math.abs(paymentsCleared ?? 0) - (excluded - excludedPending),
+                )
+              }
               uncleared={
                 Math.abs((expenseUncleared ?? 0) + (paymentsUncleared ?? 0)) +
-                pendingInvoices
+                pendingInvoices -
+                excludedPending
               }
               footer={
                 <Button
@@ -356,20 +262,9 @@ export function HomeSummary({ month }: { month: string }) {
             />
           </View>
           <HomeInvoiceSection
-            past={pastInvoiceItems.reduce(
-              (sum, item) =>
-                sum +
-                (item.invoice.total_amount ?? item.invoice.remaining_amount),
-              0,
-            )}
-            current={currentInvoiceItems.reduce(
-              (sum, item) => sum + item.invoice.remaining_amount,
-              0,
-            )}
-            future={futureInvoiceItems.reduce(
-              (sum, item) => sum + item.invoice.remaining_amount,
-              0,
-            )}
+            past={toColumn(invoiceColumns.past)}
+            current={toColumn(invoiceColumns.current)}
+            future={toColumn(invoiceColumns.future)}
           />
           {homeAccounts.length > 0 && (
             <View

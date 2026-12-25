@@ -8,6 +8,10 @@ export type CreditCardLedgerTransaction = {
   carriesOver?: boolean;
   // 'YYYY-MM' of the invoice chosen for a purchase, instead of its date's.
   invoiceMonth?: string | null;
+  // False while a charge is only expected, such as a subscription not billed.
+  isCleared?: boolean;
+  // A purchase the user leaves out of expense totals.
+  isHidden?: boolean;
 };
 
 type InvoiceState = Omit<
@@ -21,14 +25,18 @@ export function calculateCreditCardInvoices(
   today: string,
   { includeEmpty = false }: { includeEmpty?: boolean } = {},
 ): CreditCardInvoice[] {
-  const eligibleTransactions = transactions.filter(
-    transaction => transaction.date <= today,
+  const dated = transactions.filter(transaction => transaction.date <= today);
+  const eligibleTransactions = dated.filter(
+    transaction => transaction.isCleared !== false,
+  );
+  const expected = dated.filter(
+    transaction => transaction.isCleared === false && transaction.amount < 0,
   );
   const asOfParts = parseDate(today);
   const earliestRequiredDate = includeEmpty
     ? dateForMonth(asOfParts.year, asOfParts.month - 2, 1)
     : today;
-  const firstDate = eligibleTransactions.reduce(
+  const firstDate = dated.reduce(
     (earliest, transaction) =>
       transaction.date < earliest ? transaction.date : earliest,
     earliestRequiredDate,
@@ -37,7 +45,17 @@ export function calculateCreditCardInvoices(
     transaction.invoiceMonth && !transaction.isPayment
       ? closingDateOnOrAfter(`${transaction.invoiceMonth}-01`, card.closing_day)
       : closingDateOnOrAfter(transaction.date, card.closing_day);
-  const chosenDates = eligibleTransactions.map(getClosingDate);
+  const chosenDates = [...eligibleTransactions, ...expected].map(
+    getClosingDate,
+  );
+  const projected = new Map<string, number>();
+  for (const transaction of expected) {
+    const closingDate = getClosingDate(transaction);
+    projected.set(
+      closingDate,
+      (projected.get(closingDate) ?? 0) - transaction.amount,
+    );
+  }
   const currentClosingDate = closingDateOnOrAfter(today, card.closing_day);
   const firstClosingDate = chosenDates.reduce(
     (first, date) => (date < first ? date : first),
@@ -46,6 +64,27 @@ export function calculateCreditCardInvoices(
   const lastClosingDate = chosenDates.reduce(
     (last, date) => (date > last ? date : last),
     currentClosingDate,
+  );
+  const hidden = new Map<string, number>();
+  for (const transaction of eligibleTransactions) {
+    if (transaction.isHidden && transaction.amount < 0) {
+      const closingDate = getClosingDate(transaction);
+      hidden.set(
+        closingDate,
+        (hidden.get(closingDate) ?? 0) - transaction.amount,
+      );
+    }
+  }
+  // Payments set up but not confirmed: they settle nothing yet, and projections
+  // must not count their money twice.
+  let scheduled = dated.reduce(
+    (sum, transaction) =>
+      transaction.isCleared === false &&
+      transaction.isPayment &&
+      transaction.amount > 0
+        ? sum + transaction.amount
+        : sum,
+    0,
   );
   const invoiceStates: InvoiceState[] = [];
 
@@ -144,13 +183,26 @@ export function calculateCreditCardInvoices(
     }
   }
 
+  const covered = new Map<string, number>();
+  for (const invoice of invoiceStates) {
+    const open =
+      Math.max(0, getOpenAmount(invoice)) +
+      (projected.get(invoice.closing_date) ?? 0);
+    const amount = Math.min(open, scheduled);
+    if (amount > 0) {
+      covered.set(invoice.closing_date, amount);
+      scheduled -= amount;
+    }
+  }
+
   return invoiceStates
     .filter(
       invoice =>
         includeEmpty ||
         invoice.closing_date === currentClosingDate ||
         invoice.total_amount > 0 ||
-        invoice.paid_amount > 0,
+        invoice.paid_amount > 0 ||
+        projected.has(invoice.closing_date),
     )
     .map(invoice => ({
       id: `${card.id}:${invoice.closing_date}`,
@@ -163,6 +215,15 @@ export function calculateCreditCardInvoices(
       remaining_amount: Math.max(0, getOpenAmount(invoice)),
       ...(invoice.carried_in && { carried_in: invoice.carried_in }),
       ...(invoice.carried_out && { carried_out: invoice.carried_out }),
+      ...(projected.has(invoice.closing_date) && {
+        projected_amount: projected.get(invoice.closing_date),
+      }),
+      ...(hidden.has(invoice.closing_date) && {
+        excluded_amount: hidden.get(invoice.closing_date),
+      }),
+      ...(covered.has(invoice.closing_date) && {
+        scheduled_amount: covered.get(invoice.closing_date),
+      }),
     }));
 }
 

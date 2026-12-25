@@ -55,6 +55,7 @@ export const schema = {
     schedule: f('id', { ref: 'schedules' }),
     raw_synced_data: f('string'),
     invoice_month: f('string'),
+    hide_from_totals: f('boolean', { default: false }),
     // subtransactions is a special field added if the table has the
     // `splits: grouped` option
   },

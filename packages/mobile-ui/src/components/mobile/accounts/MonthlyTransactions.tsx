@@ -9,6 +9,7 @@ import { View } from '@myfinances/components/view';
 import * as monthUtils from '@myfinances/core/shared/months';
 import { getNormalisedString } from '@myfinances/core/shared/normalisation';
 import { q } from '@myfinances/core/shared/query';
+import { isPreviewId } from '@myfinances/core/shared/transactions';
 import type { TransactionEntity } from '@myfinances/core/types/models';
 import { useQuery } from '@tanstack/react-query';
 
@@ -239,7 +240,11 @@ function MonthlyTransactionsContent() {
       : undefined;
   const history = useTransactions({ query: historyQuery });
   const historyTotals = useQuery({
-    queryKey: ['transaction-history-totals', historyQuery?.serialize()],
+    queryKey: [
+      ...creditCardInvoiceQueries.all(),
+      'history-totals',
+      historyQuery?.serialize(),
+    ],
     queryFn: async () => {
       if (!historyQuery) {
         throw new Error('Transaction history query is unavailable');
@@ -250,6 +255,7 @@ function MonthlyTransactionsContent() {
             .filter({
               is_parent: false,
               starting_balance_flag: false,
+              hide_from_totals: false,
               amount: { $gt: 0 },
             })
             .calculate({ $sum: '$amount' }),
@@ -259,6 +265,7 @@ function MonthlyTransactionsContent() {
             .filter({
               is_parent: false,
               starting_balance_flag: false,
+              hide_from_totals: false,
               amount: { $lt: 0 },
             })
             .calculate({ $sum: '$amount' }),
@@ -324,10 +331,16 @@ function MonthlyTransactionsContent() {
         value ? getNormalisedString(value).includes(normalizedSearch) : false,
     );
   }
+  // Invoices add up only what is confirmed; the rest is listed on its own.
+  const cardRows = cardResult.data ?? [];
+  const expectedCharges =
+    typeFilter === 'transfer'
+      ? []
+      : cardRows.filter(transaction => !transaction.cleared);
   const invoiceGroups = buildMonthlyInvoiceGroups(
     selectedCards,
     typeFilter === 'transfer' ? [] : monthInvoices,
-    [...(cardResult.data ?? []), ...cardPreviews],
+    cardRows.filter(transaction => transaction.cleared),
     {
       includePaid: allMonths,
       onlyListedPurchases: !!(categoryFilter || groupFilter),
@@ -344,6 +357,7 @@ function MonthlyTransactionsContent() {
         : history.transactions
       : (bankResult.data ?? [])),
     ...bankPreviews,
+    ...expectedCharges,
     ...invoiceGroups.map(group => group.transaction),
   ]
     .filter(transaction => {
@@ -390,9 +404,13 @@ function MonthlyTransactionsContent() {
   const visibleTransactions = transactions.filter(
     transaction => !transaction.is_parent,
   );
-  // An initial balance is where the account starts, not income or expense.
+  // An initial balance is where the account starts, not income or expense. A
+  // fixed entry only counts once it is confirmed.
   const movements = visibleTransactions.filter(
-    transaction => !transaction.starting_balance_flag,
+    transaction =>
+      !transaction.starting_balance_flag &&
+      !transaction.hide_from_totals &&
+      !isPreviewId(transaction.id),
   );
   const incomeCleared = movements
     .filter(transaction => transaction.amount > 0 && transaction.cleared)
@@ -409,7 +427,7 @@ function MonthlyTransactionsContent() {
   const historyInvoicesAndPreviews = visibleTransactions.filter(
     transaction =>
       invoiceNames.has(transaction.id) ||
-      bankPreviews.some(preview => preview.id === transaction.id),
+      expectedCharges.some(charge => charge.id === transaction.id),
   );
   const totalIncome = allMonths
     ? (historyTotals.data?.income ?? 0) +
@@ -423,6 +441,15 @@ function MonthlyTransactionsContent() {
         .filter(item => item.amount < 0)
         .reduce((sum, item) => sum - item.amount, 0)
     : expenseCleared + expenseUncleared;
+  // Purchases left out of totals are still part of the invoices listed.
+  const excludedFromInvoices = invoiceGroups.reduce(
+    (sum, group) =>
+      sum +
+      Math.min(-group.transaction.amount, group.invoice.excluded_amount ?? 0),
+    0,
+  );
+
+  const countedExpenses = Math.max(0, totalExpenses - excludedFromInvoices);
 
   function clearFilters() {
     setSearch('');
@@ -574,7 +601,7 @@ function MonthlyTransactionsContent() {
                     fontWeight: 700,
                   }}
                 >
-                  {formatAccountAmount(totalExpenses, format)}
+                  {formatAccountAmount(countedExpenses, format)}
                 </FinancialText>
               </PrivacyFilter>
             </View>
@@ -652,6 +679,8 @@ function MonthlyTransactionsContent() {
                           <Trans>Vencido</Trans>
                         ) : isDueToday ? (
                           <Trans>Vence hoje</Trans>
+                        ) : isPreviewId(transaction.id) ? (
+                          <Trans>Projetado</Trans>
                         ) : (
                           <Trans>Não efetivado</Trans>
                         )}

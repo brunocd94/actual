@@ -65,6 +65,11 @@ export const SplitAmountInput = memo(function SplitAmountInput({
       style={{ marginRight: 8 }}
       value={amountToInteger(value)}
       zeroSign={negate ? '-' : '+'}
+      // Locked to the kind of entry. A line that already has the other sign,
+      // such as a discount, keeps its switch so it isn't flipped unasked.
+      sign={
+        value === 0 || value < 0 === negate ? (negate ? '-' : '+') : undefined
+      }
     />
   );
 });

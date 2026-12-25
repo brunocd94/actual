@@ -16,6 +16,7 @@ import type {
 import { accountFilter } from '#queries';
 import { liveQuery } from '#queries/liveQuery';
 import type { LiveQuery } from '#queries/liveQuery';
+import { DEFAULT_PREVIEW_LENGTH } from '#util/previewLength';
 import { getStatusLabel } from '#util/schedule';
 
 import { useSyncedPref } from './useSyncedPref';
@@ -128,7 +129,7 @@ export function useSchedules({
             }
           },
           onError,
-          upcomingLength,
+          upcomingLength ?? DEFAULT_PREVIEW_LENGTH,
         );
       },
       onError,

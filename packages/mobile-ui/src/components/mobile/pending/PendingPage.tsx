@@ -88,13 +88,15 @@ type UnclearedTransaction = {
   payee_name: string | null;
 };
 
-// Card purchases are settled by their invoice, and a transfer between two
-// listed accounts shows only once, on the side the money leaves.
+// A card charge waits here to be confirmed; a transfer between two listed
+// accounts, such as an invoice payment, shows only once.
 export function getUnclearedToReview<
   T extends Pick<UnclearedTransaction, 'id' | 'account' | 'transfer_id'>,
 >(transactions: readonly T[], cardAccountIds: readonly string[]) {
+  // The card side of a transfer is the same money as the paying side.
   const listed = transactions.filter(
-    transaction => !cardAccountIds.includes(transaction.account),
+    transaction =>
+      !transaction.transfer_id || !cardAccountIds.includes(transaction.account),
   );
   const ids = new Set(listed.map(transaction => transaction.id));
   const shown = new Set<string>();
@@ -232,7 +234,7 @@ export function PendingPage() {
                 }
                 const params = new URLSearchParams({
                   type: 'transfer',
-                  account: paymentAccount.name,
+                  account: paymentAccount.id,
                   card: card.id,
                   amount: String(invoice.remaining_amount / 100),
                 });

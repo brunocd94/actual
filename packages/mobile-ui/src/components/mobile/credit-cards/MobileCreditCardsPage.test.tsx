@@ -220,7 +220,7 @@ describe('MobileCreditCardsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Pagar fatura' }));
 
     expect(screen.getByTestId('current-location')).toHaveTextContent(
-      '/transactions/new?type=transfer&account=Banco&card=card-1&amount=50',
+      '/transactions/new?type=transfer&account=bank-1&card=card-1&amount=50',
     );
   });
 });

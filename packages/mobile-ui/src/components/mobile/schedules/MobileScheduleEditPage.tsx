@@ -10,7 +10,6 @@ import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 import { send, sendCatch } from '@myfinances/core/platform/client/connection';
 import * as monthUtils from '@myfinances/core/shared/months';
-import { q } from '@myfinances/core/shared/query';
 import type {
   RecurConfig,
   ScheduleEntity,
@@ -24,7 +23,6 @@ import { useNavigate } from '#hooks/useNavigate';
 import { useScheduleEdit } from '#hooks/useScheduleEdit';
 import { useSelected } from '#hooks/useSelected';
 import { useUndo } from '#hooks/useUndo';
-import { aqlQuery } from '#queries/aqlQuery';
 
 export function MobileScheduleEditPage() {
   const { t } = useTranslation();
@@ -70,19 +68,6 @@ export function MobileScheduleEditPage() {
     dispatch({ type: 'form-error', error: null });
     if (!state.schedule) {
       return;
-    }
-
-    if (state.fields.name) {
-      const { data: sameName } = await aqlQuery(
-        q('schedules').filter({ name: state.fields.name }).select('id'),
-      );
-      if (sameName.length > 0 && sameName[0].id !== state.schedule.id) {
-        dispatch({
-          type: 'form-error',
-          error: t('There is already a schedule with this name'),
-        });
-        return;
-      }
     }
 
     const { error, conditions } = updateScheduleConditions(

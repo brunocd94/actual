@@ -6,7 +6,6 @@ import { Button } from '@myfinances/components/button';
 import { SpaceBetween } from '@myfinances/components/space-between';
 import { send, sendCatch } from '@myfinances/core/platform/client/connection';
 import * as monthUtils from '@myfinances/core/shared/months';
-import { q } from '@myfinances/core/shared/query';
 import type {
   RecurConfig,
   ScheduleEntity,
@@ -18,7 +17,6 @@ import { useScheduleEdit } from '#hooks/useScheduleEdit';
 import { useSelected } from '#hooks/useSelected';
 import { pushModal } from '#modals/modalsSlice';
 import type { Modal as ModalType } from '#modals/modalsSlice';
-import { aqlQuery } from '#queries/aqlQuery';
 import { useDispatch } from '#redux';
 
 import { updateScheduleConditions } from './schedule-edit-utils';
@@ -96,19 +94,6 @@ export function ScheduleEditModal({ id, transaction }: ScheduleEditModalProps) {
     dispatch({ type: 'form-error', error: null });
     if (!state.schedule) {
       return;
-    }
-
-    if (state.fields.name) {
-      const { data: sameName } = await aqlQuery(
-        q('schedules').filter({ name: state.fields.name }).select('id'),
-      );
-      if (sameName.length > 0 && sameName[0].id !== state.schedule.id) {
-        dispatch({
-          type: 'form-error',
-          error: t('There is already a schedule with this name'),
-        });
-        return;
-      }
     }
 
     const { error, conditions } = updateScheduleConditions(

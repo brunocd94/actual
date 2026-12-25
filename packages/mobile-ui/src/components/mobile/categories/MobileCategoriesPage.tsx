@@ -34,6 +34,7 @@ import {
   useMoveCategoryGroupMutation,
   useMoveCategoryMutation,
   useUpdateCategoryGroupMutation,
+  useUpdateCategoryMutation,
 } from '#budget';
 import { MODAL_Z_INDEX } from '#components/common/Modal';
 import {
@@ -56,7 +57,12 @@ import { useDeleteTagMutation } from '#tags';
 
 type CategoryEditor =
   | { type: 'group'; group?: CategoryGroupEntity }
-  | { type: 'subcategory'; group: CategoryGroupEntity };
+  | {
+      type: 'subcategory';
+      group: CategoryGroupEntity;
+      // Set when an existing subcategory is renamed.
+      category?: CategoryEntity;
+    };
 
 type CategoryTabId = 'expenses' | 'incomes' | 'tags';
 
@@ -75,6 +81,7 @@ export function MobileCategoriesPage() {
   const queryClient = useQueryClient();
   const { mutateAsync: createCategory } = useCreateCategoryMutation();
   const { mutateAsync: updateCategoryGroup } = useUpdateCategoryGroupMutation();
+  const { mutateAsync: updateCategory } = useUpdateCategoryMutation();
   const { mutateAsync: deleteCategoryGroup } = useDeleteCategoryGroupMutation();
   const { mutateAsync: deleteCategory } = useDeleteCategoryMutation();
 
@@ -89,7 +96,11 @@ export function MobileCategoriesPage() {
     icon: string;
   }) {
     try {
-      if (editor?.type === 'subcategory') {
+      if (editor?.type === 'subcategory' && editor.category) {
+        await updateCategory({
+          category: { ...editor.category, name: values.name },
+        });
+      } else if (editor?.type === 'subcategory') {
         await createCategory({
           name: values.name,
           groupId: editor.group.id,
@@ -106,9 +117,15 @@ export function MobileCategoriesPage() {
           },
         });
       } else {
-        await send('category-group-create', {
+        const groupId = await send('category-group-create', {
           ...values,
           isIncome,
+        });
+        await createCategory({
+          name: values.name,
+          groupId,
+          isIncome,
+          isHidden: false,
         });
         await queryClient.invalidateQueries({
           queryKey: categoryQueries.all(),
@@ -367,9 +384,27 @@ export function MobileCategoriesPage() {
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={{ color: theme.mobileContentText }}>
-                    {category.name}
-                  </Text>
+                  <Button
+                    variant="bare"
+                    aria-label={t('Edit subcategory {{name}}', {
+                      name: category.name,
+                    })}
+                    onPress={() => {
+                      if (!handleProps.consumeDrag()) {
+                        setEditor({ type: 'subcategory', group, category });
+                      }
+                    }}
+                    style={{
+                      flex: 1,
+                      alignSelf: 'stretch',
+                      justifyContent: 'flex-start',
+                      padding: 0,
+                    }}
+                  >
+                    <Text style={{ color: theme.mobileContentText }}>
+                      {category.name}
+                    </Text>
+                  </Button>
                 </div>
                 <Button
                   variant="bare"
@@ -588,13 +623,18 @@ function CategoryEditorSheet({
   const { t } = useTranslation();
   const group = editor.group;
   const isSubcategory = editor.type === 'subcategory';
-  const [name, setName] = useState(isSubcategory ? '' : (group?.name ?? ''));
+  const category = editor.type === 'subcategory' ? editor.category : undefined;
+  const [name, setName] = useState(
+    isSubcategory ? (category?.name ?? '') : (group?.name ?? ''),
+  );
   const [color, setColor] = useState(
     getCategoryColor(group?.color) ?? LEGACY_CHART_COLORS[0],
   );
   const [icon, setIcon] = useState(group?.icon ?? 'wallet');
   const title = isSubcategory
-    ? t('Add subcategory')
+    ? category
+      ? t('Edit subcategory')
+      : t('Add subcategory')
     : group
       ? t('Edit category')
       : t('Create new category');
@@ -651,10 +691,17 @@ function CategoryEditorSheet({
           >
             {title}
           </Text>
-          <FieldLabel title={t('Category name')} flush />
+          <FieldLabel
+            title={isSubcategory ? t('Subcategory name') : t('Category name')}
+            flush
+          />
           <InputField
-            aria-label={t('Category name')}
-            placeholder={t('Category name')}
+            aria-label={
+              isSubcategory ? t('Subcategory name') : t('Category name')
+            }
+            placeholder={
+              isSubcategory ? t('Subcategory name') : t('Category name')
+            }
             value={name}
             onChange={event =>
               setName(capitalizeFirst(event.currentTarget.value))

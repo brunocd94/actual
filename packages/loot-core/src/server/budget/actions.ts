@@ -531,6 +531,9 @@ export async function getCategoryWeeklyAverage({
       WHERE t.category = ?
         AND t.date >= ?
         AND t.date <= ?
+        AND t.cleared = 1
+        AND IFNULL(t.hide_from_totals, 0) = 0
+        AND IFNULL(t.starting_balance_flag, 0) = 0
         AND a.offbudget = 0`,
     [categoryId, db.toDateRepr(window.start), db.toDateRepr(window.end)],
   );

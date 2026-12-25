@@ -10,6 +10,7 @@ import {
   buildCalendarDays,
   buildForecast,
   buildTimeline,
+  getCashAccountIds,
   getPaceOverrun,
   getSavingsRate,
 } from './planning';
@@ -61,6 +62,21 @@ const invoice = {
   total_amount: 150,
   remaining_amount: 150,
 } as CreditCardInvoice;
+
+describe('getCashAccountIds', () => {
+  it('leaves out what the home balance leaves out', () => {
+    expect(
+      getCashAccountIds(
+        [
+          ...accounts,
+          { id: 'aside', closed: 0, include_in_total: 0 },
+          { id: 'old', closed: 1 },
+        ] as AccountEntity[],
+        cards,
+      ),
+    ).toEqual(['cash', 'savings']);
+  });
+});
 
 describe('buildForecast', () => {
   const months = buildForecast({

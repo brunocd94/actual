@@ -59,7 +59,7 @@ export function PickerSheet({ title, onClose, children }: PickerSheetProps) {
             slot="title"
             style={{
               margin: 0,
-              padding: spacing.md,
+              padding: spacing.sm,
               flexShrink: 0,
               fontSize: 16,
               fontWeight: 700,

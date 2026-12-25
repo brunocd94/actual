@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@myfinances/components/button';
@@ -22,12 +22,13 @@ import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
+import { useQuery } from '#hooks/useQuery';
 import { useSyncedPref } from '#hooks/useSyncedPref';
-import { aqlQuery } from '#queries/aqlQuery';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
 import { BalanceCheck } from './BalanceCheck';
-import { findInconsistencies, getAccountBalances } from './detectors';
+import { DetectionGuide } from './DetectionGuide';
+import { findInconsistencies } from './detectors';
 import type { FindingGroup } from './detectors';
 import { FindingCard } from './FindingCard';
 import { cardStyle, formatDay } from './styles';
@@ -54,31 +55,27 @@ export function DiagnosticsPage() {
   const { data: cards = [] } = useCreditCards();
   const { data: invoices = [] } = useCreditCardInvoices();
   const [ignoredPref, setIgnoredPref] = useSyncedPref('diagnostics-ignored');
-  const [data, setData] = useState<{
-    transactions: TransactionEntity[];
-    schedules: ScheduleEntity[];
-  } | null>(null);
+  const { data: transactionRows } = useQuery<TransactionEntity>(
+    () => q('transactions').options({ splits: 'all' }).select('*'),
+    [],
+  );
+  const { data: scheduleRows } = useQuery<ScheduleEntity>(
+    () => q('schedules').select('*'),
+    [],
+  );
+  const data = useMemo(
+    () =>
+      transactionRows && scheduleRows
+        ? {
+            transactions: [...transactionRows],
+            schedules: [...scheduleRows],
+          }
+        : null,
+    [transactionRows, scheduleRows],
+  );
   const [group, setGroup] = useState<FindingGroup | 'all'>('all');
   const [showIgnored, setShowIgnored] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
-
-  useEffect(() => {
-    let cancelled = false;
-    void Promise.all([
-      aqlQuery(q('transactions').options({ splits: 'all' }).select('*')),
-      aqlQuery(q('schedules').select('*')),
-    ]).then(([transactions, schedules]) => {
-      if (!cancelled) {
-        setData({
-          transactions: transactions.data,
-          schedules: schedules.data,
-        });
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const today = monthUtils.currentDay();
   const isLoading =
@@ -161,11 +158,20 @@ export function DiagnosticsPage() {
           </Text>
         ) : (
           <>
+            <DetectionGuide />
             <BalanceCheck
-              accounts={accounts.filter(
-                account => !account.closed && !cardAccounts.has(account.id),
-              )}
-              balances={getAccountBalances(data.transactions, today)}
+              accountIds={
+                new Set(
+                  accounts
+                    .filter(
+                      account =>
+                        !account.closed &&
+                        !!account.include_in_total &&
+                        !cardAccounts.has(account.id),
+                    )
+                    .map(account => account.id),
+                )
+              }
               transactions={data.transactions}
             />
             <View

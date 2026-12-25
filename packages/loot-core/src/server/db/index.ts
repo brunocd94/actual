@@ -371,21 +371,6 @@ export async function getCategoriesGrouped(
 export async function insertCategoryGroup(
   group: WithRequired<Partial<DbCategoryGroup>, 'name'>,
 ): Promise<DbCategoryGroup['id']> {
-  // Don't allow duplicate group
-  const existingGroup = await first<
-    Pick<DbCategoryGroup, 'id' | 'name' | 'hidden'>
-  >(
-    `SELECT id, name, hidden FROM category_groups WHERE UPPER(name) = ? and tombstone = 0 LIMIT 1`,
-    [group.name.toUpperCase()],
-  );
-  if (existingGroup) {
-    throw new Error(
-      `A ${
-        existingGroup.hidden ? 'hidden ' : ''
-      }'${existingGroup.name}' category group already exists.`,
-    );
-  }
-
   const lastGroup = await first<Pick<DbCategoryGroup, 'sort_order'>>(`
     SELECT sort_order FROM category_groups WHERE tombstone = 0 ORDER BY sort_order DESC, id DESC LIMIT 1
   `);
@@ -405,24 +390,6 @@ export async function insertCategoryGroup(
 export async function updateCategoryGroup(
   group: WithRequired<Partial<DbCategoryGroup>, 'id' | 'is_income'>,
 ) {
-  // An update that does not touch the name cannot introduce a duplicate, and
-  // `name` is genuinely absent on one: api/category-group-update forwards the
-  // caller's Partial, and update() writes only the keys it is given (#8857).
-  if (group.name !== undefined) {
-    const existingGroup = await first<
-      Pick<DbCategoryGroup, 'id' | 'name' | 'hidden'>
-    >(
-      `SELECT id, name, hidden FROM category_groups WHERE UPPER(name) = ? AND id != ? AND tombstone = 0 LIMIT 1`,
-      [group.name.toUpperCase(), group.id],
-    );
-    if (existingGroup) {
-      throw new Error(
-        `A ${
-          existingGroup.hidden ? 'hidden ' : ''
-        }'${existingGroup.name}' category group already exists.`,
-      );
-    }
-  }
   group = categoryGroupModel.validate(group, { update: true });
   return update('category_groups', group);
 }
@@ -464,17 +431,6 @@ export async function insertCategory(
 
   let id_: DbCategory['id'];
   await batchMessages(async () => {
-    // Dont allow duplicated names in groups
-    const existingCatInGroup = await first<Pick<DbCategory, 'id'>>(
-      `SELECT id FROM categories WHERE cat_group = ? and UPPER(name) = ? and tombstone = 0 LIMIT 1`,
-      [category.cat_group, category.name.toUpperCase()],
-    );
-    if (existingCatInGroup) {
-      throw new Error(
-        `Category '${category.name}' already exists in group '${category.cat_group}'`,
-      );
-    }
-
     if (atEnd) {
       const lastCat = await first<Pick<DbCategory, 'sort_order'>>(`
         SELECT sort_order FROM categories WHERE tombstone = 0 ORDER BY sort_order DESC, id DESC LIMIT 1

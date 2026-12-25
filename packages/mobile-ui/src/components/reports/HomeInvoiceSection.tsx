@@ -9,15 +9,17 @@ import { useNavigate } from '#hooks/useNavigate';
 
 import { Amount } from './home/Amount';
 
+type InvoiceTotal = { month: string; total: number };
+
 // The invoice totals of all cards: previous, current and next, in one row.
 export function HomeInvoiceSection({
   past,
   current,
   future,
 }: {
-  past: number;
-  current: number;
-  future: number;
+  past: InvoiceTotal;
+  current: InvoiceTotal;
+  future: InvoiceTotal;
 }) {
   return (
     <View
@@ -32,18 +34,21 @@ export function HomeInvoiceSection({
       <Column
         testId="home-past-invoice"
         title={<Trans>Fatura passada</Trans>}
-        total={past}
+        month={past.month}
+        total={past.total}
       />
       <Column
         testId="home-current-invoice"
         title={<Trans>Fatura atual</Trans>}
-        total={current}
+        month={current.month}
+        total={current.total}
         hasDivider
       />
       <Column
         testId="home-future-invoice"
         title={<Trans>Fatura futura</Trans>}
-        total={future}
+        month={future.month}
+        total={future.total}
         hasDivider
       />
     </View>
@@ -53,11 +58,13 @@ export function HomeInvoiceSection({
 function Column({
   testId,
   title,
+  month,
   total,
   hasDivider = false,
 }: {
   testId: string;
   title: ReactNode;
+  month: string;
   total: number;
   hasDivider?: boolean;
 }) {
@@ -82,6 +89,9 @@ function Column({
       }}
     >
       <View style={{ fontSize: 12, fontWeight: 700 }}>{title}</View>
+      <View style={{ fontSize: 11, color: theme.pageTextSubdued }}>
+        ({month})
+      </View>
       <Amount
         value={total}
         style={{

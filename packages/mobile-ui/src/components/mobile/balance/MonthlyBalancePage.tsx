@@ -21,6 +21,7 @@ import type { UseFormatResult } from '#hooks/useFormat';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSheetValue } from '#hooks/useSheetValue';
+import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
 export type MonthlyBalance = {
@@ -53,6 +54,7 @@ function makeMonthQuery(month: string) {
       { date: { $lte: monthUtils.lastDayOfMonth(month) } },
     ],
     'account.offbudget': false,
+    ...COUNTED_IN_TOTALS,
   });
 }
 

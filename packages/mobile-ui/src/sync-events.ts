@@ -11,7 +11,7 @@ import {
   closeAndDownloadBudget,
   uploadBudget,
 } from './budgetfiles/budgetfilesSlice';
-import { creditCardInvoiceQueries } from './credit-cards';
+import { creditCardInvoiceQueries, creditCardQueries } from './credit-cards';
 import { pushModal } from './modals/modalsSlice';
 import { addNotification } from './notifications/notificationsSlice';
 import type { Notification } from './notifications/notificationsSlice';
@@ -19,6 +19,7 @@ import { payeeQueries } from './payees';
 import { loadPrefs } from './prefs/prefsSlice';
 import type { AppStore } from './redux/store';
 import { dashboardQueries, reportQueries } from './reports';
+import { tagQueries } from './tags';
 import { getUserData, signOut } from './users/usersSlice';
 
 // Tables whose changes can move the budget's month bounds. `preferences`
@@ -178,6 +179,18 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
       ) {
         void queryClient.invalidateQueries({
           queryKey: creditCardInvoiceQueries.all(),
+        });
+      }
+
+      if (tables.includes('credit_cards')) {
+        void queryClient.invalidateQueries({
+          queryKey: creditCardQueries.all(),
+        });
+      }
+
+      if (tables.includes('tags')) {
+        void queryClient.invalidateQueries({
+          queryKey: tagQueries.lists(),
         });
       }
 

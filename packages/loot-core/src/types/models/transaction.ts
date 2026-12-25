@@ -38,5 +38,7 @@ export type TransactionEntity = {
   // 'YYYY-MM' of the closing date of the card invoice chosen for a purchase.
   // Empty: the invoice of the purchase date.
   invoice_month?: string | null;
+  // Still moves the account balance, but is no income or expense in totals.
+  hide_from_totals?: boolean;
   _ruleErrors?: string[];
 };

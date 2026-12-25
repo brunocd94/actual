@@ -4,6 +4,8 @@ type DueInvoice = {
   card_id: string;
   due_date: string;
   remaining_amount: number;
+  projected_amount?: number;
+  scheduled_amount?: number;
 };
 
 /**
@@ -16,6 +18,11 @@ export function getDueInvoiceAmount(
   cardIds: ReadonlySet<string>,
   month: string,
   currentMonth: string = monthUtils.currentMonth(),
+  // What is owed, or what is only expected to be charged.
+  field:
+    | 'remaining_amount'
+    | 'projected_amount'
+    | 'scheduled_amount' = 'remaining_amount',
 ) {
   const start = monthUtils.firstDayOfMonth(month);
   const end = monthUtils.lastDayOfMonth(month);
@@ -25,7 +32,27 @@ export function getDueInvoiceAmount(
       cardIds.has(invoice.card_id) &&
       invoice.due_date <= end &&
       (month === currentMonth || invoice.due_date >= start)
-        ? sum + invoice.remaining_amount
+        ? sum + (invoice[field] ?? 0)
+        : sum,
+    0,
+  );
+}
+
+// Purchases of the invoices due in a month that are left out of totals.
+export function getExcludedInvoiceAmount(
+  invoices: readonly {
+    card_id: string;
+    due_date: string;
+    excluded_amount?: number;
+  }[],
+  cardIds: ReadonlySet<string>,
+  month: string,
+) {
+  return invoices.reduce(
+    (sum, invoice) =>
+      cardIds.has(invoice.card_id) &&
+      monthUtils.getMonth(invoice.due_date) === month
+        ? sum + (invoice.excluded_amount ?? 0)
         : sum,
     0,
   );

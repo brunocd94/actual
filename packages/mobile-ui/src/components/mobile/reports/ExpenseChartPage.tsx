@@ -24,10 +24,14 @@ import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { aqlQuery } from '#queries/aqlQuery';
+import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
 import { buildCardEntriesByDueDate } from './expenseByCategory';
 import type { CardPurchase, ExpenseEntry } from './expenseByCategory';
+import { ExpenseCategoryList } from './ExpenseCategoryList';
+import { ExpenseDonut } from './ExpenseDonut';
+import { getExpenseSlices, getRingSegments } from './expenseSlices';
 
 export type ExpenseCategoryTotal = {
   categoryId: string;
@@ -66,7 +70,7 @@ export function groupExpenseByCategory(
 }
 
 export function ExpenseChartPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const format = useFormat();
   const locale = useLocale();
@@ -75,6 +79,7 @@ export function ExpenseChartPage() {
     searchParams.get('month') ?? monthUtils.currentMonth(),
   );
   const [dateBasis, setDateBasis] = useState<'due' | 'purchase'>('due');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [data, setData] = useState<{
     month: string;
     expenses: CardPurchase[];
@@ -127,6 +132,7 @@ export function ExpenseChartPage() {
             $and: inMonth,
             account: { $oneof: moneyAccounts },
             'account.offbudget': false,
+            ...COUNTED_IN_TOTALS,
           })
           .select('*'),
       ),
@@ -136,6 +142,7 @@ export function ExpenseChartPage() {
             $and: inMonth,
             account: { $oneof: moneyAccounts },
             'account.offbudget': false,
+            ...COUNTED_IN_TOTALS,
             'payee.transfer_acct': { $oneof: cardAccounts },
             amount: { $lt: 0 },
           })
@@ -149,6 +156,7 @@ export function ExpenseChartPage() {
             account: { $oneof: cardAccounts },
             date: { $lte: monthEnd },
             amount: { $lt: 0 },
+            ...COUNTED_IN_TOTALS,
           })
           .select('*'),
       ),
@@ -227,6 +235,13 @@ export function ExpenseChartPage() {
     monthEnd,
   ]);
   const total = totals.reduce((sum, item) => sum + item.amount, 0);
+  const slices = getExpenseSlices(totals, categoriesData?.grouped ?? []);
+  const segments = getRingSegments(slices, t('Outras'));
+  const selected = [...segments, ...slices].find(
+    item => item.id === selectedId,
+  );
+  const toggle = (id: string) =>
+    setSelectedId(current => (current === id ? null : id));
 
   return (
     <Page
@@ -302,33 +317,6 @@ export function ExpenseChartPage() {
           ))}
         </View>
 
-        <View
-          style={{
-            alignItems: 'center',
-            padding: 16,
-            borderWidth: 1,
-            borderColor: theme.settingsCardBorder,
-            borderRadius: 14,
-            backgroundColor: theme.settingsCardBackground,
-          }}
-        >
-          <Text style={{ color: theme.pageTextSubdued }}>
-            <Trans>Total em despesas</Trans>
-          </Text>
-          <PrivacyFilter>
-            <FinancialText
-              data-testid="expense-chart-total"
-              style={{
-                fontSize: 26,
-                fontWeight: 700,
-                color: theme.reportsNumberNegative,
-              }}
-            >
-              {formatAccountAmount(total, format)}
-            </FinancialText>
-          </PrivacyFilter>
-        </View>
-
         {isLoading ? (
           <Text style={{ color: theme.pageTextSubdued }}>
             <Trans>Loading...</Trans>
@@ -349,59 +337,32 @@ export function ExpenseChartPage() {
             </Text>
           </View>
         ) : (
-          totals.map(item => {
-            const percent = total > 0 ? (item.amount / total) * 100 : 0;
-            return (
-              <View
-                key={item.categoryId}
-                style={{
-                  gap: 6,
-                  padding: 12,
-                  borderWidth: 1,
-                  borderColor: theme.settingsCardBorder,
-                  borderRadius: 12,
-                  backgroundColor: theme.settingsCardBackground,
-                }}
-              >
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                  }}
+          <>
+            <ExpenseDonut
+              segments={segments}
+              selectedId={selectedId}
+              onSelect={toggle}
+            >
+              <Text style={{ fontSize: 12, color: theme.pageTextSubdued }}>
+                {selected ? selected.name : <Trans>Total em despesas</Trans>}
+              </Text>
+              <PrivacyFilter>
+                <FinancialText
+                  data-testid={
+                    selected ? 'expense-chart-selected' : 'expense-chart-total'
+                  }
+                  style={{ fontSize: 18, fontWeight: 700 }}
                 >
-                  <Text style={{ fontWeight: 700 }}>{item.name}</Text>
-                  <Text style={{ fontWeight: 700 }}>
-                    {formatAccountAmount(item.amount, format)}
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    height: 8,
-                    borderRadius: 999,
-                    backgroundColor: theme.tableBorder,
-                    overflow: 'hidden',
-                  }}
-                >
-                  <View
-                    style={{
-                      width: `${Math.max(2, percent)}%`,
-                      height: '100%',
-                      borderRadius: 999,
-                      backgroundColor: theme.accent,
-                    }}
-                  />
-                </View>
-                <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
-                  {percent.toLocaleString(i18n.language, {
-                    minimumFractionDigits: 1,
-                    maximumFractionDigits: 1,
-                  })}
-                  %
-                </Text>
-              </View>
-            );
-          })
+                  {formatAccountAmount(selected?.amount ?? total, format)}
+                </FinancialText>
+              </PrivacyFilter>
+            </ExpenseDonut>
+            <ExpenseCategoryList
+              slices={slices}
+              selectedId={selectedId}
+              onSelect={toggle}
+            />
+          </>
         )}
       </View>
     </Page>

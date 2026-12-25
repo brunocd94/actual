@@ -33,7 +33,6 @@ import { AllAccountTransactions } from './AllAccountTransactions';
 import { MonthlyTransactions } from './MonthlyTransactions';
 import { OffBudgetAccountTransactions } from './OffBudgetAccountTransactions';
 import { OnBudgetAccountTransactions } from './OnBudgetAccountTransactions';
-import { OpenInvoices } from './OpenInvoices';
 import { TransactionFilter } from './TransactionFilter';
 
 export function AccountPage() {
@@ -124,7 +123,6 @@ export function AccountPage() {
           <>
             {/* A card is adjusted by its invoice, on the cards screen. */}
             {!card && <AdjustBalance accountId={account.id} />}
-            {!card && <OpenInvoices accountId={account.id} />}
             <AccountTransactions account={account} isCreditCard={!!card} />
           </>
         ) : accountIdParam === 'onbudget' ? (
