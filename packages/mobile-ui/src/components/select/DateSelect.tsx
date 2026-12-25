@@ -49,7 +49,7 @@ import {
 import { addDays, format, isValid, parse, parseISO, subDays } from 'date-fns';
 
 import { LabeledCheckbox } from '#components/forms/LabeledCheckbox';
-import { InputField } from '#components/mobile/MobileForms';
+import { DateField } from '#components/mobile/picker/DateField';
 import { useLanguage } from '#hooks/useLocale';
 import { useMergedRefs } from '#hooks/useMergedRefs';
 import { useSyncedPref } from '#hooks/useSyncedPref';
@@ -589,23 +589,17 @@ function DateSelectDesktop({
 }
 
 function DateSelectMobile(props: DateSelectProps) {
-  const { style: inputStyle, ...restInputProps } = props.inputProps ?? {};
+  const { t } = useTranslation();
   return (
     <View>
-      <InputField
+      <DateField
         id={props.id}
-        type="date"
+        label={props.inputProps?.['aria-label'] ?? t('Date')}
         value={props.value ?? ''}
-        autoFocus={props.autoFocus}
-        onChange={event => {
-          const date = event.target.value;
+        onChange={date => {
           props.onSelect(date);
-          if (date) {
-            props.onCalendarSelect?.();
-          }
+          props.onCalendarSelect?.();
         }}
-        style={{ height: 28, ...inputStyle }}
-        {...restInputProps}
       />
     </View>
   );

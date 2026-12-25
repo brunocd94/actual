@@ -19,7 +19,6 @@ import {
   SvgCheveronDown,
   SvgCreditCard,
   SvgPiggyBank,
-  SvgTag,
   SvgTrash,
 } from '@myfinances/components/icons/v1';
 import { SvgPencilWriteAlternate } from '@myfinances/components/icons/v2';
@@ -81,6 +80,10 @@ import {
   TapField,
   ToggleField,
 } from '#components/mobile/MobileForms';
+import { getAccountGroups } from '#components/mobile/picker/accountGroups';
+import { DateField } from '#components/mobile/picker/DateField';
+import { MobileSelect } from '#components/mobile/picker/MobileSelect';
+import { TagPicker } from '#components/mobile/tags/TagPicker';
 import { getPrettyPayee } from '#components/mobile/utils';
 import { MobilePageHeader, Page } from '#components/Page';
 import {
@@ -138,6 +141,7 @@ import {
   getInvoiceDates,
   getInvoiceMonth,
   getInvoiceMonthOptions,
+  getInvoiceTiming,
   toStoredInvoiceMonth,
 } from './invoiceMonth';
 import { SplitAmountInput } from './SplitAmountInput';
@@ -839,7 +843,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const { data: { grouped: categoryGroups } = { grouped: [] } } =
       useCategories();
     const noteRef = useRef<HTMLInputElement | null>(null);
-    const tagRef = useRef<HTMLInputElement | null>(null);
     const [installments, setInstallments] = useState(1);
     const [descriptionError, setDescriptionError] = useState(false);
     const [categoryError, setCategoryError] = useState(false);
@@ -867,8 +870,12 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       : isIncome
         ? t('Account')
         : t('Account or credit card');
-    const initialTags = parseNotes(transaction.notes ?? '').filter(
-      segment => segment.type === 'tag',
+    // Read once, as the description field is: what is typed there later must
+    // not be copied back as tags.
+    const [selectedTags, setSelectedTags] = useState(() =>
+      parseNotes(transaction.notes ?? '').flatMap(segment =>
+        segment.type === 'tag' ? [segment.tag] : [],
+      ),
     );
     const initialDescription = getDescriptionText(transaction.notes);
     const currentCard = creditCards.find(
@@ -973,6 +980,12 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const isWrongType = (categoryId: string) => {
       const category = categories.find(item => item.id === categoryId);
       return !!category && !!category.is_income !== isIncomeCategory;
+    };
+
+    const invoiceTimingLabels = {
+      past: t('Fatura passada'),
+      current: t('Fatura atual'),
+      future: t('Fatura futura'),
     };
 
     // Coming from "pay invoice", where the card is already known.
@@ -1807,6 +1820,26 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                   minHeight: 36,
                 }}
               />
+              {invoiceCard && invoiceMonth && !transaction.is_parent && (
+                <Text
+                  data-testid="invoice-reference"
+                  style={{ fontSize: 12, color: theme.pageTextSubdued }}
+                >
+                  (
+                  {
+                    invoiceTimingLabels[
+                      getInvoiceTiming(invoiceMonth, invoiceCard)
+                    ]
+                  }{' '}
+                  ·{' '}
+                  {monthUtils.format(
+                    getInvoiceDates(invoiceMonth, invoiceCard).dueDate,
+                    'MMM/yyyy',
+                    locale,
+                  )}
+                  )
+                </Text>
+              )}
             </View>
           </View>
 
@@ -1835,7 +1868,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 if (event.currentTarget.value.trim()) {
                   setDescriptionError(false);
                 }
-                const tags = formatTags(tagRef.current?.value ?? '');
+                const tags = formatTags(selectedTags.join(' '));
                 void onUpdateInner(
                   transaction,
                   'notes',
@@ -1861,100 +1894,62 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
 
           <View style={{ margin: `0 ${styles.mobileEditingPadding}px` }}>
             <FieldLabel title={accountLabel} style={{ padding: 0 }} />
-            <select
-              aria-label={accountLabel}
+            <MobileSelect
+              label={accountLabel}
               data-testid="account-field"
+              placeholder={t('Select an account')}
               value={transaction.account ?? ''}
               disabled={!!editingField}
-              onChange={event => {
+              onChange={accountId => {
                 setInstallments(1);
-                void onUpdateInner(
-                  transaction,
-                  'account',
-                  event.currentTarget.value || null,
-                );
+                void onUpdateInner(transaction, 'account', accountId || null);
               }}
-              style={mobileFieldStyle}
-            >
-              <option value="">
-                <Trans>Select an account</Trans>
-              </option>
-              <optgroup label={t('Accounts')}>
-                {(isRefund ? [] : accounts)
-                  .filter(
-                    item =>
-                      (!item.closed || item.id === transaction.account) &&
-                      !creditCards.some(
-                        card => card.card_account_id === item.id,
-                      ),
-                  )
-                  .map(item => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-              </optgroup>
-              {(!isIncome || isRefund) &&
-                !isTransfer &&
-                creditCards.filter(
-                  card =>
-                    card.card_account_id &&
-                    (!card.tombstone ||
-                      card.card_account_id === transaction.account),
-                ).length > 0 && (
-                  <optgroup label={t('Credit cards')}>
-                    {creditCards
-                      .filter(
-                        card =>
-                          card.card_account_id &&
-                          (!card.tombstone ||
-                            card.card_account_id === transaction.account),
-                      )
-                      .map(card => (
-                        <option
-                          key={card.id}
-                          value={card.card_account_id ?? ''}
-                        >
-                          {card.name}
-                          {card.brand ? ` - ${card.brand}` : ''}
-                        </option>
-                      ))}
-                  </optgroup>
-                )}
-            </select>
+              groups={getAccountGroups(
+                accounts.filter(item => {
+                  const card = creditCards.find(
+                    candidate => candidate.card_account_id === item.id,
+                  );
+                  if (card) {
+                    return (
+                      (!isIncome || isRefund) &&
+                      !isTransfer &&
+                      (!card.tombstone || item.id === transaction.account)
+                    );
+                  }
+                  return (
+                    !isRefund &&
+                    (!item.closed || item.id === transaction.account)
+                  );
+                }),
+                creditCards,
+                { accounts: t('Accounts'), cards: t('Credit cards') },
+              )}
+            />
             {isTransfer && !isInvoicePayment && (
               <>
                 <FieldLabel
                   title={t('Conta de destino')}
                   style={{ padding: 0 }}
                 />
-                <select
-                  aria-label={t('Conta de destino')}
+                <MobileSelect
+                  label={t('Conta de destino')}
+                  placeholder={t('Select an account')}
                   value={getTransferAccount(transaction)?.id ?? ''}
                   disabled={!!editingField}
-                  onChange={event => {
+                  onChange={accountId => {
                     const payee = payees.find(
-                      item => item.transfer_acct === event.currentTarget.value,
+                      item => item.transfer_acct === accountId,
                     );
                     void onUpdateInner(transaction, 'payee', payee?.id ?? null);
                   }}
-                  style={mobileFieldStyle}
-                >
-                  <option value="">
-                    <Trans>Select an account</Trans>
-                  </option>
-                  {accounts
-                    .filter(
+                  groups={getAccountGroups(
+                    accounts.filter(
                       item => !item.closed && item.id !== transaction.account,
-                    )
-                    .map(item => (
-                      <option key={item.id} value={item.id}>
-                        {creditCards.find(
-                          card => card.card_account_id === item.id,
-                        )?.name ?? item.name}
-                      </option>
-                    ))}
-                </select>
+                    ),
+                    creditCards,
+                    { accounts: t('Accounts'), cards: t('Credit cards') },
+                  )}
+                />
               </>
             )}
             {isCardPayment && (
@@ -1991,34 +1986,35 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             {invoiceCard && invoiceMonth && !transaction.is_parent && (
               <View style={{ marginTop: 10 }}>
                 <FieldLabel title={t('Fatura')} style={{ padding: 0 }} />
-                <select
-                  aria-label={t('Fatura')}
+                <MobileSelect
+                  label={t('Fatura')}
                   value={invoiceMonth}
-                  onChange={event =>
-                    setInvoiceChoice(event.currentTarget.value)
-                  }
-                  style={mobileFieldStyle}
-                >
-                  {getInvoiceMonthOptions(
-                    invoiceMonth,
-                    invoiceCard,
-                    purchaseDate,
-                  ).map(
-                    month => {
-                      const { dueDate } = getInvoiceDates(month, invoiceCard);
-                      return (
-                        <option key={month} value={month}>
-                          {t('{{month}} · vence {{date}}', {
+                  onChange={setInvoiceChoice}
+                  groups={[
+                    {
+                      options: getInvoiceMonthOptions(
+                        invoiceMonth,
+                        invoiceCard,
+                        purchaseDate,
+                      ).map(month => {
+                        const { dueDate } = getInvoiceDates(month, invoiceCard);
+                        return {
+                          value: month,
+                          label: t('{{month}} · vence {{date}}', {
                             month: titleFirst(
                               monthUtils.format(dueDate, 'MMMM yyyy', locale),
                             ),
                             date: formatInvoiceDateBR(dueDate),
-                          })}
-                        </option>
-                      );
+                          }),
+                          detail:
+                            invoiceTimingLabels[
+                              getInvoiceTiming(month, invoiceCard)
+                            ],
+                        };
+                      }),
                     },
-                  )}
-                </select>
+                  ]}
+                />
               </View>
             )}
           </View>
@@ -2085,32 +2081,25 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 <View
                   style={{ margin: `10px ${styles.mobileEditingPadding}px 0` }}
                 >
-                  <select
-                    aria-label={t('Parcelas')}
-                    value={installments}
-                    onChange={event =>
-                      setInstallments(
-                        Number.parseInt(event.currentTarget.value, 10),
-                      )
+                  <MobileSelect
+                    label={t('Parcelas')}
+                    value={String(installments)}
+                    onChange={count =>
+                      setInstallments(Number.parseInt(count, 10))
                     }
-                    style={{
-                      width: '100%',
-                      minHeight: 58,
-                      padding: '0 12px',
-                      border: 0,
-                      borderRadius: 8,
-                      backgroundColor: theme.formInputBackground,
-                      color: theme.tableText,
-                    }}
-                  >
-                    {Array.from({ length: 24 }, (_, index) => index + 2).map(
-                      count => (
-                        <option key={count} value={count}>
-                          {t('{{count}} parcelas', { count })}
-                        </option>
-                      ),
-                    )}
-                  </select>
+                    style={{ minHeight: 58 }}
+                    groups={[
+                      {
+                        options: Array.from(
+                          { length: 24 },
+                          (_, index) => index + 2,
+                        ).map(count => ({
+                          value: String(count),
+                          label: t('{{count}} parcelas', { count }),
+                        })),
+                      },
+                    ]}
+                  />
                 </View>
               )}
             </View>
@@ -2166,32 +2155,23 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
           <View style={{ flexDirection: 'row' }}>
             <View style={{ flex: 1 }}>
               <FieldLabel title={t('Date')} style={{ marginTop: 10 }} />
-              <InputField
-                type="date"
-                iconStart={<SvgCalendar width={17} height={17} />}
-                disabled={
-                  !!editingField &&
-                  editingField !== getFieldName(transaction.id, 'date')
-                }
-                required
-                style={{
-                  color: theme.tableText,
-                  minWidth: '150px',
-                  appearance: 'none',
-                }}
-                defaultValue={dateDefaultValue}
-                onBlur={() => onClearActiveEdit()}
-                onFocus={() =>
-                  onRequestActiveEdit(getFieldName(transaction.id, 'date'))
-                }
-                onChange={event =>
-                  onUpdateInner(
-                    transaction,
-                    'date',
-                    formatDate(parseISO(event.target.value), dateFormat),
-                  )
-                }
-              />
+              <View style={{ margin: `0 ${styles.mobileEditingPadding}px` }}>
+                <DateField
+                  label={t('Date')}
+                  value={dateDefaultValue}
+                  disabled={
+                    !!editingField &&
+                    editingField !== getFieldName(transaction.id, 'date')
+                  }
+                  onChange={day =>
+                    void onUpdateInner(
+                      transaction,
+                      'date',
+                      formatDate(parseISO(day), dateFormat),
+                    )
+                  }
+                />
+              </View>
             </View>
             {transaction.reconciled ? (
               <View style={{ alignItems: 'center' }}>
@@ -2223,32 +2203,22 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
 
           <View data-transaction-tags>
             <FieldLabel title={t('Tags')} style={{ marginTop: 10 }} />
-            <InputField
-              ref={tagRef}
-              iconStart={<SvgTag width={17} height={17} />}
-              iconEnd={<NoteInsertHashButton inputRef={tagRef} />}
-              placeholder="#tag"
-              disabled={
-                !!editingField &&
-                editingField !== getFieldName(transaction.id, 'notes')
-              }
-              defaultValue={initialTags.map(tag => tag.content).join(' ')}
-              onFocus={() => {
-                onRequestActiveEdit(getFieldName(transaction.id, 'notes'));
-              }}
-              onBlur={() => onClearActiveEdit()}
-              onChange={event => {
-                const tags = formatTags(event.currentTarget.value);
-                void onUpdateInner(
-                  transaction,
-                  'notes',
-                  [noteRef.current?.value ?? '', tags]
-                    .filter(Boolean)
-                    .join(' '),
-                );
-              }}
-            />
-            <NoteTagAutocomplete inputRef={tagRef} />
+            <View style={{ margin: `0 ${styles.mobileEditingPadding}px` }}>
+              <TagPicker
+                value={selectedTags}
+                disabled={!!editingField}
+                onChange={next => {
+                  setSelectedTags(next);
+                  void onUpdateInner(
+                    transaction,
+                    'notes',
+                    [noteRef.current?.value ?? '', formatTags(next.join(' '))]
+                      .filter(Boolean)
+                      .join(' '),
+                  );
+                }}
+              />
+            </View>
           </View>
 
           {!isAdding && (

@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { ConfigurationPage } from './page-models/configuration-page';
+import { pickOption } from './page-models/pick-option';
 
 test.describe('Mobile Credit Cards', () => {
   let page: Page;
@@ -36,9 +37,10 @@ test.describe('Mobile Credit Cards', () => {
 
     await dialog.getByLabel('Card name').fill('Everyday card');
     await dialog.getByLabel('Institution').fill('Bank of America');
-    await dialog
-      .getByLabel('Payment account')
-      .selectOption({ label: 'Bank of America' });
+    await pickOption(
+      dialog.getByRole('button', { name: 'Payment account' }),
+      'Bank of America',
+    );
     await dialog.getByLabel('Credit limit').fill('2000');
     await dialog.getByLabel('Closing day').fill('10');
     await dialog.getByLabel('Due day').fill('20');
@@ -64,9 +66,14 @@ test.describe('Mobile Credit Cards', () => {
     });
 
     await page.goto('/transactions/new?type=income');
-    const incomeDestination = page.getByTestId('account-field');
+    await page.getByRole('heading', { name: 'New income' }).click();
+    await page.getByTestId('account-field').click();
+    const sheet = page.getByRole('dialog');
     await expect(
-      incomeDestination.getByRole('option', { name: 'Monthly card' }),
+      sheet.getByRole('button', { name: 'Checking', exact: true }),
+    ).toBeVisible();
+    await expect(
+      sheet.getByRole('button', { name: /Monthly card/ }),
     ).toHaveCount(0);
 
     await page.goto(
@@ -74,15 +81,16 @@ test.describe('Mobile Credit Cards', () => {
     );
     const destination = page.getByTestId('account-field');
     await expect(destination).toHaveCount(1);
-    await expect(destination.locator('option:checked')).toHaveText(
-      'Monthly card',
-    );
+    await expect(destination).toContainText('Monthly card');
+    await page.getByRole('heading', { name: 'New card expense' }).click();
     await page.locator('label[for="card-installments"]').click();
-    await page
-      .getByRole('combobox', { name: 'Installments' })
-      .selectOption('3');
+    await pickOption(page.getByRole('button', { name: 'Installments' }), {
+      value: '3',
+    });
     // It starts on the open invoice; this old purchase goes back to its own.
-    await page.getByRole('combobox', { name: 'Statement' }).selectOption('2016-01');
+    await pickOption(page.getByRole('button', { name: 'Statement' }), {
+      value: '2016-01',
+    });
     await page.getByRole('textbox', { name: 'Description' }).fill('Laptop');
     await page.getByTestId('category-field').click();
     await page.getByRole('button', { name: 'Electronics' }).click();
@@ -124,9 +132,10 @@ test.describe('Mobile Credit Cards', () => {
       `/transactions/new?type=card&card=${cardId}&date=2017-01-31&amount=100.01`,
     );
     await page.locator('label[for="card-installments"]').click();
-    await page
-      .getByRole('combobox', { name: 'Installments' })
-      .selectOption('3');
+    await page.getByRole('heading', { name: 'New card expense' }).click();
+    await pickOption(page.getByRole('button', { name: 'Installments' }), {
+      value: '3',
+    });
     await page.getByRole('textbox', { name: 'Description' }).fill('Laptop');
     await page.getByTestId('category-field').click();
     await page.getByRole('button', { name: 'Electronics' }).click();

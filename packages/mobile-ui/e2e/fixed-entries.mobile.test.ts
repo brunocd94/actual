@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { ConfigurationPage } from './page-models/configuration-page';
+import { pickOption } from './page-models/pick-option';
 
 test.describe('Mobile Fixed Entries', () => {
   let page: Page;
@@ -31,12 +32,12 @@ test.describe('Mobile Fixed Entries', () => {
     await page.getByRole('button', { name: 'New fixed entry' }).click();
     await page.getByRole('textbox', { name: 'Description' }).fill('E2E rent');
     await page.getByRole('textbox', { name: 'Amount' }).fill('1234,56');
-    await page
-      .getByRole('combobox', { name: 'Account or card' })
-      .selectOption(accountId);
-    await page
-      .getByRole('combobox', { name: 'Category' })
-      .selectOption({ index: 1 });
+    await pickOption(page.getByRole('button', { name: 'Account or card' }), {
+      value: accountId,
+    });
+    await pickOption(page.getByRole('button', { name: 'Category' }), {
+      index: 0,
+    });
     await page.getByRole('button', { name: 'Save' }).click();
 
     const entry = page.getByTestId('fixed-entry').filter({
@@ -71,12 +72,12 @@ test.describe('Mobile Fixed Entries', () => {
     await page.getByRole('button', { name: 'New fixed entry' }).click();
     await page.getByRole('textbox', { name: 'Description' }).fill('E2E salary');
     await page.getByRole('textbox', { name: 'Amount' }).fill('5000');
-    await page
-      .getByRole('combobox', { name: 'Account or card' })
-      .selectOption(accountId);
-    await page
-      .getByRole('combobox', { name: 'Category' })
-      .selectOption({ index: 1 });
+    await pickOption(page.getByRole('button', { name: 'Account or card' }), {
+      value: accountId,
+    });
+    await pickOption(page.getByRole('button', { name: 'Category' }), {
+      index: 0,
+    });
     await page.getByRole('button', { name: 'Save' }).click();
 
     await expect(page).toHaveURL(/\/fixed\?tab=income$/);

@@ -42,11 +42,7 @@ export class MobileTransactionEntryPage {
   }
 
   async fillField(fieldLocator: Locator, content: string) {
-    if ((await fieldLocator.evaluate(el => el.tagName)) === 'SELECT') {
-      await fieldLocator.selectOption({ label: content });
-      return;
-    }
-    // The category field opens a list of buttons.
+    // Selection fields open a sheet with a list of buttons.
     await fieldLocator.click();
     await this.page
       .getByRole('dialog')

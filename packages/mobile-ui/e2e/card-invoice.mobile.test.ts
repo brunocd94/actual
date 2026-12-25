@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures';
 import { ConfigurationPage } from './page-models/configuration-page';
+import { pickOption } from './page-models/pick-option';
 
 test.describe('Mobile card invoice choice', () => {
   test('puts a purchase in a later invoice and projects it on the paying account', async ({
@@ -29,13 +30,19 @@ test.describe('Mobile card invoice choice', () => {
     });
 
     await page.goto(`/transactions/new?type=card&card=${cardId}&amount=12.34`);
-    const invoice = page.getByRole('combobox', { name: 'Statement' });
-    const open = await invoice.inputValue();
+    const invoice = page.getByRole('button', { name: 'Statement' });
+    const open = (await invoice.getAttribute('data-value')) ?? '';
+    await expect(page.getByTestId('invoice-reference')).toContainText(
+      'Current statement',
+    );
     const [year, month] = open.split('-').map(Number);
     const next = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 7);
-    await invoice.selectOption(next);
     // Leaves the amount, which holds the other fields while being typed.
     await page.getByRole('heading', { name: 'New card expense' }).click();
+    await pickOption(invoice, { value: next });
+    await expect(page.getByTestId('invoice-reference')).toContainText(
+      'Upcoming invoice',
+    );
     await page.getByRole('textbox', { name: 'Description' }).fill('Phone');
     await page.getByRole('heading', { name: 'New card expense' }).click();
     await page.getByTestId('category-field').click();
@@ -56,6 +63,16 @@ test.describe('Mobile card invoice choice', () => {
         }),
       )
       .toEqual([next]);
+
+    // The whole purchase takes up the limit, though its invoice is a later one.
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async id => (await window.$send('credit-card-used-limits-get'))[id],
+          cardId,
+        ),
+      )
+      .toBe(1234);
 
     await page.goto(`/accounts/${accountId}`);
     const projected = page.getByTestId('open-invoices');

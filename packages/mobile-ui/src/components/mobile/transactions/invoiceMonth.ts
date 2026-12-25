@@ -13,12 +13,17 @@ export function getInvoiceMonth(date: string, card: CardDays) {
   ).closingDate.slice(0, 7);
 }
 
+export function getInvoiceTiming(
+  month: string,
+  card: CardDays,
+  today: string = monthUtils.currentDay(),
+): 'past' | 'current' | 'future' {
+  const open = getInvoiceMonth(today, card);
+  return month === open ? 'current' : month < open ? 'past' : 'future';
+}
+
 export function getInvoiceDates(month: string, card: CardDays) {
-  return getPurchaseInvoiceDates(
-    `${month}-01`,
-    card.closing_day,
-    card.due_day,
-  );
+  return getPurchaseInvoiceDates(`${month}-01`, card.closing_day, card.due_day);
 }
 
 // A new purchase goes to the invoice that is open now, or to the one of its

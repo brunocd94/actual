@@ -14,6 +14,7 @@ import { css } from '@emotion/css';
 import { parseDate } from '@internationalized/date';
 
 import { SvgCheveronLeft, SvgCheveronRight } from '#icons/v1';
+import { Select } from '#Select';
 import type { CSSProperties } from '#styles';
 import { theme } from '#theme';
 import { View } from '#View';
@@ -42,23 +43,6 @@ const calendarStyles: CSSProperties = {
       display: 'flex',
       '&:hover': { backgroundColor: theme.buttonBareBackgroundHover },
       '&[disabled]': { opacity: 0.4, cursor: 'default' },
-    },
-    '& select': {
-      color: 'inherit',
-      background: 'none',
-      border: 'none',
-      borderRadius: 4,
-      padding: 4,
-      fontWeight: 'bold',
-      fontSize: 13,
-      cursor: 'pointer',
-      '&:hover': { backgroundColor: theme.buttonBareBackgroundHover },
-      // The open dropdown paints the browser's default (light) popup, so
-      // inherited light text is invisible without explicit option colors.
-      '& option': {
-        backgroundColor: theme.tooltipBackground,
-        color: theme.tooltipText,
-      },
     },
   },
   '& .react-aria-CalendarGrid': {
@@ -167,17 +151,16 @@ export function DayRangeCalendar({
             </AriaButton>
             <CalendarMonthPicker format="long">
               {({ 'aria-label': ariaLabel, value, onChange, items }) => (
-                <select
+                <Select
+                  bare
                   aria-label={ariaLabel}
                   value={value as number}
-                  onChange={e => onChange(Number(e.target.value))}
-                >
-                  {items.map(item => (
-                    <option key={item.id} value={item.id}>
-                      {item.formatted}
-                    </option>
-                  ))}
-                </select>
+                  onChange={onChange}
+                  options={items.map(item => [
+                    item.id as number,
+                    item.formatted,
+                  ])}
+                />
               )}
             </CalendarMonthPicker>
             <YearSelect label={labels.year} />

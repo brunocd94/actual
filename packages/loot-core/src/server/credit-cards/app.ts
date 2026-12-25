@@ -34,6 +34,7 @@ type CreditCardInput = {
 export type CreditCardHandlers = {
   'credit-cards-get': typeof getCreditCards;
   'credit-card-invoices-get': typeof getCreditCardInvoices;
+  'credit-card-used-limits-get': typeof getCreditCardUsedLimits;
   'credit-card-create': typeof createCreditCard;
   'credit-card-update': typeof updateCreditCard;
   'credit-card-delete': typeof deleteCreditCard;
@@ -98,6 +99,28 @@ async function getCreditCardInvoices(
   );
 
   return invoices.flat();
+}
+
+// How much of each limit is taken: every purchase recorded and not yet paid,
+// those of later invoices included. Money paid in or refunded only counts once
+// its date arrives.
+export async function getCreditCardUsedLimits(): Promise<
+  Record<CreditCardEntity['id'], number>
+> {
+  const rows = await db.all<{ id: string; balance: number }>(
+    `SELECT c.id, COALESCE(SUM(t.amount), 0) AS balance
+     FROM credit_cards c
+     LEFT JOIN v_transactions_internal_alive t
+       ON t.account = c.card_account_id
+       AND t.is_parent = 0
+       AND (t.amount < 0 OR t.date <= ?)
+     WHERE c.tombstone = 0
+     GROUP BY c.id`,
+    [db.toDateRepr(currentDay())],
+  );
+  return Object.fromEntries(
+    rows.map(row => [row.id, Math.max(0, -row.balance)]),
+  );
 }
 
 async function validateInput(input: CreditCardInput) {
@@ -257,6 +280,7 @@ async function adjustCreditCardInvoice({
 
 app.method('credit-cards-get', getCreditCards);
 app.method('credit-card-invoices-get', getCreditCardInvoices);
+app.method('credit-card-used-limits-get', getCreditCardUsedLimits);
 app.method('credit-card-create', mutator(createCreditCard));
 app.method('credit-card-update', mutator(updateCreditCard));
 app.method('credit-card-delete', mutator(deleteCreditCard));

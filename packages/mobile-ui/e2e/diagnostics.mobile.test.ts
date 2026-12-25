@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { ConfigurationPage } from './page-models/configuration-page';
+import { pickOption } from './page-models/pick-option';
 
 test.describe('Mobile Inconsistencies', () => {
   let page: Page;
@@ -63,9 +64,9 @@ test.describe('Mobile Inconsistencies', () => {
   });
 
   test('compares a balance with the bank', async () => {
-    await page
-      .getByRole('combobox', { name: 'Account to check' })
-      .selectOption(accountId);
+    await pickOption(page.getByRole('button', { name: 'Account to check' }), {
+      value: accountId,
+    });
     const bank = page.getByRole('textbox', { name: 'Balance at the bank' });
 
     // The bank shows one purchase less, which points at the duplicate.

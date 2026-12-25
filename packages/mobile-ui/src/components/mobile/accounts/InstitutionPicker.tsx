@@ -12,6 +12,7 @@ import { radius, spacing } from '@myfinances/components/tokens';
 import { View } from '@myfinances/components/view';
 
 import { mobileFieldStyle } from '#components/mobile/MobileForms';
+import { useAndroidBack } from '#hooks/useAndroidBack';
 import {
   INSTITUTIONS,
   normalizeSearch,
@@ -59,6 +60,7 @@ export function InstitutionPicker({
   onClose,
 }: InstitutionPickerProps) {
   const { t } = useTranslation();
+  useAndroidBack(onClose);
   const [search, setSearch] = useState('');
   const query = normalizeSearch(search);
   const matches = INSTITUTIONS.filter(item =>

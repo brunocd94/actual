@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { ConfigurationPage } from './page-models/configuration-page';
+import { pickOption } from './page-models/pick-option';
 
 test.describe('Mobile Move Transactions', () => {
   let page: Page;
@@ -56,9 +57,9 @@ test.describe('Mobile Move Transactions', () => {
     await expect(row).toContainText('12,34');
     await expect(row).toContainText('03/01/2017 · Origin');
     await row.click();
-    await page
-      .getByRole('combobox', { name: 'Destination' })
-      .selectOption(ids.target);
+    await pickOption(page.getByRole('button', { name: 'Destination' }), {
+      value: ids.target,
+    });
     await page.getByRole('button', { name: 'Move 1' }).click();
     await expect(row).toContainText('· Target');
 
@@ -85,27 +86,28 @@ test.describe('Mobile Move Transactions', () => {
     });
 
     await page.goto('/move-transactions');
-    const action = page.getByRole('combobox', { name: 'Action' });
-    await action.selectOption('category');
-    await page
-      .getByRole('combobox', { name: 'From category' })
-      .selectOption('none');
+    const action = page.getByRole('button', { name: 'Action' });
+    await pickOption(action, { value: 'category' });
+    await pickOption(page.getByRole('button', { name: 'From category' }), {
+      value: 'none',
+    });
     await page.getByRole('button', { name: 'Select all (2)' }).click();
-    await page
-      .getByRole('combobox', { name: 'To category' })
-      .selectOption(category);
+    await pickOption(page.getByRole('button', { name: 'To category' }), {
+      value: category,
+    });
     await page.getByRole('button', { name: 'Apply to 2' }).click();
     // Neither is without a category anymore.
     await expect(page.getByText('No transactions to change')).toBeVisible();
 
-    await page
-      .getByRole('combobox', { name: 'From category' })
-      .selectOption(category);
-    await action.selectOption('delete');
+    await pickOption(page.getByRole('button', { name: 'From category' }), {
+      value: category,
+    });
+    await pickOption(action, { value: 'delete' });
     // The sample data has purchases of its own in this category.
-    await page
-      .getByRole('combobox', { name: 'From account' })
-      .selectOption({ label: 'Origin' });
+    await pickOption(
+      page.getByRole('button', { name: 'From account' }),
+      'Origin',
+    );
     await page.getByRole('button', { name: 'Select all (2)' }).click();
     await page.getByRole('button', { name: 'Delete (2)' }).click();
     await page

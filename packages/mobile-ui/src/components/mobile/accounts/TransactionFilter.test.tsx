@@ -169,7 +169,9 @@ it('keeps the category menu open for multiple categories after holding one', asy
   try {
     const rent = screen.getByRole('button', { name: 'Aluguel' });
     fireEvent.pointerDown(rent, { pointerType: 'touch' });
-    act(() => vi.advanceTimersByTime(500));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
     fireEvent.pointerUp(rent, { pointerType: 'touch' });
     expect(screen.getByRole('button', { name: 'Aplicar' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mercado' }));

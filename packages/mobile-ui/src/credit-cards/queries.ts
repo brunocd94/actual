@@ -30,6 +30,17 @@ export const creditCardInvoiceQueries = {
     }),
 };
 
+// Under the invoices' key, so whatever refreshes them refreshes this too.
+export function useCreditCardUsedLimits() {
+  return useQuery(
+    queryOptions<Record<CreditCardEntity['id'], number>>({
+      queryKey: [...creditCardInvoiceQueries.all(), 'used-limits'],
+      queryFn: () => send('credit-card-used-limits-get'),
+      throwOnError: true,
+    }),
+  );
+}
+
 export function useCreditCards() {
   return useQuery(creditCardQueries.list());
 }

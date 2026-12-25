@@ -38,23 +38,27 @@ import type {
   CreditCardEntity,
   CreditCardInvoice,
 } from '@myfinances/core/types/models';
-import i18n from 'i18next';
 
 import { MODAL_Z_INDEX } from '#components/common/Modal';
 import { AdjustAmountDialog } from '#components/mobile/AdjustAmountDialog';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { FieldLabel, mobileFieldStyle } from '#components/mobile/MobileForms';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
+import { getAccountGroups } from '#components/mobile/picker/accountGroups';
+import { MobileSelect } from '#components/mobile/picker/MobileSelect';
+import { formatInvoiceDateBR } from '#components/mobile/transactions/installments';
 import { MobilePageHeader, Page } from '#components/Page';
 import {
   useAdjustInvoiceMutation,
   useCreditCardInvoices,
   useCreditCards,
+  useCreditCardUsedLimits,
   useDeleteCreditCardMutation,
   useSaveCreditCardMutation,
 } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
+import { useLocale } from '#hooks/useLocale';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useMoneyInput } from '#hooks/useMoneyInput';
 import { useNavigate } from '#hooks/useNavigate';
@@ -95,6 +99,7 @@ export function MobileCreditCardsPage() {
   const { mutateAsync: deleteCreditCard } = useDeleteCreditCardMutation();
   const format = useFormat();
   const { mutateAsync: adjustInvoice } = useAdjustInvoiceMutation();
+  const { data: usedLimits = {} } = useCreditCardUsedLimits();
 
   const activeCards = cards.filter(card => !card.tombstone);
   const [cardOrder = [], setCardOrder] = useLocalPref('ui.creditCardOrder');
@@ -259,6 +264,11 @@ export function MobileCreditCardsPage() {
               (sum, card) => sum + card.limit_amount,
               0,
             );
+            // Everything bought and not yet paid, later invoices included.
+            const used = activeCards.reduce(
+              (sum, card) => sum + (usedLimits[card.id] ?? 0),
+              0,
+            );
             return (
               <View
                 style={{
@@ -285,7 +295,7 @@ export function MobileCreditCardsPage() {
                         color: theme.mobileContentText,
                       }}
                     >
-                      {formatAccountAmount(Math.max(limit - total, 0), format)}
+                      {formatAccountAmount(Math.max(limit - used, 0), format)}
                     </Text>
                   </View>
                   <View
@@ -298,19 +308,7 @@ export function MobileCreditCardsPage() {
                     <Text
                       style={{ fontWeight: 700, color: theme.mobileDebtText }}
                     >
-                      {formatAccountAmount(
-                        invoices
-                          .filter(invoice =>
-                            activeCards.some(
-                              card => card.id === invoice.card_id,
-                            ),
-                          )
-                          .reduce(
-                            (sum, invoice) => sum + invoice.remaining_amount,
-                            0,
-                          ),
-                        format,
-                      )}
+                      {formatAccountAmount(used, format)}
                     </Text>
                   </View>
                   <View style={{ alignItems: 'center' }}>
@@ -360,7 +358,7 @@ export function MobileCreditCardsPage() {
             aria-label={t('Credit cards')}
             items={orderedCards}
             dragAndDropHooks={dragAndDropHooks}
-            dependencies={[invoices, accounts, selectedMonth]}
+            dependencies={[invoices, accounts, selectedMonth, usedLimits]}
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -379,6 +377,7 @@ export function MobileCreditCardsPage() {
                       invoice => invoice.card_id === card.id,
                     )}
                     selectedMonth={selectedMonth}
+                    usedLimit={usedLimits[card.id] ?? 0}
                     paymentAccount={paymentAccount}
                     onOpen={() => {
                       if (card.card_account_id) {
@@ -420,7 +419,7 @@ export function MobileCreditCardsPage() {
                         card: card.id,
                         amount: String(integerToAmount(amount)),
                       });
-                      navigate(`/transactions/new?${params.toString()}`);
+                      void navigate(`/transactions/new?${params.toString()}`);
                     }}
                   />
                 </GridListItem>
@@ -573,7 +572,9 @@ function CreditCardRow({
   onPayInvoice,
   onAdjustInvoice,
   selectedMonth,
+  usedLimit,
 }: {
+  usedLimit: number;
   card: CreditCardEntity;
   invoices: CreditCardInvoice[];
   paymentAccount?: AccountEntity;
@@ -587,6 +588,7 @@ function CreditCardRow({
   const [isAdjusting, setIsAdjusting] = useState(false);
   const { t } = useTranslation();
   const format = useFormat();
+  const locale = useLocale();
   const monthInvoice =
     invoices.find(invoice => invoice.due_date.startsWith(selectedMonth)) ??
     null;
@@ -602,9 +604,17 @@ function CreditCardRow({
 
   const usedPercent =
     card.limit_amount > 0
-      ? Math.min(100, Math.round((invoiceAmount / card.limit_amount) * 100))
+      ? Math.min(100, Math.round((usedLimit / card.limit_amount) * 100))
       : 0;
-  const remainingLimit = Math.max(card.limit_amount - invoiceAmount, 0);
+  const remainingLimit = Math.max(card.limit_amount - usedLimit, 0);
+  const timing =
+    !invoice || !currentInvoice
+      ? null
+      : invoice.closing_date < currentInvoice.closing_date
+        ? t('Fatura passada')
+        : invoice.closing_date > currentInvoice.closing_date
+          ? t('Fatura futura')
+          : t('Fatura atual');
 
   return (
     <View
@@ -684,9 +694,18 @@ function CreditCardRow({
           </Text>
           <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
             {monthInvoice && monthInvoice.remaining_amount > 0
-              ? t('Fatura aberta')
+              ? t('Em aberto')
               : t('Fatura zerada')}
           </Text>
+          {invoice && timing && (
+            <Text
+              data-testid="invoice-reference"
+              style={{ color: theme.pageTextLight, fontSize: 11 }}
+            >
+              ({timing} ·{' '}
+              {monthUtils.format(invoice.due_date, 'MMM/yyyy', locale)})
+            </Text>
+          )}
         </View>
         <Button
           variant="bare"
@@ -699,8 +718,8 @@ function CreditCardRow({
 
       {invoice && (
         <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
-          <Trans>Fechamento</Trans> {formatInvoiceDate(invoice.closing_date)} ·{' '}
-          <Trans>Vencimento</Trans> {formatInvoiceDate(invoice.due_date)}
+          <Trans>Fechamento</Trans> {formatInvoiceDateBR(invoice.closing_date)}{' '}
+          · <Trans>Vencimento</Trans> {formatInvoiceDateBR(invoice.due_date)}
         </Text>
       )}
       <View
@@ -723,7 +742,7 @@ function CreditCardRow({
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={{ color: theme.mobileContentText, fontSize: 11 }}>
-          {formatAccountAmount(invoiceAmount, format)} de{' '}
+          <Trans>Usado</Trans> {formatAccountAmount(usedLimit, format)} de{' '}
           {formatAccountAmount(card.limit_amount, format)}
         </Text>
         <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
@@ -940,35 +959,31 @@ function CreditCardEditor({
             />
           </EditorField>
           <EditorField label={t('Card brand')}>
-            <select
-              aria-label={t('Card brand')}
+            <MobileSelect
+              label={t('Card brand')}
               value={brand}
-              onChange={event => setBrand(event.currentTarget.value)}
-              style={mobileFieldStyle}
-            >
-              {CREDIT_CARD_BRANDS.map(item => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
+              onChange={setBrand}
+              groups={[
+                {
+                  options: CREDIT_CARD_BRANDS.map(item => ({
+                    value: item,
+                    label: item,
+                  })),
+                },
+              ]}
+            />
           </EditorField>
           <EditorField label={t('Payment account')}>
-            <select
-              aria-label={t('Payment account')}
+            <MobileSelect
+              label={t('Payment account')}
+              placeholder={t('Select an account')}
               value={accountId}
-              onChange={event => setAccountId(event.currentTarget.value)}
-              style={mobileFieldStyle}
-            >
-              <option value="">
-                <Trans>Select an account</Trans>
-              </option>
-              {accounts.map(account => (
-                <option key={account.id} value={account.id}>
-                  {account.name}
-                </option>
-              ))}
-            </select>
+              onChange={setAccountId}
+              groups={getAccountGroups(accounts, [], {
+                accounts: t('Accounts'),
+                cards: t('Credit cards'),
+              })}
+            />
           </EditorField>
           <EditorField label={t('Credit limit')}>
             <Input
@@ -1107,14 +1122,6 @@ function CardBrandLogo({ brand }: { brand: string | null }) {
       {label}
     </Text>
   );
-}
-
-function formatInvoiceDate(date: string) {
-  return new Intl.DateTimeFormat(i18n.language, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(`${date}T12:00:00`));
 }
 
 function EditorField({

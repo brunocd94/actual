@@ -1,22 +1,11 @@
-import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@myfinances/components/button';
-import { useResponsive } from '@myfinances/components/hooks/useResponsive';
-import { theme } from '@myfinances/components/theme';
-import { View } from '@myfinances/components/view';
-import * as monthUtils from '@myfinances/core/shared/months';
 
-import { CategoryAutocomplete } from '#components/autocomplete/CategoryAutocomplete';
-import {
-  Modal,
-  ModalCloseButton,
-  ModalHeader,
-  ModalTitle,
-} from '#components/common/Modal';
-import { SectionLabel } from '#components/forms';
-import { CategoryFilterList } from '#components/mobile/accounts/CategoryFilterList';
-import { SheetNameProvider } from '#hooks/useSheetName';
+import { MobileSheet } from '#components/mobile/MobileSheet';
+import { getCategoryPickerGroups } from '#components/mobile/picker/categoryGroups';
+import { OptionList } from '#components/mobile/picker/OptionList';
+import { useCategories } from '#hooks/useCategories';
 import type { Modal as ModalType } from '#modals/modalsSlice';
 
 type CategoryAutocompleteModalProps = Extract<
@@ -26,126 +15,53 @@ type CategoryAutocompleteModalProps = Extract<
 
 export function CategoryAutocompleteModal({
   title,
-  simple,
-  month,
-  onSelect,
   categoryGroups,
+  onSelect,
   showHiddenCategories,
   showNoneOption,
-  closeOnSelect,
-  clearOnSelect,
+  closeOnSelect = true,
   onClose,
 }: CategoryAutocompleteModalProps) {
   const { t } = useTranslation();
-  const { isNarrowWidth } = useResponsive();
-
-  const defaultAutocompleteProps = {
-    containerProps: { style: { height: isNarrowWidth ? '90vh' : 275 } },
-  };
-  const simpleGroups = (categoryGroups ?? []).filter(
-    group => showHiddenCategories || !group.hidden,
-  );
-  const simpleCategories = simpleGroups.flatMap(group =>
-    (group.categories ?? []).filter(
-      category => showHiddenCategories || !category.hidden,
-    ),
-  );
+  const { data: { grouped } = { grouped: [] } } = useCategories();
+  const groups = getCategoryPickerGroups(categoryGroups ?? grouped, {
+    showHidden: showHiddenCategories,
+  });
+  const options = groups.flatMap(group => group.options);
 
   return (
-    <Modal
+    <MobileSheet
       name="category-autocomplete"
-      noAnimation={!isNarrowWidth}
+      title={title || t('Category')}
       onClose={onClose}
-      containerProps={{
-        style: {
-          height: isNarrowWidth
-            ? 'calc(var(--visual-viewport-height) * 0.85)'
-            : 275,
-          backgroundColor: theme.menuAutoCompleteBackground,
-        },
-      }}
     >
-      {({ state }) => (
+      {({ close }) => (
         <>
-          {isNarrowWidth && (
-            <ModalHeader
-              title={
-                <ModalTitle
-                  title={title || t('Category')}
-                  getStyle={() => ({ color: theme.menuAutoCompleteText })}
-                />
-              }
-              rightContent={
-                <ModalCloseButton
-                  onPress={() => state.close()}
-                  style={{ color: theme.menuAutoCompleteText }}
-                />
-              }
-            />
+          <OptionList
+            groups={groups}
+            selected={[]}
+            onSelect={id => {
+              onSelect(
+                id,
+                options.find(item => item.value === id)?.label ?? '',
+              );
+              if (closeOnSelect) close();
+            }}
+          />
+          {showNoneOption && (
+            <Button
+              variant="normal"
+              onPress={() => {
+                onSelect(null, '');
+                close();
+              }}
+              style={{ margin: 8, minHeight: 40, flexShrink: 0 }}
+            >
+              <Trans>Uncategorized</Trans>
+            </Button>
           )}
-          <View>
-            {!isNarrowWidth && (
-              <SectionLabel
-                title={t('Category')}
-                style={{
-                  alignSelf: 'center',
-                  color: theme.menuAutoCompleteText,
-                  marginBottom: 10,
-                }}
-              />
-            )}
-            <View style={{ flex: 1 }}>
-              <SheetNameProvider
-                name={month ? monthUtils.sheetForMonth(month) : ''}
-              >
-                {simple ? (
-                  <View style={{ overflowY: 'auto', padding: 6 }}>
-                    <CategoryFilterList
-                      groups={simpleGroups}
-                      categories={simpleCategories}
-                      onSelectCategory={id => {
-                        const category = simpleCategories.find(
-                          item => item.id === id,
-                        );
-                        if (category) onSelect(id, category.name);
-                        state.close();
-                      }}
-                    />
-                  </View>
-                ) : (
-                  <CategoryAutocomplete
-                    focused
-                    embedded
-                    closeOnBlur={false}
-                    closeOnSelect={closeOnSelect}
-                    clearOnSelect={clearOnSelect}
-                    showSplitOption={false}
-                    onClose={() => state.close()}
-                    {...defaultAutocompleteProps}
-                    onSelect={onSelect}
-                    categoryGroups={categoryGroups}
-                    showHiddenCategories={showHiddenCategories}
-                    value={null}
-                  />
-                )}
-              </SheetNameProvider>
-            </View>
-            {showNoneOption && (
-              <View style={{ flexShrink: 0, padding: 5 }}>
-                <Button
-                  variant="menu"
-                  onPress={() => {
-                    onSelect(null, '');
-                    state.close();
-                  }}
-                >
-                  <Trans>Uncategorized</Trans>
-                </Button>
-              </View>
-            )}
-          </View>
         </>
       )}
-    </Modal>
+    </MobileSheet>
   );
 }

@@ -9,7 +9,7 @@ const portuguese: Record<string, string> = ptBR;
 function placeholders(text: string) {
   return (text.match(/\{\{\s*[\w.]+\s*\}\}|<\/?\w+\s*\/?>/g) ?? [])
     .map(match => match.replace(/\s/g, ''))
-    .sort();
+    .sort((left, right) => left.localeCompare(right));
 }
 
 describe('locales', () => {

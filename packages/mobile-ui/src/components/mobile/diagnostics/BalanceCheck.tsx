@@ -13,7 +13,10 @@ import type {
 
 import { FinancialText } from '#components/FinancialText';
 import { mobileFieldStyle } from '#components/mobile/MobileForms';
+import { getAccountGroups } from '#components/mobile/picker/accountGroups';
+import { MobileSelect } from '#components/mobile/picker/MobileSelect';
 import { PrivacyFilter } from '#components/PrivacyFilter';
+import { useCreditCards } from '#credit-cards';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
 import { useMoneyInput } from '#hooks/useMoneyInput';
@@ -36,7 +39,8 @@ export function BalanceCheck({
   const { t } = useTranslation();
   const format = useFormat();
   const navigate = useNavigate();
-  const dateFormat = useDateFormat() || 'MM/dd/yyyy';
+  const dateFormat = useDateFormat();
+  const { data: cards = [] } = useCreditCards();
   const [accountId, setAccountId] = useState('');
   const [bankValue, setBankValue] = useState('');
   const bankInput = useMoneyInput(bankValue, setBankValue);
@@ -55,21 +59,16 @@ export function BalanceCheck({
       <Text style={{ fontWeight: 700 }}>
         <Trans>Conferir saldo</Trans>
       </Text>
-      <select
-        aria-label={t('Conta a conferir')}
+      <MobileSelect
+        label={t('Conta a conferir')}
+        placeholder={t('Select an account')}
         value={accountId}
-        onChange={event => setAccountId(event.currentTarget.value)}
-        style={mobileFieldStyle}
-      >
-        <option value="">
-          <Trans>Select an account</Trans>
-        </option>
-        {accounts.map(item => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </select>
+        onChange={setAccountId}
+        groups={getAccountGroups([...accounts], cards, {
+          accounts: t('Accounts'),
+          cards: t('Credit cards'),
+        })}
+      />
       {account && (
         <>
           <Text style={{ color: theme.pageTextSubdued }}>

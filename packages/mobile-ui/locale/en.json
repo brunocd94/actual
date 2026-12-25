@@ -3338,5 +3338,15 @@
   "Nenhum gasto nestes meses.": "No spending in these months.",
   "Paga em parte": "Partly paid",
   "Não paga": "Unpaid",
-  "Aberta": "Open"
+  "Aberta": "Open",
+  "Ano anterior": "Previous year",
+  "Buscar": "Search",
+  "Concluir": "Done",
+  "dd/mm/aaaa": "dd/mm/yyyy",
+  "Fora do total": "Not in the total",
+  "Nenhuma opção encontrada": "No option found",
+  "Nenhuma tag cadastrada. Cadastre em Categorias, na aba Tags.": "No tag registered yet. Add one in Categories, on the Tags tab.",
+  "Próximo ano": "Next year",
+  "Selecionar tags": "Select tags",
+  "Usado": "Used"
 }

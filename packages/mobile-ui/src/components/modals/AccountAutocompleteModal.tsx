@@ -1,18 +1,10 @@
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useResponsive } from '@myfinances/components/hooks/useResponsive';
-import { theme } from '@myfinances/components/theme';
-import { View } from '@myfinances/components/view';
-
-import { AccountAutocomplete } from '#components/autocomplete/AccountAutocomplete';
-import {
-  Modal,
-  ModalCloseButton,
-  ModalHeader,
-  ModalTitle,
-} from '#components/common/Modal';
-import { SectionLabel } from '#components/forms';
+import { MobileSheet } from '#components/mobile/MobileSheet';
+import { getAccountGroups } from '#components/mobile/picker/accountGroups';
+import { OptionList } from '#components/mobile/picker/OptionList';
+import { useCreditCards } from '#credit-cards';
+import { useAccounts } from '#hooks/useAccounts';
 import type { Modal as ModalType } from '#modals/modalsSlice';
 
 type AccountAutocompleteModalProps = Extract<
@@ -27,70 +19,33 @@ export function AccountAutocompleteModal({
   onClose,
 }: AccountAutocompleteModalProps) {
   const { t } = useTranslation();
-  const { isNarrowWidth } = useResponsive();
-  const defaultAutocompleteProps = {
-    containerProps: { style: { height: isNarrowWidth ? '90vh' : 275 } },
-  };
+  const { data: accounts = [] } = useAccounts();
+  const { data: cards = [] } = useCreditCards();
+  const shown = accounts.filter(
+    account =>
+      (includeClosedAccounts || !account.closed) &&
+      !hiddenAccounts?.includes(account.id),
+  );
 
   return (
-    <Modal
+    <MobileSheet
       name="account-autocomplete"
-      noAnimation={!isNarrowWidth}
+      title={t('Account')}
       onClose={onClose}
-      containerProps={{
-        style: {
-          height: isNarrowWidth
-            ? 'calc(var(--visual-viewport-height) * 0.85)'
-            : 275,
-          backgroundColor: theme.menuAutoCompleteBackground,
-        },
-      }}
     >
-      {({ state }) => (
-        <>
-          {isNarrowWidth && (
-            <ModalHeader
-              title={
-                <ModalTitle
-                  title={t('Account')}
-                  getStyle={() => ({ color: theme.menuAutoCompleteText })}
-                />
-              }
-              rightContent={
-                <ModalCloseButton
-                  onPress={() => state.close()}
-                  style={{ color: theme.menuAutoCompleteText }}
-                />
-              }
-            />
-          )}
-          <View>
-            {!isNarrowWidth && (
-              <SectionLabel
-                title={t('Account')}
-                style={{
-                  alignSelf: 'center',
-                  color: theme.menuAutoCompleteText,
-                  marginBottom: 10,
-                }}
-              />
-            )}
-            <View style={{ flex: 1 }}>
-              <AccountAutocomplete
-                focused
-                embedded
-                closeOnBlur={false}
-                onClose={() => state.close()}
-                {...defaultAutocompleteProps}
-                onSelect={onSelect}
-                includeClosedAccounts={includeClosedAccounts}
-                hiddenAccounts={hiddenAccounts}
-                value={null}
-              />
-            </View>
-          </View>
-        </>
+      {({ close }) => (
+        <OptionList
+          groups={getAccountGroups(shown, cards, {
+            accounts: t('Accounts'),
+            cards: t('Credit cards'),
+          })}
+          selected={[]}
+          onSelect={id => {
+            onSelect(id, accounts.find(item => item.id === id)?.name ?? '');
+            close();
+          }}
+        />
       )}
-    </Modal>
+    </MobileSheet>
   );
 }

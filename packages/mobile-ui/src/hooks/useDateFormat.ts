@@ -1,9 +1,4 @@
-import { DEFAULT_DATE_FORMAT } from '#util/regionalDefaults';
-
-import { useSyncedPref } from './useSyncedPref';
-
+// Calendar days always read as day/month/year, whatever was saved before.
 export function useDateFormat() {
-  const [dateFormat] = useSyncedPref('dateFormat');
-  // What the app shows with this are calendar days, which have no time.
-  return (dateFormat || DEFAULT_DATE_FORMAT).replace(' HH:mm', '');
+  return 'dd/MM/yyyy';
 }

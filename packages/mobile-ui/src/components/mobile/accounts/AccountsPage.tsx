@@ -204,17 +204,31 @@ function AccountListItem({
             }}
           >
             <AccountBadge account={account} />
-            <TextOneLine
-              style={{
-                ...styles.text,
-                fontSize: 15,
-                fontWeight: 600,
-                color: isUpdated ? theme.mobileAccountText : theme.pillText,
-              }}
-              data-testid="account-name"
-            >
-              {account.name}
-            </TextOneLine>
+            <View style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+              <TextOneLine
+                style={{
+                  ...styles.text,
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: isUpdated ? theme.mobileAccountText : theme.pillText,
+                }}
+                data-testid="account-name"
+              >
+                {account.name}
+              </TextOneLine>
+              {account.include_in_total === 0 && (
+                <Text
+                  data-testid="account-out-of-total"
+                  style={{
+                    fontSize: 10,
+                    fontStyle: 'italic',
+                    color: theme.pageTextSubdued,
+                  }}
+                >
+                  <Trans>Fora do total</Trans>
+                </Text>
+              )}
+            </View>
           </View>
           <View style={{ alignItems: 'flex-end' }}>
             <CellValue binding={getBalanceQuery(account.id)} type="financial">

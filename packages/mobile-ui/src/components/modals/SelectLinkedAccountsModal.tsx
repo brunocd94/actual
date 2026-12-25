@@ -3,7 +3,6 @@ import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@myfinances/components/button';
 import { useResponsive } from '@myfinances/components/hooks/useResponsive';
-import { Input } from '@myfinances/components/input';
 import { SpaceBetween } from '@myfinances/components/space-between';
 import { styles } from '@myfinances/components/styles';
 import { Text } from '@myfinances/components/text';
@@ -36,6 +35,7 @@ import { Autocomplete } from '#components/autocomplete/Autocomplete';
 import type { AutocompleteItem } from '#components/autocomplete/Autocomplete';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { FinancialText } from '#components/FinancialText';
+import { DateField } from '#components/mobile/picker/DateField';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { Cell, Field, Row, Table, TableHeader } from '#components/table';
 import { AmountInput } from '#components/util/AmountInput';
@@ -955,6 +955,7 @@ function StartingOptionsFields({
   onSetCustomStartingDate,
   layout,
 }: StartingOptionsFieldsProps) {
+  const { t } = useTranslation();
   const zeroSign = externalBalance != null && externalBalance < 0 ? '-' : '+';
   const setAmount = (amount: IntegerAmount) =>
     onSetCustomStartingDate(accountId, { ...customStartingDate, amount });
@@ -964,16 +965,15 @@ function StartingOptionsFields({
       <>
         {/* Starting Date */}
         <Field width={120} truncate={false}>
-          <Input
-            type="date"
+          <DateField
+            label={t('Starting date:')}
             value={customStartingDate.date}
-            onChange={e =>
+            onChange={date =>
               onSetCustomStartingDate(accountId, {
                 ...customStartingDate,
-                date: e.target.value,
+                date,
               })
             }
-            style={{ width: '100%' }}
           />
         </Field>
         {/* Starting Balance */}
@@ -1009,16 +1009,15 @@ function StartingOptionsFields({
           >
             <Trans>Starting date:</Trans>
           </Text>
-          <Input
-            type="date"
+          <DateField
+            label={t('Starting date:')}
             value={customStartingDate.date}
-            onChange={e =>
+            onChange={date =>
               onSetCustomStartingDate(accountId, {
                 ...customStartingDate,
-                date: e.target.value,
+                date,
               })
             }
-            style={{ width: '100%' }}
           />
         </View>
         <View>

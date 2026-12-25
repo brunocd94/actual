@@ -20,6 +20,10 @@ import type {
 
 import { FieldLabel, mobileFieldStyle } from '#components/mobile/MobileForms';
 import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
+import { getAccountGroups } from '#components/mobile/picker/accountGroups';
+import { getCategoryPickerGroups } from '#components/mobile/picker/categoryGroups';
+import { DateField } from '#components/mobile/picker/DateField';
+import { MobileSelect } from '#components/mobile/picker/MobileSelect';
 import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
@@ -97,12 +101,6 @@ export function FixedEntryForm({
   const openAccounts = accounts.filter(
     account => !account.closed || account.id === accountId,
   );
-
-  function getAccountName(id: string, accountName: string) {
-    return cards.some(card => card.card_account_id === id)
-      ? t('{{name}} (cartão)', { name: accountName })
-      : accountName;
-  }
 
   const groups = categoryGroups
     .filter(group => Boolean(group.is_income) === (type === 'income'))
@@ -266,28 +264,25 @@ export function FixedEntryForm({
     <View style={{ gap: 12, padding: 12, paddingBottom: mobileNavClearance() }}>
       {!schedule && (
         <Field label={t('Tipo')}>
-          <select
-            aria-label={t('Tipo')}
+          <MobileSelect
+            label={t('Tipo')}
             value={type}
-            onChange={event => {
-              const next = event.currentTarget.value;
+            onChange={next => {
               setType(
                 next === 'income' || next === 'transfer' ? next : 'expense',
               );
               setCategoryId('');
             }}
-            style={mobileFieldStyle}
-          >
-            <option value="expense">
-              <Trans>Despesa</Trans>
-            </option>
-            <option value="income">
-              <Trans>Receita</Trans>
-            </option>
-            <option value="transfer">
-              <Trans>Transferência</Trans>
-            </option>
-          </select>
+            groups={[
+              {
+                options: [
+                  { value: 'expense', label: t('Despesa') },
+                  { value: 'income', label: t('Receita') },
+                  { value: 'transfer', label: t('Transferência') },
+                ],
+              },
+            ]}
+          />
         </Field>
       )}
 
@@ -313,104 +308,76 @@ export function FixedEntryForm({
           type === 'transfer' ? t('Conta de origem') : t('Conta ou cartão')
         }
       >
-        <select
-          aria-label={
+        <MobileSelect
+          label={
             type === 'transfer' ? t('Conta de origem') : t('Conta ou cartão')
           }
+          placeholder={t('Select an account')}
           value={accountId}
-          onChange={event => setAccountId(event.currentTarget.value)}
-          style={mobileFieldStyle}
-        >
-          <option value="">
-            <Trans>Select an account</Trans>
-          </option>
-          {openAccounts.map(account => (
-            <option key={account.id} value={account.id}>
-              {getAccountName(account.id, account.name)}
-            </option>
-          ))}
-        </select>
+          onChange={setAccountId}
+          groups={getAccountGroups(openAccounts, cards, {
+            accounts: t('Accounts'),
+            cards: t('Credit cards'),
+          })}
+        />
       </Field>
 
       {type === 'transfer' ? (
         <Field label={t('Conta de destino')}>
-          <select
-            aria-label={t('Conta de destino')}
+          <MobileSelect
+            label={t('Conta de destino')}
+            placeholder={t('Select an account')}
             value={destinationId}
-            onChange={event => setDestinationId(event.currentTarget.value)}
-            style={mobileFieldStyle}
-          >
-            <option value="">
-              <Trans>Select an account</Trans>
-            </option>
-            {accounts
-              .filter(
+            onChange={setDestinationId}
+            groups={getAccountGroups(
+              accounts.filter(
                 account =>
                   account.id !== accountId &&
                   (!account.closed || account.id === destinationId),
-              )
-              .map(account => (
-                <option key={account.id} value={account.id}>
-                  {getAccountName(account.id, account.name)}
-                </option>
-              ))}
-          </select>
+              ),
+              cards,
+              { accounts: t('Accounts'), cards: t('Credit cards') },
+            )}
+          />
         </Field>
       ) : (
         <Field label={t('Categoria')}>
-          <select
-            aria-label={t('Categoria')}
+          <MobileSelect
+            label={t('Categoria')}
+            placeholder={t('Escolha uma categoria')}
             value={categoryId}
-            onChange={event => setCategoryId(event.currentTarget.value)}
-            style={mobileFieldStyle}
-          >
-            <option value="">
-              <Trans>Escolha uma categoria</Trans>
-            </option>
-            {groups.map(group => (
-              <optgroup key={group.id} label={group.name}>
-                {group.categories.map(category => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+            onChange={setCategoryId}
+            groups={getCategoryPickerGroups(groups, { showHidden: true })}
+          />
         </Field>
       )}
 
       <Field label={t('Repetição')}>
-        <select
-          aria-label={t('Repetição')}
+        <MobileSelect
+          label={t('Repetição')}
           value={frequency}
-          onChange={event => {
-            const next = event.currentTarget.value;
+          onChange={next => {
             setFrequency(
               next === 'weekly' || next === 'yearly' ? next : 'monthly',
             );
           }}
-          style={mobileFieldStyle}
-        >
-          <option value="weekly">
-            <Trans>Semanal</Trans>
-          </option>
-          <option value="monthly">
-            <Trans>Mensal</Trans>
-          </option>
-          <option value="yearly">
-            <Trans>Anual</Trans>
-          </option>
-        </select>
+          groups={[
+            {
+              options: [
+                { value: 'weekly', label: t('Semanal') },
+                { value: 'monthly', label: t('Mensal') },
+                { value: 'yearly', label: t('Anual') },
+              ],
+            },
+          ]}
+        />
       </Field>
 
       <Field label={t('Próximo vencimento')}>
-        <Input
-          aria-label={t('Próximo vencimento')}
-          type="date"
+        <DateField
+          label={t('Próximo vencimento')}
           value={date}
-          onChange={event => setDate(event.currentTarget.value)}
-          style={mobileFieldStyle}
+          onChange={setDate}
         />
       </Field>
 

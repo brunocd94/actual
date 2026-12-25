@@ -35,10 +35,7 @@ export function calculateCreditCardInvoices(
   );
   const getClosingDate = (transaction: CreditCardLedgerTransaction) =>
     transaction.invoiceMonth && !transaction.isPayment
-      ? closingDateOnOrAfter(
-          `${transaction.invoiceMonth}-01`,
-          card.closing_day,
-        )
+      ? closingDateOnOrAfter(`${transaction.invoiceMonth}-01`, card.closing_day)
       : closingDateOnOrAfter(transaction.date, card.closing_day);
   const chosenDates = eligibleTransactions.map(getClosingDate);
   const currentClosingDate = closingDateOnOrAfter(today, card.closing_day);

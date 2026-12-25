@@ -34,6 +34,7 @@ import {
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { SectionLabel } from '#components/forms';
 import { LabeledCheckbox } from '#components/forms/LabeledCheckbox';
+import { DateField } from '#components/mobile/picker/DateField';
 import { TableHeader, TableWithNavigator } from '#components/table';
 import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
@@ -1075,11 +1076,11 @@ export function ImportTransactionsModal({
               }}
             >
               <Trans>Only import transactions since:</Trans>
-              <Input
+              <DateField
                 id="start-date-filter"
-                type="date"
+                label={t('Only import transactions since:')}
                 value={startDate}
-                onChangeValue={value => setStartDate(value)}
+                onChange={setStartDate}
                 style={{ width: 150 }}
               />
             </label>

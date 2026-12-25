@@ -1,6 +1,8 @@
 import { useContext, useState } from 'react';
 import { RangeCalendarStateContext } from 'react-aria-components';
 
+import { Select } from '#Select';
+
 // react-aria's CalendarYearPicker windows its year list by stepping whole
 // years from minValue, which drops maxValue's year whenever the range doesn't
 // span full years — for a budget that's most of the time. Build the list from
@@ -22,20 +24,12 @@ export function YearSelect({ label }: { label: string }) {
     (_, i) => minYear + i,
   );
   return (
-    <select
+    <Select
+      bare
       aria-label={label}
       value={state.focusedDate.year}
-      onChange={e =>
-        state.setFocusedDate(
-          state.focusedDate.set({ year: Number(e.target.value) }),
-        )
-      }
-    >
-      {years.map(year => (
-        <option key={year} value={year}>
-          {year}
-        </option>
-      ))}
-    </select>
+      onChange={year => state.setFocusedDate(state.focusedDate.set({ year }))}
+      options={years.map(year => [year, String(year)])}
+    />
   );
 }

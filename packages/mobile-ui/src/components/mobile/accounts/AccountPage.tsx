@@ -31,9 +31,9 @@ import { AccountTransactions } from './AccountTransactions';
 import { AdjustBalance } from './AdjustBalance';
 import { AllAccountTransactions } from './AllAccountTransactions';
 import { MonthlyTransactions } from './MonthlyTransactions';
-import { OpenInvoices } from './OpenInvoices';
 import { OffBudgetAccountTransactions } from './OffBudgetAccountTransactions';
 import { OnBudgetAccountTransactions } from './OnBudgetAccountTransactions';
+import { OpenInvoices } from './OpenInvoices';
 import { TransactionFilter } from './TransactionFilter';
 
 export function AccountPage() {

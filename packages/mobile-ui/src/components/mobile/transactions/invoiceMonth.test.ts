@@ -2,6 +2,7 @@ import {
   getDefaultInvoiceMonth,
   getInvoiceDates,
   getInvoiceMonthOptions,
+  getInvoiceTiming,
   toStoredInvoiceMonth,
 } from './invoiceMonth';
 
@@ -38,5 +39,16 @@ describe('invoice month of a card purchase', () => {
       closingDate: '2027-01-22',
       dueDate: '2027-02-13',
     });
+  });
+});
+
+describe('getInvoiceTiming', () => {
+  const card = { closing_day: 10, due_day: 20 };
+
+  it('tells the open invoice from the past and future ones', () => {
+    // On 15 March the March invoice has closed, April's is open.
+    expect(getInvoiceTiming('2026-03', card, '2026-03-15')).toBe('past');
+    expect(getInvoiceTiming('2026-04', card, '2026-03-15')).toBe('current');
+    expect(getInvoiceTiming('2026-05', card, '2026-03-15')).toBe('future');
   });
 });

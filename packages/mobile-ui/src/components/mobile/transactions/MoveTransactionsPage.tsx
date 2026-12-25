@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@myfinances/components/button';
-import { Input } from '@myfinances/components/input';
 import { Text } from '@myfinances/components/text';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
@@ -15,6 +14,9 @@ import { FinancialText } from '#components/FinancialText';
 import { Checkbox } from '#components/forms';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
+import { getAccountGroups } from '#components/mobile/picker/accountGroups';
+import { getCategoryPickerGroups } from '#components/mobile/picker/categoryGroups';
+import { MobileSelect } from '#components/mobile/picker/MobileSelect';
 import {
   getBatchChanges,
   getMovableTransactions,
@@ -33,6 +35,7 @@ import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { useQuickStatus } from '#hooks/useQuickStatus';
+import { useTags } from '#hooks/useTags';
 import { pushModal } from '#modals/modalsSlice';
 import { aqlQuery } from '#queries/aqlQuery';
 import { useDispatch } from '#redux';
@@ -42,14 +45,9 @@ import { formatAccountAmount } from '#util/formatAccountAmount';
 // every match.
 const ROW_LIMIT = 200;
 const selectStyle = {
-  width: '100%',
   minHeight: 44,
-  flexShrink: 0,
   borderRadius: 10,
   border: `1px solid ${theme.formInputBorderSelected}`,
-  backgroundColor: theme.formInputBackground,
-  color: theme.formInputText,
-  padding: '0 12px',
 };
 // Stands for the transactions that have no category yet.
 const NO_CATEGORY = 'none';
@@ -74,6 +72,7 @@ export function MoveTransactionsPage() {
     useCategories();
   const { data: cards = [] } = useCreditCards();
   const { data: payees = [] } = usePayees();
+  const { data: tags = [] } = useTags();
   // Transactions have no time of day.
   const dayFormat = useDateFormat();
   const format = useFormat();
@@ -130,8 +129,7 @@ export function MoveTransactionsPage() {
   const matches = getMovableTransactions(transactions, action)
     .filter(
       transaction =>
-        !targetGroup ||
-        isIncomeEntry(transaction) === !!targetGroup.is_income,
+        !targetGroup || isIncomeEntry(transaction) === !!targetGroup.is_income,
     )
     .filter(
       transaction =>
@@ -151,16 +149,11 @@ export function MoveTransactionsPage() {
       (action === 'tag' ? toTag(value) !== '' : value !== ''));
 
   const toOptions = (groups: typeof categoryGroups) =>
-    groups.map(group => (
-      <optgroup key={group.id} label={group.name}>
-        {(group.categories ?? []).map(category => (
-          <option key={category.id} value={category.id}>
-            {category.name}
-          </option>
-        ))}
-      </optgroup>
-    ));
-  const categoryOptions = toOptions(categoryGroups);
+    getCategoryPickerGroups(groups, { showHidden: true });
+  const accountTitles = {
+    accounts: t('Accounts'),
+    cards: t('Credit cards'),
+  };
   // Income goes only to income categories, and expenses to expense ones.
   const targetOptions = toOptions(
     categoryGroups.filter(group =>
@@ -237,31 +230,26 @@ export function MoveTransactionsPage() {
           paddingBottom: mobileNavClearance(12),
         }}
       >
-        <select
-          aria-label={t('Ação')}
+        <MobileSelect
+          label={t('Ação')}
           value={action}
-          onChange={event => {
-            setAction(event.currentTarget.value as BatchAction);
+          onChange={next => {
+            setAction(next as BatchAction);
             setValue('');
           }}
           style={selectStyle}
-        >
-          <option value="account">
-            <Trans>Mudar de conta ou cartão</Trans>
-          </option>
-          <option value="category">
-            <Trans>Mudar categoria</Trans>
-          </option>
-          <option value="status">
-            <Trans>Marcar como efetivada ou não</Trans>
-          </option>
-          <option value="tag">
-            <Trans>Adicionar tag</Trans>
-          </option>
-          <option value="delete">
-            <Trans>Excluir</Trans>
-          </option>
-        </select>
+          groups={[
+            {
+              options: [
+                { value: 'account', label: t('Mudar de conta ou cartão') },
+                { value: 'category', label: t('Mudar categoria') },
+                { value: 'status', label: t('Marcar como efetivada ou não') },
+                { value: 'tag', label: t('Adicionar tag') },
+                { value: 'delete', label: t('Excluir') },
+              ],
+            },
+          ]}
+        />
 
         <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Checkbox
@@ -302,92 +290,85 @@ export function MoveTransactionsPage() {
           </Button>
         </View>
 
-        <select
-          aria-label={t('Da conta')}
+        <MobileSelect
+          label={t('Da conta')}
           value={sourceAccountId}
-          onChange={event => setSourceAccountId(event.currentTarget.value)}
+          onChange={setSourceAccountId}
           style={selectStyle}
-        >
-          <option value="">
-            <Trans>De qualquer conta</Trans>
-          </option>
-          {accounts.map(account => (
-            <option key={account.id} value={account.id}>
-              {account.name}
-            </option>
-          ))}
-        </select>
+          groups={[
+            { options: [{ value: '', label: t('De qualquer conta') }] },
+            ...getAccountGroups(accounts, cards, accountTitles),
+          ]}
+        />
 
-        <select
-          aria-label={t('Da categoria')}
+        <MobileSelect
+          label={t('Da categoria')}
           value={sourceCategoryId}
-          onChange={event => setSourceCategoryId(event.currentTarget.value)}
+          onChange={setSourceCategoryId}
           style={selectStyle}
-        >
-          <option value="">
-            <Trans>De qualquer categoria</Trans>
-          </option>
-          <option value={NO_CATEGORY}>
-            <Trans>Sem categoria</Trans>
-          </option>
-          {categoryOptions}
-        </select>
+          groups={[
+            {
+              options: [
+                { value: '', label: t('De qualquer categoria') },
+                { value: NO_CATEGORY, label: t('Sem categoria') },
+              ],
+            },
+            ...toOptions(categoryGroups),
+          ]}
+        />
 
         {action === 'account' && (
-          <select
-            aria-label={t('Destino')}
+          <MobileSelect
+            label={t('Destino')}
+            placeholder={t('Selecionar destino')}
             value={value}
-            onChange={event => setValue(event.currentTarget.value)}
+            onChange={setValue}
             style={selectStyle}
-          >
-            <option value="">
-              <Trans>Selecionar destino</Trans>
-            </option>
-            {destinations.map(account => (
-              <option key={account.id} value={account.id}>
-                {account.name}
-              </option>
-            ))}
-          </select>
+            groups={getAccountGroups(destinations, cards, accountTitles)}
+          />
         )}
         {action === 'category' && (
-          <select
-            aria-label={t('Para a categoria')}
+          <MobileSelect
+            label={t('Para a categoria')}
+            placeholder={t('Para qual categoria')}
             value={value}
-            onChange={event => setValue(event.currentTarget.value)}
+            onChange={setValue}
             style={selectStyle}
-          >
-            <option value="">
-              <Trans>Para qual categoria</Trans>
-            </option>
-            {targetOptions}
-          </select>
+            groups={targetOptions}
+          />
         )}
         {action === 'status' && (
-          <select
-            aria-label={t('Situação')}
+          <MobileSelect
+            label={t('Situação')}
+            placeholder={t('Selecionar situação')}
             value={value}
-            onChange={event => setValue(event.currentTarget.value)}
+            onChange={setValue}
             style={selectStyle}
-          >
-            <option value="">
-              <Trans>Selecionar situação</Trans>
-            </option>
-            <option value="cleared">
-              <Trans>Cleared</Trans>
-            </option>
-            <option value="pending">
-              <Trans>Uncleared</Trans>
-            </option>
-          </select>
+            groups={[
+              {
+                options: [
+                  { value: 'cleared', label: t('Cleared') },
+                  { value: 'pending', label: t('Uncleared') },
+                ],
+              },
+            ]}
+          />
         )}
         {action === 'tag' && (
-          <Input
-            aria-label={t('Tag')}
-            placeholder={t('Tag')}
+          <MobileSelect
+            label={t('Tag')}
+            placeholder={t('Selecionar tags')}
             value={value}
-            onChangeValue={setValue}
+            onChange={setValue}
             style={selectStyle}
+            groups={[
+              {
+                options: tags.map(item => ({
+                  value: item.tag,
+                  label: `#${item.tag}`,
+                })),
+              },
+            ]}
           />
         )}
 

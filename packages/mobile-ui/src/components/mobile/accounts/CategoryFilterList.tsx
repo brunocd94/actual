@@ -1,7 +1,6 @@
 import type { PointerEvent } from 'react';
 
 import { Button } from '@myfinances/components/button';
-import { LEGACY_CHART_COLORS } from '@myfinances/components/color-picker';
 import { SvgCheckmark } from '@myfinances/components/icons/v1';
 import { Text } from '@myfinances/components/text';
 import { View } from '@myfinances/components/view';
@@ -10,21 +9,7 @@ import type {
   CategoryGroupEntity,
 } from '@myfinances/core/types/models';
 
-function getCategoryColor(value?: string | null) {
-  if (value && /^#[\da-f]{6}$/i.test(value)) return value;
-  const index = [
-    'chartQual1',
-    'chartQual2',
-    'chartQual3',
-    'chartQual4',
-    'chartQual5',
-    'chartQual6',
-    'chartQual7',
-    'chartQual8',
-    'chartQual9',
-  ].indexOf(value ?? '');
-  return LEGACY_CHART_COLORS[index] ?? LEGACY_CHART_COLORS[0];
-}
+import { CategoryDot } from './CategoryDot';
 
 type Props = {
   groups: CategoryGroupEntity[];
@@ -53,7 +38,7 @@ export function CategoryFilterList({
   return (
     <View>
       {groups.map(group => {
-        const color = getCategoryColor(group.color);
+        const color = group.color;
         const children = categories.filter(
           category => category.group === group.id,
         );
@@ -126,20 +111,5 @@ export function CategoryFilterList({
         );
       })}
     </View>
-  );
-}
-
-function CategoryDot({ color }: { color: string }) {
-  return (
-    <View
-      aria-hidden="true"
-      style={{
-        width: 10,
-        height: 10,
-        flexShrink: 0,
-        borderRadius: '50%',
-        backgroundColor: color,
-      }}
-    />
   );
 }

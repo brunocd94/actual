@@ -326,12 +326,10 @@ test.describe('Mobile Transactions', () => {
       form.getByRole('textbox', { name: 'Description' }),
     ).toHaveValue('just a note');
     await expect(form.getByTestId('category-field')).toHaveText('Food');
-    await expect(
-      form.getByTestId('account-field').locator('option:checked'),
-    ).toHaveText('HSBC');
-    await expect(form.locator('input[type="date"]')).toHaveValue('2025-10-31');
+    await expect(form.getByTestId('account-field')).toHaveText('HSBC');
+    await expect(form.getByTestId('date-field')).toHaveText('31/10/2025');
     await expect(form.getByRole('checkbox')).toBeChecked();
-    await expect(form.getByPlaceholder('#tag')).toBeVisible();
+    await expect(form.getByTestId('tags-field')).toHaveText('Select tags');
   });
 
   test('creates a transaction from `/accounts/:id` page', async () => {
