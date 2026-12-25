@@ -117,7 +117,22 @@ export function MoveTransactionsPage() {
   const offBudgetIds = new Set(
     accounts.filter(account => account.offbudget).map(account => account.id),
   );
+  // A positive entry on a card is a refund, which uses expense categories.
+  const cardLedgers = new Set(cards.map(card => card.card_account_id));
+  const isIncomeEntry = (transaction: TransactionEntity) =>
+    transaction.amount > 0 && !cardLedgers.has(transaction.account);
+  const targetGroup =
+    action === 'category'
+      ? categoryGroups.find(group =>
+          group.categories?.some(category => category.id === value),
+        )
+      : undefined;
   const matches = getMovableTransactions(transactions, action)
+    .filter(
+      transaction =>
+        !targetGroup ||
+        isIncomeEntry(transaction) === !!targetGroup.is_income,
+    )
     .filter(
       transaction =>
         (!sourceAccountId || transaction.account === sourceAccountId) &&
@@ -135,15 +150,23 @@ export function MoveTransactionsPage() {
     (action === 'delete' ||
       (action === 'tag' ? toTag(value) !== '' : value !== ''));
 
-  const categoryOptions = categoryGroups.map(group => (
-    <optgroup key={group.id} label={group.name}>
-      {(group.categories ?? []).map(category => (
-        <option key={category.id} value={category.id}>
-          {category.name}
-        </option>
-      ))}
-    </optgroup>
-  ));
+  const toOptions = (groups: typeof categoryGroups) =>
+    groups.map(group => (
+      <optgroup key={group.id} label={group.name}>
+        {(group.categories ?? []).map(category => (
+          <option key={category.id} value={category.id}>
+            {category.name}
+          </option>
+        ))}
+      </optgroup>
+    ));
+  const categoryOptions = toOptions(categoryGroups);
+  // Income goes only to income categories, and expenses to expense ones.
+  const targetOptions = toOptions(
+    categoryGroups.filter(group =>
+      selected.every(item => isIncomeEntry(item) === !!group.is_income),
+    ),
+  );
 
   const toggleSelected = (id: string) => {
     setSelectedIds(current => {
@@ -337,7 +360,7 @@ export function MoveTransactionsPage() {
             <option value="">
               <Trans>Para qual categoria</Trans>
             </option>
-            {categoryOptions}
+            {targetOptions}
           </select>
         )}
         {action === 'status' && (

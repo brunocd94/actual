@@ -1,7 +1,9 @@
 type HomeAccount = { include_in_total?: 0 | 1 };
 
-// What is shown on the home screen also counts in the total, so an account
-// outside the total is never shown there. Unset means shown.
+// Showing on the home screen and counting in the total are separate choices.
+// Accounts saved before the choice existed follow the total.
 export function isShownOnHome(account: HomeAccount, saved: string | undefined) {
-  return account.include_in_total !== 0 && saved !== 'false';
+  return saved === undefined
+    ? account.include_in_total !== 0
+    : saved !== 'false';
 }

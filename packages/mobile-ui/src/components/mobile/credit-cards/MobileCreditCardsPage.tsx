@@ -41,7 +41,7 @@ import type {
 import i18n from 'i18next';
 
 import { MODAL_Z_INDEX } from '#components/common/Modal';
-import { AdjustInvoiceDialog } from '#components/mobile/credit-cards/AdjustInvoiceDialog';
+import { AdjustAmountDialog } from '#components/mobile/AdjustAmountDialog';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { FieldLabel, mobileFieldStyle } from '#components/mobile/MobileForms';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
@@ -593,7 +593,10 @@ function CreditCardRow({
   const oldestUnpaidInvoice = invoices.find(
     invoice => invoice.remaining_amount > 0,
   );
-  const currentInvoice = invoices[invoices.length - 1];
+  // The one receiving purchases made today; later ones can exist already.
+  const currentInvoice =
+    invoices.find(invoice => invoice.closing_date >= monthUtils.currentDay()) ??
+    invoices[invoices.length - 1];
   const invoice = monthInvoice ?? oldestUnpaidInvoice ?? currentInvoice;
   const invoiceAmount = invoice?.remaining_amount ?? 0;
 
@@ -756,7 +759,10 @@ function CreditCardRow({
           <Trans>Ajuste manual</Trans>
         </Button>
         {isAdjusting && invoice && (
-          <AdjustInvoiceDialog
+          <AdjustAmountDialog
+            title={t('Ajuste manual')}
+            currentLabel={t('Fatura atual:')}
+            inputLabel={t('Valor correto da fatura')}
             current={invoiceAmount}
             onClose={() => setIsAdjusting(false)}
             onConfirm={amount => {

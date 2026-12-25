@@ -54,6 +54,7 @@ export const schema = {
     tombstone: f('boolean'),
     schedule: f('id', { ref: 'schedules' }),
     raw_synced_data: f('string'),
+    invoice_month: f('string'),
     // subtransactions is a special field added if the table has the
     // `splits: grouped` option
   },

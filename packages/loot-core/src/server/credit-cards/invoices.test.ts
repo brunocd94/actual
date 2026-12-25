@@ -125,6 +125,32 @@ describe('calculateCreditCardInvoices', () => {
     });
   });
 
+  it('puts a purchase in the invoice chosen for it', () => {
+    const invoices = calculateCreditCardInvoices(
+      card,
+      [
+        { date: '2026-01-05', amount: -10000, isPayment: false },
+        {
+          date: '2026-01-05',
+          amount: -3000,
+          isPayment: false,
+          invoiceMonth: '2026-03',
+        },
+      ],
+      '2026-01-09',
+    );
+
+    expect(
+      invoices.map(invoice => [
+        invoice.closing_date.slice(0, 7),
+        invoice.total_amount,
+      ]),
+    ).toEqual([
+      ['2026-01', 10000],
+      ['2026-03', 3000],
+    ]);
+  });
+
   it('keeps what is left on the same invoice after an advance payment', () => {
     const invoices = calculateCreditCardInvoices(
       card,

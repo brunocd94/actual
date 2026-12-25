@@ -20,7 +20,8 @@ type Gesture = {
   x: number;
   y: number;
   pointerY: number;
-  height: number;
+  // Of every sibling, as rows need not be the same height.
+  heights: number[];
   isDragging: boolean;
   element: HTMLElement;
   timer: number;
@@ -36,6 +37,24 @@ type Drag = {
   offset: number;
   height: number;
 };
+
+const sum = (values: number[]) =>
+  values.reduce((total, value) => total + value, 0);
+
+// The place a row lands once it covers half of the neighbor it passes.
+export function getDropIndex(heights: number[], from: number, offset: number) {
+  let to = from;
+  let passed = 0;
+  while (to + 1 < heights.length && offset > passed + heights[to + 1] / 2) {
+    to += 1;
+    passed += heights[to];
+  }
+  while (to > 0 && -offset > passed + heights[to - 1] / 2) {
+    to -= 1;
+    passed += heights[to];
+  }
+  return to;
+}
 
 export function moveItem<T>(items: readonly T[], from: number, to: number) {
   const next = [...items];
@@ -61,9 +80,16 @@ function findScroller(element: HTMLElement) {
 // Hold a row, then drag it up or down: it follows the finger and the others
 // make room.
 export function useHoldToReorder(
-  ids: readonly string[],
-  onMove: (from: number, to: number) => void,
+  savedIds: readonly string[],
+  // `targetId` is the row it now comes before, or null at the end.
+  onMove: (id: string, targetId: string | null) => void,
 ) {
+  // Shows the new order at once, until the saved one arrives.
+  const [moved, setMoved] = useState<{ from: string; ids: string[] } | null>(
+    null,
+  );
+  const savedKey = savedIds.join();
+  const ids = moved?.from === savedKey ? moved.ids : [...savedIds];
   const [list, setList] = useState<HTMLElement | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const gesture = useRef<Gesture | null>(null);
@@ -89,11 +115,12 @@ export function useHoldToReorder(
     if (!current?.isDragging) return;
     const scrolled = (current.scroller?.scrollTop ?? 0) - current.scrollStart;
     const distance = current.pointerY - current.y + scrolled;
+    const { from, heights } = current;
     const offset = Math.max(
-      -current.from * current.height,
-      Math.min((ids.length - 1 - current.from) * current.height, distance),
+      -sum(heights.slice(0, from)),
+      Math.min(sum(heights.slice(from + 1)), distance),
     );
-    const to = current.from + Math.round(offset / current.height);
+    const to = getDropIndex(heights, from, offset);
     if (to !== current.to) {
       current.to = to;
       hapticThresholdCrossed();
@@ -103,7 +130,7 @@ export function useHoldToReorder(
       from: current.from,
       to,
       offset,
-      height: current.height,
+      height: current.heights[current.from],
     });
   }
 
@@ -141,7 +168,8 @@ export function useHoldToReorder(
     follow();
   }
 
-  function getRowProps(id: string, index: number) {
+  function getItemProps(id: string) {
+    const index = ids.indexOf(id);
     const isDragged = drag?.id === id;
     let shift = 0;
     if (drag) {
@@ -155,8 +183,10 @@ export function useHoldToReorder(
     }
 
     return {
+      'data-reorder-id': id,
       'data-dragging': isDragged || undefined,
       style: {
+        position: 'relative' as const,
         transform: shift ? `translateY(${shift}px)` : undefined,
         // The dragged row keeps up with the finger; the others glide.
         transition: drag && !isDragged ? 'transform 160ms ease-out' : 'none',
@@ -166,11 +196,25 @@ export function useHoldToReorder(
           scale: '1.02',
         }),
       },
+    };
+  }
+
+  // For what is held to drag: the row itself or a part of it.
+  function getHandleProps(id: string) {
+    return {
+      style: { touchAction: 'pan-y', userSelect: 'none' as const },
       onPointerDownCapture(event: PointerEvent<HTMLElement>) {
         finish();
         didDrag.current = false;
         if (event.button !== 0) return;
-        const element = event.currentTarget;
+        const element =
+          event.currentTarget.closest<HTMLElement>('[data-reorder-id]');
+        if (!element?.parentElement) return;
+        const index = ids.indexOf(id);
+        const heights = [...element.parentElement.children]
+          .filter(child => child instanceof HTMLElement)
+          .filter(child => child.hasAttribute('data-reorder-id'))
+          .map(child => child.offsetHeight);
         gesture.current = {
           id,
           from: index,
@@ -178,9 +222,9 @@ export function useHoldToReorder(
           x: event.clientX,
           y: event.clientY,
           pointerY: event.clientY,
-          height: element.offsetHeight,
+          heights,
           isDragging: false,
-          element,
+          element: event.currentTarget,
           timer: window.setTimeout(start, HOLD_MS),
           scroller: null,
           scrollStart: 0,
@@ -205,7 +249,9 @@ export function useHoldToReorder(
       onPointerUpCapture() {
         const current = finish();
         if (current?.isDragging && current.to !== current.from) {
-          onMove(current.from, current.to);
+          const next = moveItem(ids, current.from, current.to);
+          setMoved({ from: savedKey, ids: next });
+          onMove(current.id, next[current.to + 1] ?? null);
         }
       },
       onPointerCancelCapture() {
@@ -218,8 +264,10 @@ export function useHoldToReorder(
   }
 
   return {
+    ids,
     listRef: setList,
-    getRowProps,
+    getItemProps,
+    getHandleProps,
     consumeDrag: () => {
       const dragged = didDrag.current;
       didDrag.current = false;

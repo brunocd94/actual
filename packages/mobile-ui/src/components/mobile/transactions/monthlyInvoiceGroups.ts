@@ -1,3 +1,4 @@
+import { isInInvoice } from '@myfinances/core/shared/credit-cards';
 import type {
   CreditCardEntity,
   CreditCardInvoice,
@@ -34,8 +35,7 @@ export function buildMonthlyInvoiceGroups(
     const purchases = transactions.filter(
       transaction =>
         transaction.account === card.card_account_id &&
-        transaction.date >= invoice.period_start &&
-        transaction.date <= invoice.closing_date &&
+        isInInvoice(transaction, invoice) &&
         !transaction.is_parent,
     );
     const listed = matchesSearch ? purchases.filter(matchesSearch) : purchases;

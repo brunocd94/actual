@@ -81,6 +81,8 @@ test.describe('Mobile Credit Cards', () => {
     await page
       .getByRole('combobox', { name: 'Installments' })
       .selectOption('3');
+    // It starts on the open invoice; this old purchase goes back to its own.
+    await page.getByRole('combobox', { name: 'Statement' }).selectOption('2016-01');
     await page.getByRole('textbox', { name: 'Description' }).fill('Laptop');
     await page.getByTestId('category-field').click();
     await page.getByRole('button', { name: 'Electronics' }).click();

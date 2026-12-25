@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   Modal as AriaModal,
   Dialog,
@@ -6,6 +7,7 @@ import {
 } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
+import { css } from '@emotion/css';
 import { Button } from '@myfinances/components/button';
 import {
   ColorPicker,
@@ -29,6 +31,8 @@ import {
   useCreateCategoryMutation,
   useDeleteCategoryGroupMutation,
   useDeleteCategoryMutation,
+  useMoveCategoryGroupMutation,
+  useMoveCategoryMutation,
   useUpdateCategoryGroupMutation,
 } from '#budget';
 import { MODAL_Z_INDEX } from '#components/common/Modal';
@@ -43,6 +47,7 @@ import { TagsList } from '#components/mobile/tags/TagsList';
 import { getTagTransactionsLocationState } from '#components/mobile/tags/utils';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useCategories } from '#hooks/useCategories';
+import { useHoldToReorder } from '#hooks/useHoldToReorder';
 import { useNavigate } from '#hooks/useNavigate';
 import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useTags } from '#hooks/useTags';
@@ -253,15 +258,10 @@ export function MobileCategoriesPage() {
             </Text>
           </View>
         ) : (
-          <View
-            style={{
-              borderRadius: radius.sheet,
-              overflow: 'hidden',
-              backgroundColor: theme.settingsCardBackground,
-            }}
-          >
-            {groups.map(group => (
-              <Fragment key={group.id}>
+          <CategoryList
+            groups={groups}
+            renderGroup={(group, handleProps, subcategories) => (
+              <Fragment>
                 <View
                   style={{
                     minHeight: 68,
@@ -271,33 +271,42 @@ export function MobileCategoriesPage() {
                     borderBottom: `1px solid ${theme.settingsCardBorder}`,
                   }}
                 >
-                  <Button
-                    variant="bare"
-                    aria-label={t('Edit category {{name}}', {
-                      name: group.name,
-                    })}
-                    onPress={() => setEditor({ type: 'group', group })}
-                    style={{
-                      flex: 1,
-                      justifyContent: 'flex-start',
-                      gap: spacing.sm,
-                      padding: 0,
-                    }}
+                  <div
+                    {...handleProps}
+                    style={{ ...handleProps.style, flex: 1, display: 'flex' }}
                   >
-                    <CategoryIconView
-                      color={getCategoryColor(group.color)}
-                      icon={group.icon}
-                    />
-                    <Text
+                    <Button
+                      variant="bare"
+                      aria-label={t('Edit category {{name}}', {
+                        name: group.name,
+                      })}
+                      onPress={() => {
+                        if (!handleProps.consumeDrag()) {
+                          setEditor({ type: 'group', group });
+                        }
+                      }}
                       style={{
-                        ...styles.mediumText,
-                        fontWeight: 600,
-                        color: theme.mobileContentText,
+                        flex: 1,
+                        justifyContent: 'flex-start',
+                        gap: spacing.sm,
+                        padding: 0,
                       }}
                     >
-                      {group.name}
-                    </Text>
-                  </Button>
+                      <CategoryIconView
+                        color={getCategoryColor(group.color)}
+                        icon={group.icon}
+                      />
+                      <Text
+                        style={{
+                          ...styles.mediumText,
+                          fontWeight: 600,
+                          color: theme.mobileContentText,
+                        }}
+                      >
+                        {group.name}
+                      </Text>
+                    </Button>
+                  </div>
                   <Button
                     variant="bare"
                     aria-label={t('Add subcategory to {{name}}', {
@@ -324,51 +333,63 @@ export function MobileCategoriesPage() {
                     <SvgTrash width={16} height={16} />
                   </Button>
                 </View>
-                {group.categories?.map(category => (
-                  <View
-                    key={category.id}
-                    style={{
-                      minHeight: 52,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingLeft: 52,
-                      paddingRight: spacing.md,
-                      gap: spacing.sm,
-                      borderBottom: `1px solid ${theme.settingsCardBorder}`,
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: radius.pill,
-                        backgroundColor: getCategoryColor(group.color),
-                      }}
-                    />
-                    <Text style={{ flex: 1, color: theme.mobileContentText }}>
-                      {category.name}
-                    </Text>
-                    <Button
-                      variant="bare"
-                      aria-label={t('Delete subcategory {{name}}', {
-                        name: category.name,
-                      })}
-                      onPress={() => void removeSubcategory(category)}
-                      style={{
-                        width: 32,
-                        height: 32,
-                        padding: 0,
-                        backgroundColor: 'transparent',
-                        color: theme.mobileContentText,
-                      }}
-                    >
-                      <SvgTrash width={16} height={16} />
-                    </Button>
-                  </View>
-                ))}
+                {subcategories}
               </Fragment>
-            ))}
-          </View>
+            )}
+            renderCategory={(group, category, handleProps) => (
+              <View
+                style={{
+                  minHeight: 52,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingLeft: 52,
+                  paddingRight: spacing.md,
+                  gap: spacing.sm,
+                  borderBottom: `1px solid ${theme.settingsCardBorder}`,
+                }}
+              >
+                <View
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: radius.pill,
+                    backgroundColor: getCategoryColor(group.color),
+                  }}
+                />
+                {/* Held by the name, so a drag can't end on the trash. */}
+                <div
+                  {...handleProps}
+                  style={{
+                    ...handleProps.style,
+                    flex: 1,
+                    alignSelf: 'stretch',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text style={{ color: theme.mobileContentText }}>
+                    {category.name}
+                  </Text>
+                </div>
+                <Button
+                  variant="bare"
+                  aria-label={t('Delete subcategory {{name}}', {
+                    name: category.name,
+                  })}
+                  onPress={() => void removeSubcategory(category)}
+                  style={{
+                    width: 32,
+                    height: 32,
+                    padding: 0,
+                    backgroundColor: 'transparent',
+                    color: theme.mobileContentText,
+                  }}
+                >
+                  <SvgTrash width={16} height={16} />
+                </Button>
+              </View>
+            )}
+          />
         )}
       </View>
 
@@ -381,6 +402,119 @@ export function MobileCategoriesPage() {
       )}
     </Page>
   );
+}
+
+type HandleProps = ReturnType<
+  ReturnType<typeof useHoldToReorder>['getHandleProps']
+> & { consumeDrag: () => boolean };
+
+type CategoryListProps = {
+  groups: CategoryGroupEntity[];
+  renderGroup: (
+    group: CategoryGroupEntity,
+    handleProps: HandleProps,
+    subcategories: ReactNode,
+  ) => ReactNode;
+  renderCategory: (
+    group: CategoryGroupEntity,
+    category: CategoryEntity,
+    handleProps: HandleProps,
+  ) => ReactNode;
+};
+
+// Groups are reordered among themselves, and subcategories within their group.
+// The order set here is the one offered when registering a transaction.
+function CategoryList({
+  groups,
+  renderGroup,
+  renderCategory,
+}: CategoryListProps) {
+  const { mutate: moveGroup } = useMoveCategoryGroupMutation();
+  const { ids, listRef, getItemProps, getHandleProps, consumeDrag } =
+    useHoldToReorder(
+      groups.map(group => group.id),
+      (id, targetId) => moveGroup({ id, targetId }),
+    );
+
+  return (
+    <div
+      ref={listRef}
+      className={css({
+        flexShrink: 0,
+        borderRadius: radius.sheet,
+        overflow: 'hidden',
+        backgroundColor: theme.settingsCardBackground,
+      })}
+    >
+      {ids.map(id => {
+        const group = groups.find(item => item.id === id);
+        if (!group) return null;
+        const item = getItemProps(id);
+        return (
+          <div
+            key={id}
+            {...item}
+            style={{
+              ...item.style,
+              backgroundColor: theme.settingsCardBackground,
+            }}
+          >
+            {renderGroup(
+              group,
+              { ...getHandleProps(id), consumeDrag },
+              <SubcategoryList group={group} renderCategory={renderCategory} />,
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function SubcategoryList({
+  group,
+  renderCategory,
+}: {
+  group: CategoryGroupEntity;
+  renderCategory: CategoryListProps['renderCategory'];
+}) {
+  const { mutate: moveCategory } = useMoveCategoryMutation();
+  const categories = group.categories ?? [];
+  const { ids, listRef, getItemProps, getHandleProps, consumeDrag } =
+    useHoldToReorder(
+      categories.map(category => category.id),
+      (id, targetId) => moveCategory({ id, groupId: group.id, targetId }),
+    );
+
+  return (
+    <div ref={listRef}>
+      {ids.map(id => {
+        const category = categories.find(item => item.id === id);
+        if (!category) return null;
+        const item = getItemProps(id);
+        return (
+          <div
+            key={id}
+            {...item}
+            style={{
+              ...item.style,
+              backgroundColor: theme.settingsCardBackground,
+            }}
+          >
+            {renderCategory(group, category, {
+              ...getHandleProps(id),
+              consumeDrag,
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Names start with a capital, whatever the keyboard does.
+function capitalizeFirst(text: string) {
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }
 
 function CategoryTab({
@@ -522,7 +656,10 @@ function CategoryEditorSheet({
             aria-label={t('Category name')}
             placeholder={t('Category name')}
             value={name}
-            onChange={event => setName(event.currentTarget.value)}
+            onChange={event =>
+              setName(capitalizeFirst(event.currentTarget.value))
+            }
+            autoCapitalize="sentences"
             autoFocus
           />
           {!isSubcategory && (

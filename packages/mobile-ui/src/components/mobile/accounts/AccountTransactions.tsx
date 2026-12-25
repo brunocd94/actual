@@ -139,12 +139,23 @@ function TransactionListWithPreviews({
       query = query.filter({ category: { $oneof: categoryIds } });
     }
     if (isCreditCard) {
-      query = query.filter({
-        ...(typeFilter !== 'transfer' && { 'payee.transfer_acct': null }),
-        ...(invoiceStart && { date: { $gte: invoiceStart } }),
-      });
-      if (invoiceEnd) {
-        query = query.filter({ date: { $lte: invoiceEnd } });
+      if (typeFilter !== 'transfer') {
+        query = query.filter({ 'payee.transfer_acct': null });
+      }
+      // The purchases of an invoice: by date, or because it was chosen.
+      if (invoiceStart && invoiceEnd) {
+        query = query.filter({
+          $or: [
+            {
+              $and: [
+                { invoice_month: null },
+                { date: { $gte: invoiceStart } },
+                { date: { $lte: invoiceEnd } },
+              ],
+            },
+            { invoice_month: invoiceEnd.slice(0, 7) },
+          ],
+        });
       }
     }
     return query;

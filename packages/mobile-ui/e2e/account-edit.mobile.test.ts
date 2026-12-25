@@ -38,17 +38,14 @@ test.describe('Mobile Account Edit', () => {
       .getByRole('dialog', { name: /hex/i })
       .getByRole('button', { name: 'Save' })
       .click();
-    // On the home screen implies counting in the total.
+    // The two options are independent, and accounts have no type.
+    await expect(form.getByText('Account type')).toHaveCount(0);
     const onHome = form.getByRole('checkbox', { name: 'Show on home screen' });
     const inTotal = form.getByRole('checkbox', { name: 'Include in total' });
     await expect(onHome).toBeChecked();
-    await expect(inTotal).toBeDisabled();
-    await onHome.click();
     await inTotal.click();
     await expect(inTotal).not.toBeChecked();
-    await onHome.click();
-    await expect(inTotal).toBeChecked();
-    await expect(inTotal).toBeDisabled();
+    await expect(onHome).toBeChecked();
 
     // The name is left as it is, which used to block saving.
     await form.getByRole('button', { name: 'Save' }).click();

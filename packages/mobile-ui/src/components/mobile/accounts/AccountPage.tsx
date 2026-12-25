@@ -28,8 +28,10 @@ import {
 import { useDispatch, useSelector } from '#redux';
 
 import { AccountTransactions } from './AccountTransactions';
+import { AdjustBalance } from './AdjustBalance';
 import { AllAccountTransactions } from './AllAccountTransactions';
 import { MonthlyTransactions } from './MonthlyTransactions';
+import { OpenInvoices } from './OpenInvoices';
 import { OffBudgetAccountTransactions } from './OffBudgetAccountTransactions';
 import { OnBudgetAccountTransactions } from './OnBudgetAccountTransactions';
 import { TransactionFilter } from './TransactionFilter';
@@ -119,7 +121,12 @@ export function AccountPage() {
       {/* This key forces the whole table rerender when the number format changes */}
       <Fragment key={numberFormat + hideFraction}>
         {account ? (
-          <AccountTransactions account={account} isCreditCard={!!card} />
+          <>
+            {/* A card is adjusted by its invoice, on the cards screen. */}
+            {!card && <AdjustBalance accountId={account.id} />}
+            {!card && <OpenInvoices accountId={account.id} />}
+            <AccountTransactions account={account} isCreditCard={!!card} />
+          </>
         ) : accountIdParam === 'onbudget' ? (
           <OnBudgetAccountTransactions />
         ) : accountIdParam === 'offbudget' ? (

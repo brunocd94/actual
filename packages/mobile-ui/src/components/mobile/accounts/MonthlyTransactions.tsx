@@ -177,7 +177,16 @@ function MonthlyTransactionsContent() {
   const cardQuery = q('transactions')
     .filter({
       ...(!allMonths && {
-        $and: [{ date: { $gte: cardStart } }, { date: { $lte: cardEnd } }],
+        $or: [
+          {
+            $and: [{ date: { $gte: cardStart } }, { date: { $lte: cardEnd } }],
+          },
+          {
+            invoice_month: {
+              $oneof: closingDates.map(date => date.slice(0, 7)),
+            },
+          },
+        ],
       }),
       account: { $oneof: cardIds },
       'payee.transfer_acct': null,

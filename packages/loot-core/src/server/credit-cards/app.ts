@@ -2,7 +2,10 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { app as accountsApp } from '#server/accounts/app';
 import { createApp } from '#server/app';
-import { app as budgetApp } from '#server/budget/app';
+import {
+  ADJUSTMENT_NAME,
+  getAdjustmentCategoryId,
+} from '#server/budget/adjustment';
 import * as db from '#server/db';
 import { APIError } from '#server/errors';
 import { mutator } from '#server/mutators';
@@ -67,8 +70,9 @@ async function getCreditCardInvoices(
             amount: number;
             transfer_acct: string | null;
             notes: string | null;
+            invoice_month: string | null;
           }>(
-            `SELECT t.date, t.amount, t.notes, p.transfer_acct
+            `SELECT t.date, t.amount, t.notes, t.invoice_month, p.transfer_acct
              FROM v_transactions_internal_alive t
              LEFT JOIN payees p ON p.id = t.payee
              WHERE t.account = ? AND t.is_parent = 0
@@ -85,6 +89,7 @@ async function getCreditCardInvoices(
           isPayment:
             transaction.transfer_acct != null && transaction.amount > 0,
           carriesOver: hasPartialPaymentTag(transaction.notes),
+          invoiceMonth: transaction.invoice_month,
         })),
         asOf,
         { includeEmpty: options.includeEmpty },
@@ -206,34 +211,6 @@ async function deleteCreditCard({ id }: Pick<CreditCardEntity, 'id'>) {
   await db.delete_('credit_cards', id);
 }
 
-const ADJUSTMENT_NAME = 'Ajuste';
-
-async function getAdjustmentCategoryId() {
-  const category = await db.first<{ id: string }>(
-    `SELECT id FROM categories
-     WHERE tombstone = 0 AND is_income = 0 AND LOWER(name) = LOWER(?)`,
-    [ADJUSTMENT_NAME],
-  );
-  if (category) {
-    return category.id;
-  }
-
-  const group = await db.first<{ id: string }>(
-    `SELECT id FROM category_groups
-     WHERE tombstone = 0 AND is_income = 0 AND LOWER(name) = LOWER(?)`,
-    [ADJUSTMENT_NAME],
-  );
-  const groupId =
-    group?.id ??
-    (await budgetApp.handlers['category-group-create']({
-      name: ADJUSTMENT_NAME,
-    }));
-  return budgetApp.handlers['category-create']({
-    name: ADJUSTMENT_NAME,
-    groupId,
-  });
-}
-
 // Records the difference between what the app adds up and what the bank
 // charges: an expense when the invoice is higher, a credit when it is lower.
 async function adjustCreditCardInvoice({
@@ -270,7 +247,8 @@ async function adjustCreditCardInvoice({
     amount: -difference,
     category,
     notes: ADJUSTMENT_NAME,
-    // Inside the invoice, and never later than today.
+    invoice_month: invoice.closing_date.slice(0, 7),
+    // Never later than today.
     date: invoice.closing_date < today ? invoice.closing_date : today,
     cleared: true,
   });

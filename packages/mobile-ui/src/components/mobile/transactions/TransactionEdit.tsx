@@ -97,6 +97,7 @@ import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
+import { useLocale } from '#hooks/useLocale';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useLocationPermission } from '#hooks/useLocationPermission';
 import { useNavigate } from '#hooks/useNavigate';
@@ -128,11 +129,17 @@ import {
   addInstallmentMarker,
   formatInvoiceDateBR,
   getInstallmentScheduleDates,
-  getPurchaseInvoiceDates,
   parseInstallmentInfo,
   splitInstallmentAmounts,
   stripInstallmentMetadata,
 } from './installments';
+import {
+  getDefaultInvoiceMonth,
+  getInvoiceDates,
+  getInvoiceMonth,
+  getInvoiceMonthOptions,
+  toStoredInvoiceMonth,
+} from './invoiceMonth';
 import { SplitAmountInput } from './SplitAmountInput';
 
 function getFieldName(transactionId: TransactionEntity['id'], field: string) {
@@ -816,6 +823,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const { t } = useTranslation();
     const { showSuccess } = useQuickStatus();
     const navigate = useNavigate();
+    const locale = useLocale();
     const dispatch = useDispatch();
     const [showHiddenCategories] = useLocalPref('budget.showHiddenCategories');
     const [upcomingLength = DEFAULT_UPCOMING_SCHEDULE_DAYS] = useSyncedPref(
@@ -844,6 +852,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     });
     // Null until the user picks, so an existing payment keeps what it has.
     const [partialChoice, setPartialChoice] = useState<boolean | null>(null);
+    const [invoiceChoice, setInvoiceChoice] = useState<string | null>(null);
 
     useEffect(() => {
       if (window.history.length === 1) {
@@ -948,6 +957,24 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
           card => card.card_account_id === transferAccount?.id,
         ) ?? currentCard)
       : undefined;
+    // The card invoice a purchase or refund on a card goes to.
+    const purchaseDate =
+      unserializedTransactions[0]?.date || monthUtils.currentDay();
+    const invoiceCard = isTransfer || transferAccount ? undefined : currentCard;
+    const invoiceMonth = invoiceCard
+      ? (invoiceChoice ??
+        (isAdding
+          ? getDefaultInvoiceMonth(purchaseDate, invoiceCard)
+          : (unserializedTransactions[0]?.invoice_month ??
+            getInvoiceMonth(purchaseDate, invoiceCard))))
+      : null;
+    // Refunds take back an expense, so they use expense categories.
+    const isIncomeCategory = isIncome && !isRefund;
+    const isWrongType = (categoryId: string) => {
+      const category = categories.find(item => item.id === categoryId);
+      return !!category && !!category.is_income !== isIncomeCategory;
+    };
+
     // Coming from "pay invoice", where the card is already known.
     const isInvoicePayment =
       isTransfer && isCardPayment && !!searchParams.get('card');
@@ -966,13 +993,13 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const isMissingCategory = unserializedTransactions.some(
       item =>
         !item.is_parent &&
-        !item.category &&
+        (!item.category || (isAdding && isWrongType(item.category))) &&
         !isTransfer &&
         !getTransferAccount(item) &&
         !accountsById?.[item.account]?.offbudget,
     );
 
-    const onSaveInner = useCallback(async () => {
+    const onSaveInner = async () => {
       if (isMissingCategory) {
         setCategoryError(true);
         dispatch(
@@ -1025,6 +1052,21 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             notes: setPartialPaymentTag(item.notes, partialChoice),
           }));
         }
+        // A purchase that is moved to another invoice keeps its date.
+        if (
+          invoiceCard &&
+          invoiceMonth &&
+          (isAdding || invoiceChoice != null)
+        ) {
+          transactionsToSave = transactionsToSave.map(item => ({
+            ...item,
+            invoice_month: toStoredInvoiceMonth(
+              invoiceMonth,
+              item.date,
+              invoiceCard,
+            ),
+          }));
+        }
         if (isAdding) {
           transactionsToSave = realizeTempTransactions(transactionsToSave);
         }
@@ -1063,6 +1105,17 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                   return sibling;
                 }
                 const updated = { ...sibling };
+                // The other installments move along, one month apart.
+                if (invoiceCard && invoiceMonth && invoiceChoice != null) {
+                  updated.invoice_month = toStoredInvoiceMonth(
+                    monthUtils.addMonths(
+                      invoiceMonth,
+                      siblingInfo.current - installmentInfo.current,
+                    ),
+                    sibling.date,
+                    invoiceCard,
+                  );
+                }
                 if (!originalBase || base.account !== originalBase.account) {
                   updated.account = base.account;
                 }
@@ -1153,6 +1206,14 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                   id: `temp-${index}-${base.id}`,
                   amount: -(installmentAmounts[index] ?? 0),
                   date: formatDate(installmentDate, 'yyyy-MM-dd'),
+                  invoice_month:
+                    invoiceCard && invoiceMonth
+                      ? toStoredInvoiceMonth(
+                          monthUtils.addMonths(invoiceMonth, index),
+                          formatDate(installmentDate, 'yyyy-MM-dd'),
+                          invoiceCard,
+                        )
+                      : null,
                   cleared: index === 0 ? base.cleared : false,
                   notes: addInstallmentMarker(
                     base.notes,
@@ -1238,27 +1299,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
           onConfirmSave();
         }
       }
-    }, [
-      isAdding,
-      initialDescription,
-      currentCard,
-      installments,
-      fetchedTransactions,
-      t,
-      dispatch,
-      navigate,
-      onSave,
-      unserializedTransactions,
-      isCardPurchase,
-      creditCards,
-      categories,
-      transaction.category,
-      transferDescription,
-      isMissingCategory,
-      partialChoice,
-      clearedChoice,
-      isNotFutureDated,
-    ]);
+    };
 
     const onSchedule = useCallback(async () => {
       const [unserializedTransaction] = unserializedTransactions;
@@ -1442,7 +1483,9 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                     name: 'category-autocomplete',
                     options: {
                       simple: true,
-                      categoryGroups,
+                      categoryGroups: categoryGroups.filter(
+                        group => !!group.is_income === isIncomeCategory,
+                      ),
                       showHiddenCategories,
                       showNoneOption: true,
                       month: monthUtils.monthFromDate(
@@ -1548,6 +1591,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
         unserializedTransactions,
         showHiddenCategories,
         creditCards,
+        isIncomeCategory,
       ],
     );
 
@@ -1944,31 +1988,39 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 ))}
               </View>
             )}
-            {currentCard &&
-              !isRefund &&
-              !transaction.is_parent &&
-              (() => {
-                const purchaseDate =
-                  unserializedTransactions[0]?.date || monthUtils.currentDay();
-                const { closingDate, dueDate } = getPurchaseInvoiceDates(
-                  purchaseDate,
-                  currentCard.closing_day,
-                  currentCard.due_day,
-                );
-                return (
-                  <Text
-                    style={{
-                      marginTop: 8,
-                      fontSize: 12,
-                      color: theme.pageTextSubdued,
-                    }}
-                  >
-                    <Trans>Compra</Trans> {formatInvoiceDateBR(purchaseDate)} ·{' '}
-                    <Trans>Fatura</Trans> {formatInvoiceDateBR(closingDate)} ·{' '}
-                    {t('vence')} {formatInvoiceDateBR(dueDate)}
-                  </Text>
-                );
-              })()}
+            {invoiceCard && invoiceMonth && !transaction.is_parent && (
+              <View style={{ marginTop: 10 }}>
+                <FieldLabel title={t('Fatura')} style={{ padding: 0 }} />
+                <select
+                  aria-label={t('Fatura')}
+                  value={invoiceMonth}
+                  onChange={event =>
+                    setInvoiceChoice(event.currentTarget.value)
+                  }
+                  style={mobileFieldStyle}
+                >
+                  {getInvoiceMonthOptions(
+                    invoiceMonth,
+                    invoiceCard,
+                    purchaseDate,
+                  ).map(
+                    month => {
+                      const { dueDate } = getInvoiceDates(month, invoiceCard);
+                      return (
+                        <option key={month} value={month}>
+                          {t('{{month}} · vence {{date}}', {
+                            month: titleFirst(
+                              monthUtils.format(dueDate, 'MMMM yyyy', locale),
+                            ),
+                            date: formatInvoiceDateBR(dueDate),
+                          })}
+                        </option>
+                      );
+                    },
+                  )}
+                </select>
+              </View>
+            )}
           </View>
 
           {!transaction.is_parent && !isTransfer && (
@@ -2065,6 +2117,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
           )}
 
           {suggestedCategoryId &&
+            !isWrongType(suggestedCategoryId) &&
             suggestedCategoryId !== transaction.category && (
               <View style={{ margin: '4px 8px 0' }}>
                 <Button

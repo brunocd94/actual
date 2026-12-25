@@ -5,6 +5,10 @@ import * as asyncStorage from '#platform/server/asyncStorage';
 import * as connection from '#platform/server/connection';
 import { logger } from '#platform/server/log';
 import { createApp } from '#server/app';
+import {
+  ADJUSTMENT_NAME,
+  getAdjustmentCategoryId,
+} from '#server/budget/adjustment';
 import * as db from '#server/db';
 import {
   APIError,
@@ -57,6 +61,7 @@ export type AccountHandlers = {
   'accounts-get': typeof getAccounts;
   'account-balance': typeof getAccountBalance;
   'account-properties': typeof getAccountProperties;
+  'account-adjust-balance': typeof adjustAccountBalance;
   'gocardless-accounts-link': typeof linkGoCardlessAccount;
   'simplefin-accounts-link': typeof linkSimpleFinAccount;
   'pluggyai-accounts-link': typeof linkPluggyAiAccount;
@@ -119,6 +124,51 @@ async function updateAccount({
     ...(offbudget !== undefined && { offbudget }),
   });
   return {};
+}
+
+// Makes the cleared balance match what the bank shows, recording the
+// difference (a yield, a fee) as income or expense.
+async function adjustAccountBalance({
+  id,
+  balance,
+}: {
+  id: AccountEntity['id'];
+  balance: number;
+}) {
+  if (!Number.isInteger(balance)) {
+    throw new Error('The balance must be an integer amount');
+  }
+  const account = await db.first<Pick<db.DbAccount, 'offbudget'>>(
+    'SELECT offbudget FROM accounts WHERE id = ? AND tombstone = 0',
+    [id],
+  );
+  if (!account) {
+    throw new Error('The account is not available');
+  }
+
+  const today = monthUtils.currentDay();
+  const current = await db.first<{ total: number | null }>(
+    `SELECT SUM(amount) AS total FROM v_transactions_internal_alive
+     WHERE account = ? AND is_parent = 0 AND cleared = 1 AND date <= ?`,
+    [id, db.toDateRepr(today)],
+  );
+  const difference = balance - (current?.total ?? 0);
+  if (difference === 0) {
+    return 0;
+  }
+
+  await db.insertTransaction({
+    account: id,
+    amount: difference,
+    // Accounts outside the budget have no categories.
+    category: account.offbudget
+      ? null
+      : await getAdjustmentCategoryId(difference > 0),
+    notes: ADJUSTMENT_NAME,
+    date: today,
+    cleared: true,
+  });
+  return difference;
 }
 
 async function getAccounts(): Promise<AccountEntity[]> {
@@ -1872,6 +1922,7 @@ async function unlinkAccount({ id }: { id: AccountEntity['id'] }) {
 export const app = createApp<AccountHandlers>();
 
 app.method('account-update', mutator(undoable(updateAccount)));
+app.method('account-adjust-balance', mutator(undoable(adjustAccountBalance)));
 app.method('accounts-get', getAccounts);
 app.method('account-balance', getAccountBalance);
 app.method('account-properties', getAccountProperties);

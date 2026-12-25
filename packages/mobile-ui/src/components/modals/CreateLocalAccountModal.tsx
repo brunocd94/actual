@@ -9,13 +9,7 @@ import { Button } from '@myfinances/components/button';
 import { ColorPicker } from '@myfinances/components/color-picker';
 import { FormError } from '@myfinances/components/form-error';
 import { useResponsive } from '@myfinances/components/hooks/useResponsive';
-import {
-  SvgChart,
-  SvgCheveronLeft,
-  SvgCreditCard,
-  SvgPiggyBank,
-  SvgWallet,
-} from '@myfinances/components/icons/v1';
+import { SvgCheveronLeft } from '@myfinances/components/icons/v1';
 import { InitialFocus } from '@myfinances/components/initial-focus';
 import { InlineField } from '@myfinances/components/inline-field';
 import { Input } from '@myfinances/components/input';
@@ -60,8 +54,6 @@ import { getDefaultAccountColor } from '#util/accountColor';
 import { isShownOnHome } from '#util/accountHome';
 import { INSTITUTIONS, OTHER_INSTITUTION_ID } from '#util/institutions';
 
-// Kept out of the budget: their movements aren't everyday income or expense.
-const OFF_BUDGET_TYPES = ['investments', 'benefits'];
 const PENDING_GROUP_ID = 'pending-new-group';
 const borderlessInputClassName = css({
   border: '0 !important',
@@ -85,7 +77,6 @@ type CreateLocalAccountModalProps = NonNullable<
 
 export function CreateLocalAccountModal({
   accountGroupId: initialAccountGroupId,
-  offBudget: initialOffBudget = false,
   accountId,
 }: CreateLocalAccountModalProps) {
   const { t } = useTranslation();
@@ -102,16 +93,12 @@ export function CreateLocalAccountModal({
   const savedHome = useSelector(state =>
     accountId ? state.prefs.synced[`account-home-${accountId}`] : undefined,
   );
-  const savedType = useSelector(state =>
-    accountId ? state.prefs.synced[`account-type-${accountId}`] : undefined,
-  );
   const isUsingServer = useSyncServerStatus() !== 'no-server';
   const isAccountGroupsEnabled = useFeatureFlag('newSidebarUI');
   const { data: accounts = [] } = useAccounts();
   const { data: groups = [] } = useAccountGroups();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
-  const [offbudget, setOffbudget] = useState(initialOffBudget);
   const [includeInTotal, setIncludeInTotal] = useState(true);
   const [showOnHome, setShowOnHome] = useState(true);
   const [balance, setBalance] = useState('');
@@ -123,7 +110,6 @@ export function CreateLocalAccountModal({
   const [newGroupName, setNewGroupName] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [accountColor, setAccountColor] = useState('#8B5CF6');
-  const [accountType, setAccountType] = useState('checking');
   const [institution, setInstitution] = useState('');
   const [showInstitutions, setShowInstitutions] = useState(false);
   useEffect(() => {
@@ -132,22 +118,11 @@ export function CreateLocalAccountModal({
     if (!account) return;
     setName(account.name);
     setDescription(account.name);
-    setOffbudget(account.offbudget === 1);
-    setAccountType(
-      savedType ?? (account.offbudget === 1 ? 'investments' : 'checking'),
-    );
     setIncludeInTotal(account.include_in_total !== 0);
     setAccountColor(savedAccountColor ?? getDefaultAccountColor(account.name));
     setInstitution(savedInstitution ?? '');
     setShowOnHome(isShownOnHome(account, savedHome));
-  }, [
-    accountId,
-    accounts,
-    savedAccountColor,
-    savedInstitution,
-    savedHome,
-    savedType,
-  ]);
+  }, [accountId, accounts, savedAccountColor, savedInstitution, savedHome]);
   const groupOptions =
     newGroupName == null
       ? groups
@@ -155,7 +130,6 @@ export function CreateLocalAccountModal({
 
   const [nameError, setNameError] = useState(null);
   const [balanceError, setBalanceError] = useState(false);
-  const [showAccountTypes, setShowAccountTypes] = useState(false);
 
   // An empty field is a zero balance.
   const validateBalance = balance => !balance || balance !== '-';
@@ -181,7 +155,6 @@ export function CreateLocalAccountModal({
           [`account-color-${id}`]: accountColor,
           [`account-institution-${id}`]: institution,
           [`account-home-${id}`]: String(showOnHome),
-          [`account-type-${id}`]: accountType,
         },
       }),
     ).unwrap();
@@ -204,21 +177,12 @@ export function CreateLocalAccountModal({
 
     if (!nameError && !balanceError) {
       if (accountId) {
-        // The type moves the account in or out of the budget only when it is
-        // changed here.
-        const previousType =
-          savedType ?? (offbudget ? 'investments' : 'checking');
-        const isOffBudget =
-          accountType === previousType
-            ? offbudget
-            : OFF_BUDGET_TYPES.includes(accountType);
         updateAccount.mutate(
           {
             account: {
               id: accountId,
               name: accountName,
               include_in_total: includeInTotal ? 1 : 0,
-              offbudget: isOffBudget ? 1 : 0,
             },
           },
           {
@@ -242,7 +206,7 @@ export function CreateLocalAccountModal({
         {
           name: accountName,
           balance: toRelaxedNumber(balance || '0'),
-          offBudget: OFF_BUDGET_TYPES.includes(accountType) || offbudget,
+          offBudget: false,
           includeInTotal,
           accountGroupId:
             isAccountGroupsEnabled && accountGroupId !== PENDING_GROUP_ID
@@ -278,16 +242,6 @@ export function CreateLocalAccountModal({
   };
 
   if (isNarrowWidth) {
-    const accountTypes = [
-      { id: 'checking', label: t('Conta corrente'), Icon: SvgWallet },
-      { id: 'card', label: t('Carteira'), Icon: SvgCreditCard },
-      { id: 'savings', label: t('Poupança'), Icon: SvgPiggyBank },
-      { id: 'investments', label: t('Investimentos'), Icon: SvgChart },
-      { id: 'benefits', label: t('VR/VA'), Icon: SvgCreditCard },
-    ];
-    const selectedAccountType =
-      accountTypes.find(type => type.id === accountType) ?? accountTypes[0];
-
     return (
       <Modal name="add-local-account" presentation="page">
         {({ state }) => (
@@ -405,28 +359,6 @@ export function CreateLocalAccountModal({
 
               <View>
                 <FieldLabel
-                  title={t('Tipo da conta')}
-                  flush
-                  style={{ padding: 0 }}
-                />
-                <Button
-                  variant="bare"
-                  onPress={() => setShowAccountTypes(true)}
-                  style={{
-                    ...mobileFieldStyle,
-                    justifyContent: 'flex-start',
-                    gap: spacing.md,
-                  }}
-                >
-                  <Text style={{ flex: 1, textAlign: 'left' }}>
-                    {selectedAccountType.label}
-                  </Text>
-                  <Text style={{ color: theme.pageTextSubdued }}>›</Text>
-                </Button>
-              </View>
-
-              <View>
-                <FieldLabel
                   title={t('Institution')}
                   flush
                   style={{ padding: 0 }}
@@ -505,26 +437,16 @@ export function CreateLocalAccountModal({
                   <Checkbox
                     id="show-on-home"
                     checked={showOnHome}
-                    onChange={() => {
-                      // What is on the home screen counts in its total.
-                      if (!showOnHome) setIncludeInTotal(true);
-                      setShowOnHome(!showOnHome);
-                    }}
+                    onChange={() => setShowOnHome(!showOnHome)}
                   />
                 </label>
-                <label
-                  style={{
-                    ...checkRowStyle,
-                    ...(showOnHome && { opacity: 0.5 }),
-                  }}
-                >
+                <label style={checkRowStyle}>
                   <Text style={{ flex: 1 }}>
                     <Trans>Aparecer no total</Trans>
                   </Text>
                   <Checkbox
                     id="include-in-total"
                     checked={includeInTotal}
-                    disabled={showOnHome}
                     onChange={() => setIncludeInTotal(!includeInTotal)}
                   />
                 </label>
@@ -540,90 +462,6 @@ export function CreateLocalAccountModal({
                 }}
                 onClose={() => setShowInstitutions(false)}
               />
-            )}
-
-            {showAccountTypes && (
-              <View
-                role="dialog"
-                aria-label={t('Tipo de conta')}
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  zIndex: 10,
-                  padding: spacing.lg,
-                  paddingBottom: `calc(${spacing.lg}px + env(safe-area-inset-bottom))`,
-                  borderTopLeftRadius: radius.sheet,
-                  borderTopRightRadius: radius.sheet,
-                  backgroundColor: theme.modalBackground,
-                  ...styles.shadowLarge,
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 20,
-                    fontWeight: 700,
-                    marginBottom: spacing.sm,
-                  }}
-                >
-                  <Trans>Tipo de conta</Trans>
-                </Text>
-                {accountTypes.map(({ id, label, Icon }) => (
-                  <Button
-                    key={id}
-                    variant="bare"
-                    onPress={() => {
-                      setAccountType(id);
-                      setShowAccountTypes(false);
-                    }}
-                    style={{
-                      minHeight: 64,
-                      justifyContent: 'flex-start',
-                      gap: spacing.md,
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: radius.pill,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: theme.mobileHighlightBackground,
-                      }}
-                    >
-                      <Icon width={22} height={22} />
-                    </View>
-                    <Text
-                      style={{ flex: 1, textAlign: 'left', fontWeight: 600 }}
-                    >
-                      {label}
-                    </Text>
-                    {accountType === id && (
-                      <View
-                        style={{
-                          width: 28,
-                          height: 28,
-                          borderRadius: radius.pill,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          backgroundColor: theme.mobileBadgeBackground,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: theme.mobileContentText,
-                            fontWeight: 800,
-                          }}
-                        >
-                          ✓
-                        </Text>
-                      </View>
-                    )}
-                  </Button>
-                ))}
-              </View>
             )}
 
             <View

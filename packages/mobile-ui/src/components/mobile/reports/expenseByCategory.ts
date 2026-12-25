@@ -1,3 +1,4 @@
+import { isInInvoice } from '@myfinances/core/shared/credit-cards';
 import type { CreditCardInvoice } from '@myfinances/core/types/models';
 
 export type ExpenseEntry = {
@@ -9,6 +10,7 @@ export type ExpenseEntry = {
 export type CardPurchase = ExpenseEntry & {
   account: string;
   date: string;
+  invoice_month?: string | null;
 };
 
 // Splits `total` proportionally to `weights`, keeping every cent.
@@ -63,8 +65,7 @@ export function buildCardEntriesByDueDate({
     const charges = purchases.filter(
       purchase =>
         purchase.account === account &&
-        purchase.date >= invoice.period_start &&
-        purchase.date <= invoice.closing_date &&
+        isInInvoice(purchase, invoice) &&
         purchase.amount < 0,
     );
     if (counted <= 0 || charges.length === 0) {

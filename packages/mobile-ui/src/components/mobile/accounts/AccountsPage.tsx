@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router';
@@ -40,7 +40,7 @@ import { useAccountBalances } from '#hooks/useAccountBalances';
 import { useAccountBalanceSummary } from '#hooks/useAccountBalanceSummary';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
-import { moveItem, useHoldToReorder } from '#hooks/useHoldToReorder';
+import { useHoldToReorder } from '#hooks/useHoldToReorder';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSyncedPref } from '#hooks/useSyncedPref';
@@ -127,7 +127,8 @@ function AccountHeader<SheetFieldName extends SheetFields<'account'>>({
 
 type AccountListItemProps = {
   value: AccountEntity;
-  rowProps: ReturnType<ReturnType<typeof useHoldToReorder>['getRowProps']>;
+  rowProps: ReturnType<ReturnType<typeof useHoldToReorder>['getItemProps']> &
+    ReturnType<ReturnType<typeof useHoldToReorder>['getHandleProps']>;
   isUpdated: boolean;
   isConnected: boolean;
   isPending: boolean;
@@ -161,8 +162,6 @@ function AccountListItem({
     <div
       role="listitem"
       className={css({
-        position: 'relative',
-        touchAction: 'pan-y',
         backgroundColor: theme.tableBackground,
         borderBottom: `1px solid ${theme.tableBorder}`,
         '&:last-child': {
@@ -552,23 +551,13 @@ const AccountList = forwardRef<HTMLDivElement, AccountListProps>(
 
     const moveAccount = useMoveAccountMutation();
 
-    // Shows the new order at once, until the saved one arrives.
-    const savedIds = accounts.map(account => account.id);
-    const [moved, setMoved] = useState<{ from: string; ids: string[] } | null>(
-      null,
-    );
-    const ids = moved?.from === savedIds.join() ? moved.ids : savedIds;
+    const { ids, listRef, getItemProps, getHandleProps, consumeDrag } =
+      useHoldToReorder(
+        accounts.map(account => account.id),
+        (id, targetId) => moveAccount.mutate({ id, targetId }),
+      );
     const shown = ids.flatMap(
       id => accounts.find(account => account.id === id) ?? [],
-    );
-
-    const { listRef, getRowProps, consumeDrag } = useHoldToReorder(
-      ids,
-      (from, to) => {
-        const next = moveItem(ids, from, to);
-        setMoved({ from: savedIds.join(), ids: next });
-        moveAccount.mutate({ id: ids[from], targetId: next[to + 1] ?? null });
-      },
     );
 
     return (
@@ -579,11 +568,18 @@ const AccountList = forwardRef<HTMLDivElement, AccountListProps>(
           ref={ref}
           style={{ display: 'flex', flexDirection: 'column' }}
         >
-          {shown.map((account, index) => (
+          {shown.map(account => (
             <AccountListItem
               key={account.id}
               value={account}
-              rowProps={getRowProps(account.id, index)}
+              rowProps={{
+                ...getHandleProps(account.id),
+                ...getItemProps(account.id),
+                style: {
+                  ...getHandleProps(account.id).style,
+                  ...getItemProps(account.id).style,
+                },
+              }}
               isUpdated={
                 updatedAccounts && updatedAccounts.includes(account.id)
               }

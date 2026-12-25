@@ -39,7 +39,7 @@ export function useAccountBalanceSummary(month: string) {
   const pendingByAccount = new Map<string, number>();
   for (const invoice of invoices) {
     const card = cards.find(item => item.id === invoice.card_id);
-    if (card?.account_id && invoice.due_date <= endOfMonth) {
+    if (card?.account_id) {
       pendingByAccount.set(
         card.account_id,
         (pendingByAccount.get(card.account_id) ?? 0) + invoice.remaining_amount,

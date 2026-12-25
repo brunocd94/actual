@@ -35,5 +35,8 @@ export type TransactionEntity = {
     difference: number;
   } | null;
   raw_synced_data?: string | undefined;
+  // 'YYYY-MM' of the closing date of the card invoice chosen for a purchase.
+  // Empty: the invoice of the purchase date.
+  invoice_month?: string | null;
   _ruleErrors?: string[];
 };

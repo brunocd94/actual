@@ -6,6 +6,8 @@ export type CreditCardLedgerTransaction = {
   isPayment: boolean;
   // A partial payment: what is left of the invoice goes to the next one.
   carriesOver?: boolean;
+  // 'YYYY-MM' of the invoice chosen for a purchase, instead of its date's.
+  invoiceMonth?: string | null;
 };
 
 type InvoiceState = Omit<
@@ -31,8 +33,23 @@ export function calculateCreditCardInvoices(
       transaction.date < earliest ? transaction.date : earliest,
     earliestRequiredDate,
   );
-  const firstClosingDate = closingDateOnOrAfter(firstDate, card.closing_day);
-  const lastClosingDate = closingDateOnOrAfter(today, card.closing_day);
+  const getClosingDate = (transaction: CreditCardLedgerTransaction) =>
+    transaction.invoiceMonth && !transaction.isPayment
+      ? closingDateOnOrAfter(
+          `${transaction.invoiceMonth}-01`,
+          card.closing_day,
+        )
+      : closingDateOnOrAfter(transaction.date, card.closing_day);
+  const chosenDates = eligibleTransactions.map(getClosingDate);
+  const currentClosingDate = closingDateOnOrAfter(today, card.closing_day);
+  const firstClosingDate = chosenDates.reduce(
+    (first, date) => (date < first ? date : first),
+    closingDateOnOrAfter(firstDate, card.closing_day),
+  );
+  const lastClosingDate = chosenDates.reduce(
+    (last, date) => (date > last ? date : last),
+    currentClosingDate,
+  );
   const invoiceStates: InvoiceState[] = [];
 
   for (
@@ -61,10 +78,9 @@ export function calculateCreditCardInvoices(
   let creditBalance = 0;
 
   for (const transaction of orderedTransactions) {
+    const closingDate = getClosingDate(transaction);
     const invoice = invoiceStates.find(
-      item =>
-        transaction.date >= item.period_start &&
-        transaction.date <= item.closing_date,
+      item => item.closing_date === closingDate,
     );
 
     if (!invoice) {
@@ -133,9 +149,9 @@ export function calculateCreditCardInvoices(
 
   return invoiceStates
     .filter(
-      (invoice, index) =>
+      invoice =>
         includeEmpty ||
-        index === invoiceStates.length - 1 ||
+        invoice.closing_date === currentClosingDate ||
         invoice.total_amount > 0 ||
         invoice.paid_amount > 0,
     )
