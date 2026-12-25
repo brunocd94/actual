@@ -178,7 +178,10 @@ export function MoveTransactionsPage() {
       setSelectedIds(new Set());
     } catch (error) {
       console.error('Unable to change transactions:', error);
-      showError(t('Não foi possível alterar as transações'));
+      showError(t('Não foi possível alterar as transações'), {
+        expected: t('as transações selecionadas serem alteradas.'),
+        error,
+      });
     } finally {
       setIsSaving(false);
     }

@@ -565,7 +565,7 @@ export function SelectLinkedAccountsModal({
                 <Cell value={t('Institution to Sync')} width={150} />
                 <Cell value={t('Bank Account To Sync')} width={150} />
                 <Cell value={t('Balance')} width={120} />
-                <Cell value={t('Account in My Finances')} width="flex" />
+                <Cell value={t('Account in MyFinances')} width="flex" />
                 <Cell value={t('Starting Date')} width={120} />
                 <Cell value={t('Starting Balance')} width={120} />
                 <Cell value={t('Actions')} width={150} textAlign="center" />
@@ -831,7 +831,7 @@ function TableRow({
           )}
         </PrivacyFilter>
       </Field>
-      {/* Account in My Finances */}
+      {/* Account in MyFinances */}
       <Field
         width="flex"
         truncate={focusedField !== 'account'}

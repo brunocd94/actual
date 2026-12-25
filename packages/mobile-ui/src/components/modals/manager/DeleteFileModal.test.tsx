@@ -90,7 +90,7 @@ describe('DeleteFileModal', () => {
     // Nothing was deleted: the dialog says why and stays open
     expect(
       await screen.findByText(
-        /not letting My Finances use its private file system/,
+        /not letting MyFinances use its private file system/,
       ),
     ).toBeVisible();
     expect(

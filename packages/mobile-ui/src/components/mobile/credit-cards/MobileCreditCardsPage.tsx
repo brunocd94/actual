@@ -10,6 +10,7 @@ import {
   useDragAndDrop,
 } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 
 import { css } from '@emotion/css';
 import { Button } from '@myfinances/components/button';
@@ -25,6 +26,7 @@ import { theme } from '@myfinances/components/theme';
 import { radius, spacing } from '@myfinances/components/tokens';
 import { View } from '@myfinances/components/view';
 import * as monthUtils from '@myfinances/core/shared/months';
+import { q } from '@myfinances/core/shared/query';
 import {
   integerToAmount,
   integerToCurrencyWithDecimal,
@@ -60,9 +62,12 @@ import { useLocalPref } from '#hooks/useLocalPref';
 import { useMoneyInput } from '#hooks/useMoneyInput';
 import { useNavigate } from '#hooks/useNavigate';
 import { useQuickStatus } from '#hooks/useQuickStatus';
+import { useSchedules } from '#hooks/useSchedules';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
+import { getFixedSchedules } from '#util/fixedEntries';
 import { formatAccountAmount } from '#util/formatAccountAmount';
+import { getDueInvoicePath } from '#util/invoicePath';
 
 type CreditCardEditorState = CreditCardEntity | null | 'new';
 
@@ -88,8 +93,13 @@ export function MobileCreditCardsPage() {
   const [editor, setEditor] = useState<CreditCardEditorState>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const { showSuccess, showError } = useQuickStatus();
-  const [selectedMonth, setSelectedMonth] = useState(() =>
-    monthUtils.currentMonth(),
+  const schedulesQuery = useMemo(() => q('schedules').select('*'), []);
+  const { schedules } = useSchedules({ query: schedulesQuery });
+  // Set when arriving from the invoice totals of the home screen.
+  const [searchParams] = useSearchParams();
+  const linkedMonth = searchParams.get('month');
+  const [selectedMonth, setSelectedMonth] = useState(
+    () => linkedMonth ?? monthUtils.currentMonth(),
   );
   const { mutateAsync: saveCreditCard, isPending: isSaving } =
     useSaveCreditCardMutation();
@@ -171,8 +181,24 @@ export function MobileCreditCardsPage() {
     } catch (error) {
       console.error('Unable to save credit card:', error);
       setErrorMessage(t('Could not save this credit card. Please try again.'));
-      showError(t('Não foi possível salvar o cartão'));
+      showError(t('Não foi possível salvar o cartão'), {
+        expected: t('o cartão ser gravado com os dados informados.'),
+        error,
+      });
     }
+  }
+
+  function getDeleteWarning(card: CreditCardEntity) {
+    const question = t('Are you sure you want to delete this credit card?');
+    const linked = getFixedSchedules(schedules).filter(
+      schedule => schedule._account === card.card_account_id,
+    ).length;
+    return linked === 0
+      ? question
+      : `${question} ${t(
+          'Ele tem {{count}} lançamento(s) fixo(s), que continuam cadastrados, e o que está em aberto sai dos totais.',
+          { count: linked },
+        )}`;
   }
 
   function onDelete(card: CreditCardEntity) {
@@ -181,7 +207,7 @@ export function MobileCreditCardsPage() {
         modal: {
           name: 'confirm-delete',
           options: {
-            message: t('Are you sure you want to delete this credit card?'),
+            message: getDeleteWarning(card),
             onConfirm: () => {
               void deleteCreditCard({ id: card.id }).then(
                 () => {
@@ -193,7 +219,10 @@ export function MobileCreditCardsPage() {
                   setErrorMessage(
                     t('Could not delete this credit card. Please try again.'),
                   );
-                  showError(t('Não foi possível excluir o cartão'));
+                  showError(t('Não foi possível excluir o cartão'), {
+                    expected: t('o cartão ser excluído.'),
+                    error,
+                  });
                 },
               );
             },
@@ -378,7 +407,11 @@ export function MobileCreditCardsPage() {
                     paymentAccount={paymentAccount}
                     onOpen={() => {
                       if (card.card_account_id) {
-                        void navigate(`/accounts/${card.card_account_id}`);
+                        void navigate(
+                          linkedMonth
+                            ? getDueInvoicePath(card, selectedMonth, invoices)
+                            : `/accounts/${card.card_account_id}`,
+                        );
                       }
                     }}
                     onEdit={() => {
@@ -399,7 +432,12 @@ export function MobileCreditCardsPage() {
                         () => showSuccess(t('Fatura ajustada com sucesso')),
                         error => {
                           console.error('Unable to adjust invoice:', error);
-                          showError(t('Não foi possível ajustar a fatura'));
+                          showError(t('Não foi possível ajustar a fatura'), {
+                            expected: t(
+                              'a fatura passar a ter o valor informado.',
+                            ),
+                            error,
+                          });
                         },
                       );
                     }}
@@ -712,7 +750,7 @@ function CreditCardRow({
               </Text>
               {!!monthInvoice?.remaining_amount && (
                 <Text style={{ color: theme.pageTextLight, fontSize: 11 }}>
-                  <Trans>Em aberto</Trans>
+                  <Trans>A pagar</Trans>
                 </Text>
               )}
             </View>
@@ -761,7 +799,7 @@ function CreditCardRow({
               data-testid="invoice-projected"
               style={{ color: theme.pageTextLight, fontSize: 11 }}
             >
-              <Trans>Previsto, ainda não efetivado:</Trans>{' '}
+              <Trans>Não efetivada:</Trans>{' '}
               {formatAccountAmount(invoice.projected_amount, format)}
             </Text>
           )}

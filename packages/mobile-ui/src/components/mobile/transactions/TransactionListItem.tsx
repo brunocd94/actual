@@ -285,7 +285,7 @@ export function TransactionListItem({
                   }}
                 >
                   {isProjected ? (
-                    <Trans>Despesa projetada</Trans>
+                    <Trans>Não efetivada</Trans>
                   ) : (
                     <Trans>Credit card invoice</Trans>
                   )}
@@ -350,7 +350,7 @@ export function TransactionListItem({
                       <Text
                         style={{ fontSize: 10, color: theme.numberNegative }}
                       >
-                        <Trans>Não efetivado</Trans>
+                        <Trans>Não efetivada</Trans>
                       </Text>
                     )}
                     <CardMarker

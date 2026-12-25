@@ -15,7 +15,7 @@ import type {
 } from '@myfinances/core/types/models';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import { v4 as uuidv4 } from 'uuid';
+import { t as translate } from 'i18next';
 
 import { sync } from '#app/appSlice';
 import { useAccounts } from '#hooks/useAccounts';
@@ -24,6 +24,7 @@ import { payeeQueries } from '#payees';
 import { useDispatch, useStore } from '#redux';
 import type { AppDispatch } from '#redux/store';
 import { setNewTransactions } from '#transactions/transactionsSlice';
+import { getErrorNotification } from '#util/errorNotification';
 
 import {
   markAccountFailed,
@@ -42,16 +43,15 @@ const invalidateQueries = (queryClient: QueryClient, queryKey?: QueryKey) => {
 const dispatchErrorNotification = (
   dispatch: AppDispatch,
   message: string,
-  error?: Error,
+  error?: unknown,
 ) => {
   dispatch(
     addNotification({
-      notification: {
-        id: uuidv4(),
-        type: 'error',
-        message,
-        pre: error ? error.message : undefined,
-      },
+      notification: getErrorNotification({
+        title: message,
+        expected: translate('a alteração na conta ser gravada.'),
+        error,
+      }),
     }),
   );
 };

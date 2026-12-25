@@ -37,7 +37,10 @@ export function AdjustBalance({ accountId }: { accountId: string }) {
       showSuccess(t('Saldo ajustado com sucesso'));
     } catch (error) {
       console.error('Unable to adjust balance:', error);
-      showError(t('Não foi possível ajustar o saldo'));
+      showError(t('Não foi possível ajustar o saldo'), {
+        expected: t('o saldo da conta passar a ser o valor informado.'),
+        error,
+      });
     }
   }
 

@@ -33,9 +33,16 @@ const GoogleAuth = registerPlugin<GoogleAuthPlugin>('GoogleAuth');
 const googleAccountStorageKey = 'myfinances-google-account';
 const driveApiUrl = 'https://www.googleapis.com/drive/v3/files';
 const driveUploadUrl = 'https://www.googleapis.com/upload/drive/v3/files';
-const backupsFolderName = 'My Finances Backups';
+const backupsFolderName = 'MyFinances Backups';
 // Backups made before the app was renamed live here and must stay restorable.
 const legacyBackupsFolderName = 'Actual Budget Backups';
+// The name used before the app was written as one word.
+const spacedBackupsFolderName = 'My Finances Backups';
+const backupsFolderNames = [
+  backupsFolderName,
+  spacedBackupsFolderName,
+  legacyBackupsFolderName,
+];
 const fullBackupId = 'actual-complete-backup';
 export const existingFullBackupError =
   'A complete backup already exists. Restore it before replacing it.';
@@ -326,7 +333,7 @@ export async function deleteGoogleDriveBackups(): Promise<void> {
     const { accessToken } = await GoogleAuth.authorizeDrive({
       email: account.email,
     });
-    for (const name of [backupsFolderName, legacyBackupsFolderName]) {
+    for (const name of backupsFolderNames) {
       const folders = await listDriveFiles(
         accessToken,
         `name = '${escapeDriveQuery(name)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
@@ -427,7 +434,7 @@ async function getSha256(data: Uint8Array): Promise<string> {
 }
 
 async function findBackupsFolder(accessToken: string): Promise<string | null> {
-  for (const name of [backupsFolderName, legacyBackupsFolderName]) {
+  for (const name of backupsFolderNames) {
     const query = `name = '${escapeDriveQuery(name)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
     const folders = await listDriveFiles(accessToken, query);
     if (folders[0]) return folders[0].id;
@@ -479,7 +486,7 @@ async function createBackupFile(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      name: `My Finances - ${safeBudgetName}.zip`,
+      name: `MyFinances - ${safeBudgetName}.zip`,
       mimeType: 'application/zip',
       parents: [folderId],
       appProperties: { actualBudgetId: budgetId },

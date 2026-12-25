@@ -7,16 +7,15 @@ import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 import * as undo from '@myfinances/core/platform/client/undo';
 
-import { getLatestAppVersion, sync } from '#app/appSlice';
+import { sync } from '#app/appSlice';
 import { ProtectedRoute } from '#auth/ProtectedRoute';
 import { Permissions } from '#auth/types';
+import { ConfirmFixedEntryRoute } from '#components/mobile/fixed/ConfirmFixedEntryRoute';
 import { useAutomaticBankSync } from '#hooks/useAutomaticBankSync';
-import { useGlobalPref } from '#hooks/useGlobalPref';
-import { useLocalPref } from '#hooks/useLocalPref';
 import { useMetaThemeColor } from '#hooks/useMetaThemeColor';
 import { ScrollProvider } from '#hooks/useScrollListener';
 import { addNotification } from '#notifications/notificationsSlice';
-import { useDispatch, useSelector } from '#redux';
+import { useDispatch } from '#redux';
 
 import { UserAccessPage } from './admin/UserAccess/UserAccessPage';
 import { UserDirectoryPage } from './admin/UserDirectory/UserDirectoryPage';
@@ -69,14 +68,6 @@ export function FinancesApp() {
   const dispatch = useDispatch();
   const { t } = useTranslation();
 
-  const versionInfo = useSelector(state => state.app.versionInfo);
-  const [notifyWhenUpdateIsAvailable] = useGlobalPref(
-    'notifyWhenUpdateIsAvailable',
-  );
-  const [lastUsedVersion, setLastUsedVersion] = useLocalPref(
-    'flags.updateNotificationShownForVersion',
-  );
-
   const multiuserEnabled = useMultiuserEnabled();
 
   useAutomaticBankSync();
@@ -94,7 +85,7 @@ export function FinancesApp() {
         addNotification({
           notification: {
             type: 'message',
-            title: t('A new version of My Finances is available!'),
+            title: t('A new version of MyFinances is available!'),
             message: t(
               'Click the button below to reload and apply the update.',
             ),
@@ -115,50 +106,6 @@ export function FinancesApp() {
   });
 
   useEffect(() => init(), []);
-
-  useEffect(() => {
-    void dispatch(getLatestAppVersion());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (notifyWhenUpdateIsAvailable && versionInfo) {
-      if (
-        versionInfo.isOutdated &&
-        lastUsedVersion !== versionInfo.latestVersion
-      ) {
-        dispatch(
-          addNotification({
-            notification: {
-              type: 'message',
-              title: t('A new version of My Finances is available!'),
-              message:
-                (import.meta.env.REACT_APP_IS_PIKAPODS ?? '').toLowerCase() ===
-                'true'
-                  ? t(
-                      'A new version of My Finances is available! Your Pikapods instance will be automatically updated in the next few days - no action needed.',
-                    )
-                  : t(
-                      'Version {{latestVersion}} of My Finances was recently released.',
-                      { latestVersion: versionInfo.latestVersion },
-                    ),
-              sticky: true,
-              id: 'update-notification',
-              onClose: () => {
-                setLastUsedVersion(versionInfo.latestVersion);
-              },
-            },
-          }),
-        );
-      }
-    }
-  }, [
-    dispatch,
-    lastUsedVersion,
-    notifyWhenUpdateIsAvailable,
-    setLastUsedVersion,
-    t,
-    versionInfo,
-  ]);
 
   const scrollableRef = useRef<HTMLDivElement>(null);
 
@@ -235,48 +182,17 @@ export function FinancesApp() {
                     }
                   />
 
-                  <Route
-                    path="/schedules"
-                    element={
-                      <SidebarMenuRoute id="schedules">
-                        <ErrorBoundary
-                          FallbackComponent={FeatureErrorFallback}
-                          resetKeys={[location.pathname]}
-                        >
-                          <NarrowAlternate name="Schedules" />
-                        </ErrorBoundary>
-                      </SidebarMenuRoute>
-                    }
-                  />
                   <Route path="/fixed" element={<FixedEntriesPage />} />
+                  <Route
+                    path="/fixed/:id/confirm"
+                    element={<ConfirmFixedEntryRoute />}
+                  />
                   <Route path="/fixed/:id" element={<FixedEntryEditPage />} />
                   <Route
                     path="/recurring-transfers"
                     element={<Navigate to="/fixed?tab=transfer" replace />}
                   />
-                  <Route
-                    path="/schedules/:id"
-                    element={
-                      <ErrorBoundary
-                        FallbackComponent={FeatureErrorFallback}
-                        resetKeys={[location.pathname]}
-                      >
-                        <NarrowAlternate name="ScheduleEdit" />
-                      </ErrorBoundary>
-                    }
-                  />
 
-                  <Route
-                    path="/rules/:id"
-                    element={
-                      <ErrorBoundary
-                        FallbackComponent={FeatureErrorFallback}
-                        resetKeys={[location.pathname]}
-                      >
-                        <NarrowAlternate name="RuleEdit" />
-                      </ErrorBoundary>
-                    }
-                  />
                   <Route
                     path="/bank-sync/account/:accountId/edit"
                     element={
@@ -297,19 +213,6 @@ export function FinancesApp() {
                       >
                         <NarrowAlternate name="TagEdit" />
                       </ErrorBoundary>
-                    }
-                  />
-                  <Route
-                    path="/rules"
-                    element={
-                      <SidebarMenuRoute id="rules">
-                        <ErrorBoundary
-                          FallbackComponent={FeatureErrorFallback}
-                          resetKeys={[location.pathname]}
-                        >
-                          <NarrowAlternate name="Rules" />
-                        </ErrorBoundary>
-                      </SidebarMenuRoute>
                     }
                   />
                   <Route
@@ -346,32 +249,6 @@ export function FinancesApp() {
                     <Route
                       path="categories"
                       element={<MobileCategoriesPage />}
-                    />
-                    <Route
-                      path="schedules"
-                      element={
-                        <SidebarMenuRoute id="schedules" isInSettings>
-                          <ErrorBoundary
-                            FallbackComponent={FeatureErrorFallback}
-                            resetKeys={[location.pathname]}
-                          >
-                            <NarrowAlternate name="Schedules" />
-                          </ErrorBoundary>
-                        </SidebarMenuRoute>
-                      }
-                    />
-                    <Route
-                      path="rules"
-                      element={
-                        <SidebarMenuRoute id="rules" isInSettings>
-                          <ErrorBoundary
-                            FallbackComponent={FeatureErrorFallback}
-                            resetKeys={[location.pathname]}
-                          >
-                            <NarrowAlternate name="Rules" />
-                          </ErrorBoundary>
-                        </SidebarMenuRoute>
-                      }
                     />
                     <Route
                       path="bank-sync"
@@ -487,7 +364,6 @@ export function FinancesApp() {
                   path="/reports/:dashboardId"
                   element={<MobileNavTabs />}
                 />
-                <Route path="/schedules" element={<MobileNavTabs />} />
                 <Route path="/fixed" element={<MobileNavTabs />} />
                 <Route path="*" element={null} />
               </Routes>

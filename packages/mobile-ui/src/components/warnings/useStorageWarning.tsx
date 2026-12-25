@@ -40,7 +40,7 @@ export function useStorageWarning(): TitlebarWarning | null {
       title: <Trans>Faster storage is not available</Trans>,
       description: (
         <Trans>
-          This browser cannot use My Finances' faster storage, so budgets are
+          This browser cannot use MyFinances' faster storage, so budgets are
           kept in memory and saved about once a second. Keep a budget open in
           one tab at a time.
         </Trans>

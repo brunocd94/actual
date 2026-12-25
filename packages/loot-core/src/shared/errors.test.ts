@@ -1,7 +1,7 @@
 import { getDownloadError, getSyncError } from './errors';
 
 const SCHEMA_MISMATCH_MESSAGE =
-  'This budget could not be loaded because it uses a newer database schema than this version of My Finances supports. Make sure you are using the latest version, then try again.';
+  'This budget could not be loaded because it uses a newer database schema than this version of MyFinances supports. Make sure you are using the latest version, then try again.';
 
 const schemaMismatchMeta = {
   error: { message: 'no such column: cleanup_def', stack: '' },
@@ -77,7 +77,7 @@ describe('getSyncError', () => {
     );
   });
 
-  it('says when the browser keeps its private file system from My Finances', () => {
+  it('says when the browser keeps its private file system from MyFinances', () => {
     const message = getSyncError('opfs-unavailable', 'budget-id');
     expect(message).toContain('private file system');
     expect(message).toContain('Nothing was deleted');

@@ -186,13 +186,16 @@ export function CreateLocalAccountModal({
               try {
                 await saveAccountLook(accountId);
                 showSuccess(t('Conta atualizada com sucesso'));
-              } catch {
-                showError(t('Não foi possível salvar a cor da conta'));
+              } catch (error) {
+                showError(t('A conta foi salva sem a aparência'), {
+                  expected: t('a cor e a instituição serem gravadas.'),
+                  actual: t(
+                    'A conta foi salva, mas sem a cor e a instituição.',
+                  ),
+                  error,
+                });
               }
               dispatch(closeModal());
-            },
-            onError: () => {
-              showError(t('Não foi possível atualizar a conta'));
             },
           },
         );
@@ -223,14 +226,15 @@ export function CreateLocalAccountModal({
             try {
               await saveAccountLook(id);
               showSuccess(t('Conta criada com sucesso'));
-            } catch {
-              showError(t('Não foi possível salvar a cor da conta'));
+            } catch (error) {
+              showError(t('A conta foi salva sem a aparência'), {
+                expected: t('a cor e a instituição serem gravadas.'),
+                actual: t('A conta foi salva, mas sem a cor e a instituição.'),
+                error,
+              });
             }
             dispatch(closeModal());
             void navigate('/accounts/' + id);
-          },
-          onError: () => {
-            showError(t('Não foi possível criar a conta'));
           },
         },
       );

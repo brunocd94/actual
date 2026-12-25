@@ -26,10 +26,12 @@ import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
 import type { UseFormatResult } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
+import { useOpenPending } from '#hooks/useOpenPending';
 import { usePayees } from '#hooks/usePayees';
 import { useQuery } from '#hooks/useQuery';
 import { useSchedules } from '#hooks/useSchedules';
 import { formatAccountAmount } from '#util/formatAccountAmount';
+import { getDueInvoicePath } from '#util/invoicePath';
 
 export type PendingSchedule = {
   schedule: ScheduleEntity;
@@ -114,6 +116,7 @@ export function getUnclearedToReview<
 export function PendingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const openPending = useOpenPending();
   const format = useFormat();
   const schedulesQuery = useMemo(() => q('schedules').select('*'), []);
   const { schedules, statuses, isLoading } = useSchedules({
@@ -157,10 +160,12 @@ export function PendingPage() {
     cards.flatMap(card => (card.card_account_id ? [card.card_account_id] : [])),
   );
 
-  // Recurring schedules are fixed entries; one-off ones use the full editor.
   function openSchedule(schedule: ScheduleEntity) {
-    const base = typeof schedule._date === 'object' ? 'fixed' : 'schedules';
-    void navigate(`/${base}/${schedule.id}`);
+    openPending({
+      account: schedule._account,
+      date: schedule.next_date,
+      scheduleId: schedule.id,
+    });
   }
 
   const missed = pendingSchedules.filter(
@@ -218,13 +223,31 @@ export function PendingPage() {
               transactions={toReview}
               accounts={accounts}
               format={format}
-              onOpen={id => void navigate(`/transactions/${id}`)}
+              onOpen={id => {
+                const item = toReview.find(entry => entry.id === id);
+                if (item) {
+                  openPending({
+                    account: item.account,
+                    date: item.date,
+                    transactionId: item.id,
+                  });
+                }
+              }}
             />
             <PendingInvoiceSection
               invoices={pendingInvoices}
               cards={cards}
               accounts={accounts}
               format={format}
+              onOpen={(invoice, card) =>
+                void navigate(
+                  getDueInvoicePath(
+                    card,
+                    invoice.due_date.slice(0, 7),
+                    invoices,
+                  ),
+                )
+              }
               onPay={(invoice, card) => {
                 const paymentAccount = accounts.find(
                   account => account.id === card.account_id,
@@ -491,12 +514,14 @@ function PendingInvoiceSection({
   cards,
   accounts,
   format,
+  onOpen,
   onPay,
 }: {
   invoices: readonly CreditCardInvoice[];
   cards: readonly CreditCardEntity[];
   accounts: readonly AccountItem[];
   format: UseFormatResult;
+  onOpen: (invoice: CreditCardInvoice, card: CreditCardEntity) => void;
   onPay: (invoice: CreditCardInvoice, card: CreditCardEntity) => void;
 }) {
   const { t } = useTranslation();
@@ -556,9 +581,12 @@ function PendingInvoiceSection({
                 borderBottomColor: theme.settingsCardBorder,
               }}
             >
-              <View
+              <Button
+                variant="bare"
+                onPress={() => onOpen(invoice, card)}
                 style={{
-                  flexDirection: 'row',
+                  padding: 0,
+                  textAlign: 'left',
                   justifyContent: 'space-between',
                   gap: 8,
                 }}
@@ -587,7 +615,7 @@ function PendingInvoiceSection({
                 >
                   {formatAccountAmount(invoice.remaining_amount, format)}
                 </Text>
-              </View>
+              </Button>
               <Button
                 variant="primary"
                 isDisabled={!paymentAccount}

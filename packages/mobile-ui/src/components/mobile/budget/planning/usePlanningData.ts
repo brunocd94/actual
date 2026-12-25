@@ -24,6 +24,7 @@ export function useTransactionRows(key: string, query: Query) {
           'account',
           'schedule',
           'notes',
+          'cleared',
           { payee_name: 'payee.name' },
           { transfer_acct: 'payee.transfer_acct' },
         ]),

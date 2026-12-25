@@ -1,6 +1,6 @@
 {
-  "name": "My Finances",
-  "short_name": "My Finances",
+  "name": "MyFinances",
+  "short_name": "MyFinances",
   "description": "Local-first personal finance",
   "icons": [
     {
@@ -70,14 +70,14 @@
     {
       "src": "/screenshot_wide.png",
       "form_factor": "wide",
-      "label": "My Finances home page",
+      "label": "MyFinances home page",
       "type": "image/png",
       "sizes": "1280x720"
     },
     {
       "src": "/screenshot_narrow.png",
       "form_factor": "narrow",
-      "label": "My Finances mobile home page",
+      "label": "MyFinances mobile home page",
       "type": "image/png",
       "sizes": "350x600"
     }

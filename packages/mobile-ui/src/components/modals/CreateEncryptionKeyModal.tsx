@@ -122,7 +122,7 @@ export function CreateEncryptionKeyModal({
                     <li>
                       <Trans>
                         If you've already downloaded your data on other devices,
-                        you will need to reset them. My Finances will
+                        you will need to reset them. MyFinances will
                         automatically take you through this process.
                       </Trans>
                     </li>

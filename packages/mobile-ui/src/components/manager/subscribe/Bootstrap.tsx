@@ -59,10 +59,10 @@ export function Bootstrap() {
 
   return (
     <View style={{ maxWidth: 450 }}>
-      <Title text={t('Welcome to My Finances!')} />
+      <Title text={t('Welcome to MyFinances!')} />
       <Paragraph style={{ fontSize: 16, color: theme.pageTextDark }}>
         <Trans>
-          My Finances is a super fast privacy-focused app for managing your
+          MyFinances is a super fast privacy-focused app for managing your
           finances. To secure your data, you'll need to set a password for your
           server.
         </Trans>

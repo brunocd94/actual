@@ -1,6 +1,6 @@
 # `@myfinances/crdt`
 
-This package contains the core CRDT logic that enables My Finances' syncing. It is shared between the client and server. We may or may not follow semver when updating this package; any usage of it outside My Finances is undocumented and at your own risk.
+This package contains the core CRDT logic that enables MyFinances' syncing. It is shared between the client and server. We may or may not follow semver when updating this package; any usage of it outside MyFinances is undocumented and at your own risk.
 
 ## protobuf
 

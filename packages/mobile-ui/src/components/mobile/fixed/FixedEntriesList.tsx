@@ -248,6 +248,6 @@ function StatusLabel({ status }: { status: ScheduleStatusType }) {
     case 'paid':
       return <Trans>Efetivada</Trans>;
     default:
-      return <Trans>Prevista</Trans>;
+      return <Trans>Não efetivada</Trans>;
   }
 }

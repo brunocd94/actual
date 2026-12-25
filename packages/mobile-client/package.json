@@ -28,6 +28,7 @@
     "@myfinances/mobile-ui": "workspace:*"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.4.2"
+    "@capacitor/cli": "^8.4.2",
+    "@playwright/test": "1.61.1"
   }
 }

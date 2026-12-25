@@ -138,7 +138,10 @@ export function MobileCategoriesPage() {
     } catch (error) {
       console.error('Unable to save category:', error);
       setErrorMessage(t('Could not save category changes. Please try again.'));
-      showError(t('Não foi possível salvar a categoria'));
+      showError(t('Não foi possível salvar a categoria'), {
+        expected: t('a categoria ser gravada com o que você informou.'),
+        error,
+      });
     }
   }
 
@@ -148,7 +151,10 @@ export function MobileCategoriesPage() {
       showSuccess(t('Categoria excluída com sucesso'));
     } catch (error) {
       console.error('Unable to delete category group:', error);
-      showError(t('Não foi possível excluir a categoria'));
+      showError(t('Não foi possível excluir a categoria'), {
+        expected: t('a categoria e as subcategorias serem excluídas.'),
+        error,
+      });
     }
   }
 
@@ -156,8 +162,12 @@ export function MobileCategoriesPage() {
     try {
       await deleteCategory({ id: category.id });
       showSuccess(t('Subcategoria excluída com sucesso'));
-    } catch {
-      showError(t('Não foi possível excluir a subcategoria'));
+    } catch (error) {
+      console.error('Unable to delete subcategory:', error);
+      showError(t('Não foi possível excluir a subcategoria'), {
+        expected: t('a subcategoria ser excluída.'),
+        error,
+      });
     }
   }
 
@@ -289,7 +299,7 @@ export function MobileCategoriesPage() {
                   }}
                 >
                   <div
-                    {...handleProps}
+                    {...getDomProps(handleProps)}
                     style={{ ...handleProps.style, flex: 1, display: 'flex' }}
                   >
                     <Button
@@ -330,8 +340,9 @@ export function MobileCategoriesPage() {
                       name: group.name,
                     })}
                     onPress={() => setEditor({ type: 'subcategory', group })}
+                    style={{ width: 44, height: 44, padding: 0 }}
                   >
-                    <SvgAdd width={20} height={20} />
+                    <SvgAdd width={24} height={24} />
                   </Button>
                   <Button
                     variant="bare"
@@ -340,14 +351,14 @@ export function MobileCategoriesPage() {
                     })}
                     onPress={() => void removeCategory(group)}
                     style={{
-                      width: 32,
-                      height: 32,
+                      width: 44,
+                      height: 44,
                       padding: 0,
                       backgroundColor: 'transparent',
                       color: theme.mobileContentText,
                     }}
                   >
-                    <SvgTrash width={16} height={16} />
+                    <SvgTrash width={22} height={22} />
                   </Button>
                 </View>
                 {subcategories}
@@ -375,7 +386,7 @@ export function MobileCategoriesPage() {
                 />
                 {/* Held by the name, so a drag can't end on the trash. */}
                 <div
-                  {...handleProps}
+                  {...getDomProps(handleProps)}
                   style={{
                     ...handleProps.style,
                     flex: 1,
@@ -413,14 +424,14 @@ export function MobileCategoriesPage() {
                   })}
                   onPress={() => void removeSubcategory(category)}
                   style={{
-                    width: 32,
-                    height: 32,
+                    width: 44,
+                    height: 44,
                     padding: 0,
                     backgroundColor: 'transparent',
                     color: theme.mobileContentText,
                   }}
                 >
-                  <SvgTrash width={16} height={16} />
+                  <SvgTrash width={22} height={22} />
                 </Button>
               </View>
             )}
@@ -442,6 +453,13 @@ export function MobileCategoriesPage() {
 type HandleProps = ReturnType<
   ReturnType<typeof useHoldToReorder>['getHandleProps']
 > & { consumeDrag: () => boolean };
+
+// What goes on the element itself; `consumeDrag` is only for the press handler.
+function getDomProps(handleProps: HandleProps) {
+  const domProps: Partial<HandleProps> = { ...handleProps };
+  delete domProps.consumeDrag;
+  return domProps;
+}
 
 type CategoryListProps = {
   groups: CategoryGroupEntity[];

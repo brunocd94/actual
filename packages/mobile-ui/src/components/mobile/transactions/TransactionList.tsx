@@ -336,7 +336,14 @@ export function TransactionList({
                       zIndex: 10,
                     }}
                   >
-                    {monthUtils.format(section.date, 'EEEE, d', locale)}
+                    {monthUtils.format(
+                      section.date,
+                      monthUtils.getYear(section.date) ===
+                        monthUtils.getYear(monthUtils.currentDay())
+                        ? 'EEEE, d MMM'
+                        : 'EEEE, d MMM yyyy',
+                      locale,
+                    )}
                   </Header>
                   <Collection
                     items={section.transactions.filter(

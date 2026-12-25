@@ -116,8 +116,8 @@ export function FieldMapping({
                 style={{ whiteSpace: 'nowrap', fontWeight: 500 }}
               >
                 {calculatedActualFieldWidth > 70
-                  ? t('My Finances field')
-                  : 'My Finances'}
+                  ? t('MyFinances field')
+                  : 'MyFinances'}
               </Text>
             </Cell>
             <Cell value="" width={arrowCellWidth} style={{ padding: 0 }} />

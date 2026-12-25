@@ -20,7 +20,7 @@ export function usePasswordHashWarning(): TitlebarWarning | null {
     title: <Trans>Outdated password protection</Trans>,
     description: (
       <Trans>
-        The server stores your password the way older versions of My Finances
+        The server stores your password the way older versions of MyFinances
         did, which protects it less strongly. Sign out and sign in again to
         upgrade it: your password stays the same.
       </Trans>

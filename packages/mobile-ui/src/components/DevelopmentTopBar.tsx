@@ -18,7 +18,7 @@ export function DevelopmentTopBar() {
         flexShrink: 0,
       }}
     >
-      <View>This is a demo build of My Finances.</View>
+      <View>This is a demo build of MyFinances.</View>
       <View>
         <Link
           variant="external"

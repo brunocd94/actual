@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">My Finances</string>
-    <string name="title_activity_main">My Finances</string>
+    <string name="app_name">MyFinances</string>
+    <string name="title_activity_main">MyFinances</string>
     <string name="package_name">org.myfinances</string>
     <string name="custom_url_scheme">org.myfinances</string>
 </resources>

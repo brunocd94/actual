@@ -31,7 +31,7 @@ const ANDROID_LAUNCH_URL_KEY = 'handled-launch-url';
  * - OpenID sign-in happens in the system browser and comes back through the
  *   app's `actualbudget://` URL scheme. That callback is routed to the in-app
  *   /openid-cb page, which writes the token and finishes the login.
- * - A file picked with "Open in My Finances" (in Files, Mail, etc.) arrives as a
+ * - A file picked with "Open in MyFinances" (in Files, Mail, etc.) arrives as a
  *   `file://` (iOS) or `content://` (Android) URL and is imported.
  *
  * Both are declared in Info.plist and AndroidManifest.xml. There is one
@@ -166,7 +166,7 @@ async function importOpenedFile(
         notify(
           'error',
           t(
-            'The file could not be imported. Only budgets exported from My Finances can be opened.',
+            'The file could not be imported. Only budgets exported from MyFinances can be opened.',
           ),
         );
       } else {
@@ -180,7 +180,7 @@ async function importOpenedFile(
   }
 
   if (!TRANSACTION_FILE_EXTENSIONS.includes(extension)) {
-    notify('warning', t('This type of file cannot be opened in My Finances.'));
+    notify('warning', t('This type of file cannot be opened in MyFinances.'));
     return;
   }
 

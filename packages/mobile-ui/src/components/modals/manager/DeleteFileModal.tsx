@@ -42,7 +42,7 @@ export function DeleteFileModal({ file }: DeleteFileModalProps) {
     null,
   );
   // Set once a delete found the copy on this device in storage the browser
-  // keeps My Finances out of, with what the browser said about it, if anything
+  // keeps MyFinances out of, with what the browser said about it, if anything
   const [unreachable, setUnreachable] = useState<{
     browserError: string | null;
   } | null>(null);
@@ -103,7 +103,7 @@ export function DeleteFileModal({ file }: DeleteFileModalProps) {
               <>
                 <Text>
                   <Trans>
-                    This browser is not letting My Finances use its private file
+                    This browser is not letting MyFinances use its private file
                     system, where the copy of this file on this device is kept.
                     Nothing was deleted. Restarting the browser may bring it
                     back.
@@ -141,7 +141,7 @@ export function DeleteFileModal({ file }: DeleteFileModalProps) {
                 ) : (
                   <Text>
                     <Trans>
-                      My Finances cannot confirm that this file is on a server,
+                      MyFinances cannot confirm that this file is on a server,
                       so this copy has been left as it is.
                     </Trans>
                   </Text>

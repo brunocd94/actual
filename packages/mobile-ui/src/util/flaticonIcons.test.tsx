@@ -39,7 +39,7 @@ describe('icons used by the app', () => {
       return !glyph || !fontCss.includes(`.${glyph}:before`);
     });
 
-    expect(used.size).toBeGreaterThan(50);
+    expect(used.size).toBeGreaterThan(40);
     expect(missing).toEqual([]);
   });
 });

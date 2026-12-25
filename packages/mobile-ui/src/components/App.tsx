@@ -38,6 +38,12 @@ import {
 } from '#style';
 import { signOut } from '#users/usersSlice';
 import {
+  isBackupDue,
+  readBackupScheduleState,
+  recordBackupAttempt,
+  writeBackupScheduleState,
+} from '#util/backupSchedule';
+import {
   backupBudgetToGoogleDrive,
   getGoogleAccount,
 } from '#util/googleDriveBackup';
@@ -53,10 +59,9 @@ import { FinancesApp } from './FinancesApp';
 import { ManagementApp } from './manager/ManagementApp';
 import { Modals } from './Modals';
 import { SidebarProvider } from './sidebar/SidebarProvider';
-import { UpdateNotification } from './UpdateNotification';
 
 function AppInner() {
-  const googleDriveBackupIntervalMs = 4 * 60 * 60 * 1000;
+  const backupCheckMs = 60 * 1000;
   const [budgetId] = useMetadataPref('id');
   const [budgetName] = useMetadataPref('budgetName');
   const [isDemo] = useMetadataPref('isDemo');
@@ -81,11 +86,25 @@ function AppInner() {
       return;
     }
 
+    const account = getGoogleAccount();
+    const scheduleKey = `myfinances-google-backup:schedule:${account?.id}`;
+    const state = readBackupScheduleState(scheduleKey);
+    if (!isBackupDue(state, Date.now())) {
+      return;
+    }
+    const record = (isSuccess: boolean) =>
+      writeBackupScheduleState(
+        scheduleKey,
+        recordBackupAttempt(state, Date.now(), isSuccess),
+      );
+
     googleBackupInProgress.current = true;
     try {
       await backupBudgetToGoogleDrive(budgetId, budgetName || 'Budget');
+      record(true);
       dispatch(removeNotification({ id: 'google-drive-backup-error' }));
     } catch (error) {
+      record(false);
       console.error('Automatic Google Drive backup failed:', error);
       dispatch(
         addNotification({
@@ -117,9 +136,10 @@ function AppInner() {
       return;
     }
 
+    // Checked often: Android pauses timers while the app is in the background.
     const interval = window.setInterval(
       () => void backupCurrentBudget(),
-      googleDriveBackupIntervalMs,
+      backupCheckMs,
     );
     return () => window.clearInterval(interval);
     // Restart the timer only when the budget changes; the React Compiler
@@ -319,7 +339,6 @@ export function App() {
                     <ErrorBoundary FallbackComponent={FatalError}>
                       <Modals />
                     </ErrorBoundary>
-                    <UpdateNotification />
                   </View>
                 </View>
               </DndProvider>

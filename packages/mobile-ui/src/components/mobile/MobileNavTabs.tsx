@@ -10,6 +10,7 @@ import { Text } from '@myfinances/components/text';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 
+import { useHideOnScroll } from '#hooks/useHideOnScroll';
 import { useNavigate } from '#hooks/useNavigate';
 import { setNotificationInset } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
@@ -60,6 +61,7 @@ export function MobileNavTabs() {
       pathname,
     );
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
+  const isScrolledAway = useHideOnScroll(pathname);
   const [fabPosition, setFabPosition] = useState<{
     left: number;
     top: number;
@@ -453,6 +455,10 @@ export function MobileNavTabs() {
             : isQuickActionsOpen
               ? 'rotate(45deg)'
               : undefined,
+          // Out of the way of the values while the list scrolls down.
+          ...(isScrolledAway &&
+            !isQuickActionsOpen && { opacity: 0, pointerEvents: 'none' }),
+          transition: 'opacity 0.2s',
           ...((!isNarrowWidth || isFabHidden) && { display: 'none' }),
         }}
       >

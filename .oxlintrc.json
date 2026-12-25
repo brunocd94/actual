@@ -29,7 +29,7 @@
       }
     ],
 
-    // My Finances rules
+    // MyFinances rules
     "myfinances/typography": "error",
     "myfinances/no-untranslated-strings": "error",
     "myfinances/prefer-trans-over-t": "error",
@@ -363,22 +363,22 @@
           {
             "name": "react-router",
             "importNames": ["useNavigate"],
-            "message": "Please import My Finances' useNavigate() hook from `src/hooks` instead."
+            "message": "Please import MyFinances' useNavigate() hook from `src/hooks` instead."
           },
           {
             "name": "react-redux",
             "importNames": ["useDispatch"],
-            "message": "Please import My Finances' useDispatch() hook from `src/redux` instead."
+            "message": "Please import MyFinances' useDispatch() hook from `src/redux` instead."
           },
           {
             "name": "react-redux",
             "importNames": ["useSelector"],
-            "message": "Please import My Finances' useSelector() hook from `src/redux` instead."
+            "message": "Please import MyFinances' useSelector() hook from `src/redux` instead."
           },
           {
             "name": "react-redux",
             "importNames": ["useStore"],
-            "message": "Please import My Finances' useStore() hook from `src/redux` instead."
+            "message": "Please import MyFinances' useStore() hook from `src/redux` instead."
           }
         ],
         "patterns": [

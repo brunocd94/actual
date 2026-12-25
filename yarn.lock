@@ -10059,6 +10059,7 @@ __metadata:
     "@capacitor/share": "npm:^8.0.3"
     "@capacitor/splash-screen": "npm:^8.0.2"
     "@myfinances/mobile-ui": "workspace:*"
+    "@playwright/test": "npm:1.61.1"
   languageName: unknown
   linkType: soft
 

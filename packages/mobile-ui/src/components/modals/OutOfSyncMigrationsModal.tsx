@@ -25,7 +25,7 @@ export function OutOfSyncMigrationsModal() {
       {({ state }) => (
         <>
           <ModalHeader
-            title={<ModalTitle title={t('Please update My Finances!')} />}
+            title={<ModalTitle title={t('Please update MyFinances!')} />}
           />
           <View
             style={{
@@ -43,7 +43,7 @@ export function OutOfSyncMigrationsModal() {
                   It looks like you&apos;re using an outdated version of the My
                   Finances client. Your budget data has been updated by another
                   client, but this client is still on the old version. For the
-                  best experience, please update My Finances to the latest
+                  best experience, please update MyFinances to the latest
                   version.
                 </Trans>
               </Paragraph>

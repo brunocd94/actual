@@ -91,10 +91,10 @@ export function ImportModal() {
               style={itemStyle}
               onPress={() => onSelectType('myfinances')}
             >
-              <span style={{ fontWeight: 700 }}>My Finances</span>
+              <span style={{ fontWeight: 700 }}>MyFinances</span>
               <View style={{ color: theme.pageTextLight }}>
                 <div>
-                  <Trans>Import a file exported from My Finances</Trans>
+                  <Trans>Import a file exported from MyFinances</Trans>
                 </div>
               </View>
             </Button>

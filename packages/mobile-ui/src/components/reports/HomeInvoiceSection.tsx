@@ -5,11 +5,9 @@ import { Button } from '@myfinances/components/button';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 
-import { useNavigate } from '#hooks/useNavigate';
-
 import { Amount } from './home/Amount';
 
-type InvoiceTotal = { month: string; total: number };
+type InvoiceTotal = { month: string; total: number; onPress: () => void };
 
 // The invoice totals of all cards: previous, current and next, in one row.
 export function HomeInvoiceSection({
@@ -36,12 +34,14 @@ export function HomeInvoiceSection({
         title={<Trans>Fatura passada</Trans>}
         month={past.month}
         total={past.total}
+        onPress={past.onPress}
       />
       <Column
         testId="home-current-invoice"
         title={<Trans>Fatura atual</Trans>}
         month={current.month}
         total={current.total}
+        onPress={current.onPress}
         hasDivider
       />
       <Column
@@ -49,6 +49,7 @@ export function HomeInvoiceSection({
         title={<Trans>Fatura futura</Trans>}
         month={future.month}
         total={future.total}
+        onPress={future.onPress}
         hasDivider
       />
     </View>
@@ -60,21 +61,21 @@ function Column({
   title,
   month,
   total,
+  onPress,
   hasDivider = false,
 }: {
   testId: string;
   title: ReactNode;
   month: string;
   total: number;
+  onPress: () => void;
   hasDivider?: boolean;
 }) {
-  const navigate = useNavigate();
-
   return (
     <Button
       variant="bare"
       data-testid={testId}
-      onPress={() => void navigate('/cards')}
+      onPress={onPress}
       style={{
         flexDirection: 'column',
         alignItems: 'center',

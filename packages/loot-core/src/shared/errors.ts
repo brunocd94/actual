@@ -84,7 +84,7 @@ export function isDatabaseSchemaMismatch(meta?: unknown): boolean {
 }
 
 function getSchemaMismatchError() {
-  return 'This budget could not be loaded because it uses a newer database schema than this version of My Finances supports. Make sure you are using the latest version, then try again.';
+  return 'This budget could not be loaded because it uses a newer database schema than this version of MyFinances supports. Make sure you are using the latest version, then try again.';
 }
 
 export function getDownloadError({
@@ -146,11 +146,11 @@ export function getTestKeyError({ reason }: ErrorWithMeta) {
     case 'network':
       return 'Unable to connect to the server. We need to access the server to get some information about your keys.';
     case 'old-key-style':
-      return 'This file is encrypted with an old unsupported key style. Recreate the key on a device where the file is available, or use an older version of My Finances to download it.';
+      return 'This file is encrypted with an old unsupported key style. Recreate the key on a device where the file is available, or use an older version of MyFinances to download it.';
     case 'decrypt-failure':
       return 'Unable to decrypt file with this password. Please try again.';
     case 'unsupported-key':
-      return 'This file is encrypted with a key this version of My Finances does not support. Update My Finances and try again.';
+      return 'This file is encrypted with a key this version of MyFinances does not support. Update MyFinances and try again.';
     default:
       return 'Something went wrong trying to create a key, sorry! Visit https://github.com/brunocd94/actual/issues for support.';
   }
@@ -170,7 +170,7 @@ export function getSyncError(error: string, id: string, meta?: unknown) {
   } else if (error === 'storage-unavailable') {
     return `Budget "${id}" is in storage this browser cannot reach right now. Nothing was deleted; reload the page and try again.`;
   } else if (error === 'opfs-unavailable') {
-    return `This browser is not letting My Finances use its private file system, where budget "${id}" is kept. Nothing was deleted. Restarting the browser may fix it; otherwise delete this copy and download the budget again.`;
+    return `This browser is not letting MyFinances use its private file system, where budget "${id}" is kept. Nothing was deleted. Restarting the browser may fix it; otherwise delete this copy and download the budget again.`;
   } else if (error === 'storage-lost') {
     return `This browser no longer has the local copy of budget "${id}". Browsers can discard it, mostly in private windows. Delete this copy and download the budget again, or restore it from a backup.`;
   } else if (error === 'clock-drift') {

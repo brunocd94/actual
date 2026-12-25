@@ -57,7 +57,7 @@ function FileLocationSettings() {
     >
       <Text>
         <Trans>
-          <strong>My Finances' data directory</strong>{' '}
+          <strong>MyFinances' data directory</strong>{' '}
           <small style={{ marginLeft: '0.5rem' }}>
             <i>where your files are stored</i>
           </small>

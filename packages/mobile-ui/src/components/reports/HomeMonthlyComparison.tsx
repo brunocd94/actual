@@ -21,13 +21,16 @@ export function HomeMonthlyComparison({ month }: { month: string }) {
   const months = [2, 1, 0].map(offset => monthUtils.subMonths(month, offset));
   const { data: totals = [] } = useMonthTotals(months);
   const projections = useMonthProjections(months);
-  const columns = totals.map(total => ({
-    ...total,
-    expected: projections[months.indexOf(total.month)] ?? {
-      income: 0,
-      expenses: 0,
-    },
-  }));
+  const columns = totals.map(total => {
+    const projection = projections[months.indexOf(total.month)];
+    return {
+      ...total,
+      expected: {
+        income: projection?.income ?? 0,
+        expenses: (projection?.expenses ?? 0) + total.unpaid,
+      },
+    };
+  });
   const max = Math.max(
     1,
     ...columns.flatMap(column => [
@@ -57,7 +60,7 @@ export function HomeMonthlyComparison({ month }: { month: string }) {
           <Trans>Despesas</Trans>
         </Legend>
         <Legend color={theme.pageTextSubdued} isProjected>
-          <Trans>Projetado</Trans>
+          <Trans>Não efetivada</Trans>
         </Legend>
       </View>
       <View style={{ flexDirection: 'row', gap: 4 }}>

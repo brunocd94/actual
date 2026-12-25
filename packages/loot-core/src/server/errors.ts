@@ -70,7 +70,7 @@ export class SyncError extends Error {
 }
 
 /**
- * Thrown when the folder My Finances stores budget files in cannot be created or
+ * Thrown when the folder MyFinances stores budget files in cannot be created or
  * accessed (for example, Windows Controlled Folder Access blocking
  * `Documents\MyFinances`). Carries the path and the underlying filesystem error
  * code so the UI can tell the user exactly what went wrong.

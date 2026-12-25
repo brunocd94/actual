@@ -8,6 +8,8 @@ import { theme } from '@myfinances/components/theme';
 import { spacing } from '@myfinances/components/tokens';
 import { View } from '@myfinances/components/view';
 
+import { formatFailure } from '#util/errorNotification';
+
 import { SettingsRow } from './SettingsRow';
 
 const CONFIRMATION_WORD = 'deletar';
@@ -43,8 +45,15 @@ export function ClearDataRow({
       close();
     } catch (cause) {
       console.error('Unable to clear data:', cause);
-      const reason = cause instanceof Error ? cause.message : '';
-      setError(`${t('Não foi possível limpar os dados.')} ${reason}`.trim());
+      setError(
+        `${t('Não foi possível limpar os dados.')}\n${formatFailure({
+          expected: t('os dados serem apagados.'),
+          actual: t(
+            'A limpeza não terminou. Confira os dados antes de tentar de novo.',
+          ),
+          error: cause,
+        })}`,
+      );
     } finally {
       setIsLoading(false);
     }
@@ -107,7 +116,10 @@ export function ClearDataRow({
         </View>
       )}
       {error && (
-        <Text role="alert" style={{ color: theme.errorText }}>
+        <Text
+          role="alert"
+          style={{ color: theme.errorText, whiteSpace: 'pre-line' }}
+        >
           {error}
         </Text>
       )}

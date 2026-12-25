@@ -23,7 +23,7 @@ function throwIfNot200(res: Response, text: string) {
       throw new PostError(getServerErrorReason(json));
     }
 
-    // My Finances Sync Server may be exposed via a tunnel (e.g. ngrok). Tunnel errors should be treated as network errors.
+    // MyFinances Sync Server may be exposed via a tunnel (e.g. ngrok). Tunnel errors should be treated as network errors.
     const tunnelErrorHeaders = ['ngrok-error-code'];
     const tunnelError = tunnelErrorHeaders.some(header =>
       res.headers.has(header),

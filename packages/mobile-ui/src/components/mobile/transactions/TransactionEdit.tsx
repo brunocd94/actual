@@ -121,6 +121,7 @@ import { locationService } from '#payees/location';
 import { aqlQuery } from '#queries/aqlQuery';
 import { useDispatch, useSelector } from '#redux';
 import { setLastTransaction } from '#transactions/transactionsSlice';
+import { getErrorNotification } from '#util/errorNotification';
 import { getStatusLabel } from '#util/schedule';
 import {
   calculateFutureTransactionInfo,
@@ -791,7 +792,8 @@ type TransactionEditInnerProps = {
   dateFormat: string;
   transactions: TransactionEntity[];
   fetchedTransactions?: TransactionEntity[];
-  onSave: (transactions: TransactionEntity[]) => void;
+  // Resolves to false when nothing could be written.
+  onSave: (transactions: TransactionEntity[]) => Promise<boolean>;
   onUpdate: <Field extends keyof TransactionEntity>(
     transaction: TransactionEntity,
     field: Field,
@@ -861,7 +863,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
 
     useEffect(() => {
       if (window.history.length === 1) {
-        window.history.replaceState(null, 'My Finances', '/');
+        window.history.replaceState(null, 'MyFinances', '/');
         window.history.pushState(null, 'Add Transaction', '/transactions/new');
       }
     }, []);
@@ -1014,6 +1016,8 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
         !accountsById?.[item.account]?.offbudget,
     );
 
+    const isSaving = useRef(false);
+
     const onSaveInner = async () => {
       if (isMissingCategory) {
         setCategoryError(true);
@@ -1047,6 +1051,53 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
         );
         return;
       }
+
+      // Stays on the screen when the entry could not be written, so what was
+      // typed is not lost, and ignores a second tap while it is being written.
+      const saveAndLeave = async (list: TransactionEntity[]) => {
+        if (isSaving.current) {
+          return;
+        }
+        isSaving.current = true;
+        try {
+          if (await onSave(list)) {
+            if (isAdding) {
+              await advanceConfirmedSchedule(list[0]);
+            }
+            void navigate('/accounts/all');
+          }
+        } finally {
+          isSaving.current = false;
+        }
+      };
+
+      // Saving an occurrence of a fixed entry moves it on to the next one,
+      // unless it is left unconfirmed on a day already reached.
+      const advanceConfirmedSchedule = async (saved?: TransactionEntity) => {
+        const id = searchParams.get('schedule');
+        const due = searchParams.get('due');
+        const isAhead = !!due && due > monthUtils.currentDay();
+        if (!id || !saved || !(saved.cleared || isAhead)) {
+          return;
+        }
+        try {
+          await send('schedule/skip-next-date', { id });
+        } catch (error) {
+          console.error('Unable to advance the fixed entry:', error);
+          dispatch(
+            addNotification({
+              notification: getErrorNotification({
+                title: t('Lançamento salvo, mas o fixo não avançou'),
+                expected: t('o lançamento fixo passar para o próximo mês.'),
+                actual: t(
+                  'O lançamento foi salvo. O fixo pode aparecer de novo como não efetivado.',
+                ),
+                error,
+              }),
+            }),
+          );
+        }
+      };
 
       const onConfirmSave = (scope: 'one' | 'all' = 'one') => {
         let transactionsToSave = fillBlankDescriptions(
@@ -1110,7 +1161,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                   parseInstallmentInfo(transaction.notes)?.groupId ===
                   installmentInfo.groupId,
               );
-              onSave(
+              await saveAndLeave(
                 applyInstallmentEdit({
                   siblings,
                   edited: base,
@@ -1129,7 +1180,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                       : undefined,
                 }),
               );
-              void navigate('/accounts/all');
             })();
             return;
           }
@@ -1147,8 +1197,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             creditCards.find(card => card.card_account_id === base.account) ??
             creditCards[0];
           if (installmentCard?.closing_day == null) {
-            onSave([base]);
-            void navigate('/accounts/all');
+            void saveAndLeave([base]);
             return;
           }
           const totalCents = Math.abs(base.amount);
@@ -1194,8 +1243,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
           );
         }
 
-        onSave(transactionsToSave);
-        void navigate('/accounts/all');
+        void saveAndLeave(transactionsToSave);
       };
 
       const installmentInfo = isAdding
@@ -2376,7 +2424,8 @@ function TransactionEditUnconnected({
             }
             return lastTransaction?.date || monthUtils.currentDay();
           })(),
-          payee: searchParamPayee,
+          payee: searchParams.get('payeeId') || searchParamPayee,
+          schedule: searchParams.get('schedule') || undefined,
           account: (() => {
             const selectedAccount =
               (['card', 'refund'].includes(searchParams.get('type') ?? '')
@@ -2588,7 +2637,7 @@ function TransactionEditUnconnected({
   const onSave = useCallback(
     async (newTransactions: TransactionEntity[]) => {
       if (isDeleted.current) {
-        return;
+        return true;
       }
 
       const changes = diffItems(fetchedTransactions || [], newTransactions);
@@ -2609,8 +2658,16 @@ function TransactionEditUnconnected({
               ? t('Transação criada com sucesso')
               : t('Transação atualizada com sucesso'),
           );
-        } catch {
-          showError(t('Não foi possível salvar a transação'));
+        } catch (error) {
+          console.error('Unable to save transaction:', error);
+          showError(t('Não foi possível salvar a transação'), {
+            expected: t('o lançamento ser gravado.'),
+            actual: t(
+              'Nada foi gravado. A tela continua aberta para tentar de novo.',
+            ),
+            error,
+          });
+          return false;
         }
 
         // if (onTransactionsChange) {
@@ -2626,6 +2683,7 @@ function TransactionEditUnconnected({
         // about
         dispatch(setLastTransaction({ transaction: newTransactions[0] }));
       }
+      return true;
     },
     [
       dispatch,

@@ -381,7 +381,7 @@ export const downloadBudget = createAppAsyncThunk(
           t(
             'A file with id "{{id}}" already exists with the name "{{name}}". ' +
               'This file will be replaced. This probably happened because files were manually ' +
-              'moved around outside of My Finances.',
+              'moved around outside of MyFinances.',
             {
               id:
                 error.meta &&

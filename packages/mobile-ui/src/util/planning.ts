@@ -25,6 +25,7 @@ export type PlanningTransaction = {
   transfer_acct: string | null;
   schedule: string | null;
   notes?: string | null;
+  cleared?: boolean;
 };
 
 type Money = {
@@ -53,7 +54,7 @@ export function getCashAccountIds(
 }
 
 // Occurrences of fixed entries that were not posted yet, before `end`.
-function getPendingOccurrences(
+export function getPendingOccurrences(
   schedules: readonly ScheduleEntity[],
   end: string,
 ) {
@@ -68,7 +69,7 @@ function getPendingOccurrences(
   });
 }
 
-function getScheduleName(
+export function getScheduleName(
   schedule: ScheduleEntity,
   payees: readonly PayeeEntity[],
 ) {
@@ -325,6 +326,9 @@ export type CalendarDay = {
   date: string;
   income: number;
   expenses: number;
+  // Entries of the day not confirmed yet.
+  expectedIncome: number;
+  expectedExpenses: number;
   // Movement of the day that no event already shows.
   transactions: PlanningTransaction[];
   events: TimelineEvent[];
@@ -340,10 +344,18 @@ export function buildCalendarDays(
 
   return [...new Set(dates)].sort().map(date => {
     const ofDay = transactions.filter(item => item.date === date);
+    const confirmed = ofDay.filter(item => item.cleared !== false);
+    const expected = ofDay.filter(item => item.cleared === false);
+    const sumIn = (items: PlanningTransaction[]) =>
+      items.reduce((sum, item) => sum + Math.max(0, item.amount), 0);
+    const sumOut = (items: PlanningTransaction[]) =>
+      items.reduce((sum, item) => sum - Math.min(0, item.amount), 0);
     return {
       date,
-      income: ofDay.reduce((sum, item) => sum + Math.max(0, item.amount), 0),
-      expenses: ofDay.reduce((sum, item) => sum - Math.min(0, item.amount), 0),
+      income: sumIn(confirmed),
+      expenses: sumOut(confirmed),
+      expectedIncome: sumIn(expected),
+      expectedExpenses: sumOut(expected),
       transactions: ofDay.filter(item => !eventIds.has(item.id)),
       events: events.filter(event => event.date === date),
     };

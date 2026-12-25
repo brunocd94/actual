@@ -8,6 +8,7 @@ import type { ScheduleEntity } from '@myfinances/core/types/models';
 import { useUndo } from '#hooks/useUndo';
 import { addNotification } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
+import { getErrorNotification } from '#util/errorNotification';
 
 // Turns the next occurrence of a fixed entry into a real transaction.
 export function useConfirmFixedEntry() {
@@ -33,10 +34,11 @@ export function useConfirmFixedEntry() {
       console.error('Unable to confirm fixed entry:', error);
       dispatch(
         addNotification({
-          notification: {
-            type: 'error',
-            message: t('Não foi possível efetivar o lançamento'),
-          },
+          notification: getErrorNotification({
+            title: t('Não foi possível efetivar o lançamento'),
+            expected: t('o lançamento fixo virar uma transação efetivada.'),
+            error,
+          }),
         }),
       );
     } finally {

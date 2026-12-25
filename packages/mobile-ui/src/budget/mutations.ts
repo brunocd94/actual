@@ -8,8 +8,8 @@ import type {
 } from '@myfinances/core/types/models';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
+import { t as translate } from 'i18next';
 import type { TFunction } from 'i18next';
-import { v4 as uuidv4 } from 'uuid';
 
 import { useUndo } from '#hooks/useUndo';
 import { pushModal } from '#modals/modalsSlice';
@@ -17,6 +17,7 @@ import { addNotification } from '#notifications/notificationsSlice';
 import type { Notification } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
 import type { AppDispatch } from '#redux/store';
+import { getErrorNotification } from '#util/errorNotification';
 
 import { categoryQueries } from './queries';
 
@@ -29,16 +30,15 @@ function invalidateQueries(queryClient: QueryClient, queryKey?: QueryKey) {
 function dispatchErrorNotification(
   dispatch: AppDispatch,
   message: string,
-  error?: Error,
+  error?: unknown,
 ) {
   dispatch(
     addNotification({
-      notification: {
-        id: uuidv4(),
-        type: 'error',
-        message,
-        pre: error ? error.message : undefined,
-      },
+      notification: getErrorNotification({
+        title: message,
+        expected: translate('a alteração nas categorias ser gravada.'),
+        error,
+      }),
     }),
   );
 }

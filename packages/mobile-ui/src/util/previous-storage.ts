@@ -40,8 +40,8 @@ export function describePreviousStorageError(
   error: PreviousStorageError,
 ): string {
   return error === 'budget-in-use'
-    ? t('Close My Finances in your other tabs first, then try again.')
+    ? t('Close MyFinances in your other tabs first, then try again.')
     : t(
-        'Switching back failed. My Finances is still using the new storage engine.',
+        'Switching back failed. MyFinances is still using the new storage engine.',
       );
 }

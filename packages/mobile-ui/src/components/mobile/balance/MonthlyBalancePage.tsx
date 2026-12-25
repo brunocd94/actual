@@ -212,6 +212,14 @@ export function MonthlyBalancePage() {
               tone="negative"
               format={format}
             />
+            {!!current?.unpaid && (
+              <BalanceRow
+                label={<Trans>Faturas a vencer (não efetivadas)</Trans>}
+                amount={current.unpaid}
+                tone="negative"
+                format={format}
+              />
+            )}
             <BalanceRow
               label={<Trans>Transfers received</Trans>}
               amount={balance.transfersIn}

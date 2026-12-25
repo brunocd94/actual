@@ -1,21 +1,14 @@
-import { ErrorBoundary } from 'react-error-boundary';
-import { Trans, useTranslation } from 'react-i18next';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
 import { View } from '@myfinances/components/view';
 import * as monthUtils from '@myfinances/core/shared/months';
-import type {
-  DashboardPageEntity,
-  DashboardWidgetEntity,
-} from '@myfinances/core/types/models';
+import type { DashboardPageEntity } from '@myfinances/core/types/models';
 
 import { MobilePageHeader, Page } from '#components/Page';
-import { useAccounts } from '#hooks/useAccounts';
 import { useDashboardPageWidgets } from '#hooks/useDashboardPages';
 import { useLocalPref } from '#hooks/useLocalPref';
-import { useReports } from '#hooks/useReports';
-import { useSyncedPref } from '#hooks/useSyncedPref';
-import { useUpdateDashboardWidgetMutation } from '#reports/mutations';
 
 import { BalanceTrendView } from './home/BalanceTrendView';
 import { CreditCardsView } from './home/CreditCardsView';
@@ -27,7 +20,6 @@ import { InstallmentsView } from './home/InstallmentsView';
 import { SpendingPaceView } from './home/SpendingPaceView';
 import { SubscriptionsView } from './home/SubscriptionsView';
 import { TopExpensesView } from './home/TopExpensesView';
-import { UpcomingView } from './home/UpcomingView';
 import {
   HomePendingButton,
   HomeProfileButton,
@@ -35,21 +27,9 @@ import {
 } from './HomeActions';
 import { HomeMonthlyComparison } from './HomeMonthlyComparison';
 import { HomeMonthPicker } from './HomeMonthPicker';
+import { HomeRefresh } from './HomeRefresh';
 import { HomeSummary } from './HomeSummary';
 import { LoadingIndicator } from './LoadingIndicator';
-import { AgeOfMoneyCard } from './reports/AgeOfMoneyCard';
-import { CalendarCard } from './reports/CalendarCard';
-import { CashFlowCard } from './reports/CashFlowCard';
-import { CrossoverCard } from './reports/CrossoverCard';
-import { CustomReportListCards } from './reports/CustomReportListCards';
-import { MarkdownCard } from './reports/MarkdownCard';
-import { MissingReportCard } from './reports/MissingReportCard';
-import { NetWorthCard } from './reports/NetWorthCard';
-import { SpendingCard } from './reports/SpendingCard';
-import { SummaryCard } from './reports/SummaryCard';
-
-// Height of one row of a saved dashboard view, in pixels.
-const ROW_HEIGHT = 110;
 
 type OverviewProps = {
   dashboard: DashboardPageEntity;
@@ -57,167 +37,30 @@ type OverviewProps = {
 
 export function Overview({ dashboard }: OverviewProps) {
   const { t } = useTranslation();
-  const [_firstDayOfWeekIdx] = useSyncedPref('firstDayOfWeekIdx');
-  const firstDayOfWeekIdx = _firstDayOfWeekIdx || '0';
+  const [refreshCount, setRefreshCount] = useState(0);
   const [balanceMonth, setSelectedMonth] = useLocalPref('ui.balanceMonth');
   const selectedMonth = balanceMonth ?? monthUtils.currentMonth();
 
-  const { data: customReports = [], isPending: isCustomReportsLoading } =
-    useReports();
   const { data: dashboardWidgets = [], isPending: isWidgetsLoading } =
     useDashboardPageWidgets(dashboard.id);
-  const { data: accounts = [] } = useAccounts();
 
   const location = useLocation();
   sessionStorage.setItem('url', location.pathname);
 
-  const updateDashboardWidgetMutation = useUpdateDashboardWidgetMutation();
-  const onMetaChange = (id: string, meta: DashboardWidgetEntity['meta']) => {
-    updateDashboardWidgetMutation.mutate({ widget: { id, meta } });
-  };
-
-  if (isCustomReportsLoading || isWidgetsLoading) {
+  if (isWidgetsLoading) {
     return <LoadingIndicator message={t('Loading reports...')} />;
   }
 
-  const customReportMap = new Map(
-    customReports.map(report => [report.id, report]),
-  );
-  const widgetNames: Partial<Record<DashboardWidgetEntity['type'], string>> = {
-    'cash-flow-card': t('Monthly balance'),
-    'sankey-card': t('Despesas por categoria'),
-    'net-worth-card': t('Net worth graph'),
-    'crossover-card': t('Crossover point'),
-    'age-of-money-card': t('Age of Money'),
-    'spending-card': t('Spending analysis'),
-    'markdown-card': t('Text widget'),
-    'summary-card': t('Summary card'),
-    'calendar-card': t('Calendar card'),
-  };
-
-  function renderWidget(widget: DashboardWidgetEntity, isArranging: boolean) {
-    return (
-      <View
-        style={{
-          position: 'relative',
-          flexShrink: 0,
-          height: widget.height * ROW_HEIGHT,
-        }}
-      >
-        <ErrorBoundary
-          fallbackRender={() => (
-            <MissingReportCard widgetId={widget.id} isEditing={isArranging}>
-              <Trans>This widget has failed to load.</Trans>
-            </MissingReportCard>
-          )}
-        >
-          {widget.type === 'net-worth-card' ? (
-            <NetWorthCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-              accounts={accounts}
-              meta={widget.meta}
-              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
-            />
-          ) : widget.type === 'crossover-card' ? (
-            <CrossoverCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-              accounts={accounts}
-              meta={widget.meta}
-              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
-            />
-          ) : widget.type === 'age-of-money-card' ? (
-            <AgeOfMoneyCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-              meta={widget.meta}
-              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
-            />
-          ) : widget.type === 'cash-flow-card' ? (
-            <CashFlowCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-              meta={widget.meta}
-              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
-            />
-          ) : widget.type === 'spending-card' ? (
-            <SpendingCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-              meta={widget.meta}
-              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
-            />
-          ) : widget.type === 'markdown-card' ? (
-            <MarkdownCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-              meta={widget.meta}
-              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
-            />
-          ) : widget.type === 'custom-report' ? (
-            <CustomReportListCards
-              widgetId={widget.id}
-              isEditing={isArranging}
-              report={customReportMap.get(widget.meta.id)}
-            />
-          ) : widget.type === 'summary-card' ? (
-            <SummaryCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-              meta={widget.meta}
-              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
-            />
-          ) : widget.type === 'calendar-card' ? (
-            <CalendarCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-              meta={widget.meta}
-              firstDayOfWeekIdx={firstDayOfWeekIdx}
-              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
-            />
-          ) : null}
-        </ErrorBoundary>
-      </View>
-    );
-  }
-
-  const widgetViews: HomeViewDefinition[] = [...dashboardWidgets]
-    .filter(
-      widget =>
-        widget.type !== 'balance-forecast-card' &&
-        // The monthly comparison already shows the monthly balance.
-        widget.type !== 'cash-flow-card' &&
-        // The card summary is a view of its own.
-        widget.type !== 'credit-card-summary-card' &&
-        widget.type !== 'budget-analysis-card',
-    )
-    .sort((a, b) => a.y - b.y || a.x - b.x)
-    .map(widget => {
-      const name =
-        widget.type === 'custom-report'
-          ? (customReportMap.get(widget.meta.id)?.name ?? t('Custom report'))
-          : (widgetNames[widget.type] ?? widget.type);
-      // Grows with its categories, so it has no fixed widget height.
-      if (widget.type === 'sankey-card') {
-        return {
-          id: `widget:${widget.id}`,
-          name,
-          description: t('Para onde foi o dinheiro do mês.'),
-          isDefault: true,
-          render: () => (
-            <ExpensesView key={selectedMonth} month={selectedMonth} />
-          ),
-        };
-      }
-      return {
-        id: `widget:${widget.id}`,
-        name,
-        description: t('Relatório detalhado, abre ao tocar.'),
-        isDefault: true,
-        render: isArranging => renderWidget(widget, isArranging),
-      };
-    });
+  // Stored as a widget, which keeps its place in a saved home layout.
+  const expenseViews: HomeViewDefinition[] = dashboardWidgets
+    .filter(widget => widget.type === 'sankey-card')
+    .map(widget => ({
+      id: `widget:${widget.id}`,
+      name: t('Despesas por categoria'),
+      description: t('Para onde foi o dinheiro do mês.'),
+      isDefault: true,
+      render: () => <ExpensesView key={selectedMonth} month={selectedMonth} />,
+    }));
 
   const views: HomeViewDefinition[] = [
     {
@@ -244,9 +87,11 @@ export function Overview({ dashboard }: OverviewProps) {
     {
       id: 'subscriptions',
       name: t('Assinaturas e fixas'),
-      description: t('Total por mês e o que falta confirmar.'),
+      description: t('Os lançamentos fixos do mês e o que já foi efetivado.'),
       isDefault: true,
-      render: () => <SubscriptionsView />,
+      render: () => (
+        <SubscriptionsView key={selectedMonth} month={selectedMonth} />
+      ),
     },
     {
       id: 'pace',
@@ -264,14 +109,7 @@ export function Overview({ dashboard }: OverviewProps) {
         <HomeMonthlyComparison key={selectedMonth} month={selectedMonth} />
       ),
     },
-    {
-      id: 'upcoming',
-      name: t('Próximos vencimentos'),
-      description: t('Lançamentos fixos atrasados ou dos próximos 30 dias.'),
-      isDefault: true,
-      render: () => <UpcomingView />,
-    },
-    ...widgetViews,
+    ...expenseViews,
     {
       id: 'top-expenses',
       name: t('Maiores despesas do mês'),
@@ -313,12 +151,15 @@ export function Overview({ dashboard }: OverviewProps) {
           }
         />
       }
-      padding={10}
+      padding={0}
     >
-      <View style={{ flexShrink: 0, gap: 4 }}>
-        <HomeSummary key={selectedMonth} month={selectedMonth} />
-        <HomeViews views={views} />
-      </View>
+      <HomeRefresh onRefreshed={() => setRefreshCount(count => count + 1)}>
+        {/* Drawn again after a refresh, so every number is read once more. */}
+        <View key={refreshCount} style={{ flexShrink: 0, gap: 4, padding: 10 }}>
+          <HomeSummary key={selectedMonth} month={selectedMonth} />
+          <HomeViews views={views} />
+        </View>
+      </HomeRefresh>
     </Page>
   );
 }

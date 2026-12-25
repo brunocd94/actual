@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 
 import { addNotification } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
+import { getErrorNotification } from '#util/errorNotification';
+import type { Failure } from '#util/errorNotification';
 
 export function useQuickStatus() {
   const dispatch = useDispatch();
@@ -23,15 +25,10 @@ export function useQuickStatus() {
   );
 
   const showError = useCallback(
-    (message: string) => {
+    (title: string, failure: Failure) => {
       dispatch(
         addNotification({
-          notification: {
-            type: 'error',
-            timeout: 1000,
-            internal: 'quick-status-error',
-            message,
-          },
+          notification: getErrorNotification({ title, ...failure }),
         }),
       );
     },

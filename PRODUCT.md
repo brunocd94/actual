@@ -8,11 +8,11 @@ android
 
 ## Users
 
-People managing their own household finances on Android: privacy-minded budgeters, self-hosters, and families who want full control of their money data. They use the app regularly (often daily or weekly check-ins), mid-workflow: reconciling accounts, categorizing transactions, adjusting envelope budgets, reviewing reports. They migrated from other budgeting apps and value that My Finances is local-first, free, and open-source.
+People managing their own household finances on Android: privacy-minded budgeters, self-hosters, and families who want full control of their money data. They use the app regularly (often daily or weekly check-ins), mid-workflow: reconciling accounts, categorizing transactions, adjusting envelope budgets, reviewing reports. They migrated from other budgeting apps and value that MyFinances is local-first, free, and open-source.
 
 ## Product Purpose
 
-My Finances is a local-first personal finance tool built around envelope budgeting. It exists so people can track and plan their money without handing data to a third party — everything runs on their own Android device or server, with optional sync. Success looks like users trusting the numbers, completing routine money tasks quickly, and sticking with their budget over months and years.
+MyFinances is a local-first personal finance tool built around envelope budgeting. It exists so people can track and plan their money without handing data to a third party — everything runs on their own Android device or server, with optional sync. Success looks like users trusting the numbers, completing routine money tasks quickly, and sticking with their budget over months and years.
 
 ## Positioning
 

@@ -53,7 +53,7 @@ export function ConfirmChangeDocumentDirModal({
         addNotification({
           notification: {
             type: 'message',
-            message: t("My Finances' data directory successfully changed."),
+            message: t("MyFinances' data directory successfully changed."),
           },
         }),
       );
@@ -102,7 +102,7 @@ export function ConfirmChangeDocumentDirModal({
             >
               <Text>
                 <Trans>
-                  You are about to change My Finances' data directory from:
+                  You are about to change MyFinances' data directory from:
                 </Trans>
               </Text>
               <DirectoryDisplay directory={currentBudgetDirectory} />

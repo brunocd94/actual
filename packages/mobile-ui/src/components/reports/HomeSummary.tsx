@@ -21,6 +21,7 @@ import { useSheetValue } from '#hooks/useSheetValue';
 import { useSelector } from '#redux';
 import { isShownOnHome } from '#util/accountHome';
 import { formatAccountAmount } from '#util/formatAccountAmount';
+import { getDueInvoicePath } from '#util/invoicePath';
 import {
   getCountedCardIds,
   getDueInvoiceAmount,
@@ -164,9 +165,30 @@ export function HomeSummary({ month }: { month: string }) {
     laterInvoices,
     getCurrentDueMonth(cards, month, monthUtils.currentDay()),
   );
+  // One card with something due opens its invoice; more than one, the cards of
+  // that month to pick from.
+  function openInvoices(dueMonth: string) {
+    const due = cards.filter(
+      card =>
+        !card.tombstone &&
+        laterInvoices.some(
+          invoice =>
+            invoice.card_id === card.id &&
+            invoice.due_date.startsWith(dueMonth) &&
+            invoice.total_amount > 0,
+        ),
+    );
+    const only = due.length ? due : cards.filter(card => !card.tombstone);
+    void navigate(
+      only.length === 1
+        ? getDueInvoicePath(only[0], dueMonth, laterInvoices)
+        : `/cards?month=${dueMonth}`,
+    );
+  }
   const toColumn = (column: { month: string; total: number }) => ({
     total: column.total,
     month: monthUtils.format(column.month, 'MMM/yy', locale),
+    onPress: () => openInvoices(column.month),
   });
   const isLoading =
     [
@@ -336,6 +358,7 @@ function SummaryColumn({
   footer?: ReactNode;
 }) {
   const format = useFormat();
+  const navigate = useNavigate();
   const isIncome = direction === 'income';
   return (
     <View
@@ -351,79 +374,91 @@ function SummaryColumn({
         }),
       }}
     >
-      <View
+      <Button
+        variant="bare"
+        onPress={() => void navigate(`/accounts/all?type=${direction}`)}
         style={{
-          fontSize: 13,
-          fontWeight: 700,
-          color: isIncome
-            ? theme.reportsNumberPositive
-            : theme.reportsNumberNegative,
-        }}
-      >
-        {label}
-      </View>
-      <PrivacyFilter>
-        <FinancialText
-          style={{ fontSize: 18, fontWeight: 700, overflowWrap: 'anywhere' }}
-        >
-          {formatAccountAmount(cleared + uncleared, format)}
-        </FinancialText>
-      </PrivacyFilter>
-      <View
-        style={{
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 3,
           width: '100%',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-          gap: 4,
-          fontSize: 11,
-          color: theme.pageTextSubdued,
+          padding: 0,
         }}
       >
         <View
           style={{
-            alignItems: 'center',
-            textAlign: 'center',
-            gap: 1,
+            fontSize: 13,
+            fontWeight: 700,
+            color: isIncome
+              ? theme.reportsNumberPositive
+              : theme.reportsNumberNegative,
           }}
         >
-          <View>
-            <Trans>Cleared</Trans>
-          </View>
-          <PrivacyFilter>
-            <FinancialText
-              style={{
-                color: theme.pageText,
-                fontWeight: 700,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {formatAccountAmount(cleared, format)}
-            </FinancialText>
-          </PrivacyFilter>
+          {label}
         </View>
+        <PrivacyFilter>
+          <FinancialText
+            style={{ fontSize: 18, fontWeight: 700, overflowWrap: 'anywhere' }}
+          >
+            {formatAccountAmount(cleared + uncleared, format)}
+          </FinancialText>
+        </PrivacyFilter>
         <View
           style={{
-            alignItems: 'center',
-            textAlign: 'center',
-            gap: 1,
+            width: '100%',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: 4,
+            fontSize: 11,
+            color: theme.pageTextSubdued,
           }}
         >
-          <View>
-            <Trans>Uncleared</Trans>
+          <View
+            style={{
+              alignItems: 'center',
+              textAlign: 'center',
+              gap: 1,
+            }}
+          >
+            <View>
+              <Trans>Cleared</Trans>
+            </View>
+            <PrivacyFilter>
+              <FinancialText
+                style={{
+                  color: theme.pageText,
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {formatAccountAmount(cleared, format)}
+              </FinancialText>
+            </PrivacyFilter>
           </View>
-          <PrivacyFilter>
-            <FinancialText
-              style={{
-                color: theme.pageText,
-                fontWeight: 700,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {formatAccountAmount(uncleared, format)}
-            </FinancialText>
-          </PrivacyFilter>
+          <View
+            style={{
+              alignItems: 'center',
+              textAlign: 'center',
+              gap: 1,
+            }}
+          >
+            <View>
+              <Trans>Uncleared</Trans>
+            </View>
+            <PrivacyFilter>
+              <FinancialText
+                style={{
+                  color: theme.pageText,
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {formatAccountAmount(uncleared, format)}
+              </FinancialText>
+            </PrivacyFilter>
+          </View>
         </View>
-      </View>
+      </Button>
       {footer}
     </View>
   );

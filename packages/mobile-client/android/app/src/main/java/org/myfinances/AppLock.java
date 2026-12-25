@@ -159,7 +159,7 @@ class AppLock {
             }
             return;
         }
-        authenticate("Unlock My Finances", success -> {});
+        authenticate("Unlock MyFinances", success -> {});
     }
 
     // Whether the device has a way to authenticate.

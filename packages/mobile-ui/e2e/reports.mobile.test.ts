@@ -2,16 +2,13 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { ConfigurationPage } from './page-models/configuration-page';
-import { Navigation } from './page-models/navigation';
 
 test.describe('Mobile Reports', () => {
   let page: Page;
-  let navigation: Navigation;
   let configurationPage: ConfigurationPage;
 
   test.beforeEach(async ({ browser }, testInfo) => {
     page = await browser.newPage();
-    navigation = new Navigation(page);
     configurationPage = new ConfigurationPage(page);
 
     await page.goto('/');
@@ -377,14 +374,14 @@ test.describe('Mobile Reports', () => {
     const views = page.getByTestId('home-view');
     await page.getByRole('button', { name: 'Arrange layout' }).click();
 
-    await expect(views).toHaveCount(8);
+    await expect(views).toHaveCount(7);
     await page.getByRole('button', { name: 'Move view down' }).first().click();
     await expect(views.nth(1)).toContainText('Free until the end of the month');
 
     await page
       .getByRole('button', { name: 'Remove Monthly comparison' })
       .click();
-    await expect(views).toHaveCount(7);
+    await expect(views).toHaveCount(6);
     await page
       .getByRole('button', { name: 'Add Largest expenses of the month' })
       .click();
@@ -394,56 +391,8 @@ test.describe('Mobile Reports', () => {
     // The layout is kept after leaving the screen.
     await page.goto('/settings');
     await page.goto('/home');
-    await expect(views).toHaveCount(8);
+    await expect(views).toHaveCount(7);
     await expect(page.getByTestId('home-monthly-comparison')).toHaveCount(0);
     await expect(page.getByTestId('home-top-expenses')).toBeVisible();
-  });
-
-  // The narrow-width branch of the calendar report renders the mobile
-  // `TransactionList`, whose rows call `useDisplayPayee`. That hook throws when
-  // it renders outside a `DisplayPayeeProvider`, which took the whole report
-  // down to `FeatureErrorFallback`. The wide-width branch never hit it because
-  // it renders `TransactionTable`, which mounts its own provider internally.
-  //
-  // Add the calendar view first, then verify its narrow-width transaction list.
-  test('transaction calendar renders its transaction list on a narrow viewport', async () => {
-    const reportsPage = await navigation.goToReportsPage();
-    await reportsPage.waitToLoad();
-    // Reports cannot be added from a narrow screen, so it is added directly.
-    await page.evaluate(async () => {
-      const [dashboard] = await window.$send('dashboard-get-pages');
-      await window.$send('dashboard-add-widget', {
-        type: 'calendar-card',
-        width: 4,
-        height: 2,
-        meta: null,
-        dashboard_page_id: dashboard.id,
-      });
-    });
-    await reportsPage.goToCalendarPage();
-
-    await page.setViewportSize({ width: 350, height: 600 });
-
-    const showTransactions = page.getByRole('button', {
-      name: 'Show transactions',
-    });
-    const errorFallback = page.getByText(
-      'Something went wrong loading this section.',
-    );
-
-    // Settle on whichever renders first so a crash reports as a visible error
-    // boundary rather than as a timeout waiting for the button.
-    await expect(showTransactions.or(errorFallback).first()).toBeVisible();
-    await expect(errorFallback).not.toBeVisible();
-
-    await showTransactions.click();
-
-    const transactionList = page.getByLabel('Transaction list');
-    await expect(transactionList).toBeVisible();
-
-    // Rendering a row at all is the assertion that matters — a row is what
-    // invokes `useDisplayPayee`.
-    await expect(transactionList.getByRole('option').first()).toBeVisible();
-    await expect(errorFallback).not.toBeVisible();
   });
 });

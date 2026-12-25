@@ -50,7 +50,7 @@ function RenderSimple({ error }: RenderSimpleProps) {
       <Text>
         <Trans>
           Your browser doesn't support IndexedDB in this environment, a feature
-          that My Finances requires to run. This might happen if you are in
+          that MyFinances requires to run. This might happen if you are in
           private browsing mode. Please try a different browser or turn off
           private browsing.
         </Trans>
@@ -64,7 +64,7 @@ function RenderSimple({ error }: RenderSimpleProps) {
     msg = (
       <Text>
         <Trans>
-          My Finances requires access to <code>SharedArrayBuffer</code> in order
+          MyFinances requires access to <code>SharedArrayBuffer</code> in order
           to function properly. If you're seeing this error, either your browser
           does not support <code>SharedArrayBuffer</code>, or your server is not
           sending the appropriate headers, or you are not using HTTPS.{' '}
@@ -76,7 +76,7 @@ function RenderSimple({ error }: RenderSimpleProps) {
     msg = isElectron() ? (
       <Text>
         <Trans>
-          My Finances' backend process failed to start or stopped unexpectedly.
+          MyFinances' backend process failed to start or stopped unexpectedly.
           Restart the app to try again; if the problem persists, please get{' '}
           <Link
             variant="external"
@@ -90,8 +90,8 @@ function RenderSimple({ error }: RenderSimpleProps) {
     ) : (
       <Text>
         <Trans>
-          My Finances couldn't load a critical backend worker. Reload the page
-          to try again; if the problem persists, do a hard refresh to clear any
+          MyFinances couldn't load a critical backend worker. Reload the page to
+          try again; if the problem persists, do a hard refresh to clear any
           stale cached assets.
         </Trans>
       </Text>
@@ -139,7 +139,7 @@ function RenderDocumentDirError({ path, code }: RenderDocumentDirErrorProps) {
     >
       <Text>
         <Trans>
-          My Finances couldn't access the folder where it stores your budget
+          MyFinances couldn't access the folder where it stores your budget
           files:
         </Trans>
       </Text>
@@ -149,7 +149,7 @@ function RenderDocumentDirError({ path, code }: RenderDocumentDirErrorProps) {
           <Trans>
             Access to this folder was denied. This is usually caused by folder
             permissions, or by security software (such as ransomware protection
-            or antivirus) blocking My Finances. Allow My Finances to use this
+            or antivirus) blocking MyFinances. Allow MyFinances to use this
             folder, or choose a different folder below.
           </Trans>
         </Text>
@@ -159,7 +159,7 @@ function RenderDocumentDirError({ path, code }: RenderDocumentDirErrorProps) {
             <Trans>The system reported the error code {{ code }}. </Trans>
           ) : null}
           <Trans>
-            Check that this location exists and that My Finances is allowed to
+            Check that this location exists and that MyFinances is allowed to
             write to it, or choose a different folder below.
           </Trans>
         </Text>
@@ -199,7 +199,7 @@ function ChooseDocumentDirButton() {
       console.error('Could not change the data folder', error);
       setChooseError(
         t(
-          "That folder can't be used. Make sure it exists and that My Finances is allowed to create files in it.",
+          "That folder can't be used. Make sure it exists and that MyFinances is allowed to create files in it.",
         ),
       );
       setIsChanging(false);
@@ -276,7 +276,7 @@ function SharedArrayBufferOverride() {
     <>
       <Paragraph style={{ marginTop: 10 }}>
         <Trans>
-          My Finances uses <code>SharedArrayBuffer</code> to allow usage from
+          MyFinances uses <code>SharedArrayBuffer</code> to allow usage from
           multiple tabs at once and to ensure correct behavior when switching
           files. While it can run without access to
           <code>SharedArrayBuffer</code>, you may encounter data loss or notice
@@ -291,7 +291,7 @@ function SharedArrayBufferOverride() {
           onChange={() => setUnderstand(!understand)}
         />{' '}
         <Trans>
-          I understand the risks, run My Finances in the unsupported fallback
+          I understand the risks, run MyFinances in the unsupported fallback
           mode
         </Trans>
       </label>
@@ -302,7 +302,7 @@ function SharedArrayBufferOverride() {
           window.location.reload();
         }}
       >
-        <Trans>Open My Finances</Trans>
+        <Trans>Open MyFinances</Trans>
       </Button>
     </>
   ) : (

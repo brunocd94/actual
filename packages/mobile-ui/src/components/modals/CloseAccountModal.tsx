@@ -69,7 +69,7 @@ export function CloseAccountModal({
   const dispatch = useDispatch();
   const { isNarrowWidth } = useResponsive();
   const closeAccount = useCloseAccountMutation();
-  const { showSuccess, showError } = useQuickStatus();
+  const { showSuccess } = useQuickStatus();
 
   const onSelectAccount = (accountId: string | null) => {
     setTransferAccountId(accountId ?? '');
@@ -103,7 +103,6 @@ export function CloseAccountModal({
       },
       {
         onSuccess: () => showSuccess(t('Conta excluída com sucesso')),
-        onError: () => showError(t('Não foi possível excluir a conta')),
       },
     );
     return true;
@@ -115,7 +114,6 @@ export function CloseAccountModal({
       { id: account.id, forced: true },
       {
         onSuccess: () => showSuccess(t('Conta excluída com sucesso')),
-        onError: () => showError(t('Não foi possível excluir a conta')),
       },
     );
     close();

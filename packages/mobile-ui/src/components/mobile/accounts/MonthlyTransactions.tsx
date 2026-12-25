@@ -36,6 +36,7 @@ import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
+import { useOpenPending } from '#hooks/useOpenPending';
 import { usePayees } from '#hooks/usePayees';
 import { usePreviewTransactions } from '#hooks/usePreviewTransactions';
 import { getSchedulesQuery } from '#hooks/useSchedules';
@@ -66,6 +67,7 @@ function MonthlyTransactionsContent() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const onOpenTransaction = useOpenMobileTransaction();
+  const openPending = useOpenPending();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get('search') ?? '');
   const accountFilter = params.get('account') ?? '';
@@ -505,7 +507,16 @@ function MonthlyTransactionsContent() {
     return (
       <Button
         variant="bare"
-        onPress={() => onOpenTransaction(transaction)}
+        onPress={() =>
+          openPending({
+            account: transaction.account,
+            date: transaction.date,
+            invoiceMonth: transaction.invoice_month,
+            ...(isPreviewId(transaction.id)
+              ? { scheduleId: transaction.schedule }
+              : { transactionId: transaction.parent_id || transaction.id }),
+          })
+        }
         style={{
           minHeight: 40,
           flexShrink: 0,
@@ -547,10 +558,8 @@ function MonthlyTransactionsContent() {
               <Trans>Vencido</Trans>
             ) : isDueToday ? (
               <Trans>Vence hoje</Trans>
-            ) : isPreviewId(transaction.id) ? (
-              <Trans>Projetado</Trans>
             ) : (
-              <Trans>Não efetivado</Trans>
+              <Trans>Não efetivada</Trans>
             )}
           </Text>
         </View>

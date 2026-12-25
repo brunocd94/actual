@@ -79,7 +79,7 @@ describe('backupBudgetToGoogleDrive', () => {
                   },
                 ]
               : query.includes('mimeType') && hasFolder
-                ? [{ id: 'folder-id', name: 'My Finances Backups' }]
+                ? [{ id: 'folder-id', name: 'MyFinances Backups' }]
                 : [];
           return new Response(JSON.stringify({ files }), { status: 200 });
         }
@@ -196,7 +196,7 @@ describe('backupBudgetToGoogleDrive', () => {
     if (!fetchImpl) throw new Error('Missing fetch mock');
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const query = new URL(String(input)).searchParams.get('q') ?? '';
-      if (query.includes("name = 'My Finances Backups'")) {
+      if (query.includes("name = 'MyFinances Backups'")) {
         return new Response(JSON.stringify({ files: [] }), { status: 200 });
       }
       return fetchImpl(input, init);
@@ -295,7 +295,7 @@ describe('deleteGoogleDriveBackups', () => {
           return new Response(null, { status: 204 });
         }
         const query = url.searchParams.get('q') ?? '';
-        if (query.startsWith("name = 'My Finances Backups'")) {
+        if (query.startsWith("name = 'MyFinances Backups'")) {
           return Response.json({ files: [{ id: 'folder', name: 'folder' }] });
         }
         if (query.startsWith("'folder' in parents")) {

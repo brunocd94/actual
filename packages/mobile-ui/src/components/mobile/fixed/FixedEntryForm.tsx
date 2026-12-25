@@ -33,6 +33,7 @@ import { usePayees } from '#hooks/usePayees';
 import { useUndo } from '#hooks/useUndo';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
+import { formatFailure } from '#util/errorNotification';
 import { buildFixedDateConfig } from '#util/fixedEntries';
 import type { FixedEntryFrequency, FixedEntryType } from '#util/fixedEntries';
 
@@ -204,7 +205,7 @@ export function FixedEntryForm({
         });
 
     if (result.error) {
-      return setError(t('Não foi possível salvar o lançamento'));
+      return setError(getSaveFailure(result.error));
     }
 
     showUndoNotification({
@@ -214,6 +215,13 @@ export function FixedEntryForm({
     goToList();
   }
 
+  function getSaveFailure(cause: unknown) {
+    return `${t('Não foi possível salvar o lançamento')}\n${formatFailure({
+      expected: t('o lançamento fixo ser gravado.'),
+      error: cause,
+    })}`;
+  }
+
   async function onSave() {
     setError('');
     setIsSaving(true);
@@ -221,7 +229,7 @@ export function FixedEntryForm({
       await save();
     } catch (cause) {
       console.error('Unable to save fixed entry:', cause);
-      setError(t('Não foi possível salvar o lançamento'));
+      setError(getSaveFailure(cause));
     } finally {
       setIsSaving(false);
     }

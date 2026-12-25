@@ -8,6 +8,7 @@ import { theme } from '@myfinances/components/theme';
 
 import { useMetadataPref } from '#hooks/useMetadataPref';
 import { useQuickStatus } from '#hooks/useQuickStatus';
+import { formatFailure } from '#util/errorNotification';
 import {
   backupBudgetToGoogleDrive,
   existingFullBackupError,
@@ -31,7 +32,7 @@ export function GoogleDriveBackupSettings() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { showSuccess, showError: showQuickError } = useQuickStatus();
+  const { showSuccess } = useQuickStatus();
 
   useEffect(() => {
     const refresh = () => {
@@ -53,9 +54,13 @@ export function GoogleDriveBackupSettings() {
     } catch (signInError) {
       console.error('Google sign-in failed:', signInError);
       // Google's own reason tells a setup problem apart from a network one.
-      const reason = signInError instanceof Error ? signInError.message : '';
-      setError(`${t('Could not connect to Google.')} ${reason}`.trim());
-      showQuickError(t('Não foi possível conectar ao Google'));
+      setError(
+        `${t('Could not connect to Google.')}\n${formatFailure({
+          expected: t('a conta Google ficar conectada ao app.'),
+          actual: t('A conta não foi conectada.'),
+          error: signInError,
+        })}`,
+      );
     } finally {
       setIsSigningIn(false);
     }
@@ -85,9 +90,14 @@ export function GoogleDriveBackupSettings() {
           ? t(
               'A Google Drive backup already exists. Restore it before creating another backup.',
             )
-          : t('Could not synchronize with Google Drive.'),
+          : `${t('Could not synchronize with Google Drive.')}\n${formatFailure({
+              expected: t('uma cópia nova ser enviada ao Google Drive.'),
+              actual: t(
+                'A cópia não foi enviada; os dados continuam no aparelho.',
+              ),
+              error: syncError,
+            })}`,
       );
-      showQuickError(t('Não foi possível sincronizar o Google Drive'));
     } finally {
       setIsSyncing(false);
     }
@@ -105,8 +115,9 @@ export function GoogleDriveBackupSettings() {
       title={<Trans>Google Drive backup</Trans>}
       description={
         <Trans>
-          All budgets are backed up every 4 hours while the app is open and when
-          it returns to the foreground. Budgets remain on this device.
+          The backup runs at 0h, 6h, 12h and 18h. A time that passes with the
+          app closed is made up when you return to it. A failed backup is tried
+          once more after 30 minutes. Budgets remain on this device.
         </Trans>
       }
     >
@@ -151,7 +162,14 @@ export function GoogleDriveBackupSettings() {
         <SettingsRow
           title={<Trans>Error</Trans>}
           description={
-            <Text style={{ ...styles.smallText, color: theme.errorText }}>
+            <Text
+              role="alert"
+              style={{
+                ...styles.smallText,
+                color: theme.errorText,
+                whiteSpace: 'pre-line',
+              }}
+            >
               {error}
             </Text>
           }

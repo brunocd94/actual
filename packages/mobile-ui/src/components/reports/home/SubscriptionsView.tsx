@@ -1,83 +1,69 @@
 import { useMemo } from 'react';
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@myfinances/components/button';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 import * as monthUtils from '@myfinances/core/shared/months';
 import { q } from '@myfinances/core/shared/query';
-import { getScheduledAmount } from '@myfinances/core/shared/schedules';
 
+import {
+  transactionsQuery,
+  useTransactionRows,
+} from '#components/mobile/budget/planning/usePlanningData';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useNavigate } from '#hooks/useNavigate';
+import { useOpenPending } from '#hooks/useOpenPending';
 import { usePayees } from '#hooks/usePayees';
-import { useQuery } from '#hooks/useQuery';
 import { useSchedules } from '#hooks/useSchedules';
 import {
   getFixedEntryType,
   getFixedSchedules,
   getMonthlyAmount,
 } from '#util/fixedEntries';
+import { getFixedMonthEntries } from '#util/fixedMonth';
+import type { FixedMonthEntry } from '#util/fixedMonth';
 
 import { Amount } from './Amount';
 import { HomeCard } from './HomeCard';
 
-type Charge = {
-  id: string;
-  date: string;
-  amount: number;
-  payee_name: string | null;
-};
-
-// The fixed expenses of a month and the ones still waiting to be confirmed.
-export function SubscriptionsView() {
+// Every fixed entry of the month, with what was already confirmed.
+export function SubscriptionsView({ month }: { month: string }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const openPending = useOpenPending();
   const dateFormat = useDateFormat() || 'MM/dd/yyyy';
   const query = useMemo(() => q('schedules').select('*'), []);
   const { schedules, statuses } = useSchedules({ query });
   const { data: payees = [] } = usePayees();
-  const monthEnd = monthUtils.lastDayOfMonth(monthUtils.currentDay());
-  const { data: charges } = useQuery<Charge>(
-    () =>
-      q('transactions')
-        .filter({
-          cleared: false,
-          schedule: { $ne: null },
-          date: { $lte: monthEnd },
-          amount: { $lt: 0 },
-          'account.closed': false,
-          'payee.transfer_acct': null,
-        })
-        .select(['id', 'date', 'amount', { payee_name: 'payee.name' }]),
-    [monthEnd],
+  const monthEnd = monthUtils.lastDayOfMonth(month);
+  const posted = useTransactionRows(
+    `home-fixed:${month}`,
+    transactionsQuery().filter({
+      schedule: { $ne: null },
+      date: { $lte: monthEnd },
+      'account.closed': false,
+    }),
   );
-  const fixed = getFixedSchedules(schedules).filter(
-    schedule => getFixedEntryType(schedule, payees) === 'expense',
-  );
-  // What was not posted yet, followed by what was posted but not confirmed.
-  const pending = [
-    ...fixed
-      .filter(
-        schedule =>
-          schedule.next_date != null &&
-          schedule.next_date <= monthEnd &&
-          statuses.get(schedule.id) !== 'paid',
-      )
-      .map(schedule => ({
-        id: schedule.id,
-        date: schedule.next_date,
-        name: schedule.name ?? '',
-        amount: getScheduledAmount(schedule._amount),
-        path: `/fixed/${schedule.id}`,
-      })),
-    ...(charges ?? []).map(charge => ({
-      id: charge.id,
-      date: charge.date,
-      name: charge.payee_name ?? '',
-      amount: charge.amount,
-      path: `/transactions/${charge.id}`,
-    })),
-  ].sort((left, right) => left.date.localeCompare(right.date));
+  const entries = getFixedMonthEntries({
+    month,
+    today: monthUtils.currentDay(),
+    schedules,
+    statuses,
+    payees,
+    posted: posted.data ?? [],
+  });
+  const confirmed = entries.filter(entry => entry.status === 'cleared');
+  const monthlyExpenses = getFixedSchedules(schedules)
+    .filter(schedule => getFixedEntryType(schedule, payees) === 'expense')
+    .reduce((sum, schedule) => sum + getMonthlyAmount(schedule), 0);
+
+  const statusLabels = {
+    cleared: t('Efetivada'),
+    uncleared: t('Não efetivada'),
+    projected: t('Não efetivada'),
+    late: t('Atrasada'),
+  } satisfies Record<FixedMonthEntry['status'], string>;
 
   return (
     <HomeCard
@@ -87,27 +73,27 @@ export function SubscriptionsView() {
       onAction={() => void navigate('/fixed')}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Trans>Total por mês</Trans>
-        <Amount
-          value={fixed.reduce(
-            (sum, schedule) => sum + getMonthlyAmount(schedule),
-            0,
-          )}
-          style={{ fontWeight: 700 }}
-        />
+        <Trans>Despesas fixas por mês</Trans>
+        <Amount value={monthlyExpenses} style={{ fontWeight: 700 }} />
       </View>
       <View style={{ fontSize: 12, color: theme.pageTextSubdued }}>
-        {pending.length === 0 ? (
-          <Trans>Nada falta confirmar neste mês.</Trans>
-        ) : (
-          <Trans>Falta confirmar neste mês:</Trans>
-        )}
+        {entries.length === 0
+          ? t('Nenhum lançamento fixo neste mês.')
+          : t('{{done}} de {{total}} efetivadas neste mês', {
+              done: confirmed.length,
+              total: entries.length,
+            })}
       </View>
-      {pending.map(item => (
+      {entries.map(entry => (
         <Button
-          key={item.id}
+          key={entry.id}
           variant="bare"
-          onPress={() => void navigate(item.path)}
+          onPress={() =>
+            // What was already confirmed just opens.
+            entry.status === 'cleared'
+              ? void navigate(`/transactions/${entry.transactionId}`)
+              : openPending(entry)
+          }
           style={{
             gap: 8,
             padding: '2px 0',
@@ -116,14 +102,33 @@ export function SubscriptionsView() {
           }}
         >
           <View style={{ flex: 1, minWidth: 0 }}>
-            <View>{item.name}</View>
-            <View style={{ fontSize: 11, color: theme.pageTextSubdued }}>
-              {monthUtils.format(item.date, dateFormat)}
+            <View>{entry.name}</View>
+            <View
+              style={{
+                fontSize: 11,
+                color:
+                  entry.status === 'late'
+                    ? theme.errorText
+                    : entry.status === 'cleared'
+                      ? theme.reportsNumberPositive
+                      : theme.pageTextSubdued,
+              }}
+            >
+              {monthUtils.format(entry.date, dateFormat)} ·{' '}
+              {statusLabels[entry.status]}
             </View>
           </View>
           <Amount
-            value={item.amount}
-            style={{ fontWeight: 700, color: theme.reportsNumberNegative }}
+            value={entry.amount}
+            style={{
+              fontWeight: 700,
+              color:
+                entry.type === 'transfer'
+                  ? theme.pageText
+                  : entry.amount < 0
+                    ? theme.reportsNumberNegative
+                    : theme.reportsNumberPositive,
+            }}
           />
         </Button>
       ))}

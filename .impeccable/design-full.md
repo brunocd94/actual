@@ -1,5 +1,5 @@
 ---
-name: My Finances
+name: MyFinances
 description: Local-first personal finance, built around envelope budgeting
 # All color values are the light-theme palette mapping; dark and midnight
 # remap the same semantic roles via `theme.*` tokens (see The Semantic Token Rule).
@@ -70,20 +70,20 @@ components:
     padding: '5px'
 ---
 
-# Design System: My Finances
+# Design System: MyFinances
 
 ## 1. Overview
 
 **Creative North Star: "The Home Office"**
 
-My Finances feels like a tidy personal desk: familiar, unpretentious, everything within reach. It is a tool people open weekly for years to reconcile accounts and move envelope money around, so the interface optimizes for routine, not first impressions. Density is moderate-to-high (this is a table-driven app), feedback is instant, and decoration is close to zero. The financial numbers are the interface; everything else exists to keep them legible and trustworthy.
+MyFinances feels like a tidy personal desk: familiar, unpretentious, everything within reach. It is a tool people open weekly for years to reconcile accounts and move envelope money around, so the interface optimizes for routine, not first impressions. Density is moderate-to-high (this is a table-driven app), feedback is instant, and decoration is close to zero. The financial numbers are the interface; everything else exists to keep them legible and trustworthy.
 
 The system explicitly rejects fintech-startup gloss (gradient heroes, glassmorphism, crypto-dashboard neon) and corporate banking UI (navy-and-gold enterprise-portal density). It is calm, trustworthy, and practical, and it must render identically well in three themes: light, dark, and midnight.
 
 **Key Characteristics:**
 
 - Table-first layouts with tabular numerals everywhere money appears
-- One accent (My Finances Purple) used sparingly for primary actions and selection
+- One accent (MyFinances Purple) used sparingly for primary actions and selection
 - Semantic color tokens only; components never hardcode hex values
 - Utilitarian, compact components built for daily repetition
 - Flat-first surfaces; shadows reserved for transient overlays
@@ -96,7 +96,7 @@ All hex values in this file (frontmatter included) are the light-theme palette m
 
 ### Primary
 
-- **My Finances Purple** (#8719e0): The single brand accent. Primary buttons, selected rows and borders, active navigation, mobile header. Hover deepens to **Deep Purple** (#7300c3), so white text gains contrast on hover. Links use the accent too. The dark and midnight themes use a lighter purple fill (#9446ed) and lilac accent text.
+- **MyFinances Purple** (#8719e0): The single brand accent. Primary buttons, selected rows and borders, active navigation, mobile header. Hover deepens to **Deep Purple** (#7300c3), so white text gains contrast on hover. Links use the accent too. The dark and midnight themes use a lighter purple fill (#9446ed) and lilac accent text.
 
 ### Neutral
 
@@ -118,7 +118,7 @@ All hex values in this file (frontmatter included) are the light-theme palette m
 
 **The Semantic Token Rule.** Components never use raw palette values or hex codes. Every color goes through the `theme.*` semantic layer (`--color-*` custom properties) so all three themes (light, dark, midnight) stay correct. A hardcoded hex in a component is a bug.
 
-**The One Accent Rule.** My Finances Purple appears on well under 10% of any screen: primary action, current selection, active nav. It never decorates.
+**The One Accent Rule.** MyFinances Purple appears on well under 10% of any screen: primary action, current selection, active nav. It never decorates.
 
 **The Never-Color-Alone Rule.** Positive/negative money state is conveyed by sign and context as well as color; green/red are reinforcement, never the only signal.
 
@@ -191,7 +191,7 @@ Spacing comes from the `spacing` scale in `packages/component-library/src/tokens
 ### Buttons
 
 - **Shape:** Gently rounded (4px radius), compact padding (5px 10px)
-- **Primary:** My Finances Purple background, white text; hover deepens to Deep Purple with a soft shadow transition (`box-shadow .25s`)
+- **Primary:** MyFinances Purple background, white text; hover deepens to Deep Purple with a soft shadow transition (`box-shadow .25s`)
 - **Normal:** White background, Page Ink text, 1px navy border
 - **Bare:** Transparent, 5px padding; background tint on hover/press. The workhorse for in-table actions
 
@@ -230,7 +230,7 @@ The core surface of the app. White rows on 1px Navy Mist borders, Frost hover, p
 - **Do** wrap standalone financial numbers in `FinancialText` or apply `styles.tnum`.
 - **Do** keep components compact and quick: 4px radii, 5-10px paddings, instant hover/press states.
 - **Do** reuse the existing component library (`@myfinances/components`) before writing new UI.
-- **Do** keep My Finances Purple scarce: primary action and selection only.
+- **Do** keep MyFinances Purple scarce: primary action and selection only.
 - **Do** respect the breakpoints: 512px (small), 730px (medium), 1100px (wide); mobile touch targets are at least 40px tall.
 
 ### Don't:

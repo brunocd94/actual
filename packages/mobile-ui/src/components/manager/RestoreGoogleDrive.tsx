@@ -9,6 +9,7 @@ import { View } from '@myfinances/components/view';
 import { loadAllFiles, loadBudget } from '#budgetfiles/budgetfilesSlice';
 import { loadGlobalPrefs } from '#prefs/prefsSlice';
 import { useDispatch } from '#redux';
+import { formatFailure } from '#util/errorNotification';
 import {
   getGoogleAccount,
   restoreGoogleDriveBackup,
@@ -42,9 +43,13 @@ export function RestoreGoogleDrive() {
     } catch (restoreError) {
       console.error('Google Drive restore failed:', restoreError);
       setError(
-        t(
+        `${t(
           'Could not restore the Google Drive backup. Check your account and connection, then try again.',
-        ),
+        )}\n${formatFailure({
+          expected: t('os dados do backup serem carregados neste aparelho.'),
+          actual: t('O backup não foi restaurado.'),
+          error: restoreError,
+        })}`,
       );
     } finally {
       setIsRestoring(false);

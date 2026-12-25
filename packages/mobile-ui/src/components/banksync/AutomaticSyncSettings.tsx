@@ -110,7 +110,7 @@ export function AutomaticSyncSettings() {
         >
           <Trans>
             Download new transactions from your linked accounts in the
-            background while My Finances is open. A sync runs when any account
+            background while MyFinances is open. A sync runs when any account
             hasn't synced within the chosen interval, including syncs from other
             devices.
           </Trans>

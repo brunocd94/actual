@@ -6,7 +6,7 @@ import { handlers } from '#server/main';
 import { waitOnSpreadsheet } from '#server/sheet';
 
 export async function importActual(_filepath: string, buffer: Buffer) {
-  // Importing My Finances files is a special case because we can directly
+  // Importing MyFinances files is a special case because we can directly
   // write down the files, but because it doesn't go through the API
   // layer we need to duplicate some of the workflow
   await handlers['close-budget']();

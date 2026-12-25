@@ -196,7 +196,9 @@ function TagEditForm({ tag }: TagEditFormProps) {
       if (isCreated) {
         showSuccess(t('Tag criada com sucesso'));
       } else {
-        showError(t('Não foi possível criar a tag'));
+        showError(t('Não foi possível criar a tag'), {
+          expected: t('a tag ser criada.'),
+        });
       }
       if (!isCreated) {
         return;
@@ -237,7 +239,13 @@ function TagEditForm({ tag }: TagEditFormProps) {
       if (isSaved) {
         showSuccess(t('Tag atualizada com sucesso'));
       } else {
-        showError(t('Não foi possível atualizar a tag'));
+        showError(t('Não foi possível atualizar a tag'), {
+          expected: t('a tag ser gravada com o que você informou.'),
+          actual:
+            savedCount > 0
+              ? t('Só parte da alteração foi gravada.')
+              : undefined,
+        });
       }
     }
 

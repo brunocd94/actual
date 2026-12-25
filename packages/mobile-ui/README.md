@@ -1,8 +1,8 @@
-My Finances on the web
+MyFinances on the web
 
 ## E2E tests
 
-E2E (end-to-end) tests use [Playwright](https://playwright.dev/). Running them requires a My Finances server to be running either locally or on a remote server.
+E2E (end-to-end) tests use [Playwright](https://playwright.dev/). Running them requires a MyFinances server to be running either locally or on a remote server.
 
 ### Functional
 

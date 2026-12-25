@@ -40,7 +40,8 @@ async function sumMonth(
 }
 
 // The same figures as the home screen: card purchases are expenses when their
-// invoice is paid or falls due, and refunds lower the invoice.
+// invoice is paid. What is still to pay is only expected, in the month the
+// invoice falls due, and refunds lower it.
 async function getCashTotals(
   month: string,
   cardAccountIds: string[],
@@ -66,16 +67,14 @@ async function getCashTotals(
     }),
   ]);
 
+  const due = getDueInvoiceAmount(invoices, cardIds, month);
+  // Purchases left out of totals are taken first from what is still to pay.
+  const excluded = getExcludedInvoiceAmount(invoices, cardIds, month);
+
   return {
     income,
-    spent:
-      spent +
-      Math.max(
-        0,
-        payments +
-          getDueInvoiceAmount(invoices, cardIds, month) -
-          getExcludedInvoiceAmount(invoices, cardIds, month),
-      ),
+    spent: spent + Math.max(0, payments - Math.max(0, excluded - due)),
+    unpaid: Math.max(0, due - excluded),
   };
 }
 
@@ -83,6 +82,8 @@ export type MonthTotals = {
   month: string;
   budgeted: number;
   spent: number;
+  // Card invoices of the month still to pay.
+  unpaid: number;
   income: number;
   // Spent per expense category id, as a positive number.
   categories: Record<string, number>;
@@ -115,7 +116,7 @@ export function useMonthTotals(months: string[]) {
     queryFn: () =>
       Promise.all(
         months.map(async month => {
-          const [cells, { income, spent }] = await Promise.all([
+          const [cells, { income, spent, unpaid }] = await Promise.all([
             send(handler, { month }),
             getCashTotals(month, cardAccountIds, cardIds),
           ]);
@@ -123,6 +124,7 @@ export function useMonthTotals(months: string[]) {
             month,
             budgeted: 0,
             spent,
+            unpaid,
             income,
             categories: {},
           };

@@ -8,6 +8,7 @@ import { View } from '@myfinances/components/view';
 import * as monthUtils from '@myfinances/core/shared/months';
 
 import { CardMarker } from '#components/mobile/transactions/CardMarker';
+import { useMonthProjections } from '#components/reports/useMonthProjections';
 import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { buildCalendarDays, buildTimeline } from '#util/planning';
@@ -53,12 +54,14 @@ export function TimelineView({ month }: { month: string }) {
     }),
   );
   const totals = useMonthTotals([month]);
+  const [projection] = useMonthProjections([month]);
 
   if (
     data.isLoading ||
     posted.isPending ||
     movement.isPending ||
-    totals.isPending
+    totals.isPending ||
+    !projection
   ) {
     return (
       <View style={planningViewStyle}>
@@ -78,6 +81,8 @@ export function TimelineView({ month }: { month: string }) {
   const total = totals.data?.[0];
   const income = total?.income ?? 0;
   const spent = total?.spent ?? 0;
+  const expectedIncome = projection.income;
+  const expectedSpent = projection.expenses + (total?.unpaid ?? 0);
 
   function getTitle(event: TimelineEvent) {
     switch (event.kind) {
@@ -102,7 +107,7 @@ export function TimelineView({ month }: { month: string }) {
     if (event.kind === 'closing') {
       return event.status === 'posted' ? t('Fechada') : t('Em aberto');
     }
-    return event.status === 'posted' ? t('Lançado') : t('Pendente');
+    return event.status === 'posted' ? t('Lançado') : t('Não efetivada');
   }
 
   return (
@@ -125,6 +130,33 @@ export function TimelineView({ month }: { month: string }) {
             />
           </View>
         ))}
+        {(expectedIncome > 0 || expectedSpent > 0) && (
+          <View
+            data-testid="calendar-projection"
+            style={{
+              marginTop: 4,
+              paddingTop: 4,
+              borderTop: `1px dashed ${theme.tableBorder}`,
+              color: theme.pageTextSubdued,
+            }}
+          >
+            {[
+              { label: t('Receitas não efetivadas'), value: expectedIncome },
+              { label: t('Despesas não efetivadas'), value: expectedSpent },
+            ].map(row => (
+              <View
+                key={row.label}
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Text>{row.label}</Text>
+                <Money value={row.value} />
+              </View>
+            ))}
+          </View>
+        )}
       </View>
 
       {days.length === 0 ? (
@@ -158,6 +190,12 @@ export function TimelineView({ month }: { month: string }) {
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 {day.income > 0 && <Money value={day.income} isColored />}
                 {day.expenses > 0 && <Money value={-day.expenses} isColored />}
+                {day.expectedIncome > 0 && (
+                  <Expected value={day.expectedIncome} />
+                )}
+                {day.expectedExpenses > 0 && (
+                  <Expected value={-day.expectedExpenses} />
+                )}
               </View>
             </Button>
 
@@ -188,6 +226,8 @@ export function TimelineView({ month }: { month: string }) {
                       {transaction.notes ||
                         transaction.payee_name ||
                         t('Transaction')}
+                      {transaction.cleared === false &&
+                        ` · ${t('Não efetivada')}`}
                     </Text>
                   </View>
                   <Money value={transaction.amount} />
@@ -201,12 +241,13 @@ export function TimelineView({ month }: { month: string }) {
                   flexDirection: 'row',
                   gap: 10,
                   paddingLeft: 10,
-                  borderLeft: `3px solid ${
+                  // Dotted while the money has not moved.
+                  borderLeft: `3px ${
                     event.status === 'overdue'
-                      ? theme.reportsNumberNegative
+                      ? `dotted ${theme.reportsNumberNegative}`
                       : event.status === 'pending'
-                        ? theme.pageTextSubdued
-                        : theme.reportsNumberPositive
+                        ? `dotted ${theme.pageTextSubdued}`
+                        : `solid ${theme.reportsNumberPositive}`
                   }`,
                 }}
               >
@@ -222,6 +263,22 @@ export function TimelineView({ month }: { month: string }) {
           </View>
         ))
       )}
+    </View>
+  );
+}
+
+// Money of the day still to be confirmed.
+function Expected({ value }: { value: number }) {
+  return (
+    <View
+      style={{
+        border: `1px dashed ${theme.pageTextSubdued}`,
+        borderRadius: 4,
+        padding: '0 4px',
+        color: theme.pageTextSubdued,
+      }}
+    >
+      <Money value={value} />
     </View>
   );
 }

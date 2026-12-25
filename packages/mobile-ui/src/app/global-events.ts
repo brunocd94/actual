@@ -29,8 +29,18 @@ import { setAppState } from './appSlice';
 
 export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
   const unlistenServerError = listen('server-error', () => {
-    store.dispatch(addGenericErrorNotification());
+    store.dispatch(addGenericErrorNotification({}));
   });
+
+  // A failure nobody handled would otherwise go unnoticed by the user.
+  function onUnhandledRejection(event: PromiseRejectionEvent) {
+    const name = event.reason?.name;
+    if (name === 'AbortError' || name === 'CancelledError') {
+      return;
+    }
+    store.dispatch(addGenericErrorNotification({ error: event.reason }));
+  }
+  window.addEventListener('unhandledrejection', onUnhandledRejection);
 
   const unlistenOrphanedPayees = listen(
     'orphaned-payees',
@@ -218,7 +228,7 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
           title: t('Local data was discarded'),
           sticky: true,
           message: t(
-            'This browser has discarded the data My Finances keeps on this device, which can happen in private windows. Changes can no longer be saved in this tab. Reload the page; a budget on a sync server can then be downloaded again.',
+            'This browser has discarded the data MyFinances keeps on this device, which can happen in private windows. Changes can no longer be saved in this tab. Reload the page; a budget on a sync server can then be downloaded again.',
           ),
         },
       }),
@@ -342,6 +352,7 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
 
   return () => {
     unlistenServerError();
+    window.removeEventListener('unhandledrejection', onUnhandledRejection);
     unlistenOrphanedPayees();
     unlistenSchedulesOffline();
     unlistenSync();

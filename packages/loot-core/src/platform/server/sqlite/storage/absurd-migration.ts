@@ -508,7 +508,7 @@ export async function writeLegacyDatabaseBytes(
 }
 
 // What both stores check on a freshly copied database before trusting
-// it: structurally sound, and a My Finances budget
+// it: structurally sound, and a MyFinances budget
 export function verifyMigratedDatabase(db: WasmDatabase) {
   const result = db.selectValue('PRAGMA quick_check');
   if (result !== 'ok') {

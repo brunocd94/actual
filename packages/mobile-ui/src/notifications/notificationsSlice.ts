@@ -4,6 +4,7 @@ import { t } from 'i18next';
 import { v4 as uuidv4 } from 'uuid';
 
 import { resetApp } from '#app/appSlice';
+import { getErrorNotification } from '#util/errorNotification';
 
 const sliceName = 'notifications';
 
@@ -67,15 +68,25 @@ const notificationsSlice = createSlice({
       }
       state.notifications = [...state.notifications, notification];
     },
-    addGenericErrorNotification(state) {
+    addGenericErrorNotification(
+      state,
+      action: PayloadAction<{ error?: unknown } | undefined>,
+    ) {
       const notification: NotificationWithId = {
-        id: uuidv4(),
-        type: 'error',
-        message: t(
-          'Something internally went wrong. You may want to restart the app if anything looks wrong. ' +
-            'Please report this as a new issue on GitHub.',
-        ),
+        ...getErrorNotification({
+          title: t('Algo deu errado'),
+          expected: t('a última ação ser concluída sem falhas.'),
+          actual: t(
+            'O app encontrou um erro interno. Confira se a alteração aparece; se algo estiver errado, feche e abra o app.',
+          ),
+          error: action.payload?.error,
+        }),
+        // One message is enough, however many failures come in a row.
+        id: 'generic-error',
       };
+      if (state.notifications.some(item => item.id === notification.id)) {
+        return;
+      }
       state.notifications = [...state.notifications, notification];
     },
     removeNotification(

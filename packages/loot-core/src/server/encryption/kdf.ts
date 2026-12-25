@@ -26,7 +26,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Reads the key derivation settings stored alongside a key. Returns `null`
- * when this version of My Finances cannot derive a key with them.
+ * when this version of MyFinances cannot derive a key with them.
  */
 export function parseKeyDerivation(value: unknown): KeyDerivation | null {
   if (value == null) {

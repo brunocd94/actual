@@ -1,5 +1,5 @@
 ---
-name: My Finances
+name: MyFinances
 description: Local-first personal finance, built around envelope budgeting
 colors:
   myfinances-purple: '#8719e0'
@@ -68,11 +68,11 @@ components:
     padding: '5px'
 ---
 
-# Design System: My Finances
+# Design System: MyFinances
 
 <!-- impeccable:design-map -->
 
-Name: My Finances
+Name: MyFinances
 Colors: myfinances-purple #8719e0, myfinances-purple-hover #7300c3, navy-ink #102a43, navy-slate #627d98, navy-mist #e8ecf0, navy-frost #f7fafc, page-text #272630, surface-white #ffffff, positive-green #147d64, negative-red #e12d39 (+1 more in the frontmatter)
 Fonts: Inter Variable (display, headline, title, body, label)
 Type sizes: display 30px, headline 20px, title 15px, body 16px, label 13px
@@ -82,7 +82,7 @@ North Star: "The Home Office"
 Rules:
 
 - The Semantic Token Rule. Components never use raw palette values or hex codes.
-- The One Accent Rule. My Finances Purple appears on well under 10% of any screen: primary action, current selection, active nav.
+- The One Accent Rule. MyFinances Purple appears on well under 10% of any screen: primary action, current selection, active nav.
 - The Never-Color-Alone Rule. Positive/negative money state is conveyed by sign and context as well as color; green/red are reinforcement, never the only signal.
 - The Tabular Number Rule. Every standalone financial figure renders with `font-feature-settings: "tnum", "ss01", "ss04"` (via `FinancialText` or `styles.tnum`) so digits align in columns and disambiguate.
 - The Transient-Only Rule. If a surface stays on screen, it gets a border.
@@ -103,7 +103,7 @@ Rules:
 - Do wrap standalone financial numbers in `FinancialText` or apply `styles.tnum`.
 - Do keep components compact and quick: 4px radii, 5-10px paddings, instant hover/press states.
 - Do reuse the existing component library (`@myfinances/components`) before writing new UI.
-- Do keep My Finances Purple scarce: primary action and selection only.
+- Do keep MyFinances Purple scarce: primary action and selection only.
 - (+1 more)
   Components (7): Size, small, medium, large, extra-large, Buttons, Navigation
   Map: packages/component-library/src/tokens.ts

@@ -387,8 +387,8 @@ export default defineConfig(async ({ mode, command }) => {
             // srcDir: 'service-worker',
             // filename: 'plugin-sw.js',
             // manifest: {
-            //   name: 'My Finances',
-            //   short_name: 'My Finances',
+            //   name: 'MyFinances',
+            //   short_name: 'MyFinances',
             //   description: 'A local-first personal finance tool',
             //   theme_color: '#5c3dbb',
             //   background_color: '#5c3dbb',

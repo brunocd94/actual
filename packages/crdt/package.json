@@ -1,7 +1,7 @@
 {
   "name": "@myfinances/crdt",
   "version": "3.1.4",
-  "description": "CRDT layer of My Finances",
+  "description": "CRDT layer of MyFinances",
   "license": "MIT",
   "repository": {
     "type": "git",

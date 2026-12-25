@@ -39,21 +39,17 @@ export function AppLockSettings({
     }
     switch (biometry) {
       case 'faceId':
-        return t('Require Face ID or the device passcode to open My Finances.');
+        return t('Require Face ID or the device passcode to open MyFinances.');
       case 'touchId':
-        return t(
-          'Require Touch ID or the device passcode to open My Finances.',
-        );
+        return t('Require Touch ID or the device passcode to open MyFinances.');
       case 'opticId':
-        return t(
-          'Require Optic ID or the device passcode to open My Finances.',
-        );
+        return t('Require Optic ID or the device passcode to open MyFinances.');
       case 'biometrics':
         return t(
-          'Require biometrics or the device passcode to open My Finances.',
+          'Require biometrics or the device passcode to open MyFinances.',
         );
       default:
-        return t('Require the device passcode to open My Finances.');
+        return t('Require the device passcode to open MyFinances.');
     }
   }
 
