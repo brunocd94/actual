@@ -65,18 +65,29 @@ test.describe('Mobile Expense Chart', () => {
     await page.getByRole('button', { name: 'See by category' }).click();
 
     const total = page.getByTestId('expense-chart-total');
+    // The subcategories show once their category is opened.
+    const group = page
+      .getByTestId('expense-category')
+      .filter({ hasText: 'Chart group' });
     const december = page.getByText('Bought in December');
     const january = page.getByText('Bought in January');
 
+    // Read before a category is selected, which takes the middle of the ring.
+    const dueTotal = await total.innerText();
+    await group.click();
     await expect(december).toBeVisible();
     await expect(january).toHaveCount(0);
-    const dueTotal = await total.innerText();
 
     await page.getByRole('button', { name: 'Purchase date' }).click();
+    await group.click();
     await expect(january).toBeVisible();
     await expect(december).toHaveCount(0);
 
     await page.goto('/home');
     await expect(page.getByTestId('home-expense')).toContainText(dueTotal);
+    // The home card draws the same ring.
+    await expect(
+      page.getByTestId('home-expenses').getByTestId('expense-chart-total'),
+    ).toHaveText(dueTotal);
   });
 });

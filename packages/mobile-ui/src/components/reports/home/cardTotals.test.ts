@@ -20,4 +20,12 @@ describe('getCardTotals', () => {
       ['paid', 0],
     ]);
   });
+
+  it('leaves deleted cards out', () => {
+    const cards = [{ id: 'kept' }, { id: 'gone', tombstone: true }];
+
+    expect(getCardTotals(cards, []).map(item => item.card.id)).toEqual([
+      'kept',
+    ]);
+  });
 });

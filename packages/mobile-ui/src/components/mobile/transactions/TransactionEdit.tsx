@@ -129,6 +129,7 @@ import {
 } from '#util/schedule-actions';
 
 import { AmountInput } from './AmountInput';
+import { applyInstallmentEdit } from './installmentEdit';
 import {
   addInstallmentMarker,
   formatInvoiceDateBR,
@@ -1109,83 +1110,25 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                   parseInstallmentInfo(transaction.notes)?.groupId ===
                   installmentInfo.groupId,
               );
-              const originalBase =
-                fetchedTransactions?.find(
-                  transaction => transaction.id === base.id,
-                ) ?? null;
-              const totalCents = Math.abs(base.amount);
-              const installmentAmounts = splitInstallmentAmounts(
-                totalCents,
-                installmentInfo.total,
+              onSave(
+                applyInstallmentEdit({
+                  siblings,
+                  edited: base,
+                  original:
+                    fetchedTransactions?.find(
+                      transaction => transaction.id === base.id,
+                    ) ?? null,
+                  info: installmentInfo,
+                  invoice:
+                    invoiceCard && invoiceMonth
+                      ? {
+                          card: invoiceCard,
+                          month: invoiceMonth,
+                          isChosen: invoiceChoice != null,
+                        }
+                      : undefined,
+                }),
               );
-              const updatedSiblings = siblings.map(sibling => {
-                const siblingInfo = parseInstallmentInfo(sibling.notes);
-                if (!siblingInfo) {
-                  return sibling;
-                }
-                const updated = { ...sibling };
-                // The other installments move along, one month apart.
-                if (invoiceCard && invoiceMonth && invoiceChoice != null) {
-                  updated.invoice_month = toStoredInvoiceMonth(
-                    monthUtils.addMonths(
-                      invoiceMonth,
-                      siblingInfo.current - installmentInfo.current,
-                    ),
-                    sibling.date,
-                    invoiceCard,
-                  );
-                }
-                if (!originalBase || base.account !== originalBase.account) {
-                  updated.account = base.account;
-                }
-                if (!originalBase || base.category !== originalBase.category) {
-                  updated.category = base.category;
-                }
-                if (!originalBase || base.payee !== originalBase.payee) {
-                  updated.payee = base.payee;
-                }
-                if (!originalBase || base.date !== originalBase.date) {
-                  updated.date = base.date;
-                }
-                if (!originalBase || base.cleared !== originalBase.cleared) {
-                  updated.cleared = base.cleared;
-                }
-                if (
-                  !originalBase ||
-                  base.hide_from_totals !== originalBase.hide_from_totals
-                ) {
-                  updated.hide_from_totals = base.hide_from_totals;
-                }
-                if (
-                  !originalBase ||
-                  base.reconciled !== originalBase.reconciled
-                ) {
-                  updated.reconciled = base.reconciled;
-                }
-                if (!originalBase || base.amount !== originalBase.amount) {
-                  updated.amount = -(
-                    installmentAmounts[siblingInfo.current - 1] ?? 0
-                  );
-                }
-                if (!originalBase || base.notes !== originalBase.notes) {
-                  updated.notes = addInstallmentMarker(
-                    stripInstallmentMetadata(base.notes),
-                    siblingInfo.groupId,
-                    siblingInfo.current,
-                    siblingInfo.total,
-                  );
-                }
-                return updated;
-              });
-              const currentIndex = updatedSiblings.findIndex(
-                transaction => transaction.id === base.id,
-              );
-              if (currentIndex >= 0) {
-                updatedSiblings[currentIndex] = base;
-              } else {
-                updatedSiblings.unshift(base);
-              }
-              onSave(updatedSiblings);
               void navigate('/accounts/all');
             })();
             return;

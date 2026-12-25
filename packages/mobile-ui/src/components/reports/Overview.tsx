@@ -12,7 +12,6 @@ import type {
 import { MobilePageHeader, Page } from '#components/Page';
 import { useAccounts } from '#hooks/useAccounts';
 import { useDashboardPageWidgets } from '#hooks/useDashboardPages';
-import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useReports } from '#hooks/useReports';
 import { useSyncedPref } from '#hooks/useSyncedPref';
@@ -20,6 +19,7 @@ import { useUpdateDashboardWidgetMutation } from '#reports/mutations';
 
 import { BalanceTrendView } from './home/BalanceTrendView';
 import { CreditCardsView } from './home/CreditCardsView';
+import { ExpensesView } from './home/ExpensesView';
 import { FreeToSpendView } from './home/FreeToSpendView';
 import { HomeViews } from './home/HomeViews';
 import type { HomeViewDefinition } from './home/HomeViews';
@@ -45,7 +45,6 @@ import { CustomReportListCards } from './reports/CustomReportListCards';
 import { MarkdownCard } from './reports/MarkdownCard';
 import { MissingReportCard } from './reports/MissingReportCard';
 import { NetWorthCard } from './reports/NetWorthCard';
-import { SankeyCard } from './reports/SankeyCard';
 import { SpendingCard } from './reports/SpendingCard';
 import { SummaryCard } from './reports/SummaryCard';
 
@@ -65,7 +64,6 @@ export function Overview({ dashboard }: OverviewProps) {
 
   const { data: customReports = [], isPending: isCustomReportsLoading } =
     useReports();
-  const sankeyFeatureFlag = useFeatureFlag('sankeyReport');
   const { data: dashboardWidgets = [], isPending: isWidgetsLoading } =
     useDashboardPageWidgets(dashboard.id);
   const { data: accounts = [] } = useAccounts();
@@ -87,7 +85,7 @@ export function Overview({ dashboard }: OverviewProps) {
   );
   const widgetNames: Partial<Record<DashboardWidgetEntity['type'], string>> = {
     'cash-flow-card': t('Monthly balance'),
-    'sankey-card': t('Expenses by category'),
+    'sankey-card': t('Despesas por categoria'),
     'net-worth-card': t('Net worth graph'),
     'crossover-card': t('Crossover point'),
     'age-of-money-card': t('Age of Money'),
@@ -178,13 +176,6 @@ export function Overview({ dashboard }: OverviewProps) {
               firstDayOfWeekIdx={firstDayOfWeekIdx}
               onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
             />
-          ) : widget.type === 'sankey-card' && sankeyFeatureFlag ? (
-            <SankeyCard
-              widgetId={widget.id}
-              isEditing={isArranging}
-              meta={widget.meta}
-              onMetaChange={newMeta => onMetaChange(widget.id, newMeta)}
-            />
           ) : null}
         </ErrorBoundary>
       </View>
@@ -207,6 +198,18 @@ export function Overview({ dashboard }: OverviewProps) {
         widget.type === 'custom-report'
           ? (customReportMap.get(widget.meta.id)?.name ?? t('Custom report'))
           : (widgetNames[widget.type] ?? widget.type);
+      // Grows with its categories, so it has no fixed widget height.
+      if (widget.type === 'sankey-card') {
+        return {
+          id: `widget:${widget.id}`,
+          name,
+          description: t('Para onde foi o dinheiro do mês.'),
+          isDefault: true,
+          render: () => (
+            <ExpensesView key={selectedMonth} month={selectedMonth} />
+          ),
+        };
+      }
       return {
         id: `widget:${widget.id}`,
         name,

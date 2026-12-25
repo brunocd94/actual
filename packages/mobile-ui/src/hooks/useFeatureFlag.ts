@@ -10,7 +10,6 @@ const DEFAULT_FEATURE_FLAG_STATE: Record<FeatureFlag, boolean> = {
   formulaMode: false,
   currency: false,
   customThemes: false,
-  sankeyReport: true,
   nativeAppFeatures: false,
 };
 

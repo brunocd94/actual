@@ -6,7 +6,6 @@ export type FeatureFlag =
   | 'formulaMode'
   | 'currency'
   | 'customThemes'
-  | 'sankeyReport'
   | 'nativeAppFeatures';
 
 /**

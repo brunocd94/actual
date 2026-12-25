@@ -1,5 +1,9 @@
 import { isInInvoice } from '@myfinances/core/shared/credit-cards';
-import type { CreditCardInvoice } from '@myfinances/core/types/models';
+import type {
+  CategoryEntity,
+  CreditCardInvoice,
+} from '@myfinances/core/types/models';
+import { t } from 'i18next';
 
 export type ExpenseEntry = {
   amount: number;
@@ -105,4 +109,40 @@ export function buildCardEntriesByDueDate({
   return allocated < total
     ? [...entries, { category: null, amount: allocated - total }]
     : entries;
+}
+
+export type ExpenseCategoryTotal = {
+  categoryId: string;
+  name: string;
+  amount: number;
+};
+
+export function groupExpenseByCategory(
+  transactions: readonly ExpenseEntry[],
+  categories: readonly CategoryEntity[],
+  transferPayeeIds: ReadonlySet<string>,
+) {
+  const totals = new Map<string, number>();
+  for (const transaction of transactions) {
+    if (
+      transaction.amount >= 0 ||
+      (transaction.payee != null && transferPayeeIds.has(transaction.payee))
+    ) {
+      continue;
+    }
+    const categoryId = transaction.category ?? '';
+    totals.set(
+      categoryId,
+      (totals.get(categoryId) ?? 0) + Math.abs(transaction.amount),
+    );
+  }
+  return [...totals.entries()]
+    .map(([categoryId, amount]) => ({
+      categoryId,
+      name:
+        categories.find(category => category.id === categoryId)?.name ??
+        t('Uncategorized'),
+      amount,
+    }))
+    .sort((left, right) => right.amount - left.amount);
 }

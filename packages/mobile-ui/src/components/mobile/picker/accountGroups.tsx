@@ -39,7 +39,8 @@ export function getAccountGroups(
       label: titles.cards,
       options: accounts.flatMap(account => {
         const card = cardOf.get(account.id);
-        return card
+        // A deleted card takes no new entries.
+        return card && !card.tombstone
           ? [
               {
                 value: account.id,

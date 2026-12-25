@@ -115,6 +115,20 @@ export async function updateBackups(backups) {
   return removed.concat(currentBackups.slice(10).map(backup => backup.id));
 }
 
+// Closing the app in the middle of a backup leaves its working copy behind.
+async function removeInterruptedCopies(backupsDir: string) {
+  if (!(await fs.exists(backupsDir))) {
+    return;
+  }
+  for (const name of await fs.listDir(backupsDir)) {
+    const startedAt = Number(name.match(/^db\.(\d+)\.sqlite\.tmp/)?.[1]);
+    // A recent one may belong to a backup still running.
+    if (startedAt && Date.now() - startedAt > 60_000) {
+      await fs.removeFile(fs.join(backupsDir, name));
+    }
+  }
+}
+
 export async function makeBackup(id: string) {
   const budgetDir = fs.getBudgetDir(id);
 
@@ -124,6 +138,8 @@ export async function makeBackup(id: string) {
   if (await fs.exists(fs.join(budgetDir, LATEST_BACKUP_FILENAME))) {
     await fs.removeFile(fs.join(fs.getBudgetDir(id), LATEST_BACKUP_FILENAME));
   }
+
+  await removeInterruptedCopies(fs.join(budgetDir, 'backups'));
 
   const backupId = `${dateFns.format(new Date(), 'yyyy-MM-dd_HH-mm-ss')}.zip`;
   const backupPath = fs.join(budgetDir, 'backups', backupId);

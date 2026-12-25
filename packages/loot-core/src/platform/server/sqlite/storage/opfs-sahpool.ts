@@ -41,6 +41,9 @@ export const POOL_ROOT = 'myfinances/pools';
 // A terminated worker releases its access handles asynchronously, so
 // taking them right after a tab hand-over can fail; retry with backoff
 const RETRY_DELAYS_MS = [0, 100, 250, 500, 1000, 2000, 3000];
+// A database and its journal, twice over, so files left behind by an
+// interrupted operation never leave the budget without room to be written
+const SPARE_SLOTS = 4;
 
 // The package's types trail the runtime by one option
 type PoolOptions = Parameters<Sqlite3Static['installOpfsSAHPoolVfs']>[0] & {
@@ -192,6 +195,14 @@ export function createOpfsStore({
       pool = await lockPool(dirId, path);
     }
     pool.holders += 1;
+    try {
+      await pool.util.reserveMinimumCapacity(
+        pool.util.getFileCount() + SPARE_SLOTS,
+      );
+    } catch (error) {
+      release(pool);
+      throw error;
+    }
     return pool;
   }
 

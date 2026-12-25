@@ -55,6 +55,7 @@ describe('getMonthProjections', () => {
           entry('rent', '2027-01-05', -300),
           entry('transfer', '2027-01-05', -900, { transfer_acct: 'other' }),
           entry('purchase', '2027-01-05', -700, { account: 'ledger' }),
+          entry('house', '2027-01-05', -800, { account: 'offbudget' }),
         ],
       }),
     ).toEqual([

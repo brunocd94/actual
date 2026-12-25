@@ -170,7 +170,7 @@ export function FixedEntriesList({
                   textAlign: 'left',
                 }}
               >
-                <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <Text style={{ fontWeight: 700 }}>{getTitle(schedule)}</Text>
                   <Text style={{ color: theme.pageTextSubdued, fontSize: 11 }}>
                     {[getAccountLabel(schedule), getCategoryName(schedule)]

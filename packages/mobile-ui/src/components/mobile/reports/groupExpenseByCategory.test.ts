@@ -4,7 +4,7 @@ import type {
 } from '@myfinances/core/types/models';
 import { describe, expect, it } from 'vitest';
 
-import { groupExpenseByCategory } from './ExpenseChartPage';
+import { groupExpenseByCategory } from './expenseByCategory';
 
 describe('groupExpenseByCategory', () => {
   it('groups expenses and excludes transfers', () => {

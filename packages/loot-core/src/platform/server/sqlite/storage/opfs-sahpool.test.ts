@@ -53,6 +53,7 @@ function fakePool(
     files,
     getFileNames: vi.fn(() => [...files.keys()]),
     getFileCount: vi.fn(() => files.size),
+    reserveMinimumCapacity: vi.fn(async (count: number) => count),
     isPaused: vi.fn(() => paused),
     pauseVfs: vi.fn(() => {
       paused = true;

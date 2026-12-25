@@ -39,7 +39,7 @@ export function InstallmentsView() {
   );
   const months = getInstallmentsByMonth(
     installments ?? [],
-    cards,
+    cards.filter(card => !card.tombstone),
     invoices,
     month,
   );

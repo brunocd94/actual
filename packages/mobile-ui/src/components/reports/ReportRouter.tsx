@@ -3,7 +3,6 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { Route, Routes, useLocation } from 'react-router';
 
 import { FeatureErrorFallback } from '#components/FeatureErrorFallback';
-import { useFeatureFlag } from '#hooks/useFeatureFlag';
 
 import { AgeOfMoney } from './reports/AgeOfMoney';
 import { Calendar } from './reports/Calendar';
@@ -11,7 +10,6 @@ import { CashFlow } from './reports/CashFlow';
 import { Crossover } from './reports/Crossover';
 import { CustomReport } from './reports/CustomReport';
 import { NetWorth } from './reports/NetWorth';
-import { Sankey } from './reports/Sankey';
 import { Spending } from './reports/Spending';
 import { Summary } from './reports/Summary';
 import { ReportsDashboardRouter } from './ReportsDashboardRouter';
@@ -29,8 +27,6 @@ function ReportBoundary({ children }: { children: ReactNode }) {
 }
 
 export function ReportRouter() {
-  const sankeyReportEnabled = useFeatureFlag('sankeyReport');
-
   return (
     <Routes>
       <Route path="/" element={<ReportsDashboardRouter />} />
@@ -163,26 +159,6 @@ export function ReportRouter() {
           </ReportBoundary>
         }
       />
-      {sankeyReportEnabled && (
-        <>
-          <Route
-            path="/sankey"
-            element={
-              <ReportBoundary>
-                <Sankey />
-              </ReportBoundary>
-            }
-          />
-          <Route
-            path="/sankey/:id"
-            element={
-              <ReportBoundary>
-                <Sankey />
-              </ReportBoundary>
-            }
-          />
-        </>
-      )}
     </Routes>
   );
 }

@@ -75,9 +75,12 @@ test.describe('Mobile card invoice choice', () => {
       .toBe(1234);
 
     await page.goto(`/accounts/${accountId}`);
-    const projected = page.getByTestId('open-invoices');
-    await expect(projected.getByText(/Chosen card invoice/)).toBeVisible();
-    await projected.getByRole('button').click();
+    // Listed among the transactions of the paying account.
+    const projected = page
+      .getByLabel('Transaction list')
+      .getByText(/Chosen card/);
+    await expect(projected).toBeVisible();
+    await projected.click();
     await expect(page.getByText('Phone')).toBeVisible();
 
     await page.goto('/transactions/new?type=income');

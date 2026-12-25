@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
@@ -7,241 +7,26 @@ import { Text } from '@myfinances/components/text';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 import * as monthUtils from '@myfinances/core/shared/months';
-import { q } from '@myfinances/core/shared/query';
-import type { CategoryEntity } from '@myfinances/core/types/models';
-import { t } from 'i18next';
 
-import { FinancialText } from '#components/FinancialText';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
+import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
-import { PrivacyFilter } from '#components/PrivacyFilter';
-import { useCreditCardInvoices, useCreditCards } from '#credit-cards';
-import { useAccounts } from '#hooks/useAccounts';
-import { useCategories } from '#hooks/useCategories';
-import { useFormat } from '#hooks/useFormat';
-import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
-import { usePayees } from '#hooks/usePayees';
-import { aqlQuery } from '#queries/aqlQuery';
-import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
-import { formatAccountAmount } from '#util/formatAccountAmount';
 
-import { buildCardEntriesByDueDate } from './expenseByCategory';
-import type { CardPurchase, ExpenseEntry } from './expenseByCategory';
-import { ExpenseCategoryList } from './ExpenseCategoryList';
-import { ExpenseDonut } from './ExpenseDonut';
-import { getExpenseSlices, getRingSegments } from './expenseSlices';
-
-export type ExpenseCategoryTotal = {
-  categoryId: string;
-  name: string;
-  amount: number;
-};
-
-export function groupExpenseByCategory(
-  transactions: readonly ExpenseEntry[],
-  categories: readonly CategoryEntity[],
-  transferPayeeIds: ReadonlySet<string>,
-) {
-  const totals = new Map<string, number>();
-  for (const transaction of transactions) {
-    if (
-      transaction.amount >= 0 ||
-      (transaction.payee != null && transferPayeeIds.has(transaction.payee))
-    ) {
-      continue;
-    }
-    const categoryId = transaction.category ?? '';
-    totals.set(
-      categoryId,
-      (totals.get(categoryId) ?? 0) + Math.abs(transaction.amount),
-    );
-  }
-  return [...totals.entries()]
-    .map(([categoryId, amount]) => ({
-      categoryId,
-      name:
-        categories.find(category => category.id === categoryId)?.name ??
-        t('Uncategorized'),
-      amount,
-    }))
-    .sort((left, right) => right.amount - left.amount);
-}
+import { ExpenseBreakdown } from './ExpenseBreakdown';
+import { useExpenseByCategory } from './useExpenseByCategory';
+import type { ExpenseDateBasis } from './useExpenseByCategory';
 
 export function ExpenseChartPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const format = useFormat();
-  const locale = useLocale();
   const [searchParams] = useSearchParams();
   const [month, setMonth] = useState(
     searchParams.get('month') ?? monthUtils.currentMonth(),
   );
-  const [dateBasis, setDateBasis] = useState<'due' | 'purchase'>('due');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [data, setData] = useState<{
-    month: string;
-    expenses: CardPurchase[];
-    payments: number;
-    purchases: CardPurchase[];
-  } | null>(null);
-  const { data: categoriesData } = useCategories();
-  const categories = useMemo(
-    () => categoriesData?.list ?? [],
-    [categoriesData?.list],
-  );
-  const { data: payees = [] } = usePayees();
-  const transferPayeeIds = useMemo(
-    () =>
-      new Set(
-        payees
-          .filter(payee => payee.transfer_acct != null)
-          .map(payee => payee.id),
-      ),
-    [payees],
-  );
-  const { data: accounts = [], isPending: accountsPending } = useAccounts();
-  const { data: cards = [], isPending: cardsPending } = useCreditCards();
-  const monthStart = monthUtils.firstDayOfMonth(month);
-  const monthEnd = monthUtils.lastDayOfMonth(month);
-  const { data: invoices, isPending: invoicesPending } =
-    useCreditCardInvoices(monthEnd);
-  const { data: previousInvoices, isPending: previousPending } =
-    useCreditCardInvoices(monthUtils.subDays(monthStart, 1));
-
-  useEffect(() => {
-    if (accountsPending || cardsPending) {
-      return;
-    }
-    let cancelled = false;
-    const cardAccounts = cards
-      .map(card => card.card_account_id)
-      .filter((id): id is string => id != null);
-    const moneyAccounts = accounts
-      .filter(account => !cardAccounts.includes(account.id))
-      .map(account => account.id);
-    const inMonth = [
-      { date: { $gte: monthStart } },
-      { date: { $lte: monthEnd } },
-    ];
-    void Promise.all([
-      aqlQuery(
-        q('transactions')
-          .filter({
-            $and: inMonth,
-            account: { $oneof: moneyAccounts },
-            'account.offbudget': false,
-            ...COUNTED_IN_TOTALS,
-          })
-          .select('*'),
-      ),
-      aqlQuery(
-        q('transactions')
-          .filter({
-            $and: inMonth,
-            account: { $oneof: moneyAccounts },
-            'account.offbudget': false,
-            ...COUNTED_IN_TOTALS,
-            'payee.transfer_acct': { $oneof: cardAccounts },
-            amount: { $lt: 0 },
-          })
-          .options({ splits: 'none' })
-          .select('*'),
-      ),
-      // Reaches back far enough for any invoice still open or paid now.
-      aqlQuery(
-        q('transactions')
-          .filter({
-            account: { $oneof: cardAccounts },
-            date: { $lte: monthEnd },
-            amount: { $lt: 0 },
-            ...COUNTED_IN_TOTALS,
-          })
-          .select('*'),
-      ),
-    ]).then(([expenses, payments, purchases]) => {
-      if (!cancelled) {
-        setData({
-          month,
-          expenses: expenses.data,
-          payments: -(payments.data as CardPurchase[]).reduce(
-            (sum, payment) => sum + payment.amount,
-            0,
-          ),
-          purchases: purchases.data,
-        });
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    month,
-    monthStart,
-    monthEnd,
-    accounts,
-    accountsPending,
-    cards,
-    cardsPending,
-  ]);
-
-  const isLoading = data?.month !== month || invoicesPending || previousPending;
-  const totals = useMemo(() => {
-    if (isLoading) {
-      return [];
-    }
-    // As on the home screen, a card counts when its payment account does.
-    const countedCards = new Map(
-      cards.flatMap(card => {
-        const paying = accounts.find(item => item.id === card.account_id);
-        return card.card_account_id && paying && !paying.offbudget
-          ? [[card.id, card.card_account_id] as const]
-          : [];
-      }),
-    );
-    const countedAccounts = new Set(countedCards.values());
-    const cardEntries =
-      dateBasis === 'due'
-        ? buildCardEntriesByDueDate({
-            cardAccountIds: countedCards,
-            invoices: invoices ?? [],
-            previousInvoices: previousInvoices ?? [],
-            purchases: data.purchases,
-            payments: data.payments,
-            monthEnd,
-          })
-        : data.purchases.filter(
-            purchase =>
-              purchase.date >= monthStart &&
-              countedAccounts.has(purchase.account),
-          );
-    return groupExpenseByCategory(
-      [...data.expenses, ...cardEntries],
-      categories,
-      transferPayeeIds,
-    );
-  }, [
-    isLoading,
-    data,
-    dateBasis,
-    accounts,
-    cards,
-    invoices,
-    previousInvoices,
-    categories,
-    transferPayeeIds,
-    monthStart,
-    monthEnd,
-  ]);
-  const total = totals.reduce((sum, item) => sum + item.amount, 0);
-  const slices = getExpenseSlices(totals, categoriesData?.grouped ?? []);
-  const segments = getRingSegments(slices, t('Outras'));
-  const selected = [...segments, ...slices].find(
-    item => item.id === selectedId,
-  );
-  const toggle = (id: string) =>
-    setSelectedId(current => (current === id ? null : id));
+  const [dateBasis, setDateBasis] = useState<ExpenseDateBasis>('due');
+  const { isLoading, slices } = useExpenseByCategory(month, dateBasis);
 
   return (
     <Page
@@ -262,41 +47,7 @@ export function ExpenseChartPage() {
           paddingBottom: mobileNavClearance(12),
         }}
       >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <Button
-            variant="bare"
-            aria-label={t('Previous month')}
-            onPress={() =>
-              setMonth(current => monthUtils.subMonths(current, 1))
-            }
-          >
-            ‹
-          </Button>
-          <Text
-            style={{
-              fontSize: 17,
-              fontWeight: 700,
-              textTransform: 'capitalize',
-            }}
-          >
-            {monthUtils.formatMonthYear(month, locale)}
-          </Text>
-          <Button
-            variant="bare"
-            aria-label={t('Next month')}
-            onPress={() =>
-              setMonth(current => monthUtils.addMonths(current, 1))
-            }
-          >
-            ›
-          </Button>
-        </View>
+        <MobileMonthPicker month={month} onChange={setMonth} />
 
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {(
@@ -321,7 +72,7 @@ export function ExpenseChartPage() {
           <Text style={{ color: theme.pageTextSubdued }}>
             <Trans>Loading...</Trans>
           </Text>
-        ) : totals.length === 0 ? (
+        ) : slices.length === 0 ? (
           <View
             style={{
               alignItems: 'center',
@@ -337,32 +88,7 @@ export function ExpenseChartPage() {
             </Text>
           </View>
         ) : (
-          <>
-            <ExpenseDonut
-              segments={segments}
-              selectedId={selectedId}
-              onSelect={toggle}
-            >
-              <Text style={{ fontSize: 12, color: theme.pageTextSubdued }}>
-                {selected ? selected.name : <Trans>Total em despesas</Trans>}
-              </Text>
-              <PrivacyFilter>
-                <FinancialText
-                  data-testid={
-                    selected ? 'expense-chart-selected' : 'expense-chart-total'
-                  }
-                  style={{ fontSize: 18, fontWeight: 700 }}
-                >
-                  {formatAccountAmount(selected?.amount ?? total, format)}
-                </FinancialText>
-              </PrivacyFilter>
-            </ExpenseDonut>
-            <ExpenseCategoryList
-              slices={slices}
-              selectedId={selectedId}
-              onSelect={toggle}
-            />
-          </>
+          <ExpenseBreakdown key={`${month}:${dateBasis}`} slices={slices} />
         )}
       </View>
     </Page>

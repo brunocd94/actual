@@ -33,6 +33,9 @@ export function getMonthProjections({
     currentMonth,
   );
   const ledgers = new Set(cards.map(card => card.card_account_id));
+  // The same accounts as the income and expense totals.
+  const budgetAccounts = accounts.filter(account => !account.offbudget);
+  const budgetIds = new Set(budgetAccounts.map(account => account.id));
 
   const forecast = buildForecast({
     ...data,
@@ -40,14 +43,16 @@ export function getMonthProjections({
     today,
     monthCount: monthUtils.differenceInCalendarMonths(last, currentMonth) + 1,
     balance: 0,
-    // The same accounts as the income and expense totals.
-    accounts: accounts
-      .filter(account => !account.offbudget)
-      .map(account => ({ ...account, include_in_total: 1 as const })),
+    accounts: budgetAccounts.map(account => ({
+      ...account,
+      include_in_total: 1 as const,
+    })),
     // Card purchases come through the invoices and transfers only move money.
     futureTransactions: unconfirmed.filter(
       transaction =>
-        !transaction.transfer_acct && !ledgers.has(transaction.account),
+        !transaction.transfer_acct &&
+        budgetIds.has(transaction.account) &&
+        !ledgers.has(transaction.account),
     ),
     // What is already owed is part of the confirmed expenses.
     invoices: invoices.map(invoice => ({

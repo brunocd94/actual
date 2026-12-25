@@ -127,7 +127,7 @@ export function getInstallmentScheduleDates(
     const monthIndex = month - 1 + firstOffset + index;
     const nextYear = year + Math.floor(monthIndex / 12);
     const nextMonth = ((monthIndex % 12) + 12) % 12;
-    const lastDay = new Date(nextYear, nextMonth + 1, 0).getUTCDate();
+    const lastDay = new Date(nextYear, nextMonth + 1, 0).getDate();
     const installmentDay = Math.min(closingDay, lastDay);
     return `${String(nextYear).padStart(4, '0')}-${String(nextMonth + 1).padStart(2, '0')}-${String(installmentDay).padStart(2, '0')}`;
   });

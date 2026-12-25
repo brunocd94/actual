@@ -2,17 +2,15 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 import { ConfigurationPage } from './page-models/configuration-page';
-import { pickOption } from './page-models/pick-option';
 
 test.describe('Mobile Inconsistencies', () => {
   let page: Page;
-  let accountId: string;
 
   test.beforeEach(async ({ browser }) => {
     page = await browser.newPage({ viewport: { width: 350, height: 600 } });
     await page.goto('/');
     await new ConfigurationPage(page).createTestFile();
-    accountId = await page.evaluate(async () => {
+    await page.evaluate(async () => {
       const account = await window.$send('account-create', {
         name: 'Audit checking',
         balance: 1000,
@@ -29,7 +27,6 @@ test.describe('Mobile Inconsistencies', () => {
           { ...purchase, id: crypto.randomUUID() },
         ],
       });
-      return account;
     });
     await page.goto('/settings');
     await page.getByRole('link', { name: 'Inconsistencies' }).click();
@@ -64,19 +61,24 @@ test.describe('Mobile Inconsistencies', () => {
   });
 
   test('compares a balance with the bank', async () => {
-    await pickOption(page.getByRole('button', { name: 'Account to check' }), {
-      value: accountId,
+    const bank = page.getByRole('textbox', {
+      name: 'Total balance at the banks',
     });
-    const bank = page.getByRole('textbox', { name: 'Balance at the bank' });
+
+    // The total of the app, in cents: "Balance in the app: R$ 1.234,56".
+    const shown = await page.getByText(/^Balance in the app/).innerText();
+    const total = Number(shown.replace(/\D/g, ''));
+    const asTyped = (cents: number) =>
+      (cents / 100).toFixed(2).replace('.', ',');
 
     // The bank shows one purchase less, which points at the duplicate.
-    await bank.fill('956,79');
+    await bank.fill(asTyped(total + 4321));
     await expect(page.getByRole('status')).toContainText('43,21');
     await expect(
       page.getByRole('button', { name: /Audit bakery/ }),
     ).toHaveCount(2);
 
-    await bank.fill('913,58');
+    await bank.fill(asTyped(total));
     await expect(page.getByRole('status')).toHaveText('The balances match');
   });
 });

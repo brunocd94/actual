@@ -134,10 +134,14 @@ export function buildForecast({
     });
   }
 
-  // Cards paid by an account left out of the balance are left out with it.
+  // Cards paid by an account left out of the balance are left out with it, and
+  // so are deleted cards.
   const skippedCards = new Set(
     cards
-      .filter(card => card.account_id && !cash.has(card.account_id))
+      .filter(
+        card =>
+          card.tombstone || (card.account_id && !cash.has(card.account_id)),
+      )
       .map(card => card.id),
   );
   for (const invoice of invoices) {
