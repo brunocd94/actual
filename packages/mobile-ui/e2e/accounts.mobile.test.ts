@@ -219,7 +219,8 @@ test.describe('Mobile Accounts', () => {
 
     await expect(accountPage.heading).toHaveText('Bank of America');
     await expect(accountPage.transactionList).toBeVisible();
-    expect(await accountPage.getBalance()).toBeGreaterThan(0);
+    // The balance reads zero until the transactions arrive.
+    await expect.poll(() => accountPage.getBalance()).toBeGreaterThan(0);
     await expect(accountPage.noTransactionsMessage).not.toBeVisible();
 
     await accountPage.searchByText('nothing should be found');

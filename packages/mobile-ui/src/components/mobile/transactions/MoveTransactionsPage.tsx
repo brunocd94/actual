@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@myfinances/components/button';
+import { Input } from '@myfinances/components/input';
 import { Text } from '@myfinances/components/text';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
@@ -11,43 +12,66 @@ import { q } from '@myfinances/core/shared/query';
 import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import { FinancialText } from '#components/FinancialText';
+import { Checkbox } from '#components/forms';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
+import {
+  getBatchChanges,
+  getMovableTransactions,
+  toTag,
+} from '#components/mobile/transactions/batchEdit';
+import type { BatchAction } from '#components/mobile/transactions/batchEdit';
 import { stripInstallmentMetadata } from '#components/mobile/transactions/installments';
 import { MobilePageHeader, Page } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
+import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
 import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
+import { useQuickStatus } from '#hooks/useQuickStatus';
+import { pushModal } from '#modals/modalsSlice';
 import { aqlQuery } from '#queries/aqlQuery';
+import { useDispatch } from '#redux';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
-export function getMovableTransactions(
-  transactions: readonly TransactionEntity[],
-) {
-  return transactions.filter(
-    transaction =>
-      !transaction.is_parent &&
-      !transaction.is_child &&
-      !transaction.reconciled &&
-      // Moving one side of a transfer could leave both in the same account.
-      !transaction.transfer_id,
-  );
-}
+// Past this many rows the phone starts to stutter; "select all" still takes
+// every match.
+const ROW_LIMIT = 200;
+const selectStyle = {
+  width: '100%',
+  minHeight: 44,
+  flexShrink: 0,
+  borderRadius: 10,
+  border: `1px solid ${theme.formInputBorderSelected}`,
+  backgroundColor: theme.formInputBackground,
+  color: theme.formInputText,
+  padding: '0 12px',
+};
+// Stands for the transactions that have no category yet.
+const NO_CATEGORY = 'none';
 
 export function MoveTransactionsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { showSuccess, showError } = useQuickStatus();
   const [month, setMonth] = useState(monthUtils.currentMonth());
+  const [allMonths, setAllMonths] = useState(false);
+  const [action, setAction] = useState<BatchAction>('account');
+  const [sourceAccountId, setSourceAccountId] = useState('');
+  const [sourceCategoryId, setSourceCategoryId] = useState('');
   const [transactions, setTransactions] = useState<TransactionEntity[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [destinationId, setDestinationId] = useState('');
+  const [value, setValue] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [version, setVersion] = useState(0);
   const { data: accounts = [] } = useAccounts();
+  const { data: { grouped: categoryGroups } = { grouped: [] } } =
+    useCategories();
   const { data: cards = [] } = useCreditCards();
   const { data: payees = [] } = usePayees();
   // Transactions have no time of day.
@@ -57,27 +81,24 @@ export function MoveTransactionsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    void aqlQuery(
-      q('transactions')
-        .filter({
+    const all = q('transactions');
+    const query = allMonths
+      ? all
+      : all.filter({
           $and: [
             { date: { $gte: monthUtils.firstDayOfMonth(month) } },
             { date: { $lte: monthUtils.lastDayOfMonth(month) } },
           ],
-        })
-        .select('*'),
-    ).then(result => {
+        });
+    void aqlQuery(query.select('*')).then(result => {
       if (!cancelled) {
-        setTransactions(
-          getMovableTransactions((result.data as TransactionEntity[]) ?? []),
-        );
-        setSelectedIds(new Set());
+        setTransactions((result.data as TransactionEntity[]) ?? []);
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [month]);
+  }, [month, allMonths, version]);
 
   const destinations = useMemo(() => {
     const cardAccounts = new Set(
@@ -92,6 +113,38 @@ export function MoveTransactionsPage() {
     );
   }, [accounts, cards]);
 
+  // Off-budget accounts have no categories.
+  const offBudgetIds = new Set(
+    accounts.filter(account => account.offbudget).map(account => account.id),
+  );
+  const matches = getMovableTransactions(transactions, action)
+    .filter(
+      transaction =>
+        (!sourceAccountId || transaction.account === sourceAccountId) &&
+        (!sourceCategoryId ||
+          (sourceCategoryId === NO_CATEGORY
+            ? !transaction.category
+            : transaction.category === sourceCategoryId)) &&
+        (action !== 'category' || !offBudgetIds.has(transaction.account)),
+    )
+    .sort((left, right) => right.date.localeCompare(left.date));
+  // A filter change takes what it hides out of the selection.
+  const selected = matches.filter(item => selectedIds.has(item.id));
+  const isReady =
+    selected.length > 0 &&
+    (action === 'delete' ||
+      (action === 'tag' ? toTag(value) !== '' : value !== ''));
+
+  const categoryOptions = categoryGroups.map(group => (
+    <optgroup key={group.id} label={group.name}>
+      {(group.categories ?? []).map(category => (
+        <option key={category.id} value={category.id}>
+          {category.name}
+        </option>
+      ))}
+    </optgroup>
+  ));
+
   const toggleSelected = (id: string) => {
     setSelectedIds(current => {
       const next = new Set(current);
@@ -104,25 +157,42 @@ export function MoveTransactionsPage() {
     });
   };
 
-  const moveSelected = async () => {
-    if (!destinationId || selectedIds.size === 0) {
-      return;
-    }
+  const applyChanges = async () => {
     setIsSaving(true);
     try {
-      await send('transactions-batch-update', {
-        updated: [...selectedIds].map(id => ({
-          id,
-          account: destinationId,
-        })),
-      });
-      setTransactions(current =>
-        current.filter(transaction => !selectedIds.has(transaction.id)),
+      await send(
+        'transactions-batch-update',
+        getBatchChanges(selected, action, value),
       );
+      showSuccess(t('Transações atualizadas'));
       setSelectedIds(new Set());
+      setVersion(current => current + 1);
+    } catch (error) {
+      console.error('Unable to change transactions:', error);
+      showError(t('Não foi possível alterar as transações'));
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const onApply = () => {
+    if (action !== 'delete') {
+      void applyChanges();
+      return;
+    }
+    dispatch(
+      pushModal({
+        modal: {
+          name: 'confirm-delete',
+          options: {
+            message: t('Excluir {{count}} transações selecionadas?', {
+              count: selected.length,
+            }),
+            onConfirm: () => void applyChanges(),
+          },
+        },
+      }),
+    );
   };
 
   return (
@@ -144,8 +214,43 @@ export function MoveTransactionsPage() {
           paddingBottom: mobileNavClearance(12),
         }}
       >
+        <select
+          aria-label={t('Ação')}
+          value={action}
+          onChange={event => {
+            setAction(event.currentTarget.value as BatchAction);
+            setValue('');
+          }}
+          style={selectStyle}
+        >
+          <option value="account">
+            <Trans>Mudar de conta ou cartão</Trans>
+          </option>
+          <option value="category">
+            <Trans>Mudar categoria</Trans>
+          </option>
+          <option value="status">
+            <Trans>Marcar como efetivada ou não</Trans>
+          </option>
+          <option value="tag">
+            <Trans>Adicionar tag</Trans>
+          </option>
+          <option value="delete">
+            <Trans>Excluir</Trans>
+          </option>
+        </select>
+
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Checkbox
+            checked={allMonths}
+            onChange={() => setAllMonths(!allMonths)}
+          />
+          <Trans>Todos os meses</Trans>
+        </label>
+
         <View
           style={{
+            ...(allMonths && { display: 'none' }),
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -175,35 +280,121 @@ export function MoveTransactionsPage() {
         </View>
 
         <select
-          aria-label={t('Destino')}
-          value={destinationId}
-          onChange={event => setDestinationId(event.currentTarget.value)}
-          style={{
-            width: '100%',
-            minHeight: 44,
-            borderRadius: 10,
-            border: `1px solid ${theme.formInputBorderSelected}`,
-            backgroundColor: theme.formInputBackground,
-            color: theme.formInputText,
-            padding: '0 12px',
-          }}
+          aria-label={t('Da conta')}
+          value={sourceAccountId}
+          onChange={event => setSourceAccountId(event.currentTarget.value)}
+          style={selectStyle}
         >
           <option value="">
-            <Trans>Selecionar destino</Trans>
+            <Trans>De qualquer conta</Trans>
           </option>
-          {destinations.map(account => (
+          {accounts.map(account => (
             <option key={account.id} value={account.id}>
               {account.name}
             </option>
           ))}
         </select>
 
-        {transactions.length === 0 ? (
+        <select
+          aria-label={t('Da categoria')}
+          value={sourceCategoryId}
+          onChange={event => setSourceCategoryId(event.currentTarget.value)}
+          style={selectStyle}
+        >
+          <option value="">
+            <Trans>De qualquer categoria</Trans>
+          </option>
+          <option value={NO_CATEGORY}>
+            <Trans>Sem categoria</Trans>
+          </option>
+          {categoryOptions}
+        </select>
+
+        {action === 'account' && (
+          <select
+            aria-label={t('Destino')}
+            value={value}
+            onChange={event => setValue(event.currentTarget.value)}
+            style={selectStyle}
+          >
+            <option value="">
+              <Trans>Selecionar destino</Trans>
+            </option>
+            {destinations.map(account => (
+              <option key={account.id} value={account.id}>
+                {account.name}
+              </option>
+            ))}
+          </select>
+        )}
+        {action === 'category' && (
+          <select
+            aria-label={t('Para a categoria')}
+            value={value}
+            onChange={event => setValue(event.currentTarget.value)}
+            style={selectStyle}
+          >
+            <option value="">
+              <Trans>Para qual categoria</Trans>
+            </option>
+            {categoryOptions}
+          </select>
+        )}
+        {action === 'status' && (
+          <select
+            aria-label={t('Situação')}
+            value={value}
+            onChange={event => setValue(event.currentTarget.value)}
+            style={selectStyle}
+          >
+            <option value="">
+              <Trans>Selecionar situação</Trans>
+            </option>
+            <option value="cleared">
+              <Trans>Cleared</Trans>
+            </option>
+            <option value="pending">
+              <Trans>Uncleared</Trans>
+            </option>
+          </select>
+        )}
+        {action === 'tag' && (
+          <Input
+            aria-label={t('Tag')}
+            placeholder={t('Tag')}
+            value={value}
+            onChangeValue={setValue}
+            style={selectStyle}
+          />
+        )}
+
+        {matches.length > 0 && (
+          <Button
+            onPress={() =>
+              setSelectedIds(
+                new Set(
+                  selected.length === matches.length
+                    ? []
+                    : matches.map(item => item.id),
+                ),
+              )
+            }
+            style={{ minHeight: 40 }}
+          >
+            {selected.length === matches.length ? (
+              <Trans>Limpar seleção</Trans>
+            ) : (
+              t('Selecionar todas ({{count}})', { count: matches.length })
+            )}
+          </Button>
+        )}
+
+        {matches.length === 0 ? (
           <Text style={{ color: theme.pageTextSubdued, textAlign: 'center' }}>
-            <Trans>Nenhuma transação móvel neste mês</Trans>
+            <Trans>Nenhuma transação para alterar</Trans>
           </Text>
         ) : (
-          transactions.map(transaction => {
+          matches.slice(0, ROW_LIMIT).map(transaction => {
             const isSelected = selectedIds.has(transaction.id);
             return (
               <Button
@@ -270,11 +461,15 @@ export function MoveTransactionsPage() {
 
         <Button
           variant="primary"
-          isDisabled={isSaving || !destinationId || selectedIds.size === 0}
-          onPress={() => void moveSelected()}
+          isDisabled={isSaving || !isReady}
+          onPress={onApply}
           style={{ minHeight: 48 }}
         >
-          <Trans>Mover {{ count: selectedIds.size }}</Trans>
+          {action === 'delete'
+            ? t('Excluir ({{count}})', { count: selected.length })
+            : action === 'account'
+              ? t('Mover {{count}}', { count: selected.length })
+              : t('Aplicar em {{count}}', { count: selected.length })}
         </Button>
       </View>
     </Page>

@@ -4,6 +4,8 @@ import type { FocusEvent } from 'react';
 import { styles } from '@myfinances/components/styles';
 import * as Platform from '@myfinances/core/shared/platform';
 
+import { showSoftKeyboard } from '#util/softKeyboard';
+
 import { FocusableAmountInput } from './FocusableAmountInput';
 import type { FocusableAmountInputProps } from './FocusableAmountInput';
 
@@ -42,6 +44,13 @@ export const AmountInput = memo(function AmountInput({
     if (fallbackAutoFocus) {
       setFocused(true);
     }
+  }, [fallbackAutoFocus]);
+
+  useEffect(() => {
+    if (!fallbackAutoFocus) return;
+    // After the field has been focused and the screen has slid in.
+    const timer = window.setTimeout(showSoftKeyboard, 300);
+    return () => window.clearTimeout(timer);
   }, [fallbackAutoFocus]);
 
   return (

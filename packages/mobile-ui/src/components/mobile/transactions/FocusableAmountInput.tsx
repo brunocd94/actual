@@ -7,7 +7,7 @@ import type {
   Ref,
 } from 'react';
 
-import { css } from '@emotion/css';
+import { css, keyframes } from '@emotion/css';
 import { Button } from '@myfinances/components/button';
 import type { CSSProperties as EmotionCSSProperties } from '@myfinances/components/styles';
 import { Text } from '@myfinances/components/text';
@@ -28,7 +28,11 @@ import {
 } from '#hooks/useCaretAfterRender';
 import { useFormat } from '#hooks/useFormat';
 import { useMergedRefs } from '#hooks/useMergedRefs';
+import { keepCaretAtEnd, MONEY_PREFIX } from '#hooks/useMoneyInput';
 import { useSyncedPref } from '#hooks/useSyncedPref';
+
+const blink = keyframes({ '50%': { opacity: 0 } });
+const caretClassName = css({ animation: `${blink} 1s step-end infinite` });
 
 type AmountInputProps = {
   value: number;
@@ -51,6 +55,7 @@ const AmountInput = memo(function AmountInput({
   ...props
 }: AmountInputProps) {
   const [editing, setEditing] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
   const [text, setText] = useState('');
   const [value, setValue] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -109,6 +114,7 @@ const AmountInput = memo(function AmountInput({
   };
 
   const onFocus: HTMLProps<HTMLInputElement>['onFocus'] = e => {
+    setHasFocus(true);
     props.onFocus?.(e);
     // Typing or pasting replaces the amount, like a regular input. Deferred
     // because iOS Safari ignores selection changes made during focus.
@@ -126,6 +132,7 @@ const AmountInput = memo(function AmountInput({
   };
 
   const onBlur: HTMLProps<HTMLInputElement>['onBlur'] = e => {
+    setHasFocus(false);
     props.onBlur?.(e);
     if (!e.defaultPrevented) {
       onUpdate(e.target.value);
@@ -176,6 +183,9 @@ const AmountInput = memo(function AmountInput({
     updateText(format.forEdit(amountToInteger(Math.abs(amount))));
   };
 
+  // A zero is not left in the way of what is about to be typed.
+  const isEmptyWhileTyping = hasFocus && (editing ? !text : value === 0);
+
   const input = (
     <input
       type="text"
@@ -191,6 +201,7 @@ const AmountInput = memo(function AmountInput({
         )
       }
       onPaste={onPaste}
+      onSelect={keepCaretAtEnd}
       onFocus={onFocus}
       onBlur={onBlur}
       onKeyUp={onKeyUp}
@@ -209,8 +220,9 @@ const AmountInput = memo(function AmountInput({
         // The Text below draws the amount; the input only handles
         // selection, caret and editing.
         color: 'transparent',
-        // An empty input would put the caret mid-box next to the Text's "0.00"
-        caretColor: inputValue === '' ? 'transparent' : theme.pageText,
+        // Its text lacks the "R$" the Text draws, so its own caret would land
+        // in the middle of the amount. One is drawn after the amount instead.
+        caretColor: 'transparent',
       }}
     />
   );
@@ -229,15 +241,41 @@ const AmountInput = memo(function AmountInput({
       }}
     >
       {input}
-      <Text
+      <View
         style={{
+          flexDirection: 'row',
+          justifyContent:
+            textStyle?.textAlign === 'center' ? 'center' : 'flex-end',
+          gap: 4,
           pointerEvents: 'none',
-          ...textStyle,
         }}
-        data-testid="amount-input-text"
       >
-        {editing ? text || format.forEdit(0) : formattedValue}
-      </Text>
+        <Text style={textStyle}>{MONEY_PREFIX}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text style={textStyle} data-testid="amount-input-text">
+            {isEmptyWhileTyping
+              ? '\u00a0'
+              : editing
+                ? text || format.forEdit(0)
+                : formattedValue}
+          </Text>
+          {hasFocus && (
+            <span
+              aria-hidden="true"
+              data-testid="amount-input-caret"
+              className={caretClassName}
+              style={{
+                width: 2,
+                height: '1em',
+                fontSize: textStyle?.fontSize,
+                marginRight: -2,
+                color: theme.pageText,
+                backgroundColor: 'currentColor',
+              }}
+            />
+          )}
+        </View>
+      </View>
     </View>
   );
 });
@@ -386,7 +424,7 @@ export const FocusableAmountInput = memo(function FocusableAmountInput({
                 ...textStyle,
               }}
             >
-              {format.forEdit(amountToInteger(Math.abs(value)))}
+              {`${MONEY_PREFIX} ${format.forEdit(amountToInteger(Math.abs(value)))}`}
             </Text>
           </View>
         </Button>

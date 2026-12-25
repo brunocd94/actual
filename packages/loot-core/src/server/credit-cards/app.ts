@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { app as accountsApp } from '#server/accounts/app';
 import { createApp } from '#server/app';
+import { app as budgetApp } from '#server/budget/app';
 import * as db from '#server/db';
 import { APIError } from '#server/errors';
 import { mutator } from '#server/mutators';
@@ -33,6 +34,7 @@ export type CreditCardHandlers = {
   'credit-card-create': typeof createCreditCard;
   'credit-card-update': typeof updateCreditCard;
   'credit-card-delete': typeof deleteCreditCard;
+  'credit-card-invoice-adjust': typeof adjustCreditCardInvoice;
 };
 
 export const app = createApp<CreditCardHandlers>();
@@ -204,8 +206,80 @@ async function deleteCreditCard({ id }: Pick<CreditCardEntity, 'id'>) {
   await db.delete_('credit_cards', id);
 }
 
+const ADJUSTMENT_NAME = 'Ajuste';
+
+async function getAdjustmentCategoryId() {
+  const category = await db.first<{ id: string }>(
+    `SELECT id FROM categories
+     WHERE tombstone = 0 AND is_income = 0 AND LOWER(name) = LOWER(?)`,
+    [ADJUSTMENT_NAME],
+  );
+  if (category) {
+    return category.id;
+  }
+
+  const group = await db.first<{ id: string }>(
+    `SELECT id FROM category_groups
+     WHERE tombstone = 0 AND is_income = 0 AND LOWER(name) = LOWER(?)`,
+    [ADJUSTMENT_NAME],
+  );
+  const groupId =
+    group?.id ??
+    (await budgetApp.handlers['category-group-create']({
+      name: ADJUSTMENT_NAME,
+    }));
+  return budgetApp.handlers['category-create']({
+    name: ADJUSTMENT_NAME,
+    groupId,
+  });
+}
+
+// Records the difference between what the app adds up and what the bank
+// charges: an expense when the invoice is higher, a credit when it is lower.
+async function adjustCreditCardInvoice({
+  cardId,
+  closingDate,
+  amount,
+}: {
+  cardId: CreditCardEntity['id'];
+  closingDate: string;
+  amount: number;
+}) {
+  if (!Number.isInteger(amount) || amount < 0) {
+    throw APIError('The invoice amount must be a non-negative integer');
+  }
+  const card = (await getCreditCards()).find(
+    item => item.id === cardId && !item.tombstone,
+  );
+  const invoice = (await getCreditCardInvoices({ includeEmpty: true })).find(
+    item => item.card_id === cardId && item.closing_date === closingDate,
+  );
+  if (!card?.card_account_id || !invoice) {
+    throw APIError('The invoice is not available');
+  }
+
+  const difference = amount - invoice.remaining_amount;
+  if (difference === 0) {
+    return 0;
+  }
+
+  const category = await getAdjustmentCategoryId();
+  const today = currentDay();
+  await db.insertTransaction({
+    account: card.card_account_id,
+    amount: -difference,
+    category,
+    notes: ADJUSTMENT_NAME,
+    // Inside the invoice, and never later than today.
+    date: invoice.closing_date < today ? invoice.closing_date : today,
+    cleared: true,
+  });
+  return difference;
+}
+
 app.method('credit-cards-get', getCreditCards);
 app.method('credit-card-invoices-get', getCreditCardInvoices);
 app.method('credit-card-create', mutator(createCreditCard));
 app.method('credit-card-update', mutator(updateCreditCard));
 app.method('credit-card-delete', mutator(deleteCreditCard));
+app.method('credit-card-invoice-adjust', mutator(adjustCreditCardInvoice));

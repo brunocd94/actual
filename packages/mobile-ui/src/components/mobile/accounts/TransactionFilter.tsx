@@ -6,13 +6,13 @@ import { Button } from '@myfinances/components/button';
 import { SvgCheckmark, SvgFilter } from '@myfinances/components/icons/v1';
 import { Menu } from '@myfinances/components/menu';
 import { Popover } from '@myfinances/components/popover';
-import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 
 import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
 import { useSelector } from '#redux';
+import { getDefaultAccountColor } from '#util/accountColor';
 
 import { CategoryFilterList } from './CategoryFilterList';
 import { getCategoryFilterValues } from './categoryFilterUtils';
@@ -251,7 +251,8 @@ export function TransactionFilter({
                     flexShrink: 0,
                     borderRadius: '50%',
                     backgroundColor:
-                      prefs[`account-color-${item.id}`] ?? theme.accent,
+                      prefs[`account-color-${item.id}`] ??
+                      getDefaultAccountColor(item.name),
                   }}
                 />
                 <span style={{ flex: 1 }}>{item.name}</span>

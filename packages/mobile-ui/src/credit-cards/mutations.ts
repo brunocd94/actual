@@ -32,6 +32,19 @@ function useInvalidateCreditCards() {
   };
 }
 
+export function useAdjustInvoiceMutation() {
+  const invalidate = useInvalidateCreditCards();
+
+  return useMutation({
+    mutationFn: async (adjustment: {
+      cardId: CreditCardEntity['id'];
+      closingDate: string;
+      amount: number;
+    }) => send('credit-card-invoice-adjust', adjustment),
+    onSuccess: invalidate,
+  });
+}
+
 export function useSaveCreditCardMutation() {
   const invalidate = useInvalidateCreditCards();
 

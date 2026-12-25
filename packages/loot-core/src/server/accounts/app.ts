@@ -98,11 +98,16 @@ async function updateAccount({
   last_reconciled,
   account_group_id,
   include_in_total,
+  offbudget,
 }: Pick<AccountEntity, 'id'> &
   Partial<
     Pick<
       AccountEntity,
-      'name' | 'last_reconciled' | 'account_group_id' | 'include_in_total'
+      | 'name'
+      | 'last_reconciled'
+      | 'account_group_id'
+      | 'include_in_total'
+      | 'offbudget'
     >
   >) {
   await db.update('accounts', {
@@ -111,6 +116,7 @@ async function updateAccount({
     ...(last_reconciled && { last_reconciled }),
     ...(account_group_id !== undefined && { account_group_id }),
     ...(include_in_total !== undefined && { include_in_total }),
+    ...(offbudget !== undefined && { offbudget }),
   });
   return {};
 }

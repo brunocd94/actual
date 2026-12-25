@@ -56,7 +56,10 @@ export function simpleCashFlow(
 
     return runAll(
       [
-        makeQuery().filter({ amount: { $gt: 0 } }),
+        makeQuery().filter({
+          amount: { $gt: 0 },
+          starting_balance_flag: false,
+        }),
         makeQuery().filter({ amount: { $lt: 0 } }),
       ],
       data => {

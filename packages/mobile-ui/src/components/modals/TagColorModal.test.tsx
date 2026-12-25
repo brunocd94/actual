@@ -59,11 +59,11 @@ describe('TagColorModal', () => {
   });
 
   it('marks the current color as selected', async () => {
-    renderModal('#388E3C');
+    renderModal('#43A047');
 
     await screen.findByRole('dialog', { name: 'Color' });
     const selected = screen.getByRole('button', { pressed: true });
-    expect(selected).toHaveAccessibleName(/#388E3C$/);
+    expect(selected).toHaveAccessibleName(/#43A047$/);
     expect(selected).toHaveAccessibleName(/green/);
   });
 
@@ -71,9 +71,9 @@ describe('TagColorModal', () => {
     const user = userEvent.setup();
     const { onSelect, store } = renderModal(null);
 
-    await user.click(await screen.findByRole('button', { name: /#1976D2$/ }));
+    await user.click(await screen.findByRole('button', { name: /#1565C0$/ }));
 
-    expect(onSelect).toHaveBeenCalledWith('#1976D2');
+    expect(onSelect).toHaveBeenCalledWith('#1565C0');
     await waitFor(() =>
       expect(store.getState().modals.modalStack).toHaveLength(0),
     );
@@ -81,7 +81,7 @@ describe('TagColorModal', () => {
 
   it('resets to the theme default and closes', async () => {
     const user = userEvent.setup();
-    const { onSelect, store } = renderModal('#388E3C');
+    const { onSelect, store } = renderModal('#43A047');
 
     await user.click(
       await screen.findByRole('button', { name: 'Theme default' }),
@@ -112,7 +112,7 @@ describe('TagColorModal', () => {
   });
 
   it('does not focus the hex input when it opens', async () => {
-    renderModal('#388E3C');
+    renderModal('#43A047');
 
     await screen.findByRole('dialog', { name: 'Color' });
     expect(

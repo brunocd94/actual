@@ -1,7 +1,7 @@
 import type { TransactionEntity } from '@myfinances/core/types/models';
 import { describe, expect, it } from 'vitest';
 
-import { getMovableTransactions } from './MoveTransactionsPage';
+import { getMovableTransactions } from './batchEdit';
 
 describe('getMovableTransactions', () => {
   it('excludes reconciled, parent and child transactions', () => {

@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react';
 
 import { Button } from '@myfinances/components/button';
-import { DEFAULT_COLOR_SET } from '@myfinances/components/color-picker';
+import { LEGACY_CHART_COLORS } from '@myfinances/components/color-picker';
 import { SvgCheckmark } from '@myfinances/components/icons/v1';
 import { Text } from '@myfinances/components/text';
 import { View } from '@myfinances/components/view';
@@ -23,7 +23,7 @@ function getCategoryColor(value?: string | null) {
     'chartQual8',
     'chartQual9',
   ].indexOf(value ?? '');
-  return DEFAULT_COLOR_SET[index] ?? DEFAULT_COLOR_SET[0];
+  return LEGACY_CHART_COLORS[index] ?? LEGACY_CHART_COLORS[0];
 }
 
 type Props = {

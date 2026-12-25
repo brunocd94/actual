@@ -8,6 +8,7 @@ import * as monthUtils from '@myfinances/core/shared/months';
 import { q } from '@myfinances/core/shared/query';
 
 import { FinancialText } from '#components/FinancialText';
+import { AccountBadge } from '#components/mobile/accounts/AccountBadge';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useCreditCardInvoices, useCreditCards } from '#credit-cards';
 import { useAccountBalances } from '#hooks/useAccountBalances';
@@ -16,27 +17,12 @@ import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSheetValue } from '#hooks/useSheetValue';
+import { useSelector } from '#redux';
+import { isShownOnHome } from '#util/accountHome';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 import { getCountedCardIds, getDueInvoiceAmount } from '#util/monthExpenses';
 
 import { HomeInvoiceSection } from './HomeInvoiceSection';
-
-const ACCOUNT_COLORS = [
-  '#26a69a',
-  '#8859ce',
-  '#2196f3',
-  '#66bb6a',
-  '#febb05',
-  '#ef5350',
-];
-
-function getAccountDotColor(name: string) {
-  let hash = 0;
-  for (let index = 0; index < name.length; index++) {
-    hash = (hash * 31 + name.charCodeAt(index)) >>> 0;
-  }
-  return ACCOUNT_COLORS[hash % ACCOUNT_COLORS.length];
-}
 
 export function getNextPendingInvoice(
   month: string,
@@ -177,6 +163,13 @@ export function HomeSummary({ month }: { month: string }) {
     .filter(account => !cardAccountIds.includes(account.id))
     .map(account => account.id);
   const accountBalances = useAccountBalances(accountIds, month);
+  const prefs = useSelector(state => state.prefs.synced);
+  const homeAccounts = accounts.filter(
+    account =>
+      account.closed === 0 &&
+      !cardAccountIds.includes(account.id) &&
+      isShownOnHome(account, prefs[`account-home-${account.id}`]),
+  );
   const query = q('transactions').filter({
     $and: [
       { date: { $gte: monthUtils.firstDayOfMonth(month) } },
@@ -378,7 +371,7 @@ export function HomeSummary({ month }: { month: string }) {
               0,
             )}
           />
-          {accounts.length > 0 && (
+          {homeAccounts.length > 0 && (
             <View
               data-testid="home-accounts"
               style={{
@@ -387,62 +380,45 @@ export function HomeSummary({ month }: { month: string }) {
                 borderTop: `1px solid ${theme.settingsCardBorder}`,
               }}
             >
-              {accounts
-                .filter(account => !cardAccountIds.includes(account.id))
-                .slice(0, 6)
-                .map(account => (
-                  <Button
-                    key={account.id}
-                    variant="bare"
-                    onPress={() => void navigate(`/accounts/${account.id}`)}
-                    style={{
-                      minHeight: 44,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '4px 10px',
-                      borderRadius: 10,
-                      backgroundColor: theme.tableRowHeaderBackground,
-                      width: '100%',
-                      textAlign: 'left',
-                    }}
-                  >
-                    <View
+              {homeAccounts.map(account => (
+                <Button
+                  key={account.id}
+                  variant="bare"
+                  onPress={() => void navigate(`/accounts/${account.id}`)}
+                  style={{
+                    minHeight: 44,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '4px 10px',
+                    borderRadius: 10,
+                    backgroundColor: theme.tableRowHeaderBackground,
+                    width: '100%',
+                    textAlign: 'left',
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <AccountBadge account={account} />
+                    <View style={{ fontWeight: 700 }}>{account.name}</View>
+                  </View>
+                  <PrivacyFilter>
+                    <FinancialText
                       style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 8,
+                        color:
+                          (accountBalances[account.id] ?? 0) < 0
+                            ? theme.reportsNumberNegative
+                            : theme.reportsNumberPositive,
+                        fontWeight: 700,
                       }}
                     >
-                      <View
-                        style={{
-                          width: 16,
-                          height: 16,
-                          borderRadius: 16,
-                          backgroundColor: getAccountDotColor(account.name),
-                          flexShrink: 0,
-                        }}
-                      />
-                      <View style={{ fontWeight: 700 }}>{account.name}</View>
-                    </View>
-                    <PrivacyFilter>
-                      <FinancialText
-                        style={{
-                          color:
-                            (accountBalances[account.id] ?? 0) < 0
-                              ? theme.reportsNumberNegative
-                              : theme.reportsNumberPositive,
-                          fontWeight: 700,
-                        }}
-                      >
-                        {formatAccountAmount(
-                          accountBalances[account.id] ?? 0,
-                          format,
-                        )}
-                      </FinancialText>
-                    </PrivacyFilter>
-                  </Button>
-                ))}
+                      {formatAccountAmount(
+                        accountBalances[account.id] ?? 0,
+                        format,
+                      )}
+                    </FinancialText>
+                  </PrivacyFilter>
+                </Button>
+              ))}
             </View>
           )}
         </>

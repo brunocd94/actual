@@ -752,8 +752,7 @@ export function getAccounts() {
 
 export async function insertAccount(account) {
   const accounts = await all<DbAccount>(
-    'SELECT * FROM accounts WHERE offbudget = ? ORDER BY sort_order, name',
-    [account.offbudget ? 1 : 0],
+    'SELECT * FROM accounts ORDER BY sort_order, name',
   );
 
   // Don't pass a target in, it will default to appending at the end
@@ -788,8 +787,7 @@ export async function moveAccount(
     );
   } else {
     accounts = await all<Pick<DbAccount, 'id' | 'sort_order'>>(
-      `SELECT id, sort_order FROM accounts WHERE tombstone = 0 AND offbudget = ? ORDER BY sort_order, name`,
-      [account.offbudget ? 1 : 0],
+      `SELECT id, sort_order FROM accounts WHERE tombstone = 0 AND closed = 0 ORDER BY sort_order, name`,
     );
   }
 

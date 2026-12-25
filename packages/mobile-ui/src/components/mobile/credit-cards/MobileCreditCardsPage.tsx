@@ -15,7 +15,7 @@ import { css } from '@emotion/css';
 import { Button } from '@myfinances/components/button';
 import {
   ColorPicker,
-  DEFAULT_COLOR_SET,
+  LEGACY_CHART_COLORS,
 } from '@myfinances/components/color-picker';
 import {
   SvgAdd,
@@ -29,7 +29,10 @@ import { theme } from '@myfinances/components/theme';
 import { radius, spacing } from '@myfinances/components/tokens';
 import { View } from '@myfinances/components/view';
 import * as monthUtils from '@myfinances/core/shared/months';
-import { integerToAmount } from '@myfinances/core/shared/util';
+import {
+  integerToAmount,
+  integerToCurrencyWithDecimal,
+} from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
   CreditCardEntity,
@@ -38,11 +41,13 @@ import type {
 import i18n from 'i18next';
 
 import { MODAL_Z_INDEX } from '#components/common/Modal';
+import { AdjustInvoiceDialog } from '#components/mobile/credit-cards/AdjustInvoiceDialog';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { FieldLabel, mobileFieldStyle } from '#components/mobile/MobileForms';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { MobilePageHeader, Page } from '#components/Page';
 import {
+  useAdjustInvoiceMutation,
   useCreditCardInvoices,
   useCreditCards,
   useDeleteCreditCardMutation,
@@ -51,6 +56,7 @@ import {
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
 import { useLocalPref } from '#hooks/useLocalPref';
+import { useMoneyInput } from '#hooks/useMoneyInput';
 import { useNavigate } from '#hooks/useNavigate';
 import { useQuickStatus } from '#hooks/useQuickStatus';
 import { pushModal } from '#modals/modalsSlice';
@@ -88,6 +94,7 @@ export function MobileCreditCardsPage() {
     useSaveCreditCardMutation();
   const { mutateAsync: deleteCreditCard } = useDeleteCreditCardMutation();
   const format = useFormat();
+  const { mutateAsync: adjustInvoice } = useAdjustInvoiceMutation();
 
   const activeCards = cards.filter(card => !card.tombstone);
   const [cardOrder = [], setCardOrder] = useLocalPref('ui.creditCardOrder');
@@ -387,6 +394,19 @@ export function MobileCreditCardsPage() {
                         `/transactions/new?type=refund&card=${encodeURIComponent(card.id)}&notes=${encodeURIComponent(t('Estorno'))}`,
                       )
                     }
+                    onAdjustInvoice={(invoice, amount) => {
+                      void adjustInvoice({
+                        cardId: card.id,
+                        closingDate: invoice.closing_date,
+                        amount,
+                      }).then(
+                        () => showSuccess(t('Fatura ajustada com sucesso')),
+                        error => {
+                          console.error('Unable to adjust invoice:', error);
+                          showError(t('Não foi possível ajustar a fatura'));
+                        },
+                      );
+                    }}
                     onPayInvoice={amount => {
                       if (!paymentAccount || !card.card_account_id) {
                         setErrorMessage(
@@ -551,6 +571,7 @@ function CreditCardRow({
   onOpen,
   onRefund,
   onPayInvoice,
+  onAdjustInvoice,
   selectedMonth,
 }: {
   card: CreditCardEntity;
@@ -560,8 +581,10 @@ function CreditCardRow({
   onOpen: () => void;
   onRefund: () => void;
   onPayInvoice: (amount: number) => void;
+  onAdjustInvoice: (invoice: CreditCardInvoice, amount: number) => void;
   selectedMonth: string;
 }) {
+  const [isAdjusting, setIsAdjusting] = useState(false);
   const { t } = useTranslation();
   const format = useFormat();
   const monthInvoice =
@@ -637,7 +660,7 @@ function CreditCardRow({
               alignItems: 'center',
               justifyContent: 'center',
               borderRadius: radius.pill,
-              backgroundColor: card.color || DEFAULT_COLOR_SET[0],
+              backgroundColor: card.color || LEGACY_CHART_COLORS[0],
               color: theme.mobileHeaderText,
             }}
           >
@@ -721,6 +744,28 @@ function CreditCardRow({
           <Trans>Estorno</Trans>
         </Button>
         <Button
+          variant="normal"
+          style={{ flex: 1, minHeight: 36, whiteSpace: 'nowrap' }}
+          // Purchases only count up to today, so a later invoice has nothing
+          // to compare with yet.
+          isDisabled={
+            !invoice || invoice.period_start > monthUtils.currentDay()
+          }
+          onPress={() => setIsAdjusting(true)}
+        >
+          <Trans>Ajuste manual</Trans>
+        </Button>
+        {isAdjusting && invoice && (
+          <AdjustInvoiceDialog
+            current={invoiceAmount}
+            onClose={() => setIsAdjusting(false)}
+            onConfirm={amount => {
+              setIsAdjusting(false);
+              onAdjustInvoice(invoice, amount);
+            }}
+          />
+        )}
+        <Button
           variant="primary"
           style={{ flex: 1, minHeight: 36 }}
           isDisabled={!paymentAccount || invoiceAmount <= 0}
@@ -764,21 +809,23 @@ function CreditCardEditor({
   const [institution, setInstitution] = useState(card?.institution ?? '');
   const [brand, setBrand] = useState(card?.brand ?? 'Visa');
   const [accountId, setAccountId] = useState(card?.account_id ?? '');
+  const format = useFormat();
   const [limit, setLimit] = useState(
-    card ? String(integerToAmount(card.limit_amount)) : '0',
+    card ? integerToCurrencyWithDecimal(card.limit_amount) : '',
   );
   const [closingDay, setClosingDay] = useState(String(card?.closing_day ?? 1));
   const [dueDay, setDueDay] = useState(String(card?.due_day ?? 1));
-  const [color, setColor] = useState(card?.color || DEFAULT_COLOR_SET[0]);
+  const [color, setColor] = useState(card?.color || LEGACY_CHART_COLORS[0]);
   const title = card ? t('Edit credit card') : t('Add credit card');
 
-  const parsedLimit = Number.parseFloat(limit.replace(',', '.')) || 0;
+  const limitAmount = format.fromEdit(limit) ?? 0;
+  const limitInput = useMoneyInput(limit, setLimit);
   const parsedClosingDay = Number.parseInt(closingDay, 10);
   const parsedDueDay = Number.parseInt(dueDay, 10);
   const canSave =
     name.trim().length > 0 &&
     accountId.length > 0 &&
-    parsedLimit >= 0 &&
+    limitAmount >= 0 &&
     Number.isInteger(parsedClosingDay) &&
     parsedClosingDay >= 1 &&
     parsedClosingDay <= 31 &&
@@ -920,11 +967,8 @@ function CreditCardEditor({
           <EditorField label={t('Credit limit')}>
             <Input
               aria-label={t('Credit limit')}
-              type="number"
-              min="0"
-              step="0.01"
-              value={limit}
-              onChange={event => setLimit(event.currentTarget.value)}
+
+              {...limitInput}
               style={mobileFieldStyle}
             />
           </EditorField>
@@ -954,6 +998,9 @@ function CreditCardEditor({
           </View>
           <EditorField label={t('Card color')}>
             <ColorPicker
+              recentLabel={t('Recentes')}
+              saveLabel={t('Save')}
+              cancelLabel={t('Cancel')}
               colorLabel={t('Card color')}
               value={color}
               onChange={nextColor => setColor(nextColor.toString('hex'))}
@@ -1011,7 +1058,7 @@ function CreditCardEditor({
                   name: name.trim(),
                   institution: institution.trim(),
                   accountId,
-                  limitAmount: Math.round(parsedLimit * 100),
+                  limitAmount,
                   closingDay: parsedClosingDay,
                   dueDay: parsedDueDay,
                   brand,

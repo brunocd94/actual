@@ -56,12 +56,63 @@ test.describe('Mobile Move Transactions', () => {
     await expect(row).toContainText('12,34');
     await expect(row).toContainText('03/01/2017 · Origin');
     await row.click();
-    await page.getByRole('combobox').selectOption(ids.target);
+    await page
+      .getByRole('combobox', { name: 'Destination' })
+      .selectOption(ids.target);
     await page.getByRole('button', { name: 'Move 1' }).click();
-    await expect(row).toHaveCount(0);
+    await expect(row).toContainText('· Target');
 
     await page.goto(`/accounts/${ids.target}`);
     await expect(page.getByText('Move me')).toBeVisible();
+  });
+
+  test('changes the category of every match, then deletes them', async () => {
+    const category = await page.evaluate(async () => {
+      const account = await window.$send('account-create', { name: 'Origin' });
+      const groups = await window.$send('get-categories');
+      const target = groups.list.find(item => item.name === 'Food');
+      if (!target) throw new Error('Missing category');
+      await window.$send('transactions-batch-update', {
+        added: ['First', 'Second'].map(notes => ({
+          id: crypto.randomUUID(),
+          account,
+          date: '2017-01-03',
+          amount: -100,
+          notes,
+        })),
+      });
+      return target.id;
+    });
+
+    await page.goto('/move-transactions');
+    const action = page.getByRole('combobox', { name: 'Action' });
+    await action.selectOption('category');
+    await page
+      .getByRole('combobox', { name: 'From category' })
+      .selectOption('none');
+    await page.getByRole('button', { name: 'Select all (2)' }).click();
+    await page
+      .getByRole('combobox', { name: 'To category' })
+      .selectOption(category);
+    await page.getByRole('button', { name: 'Apply to 2' }).click();
+    // Neither is without a category anymore.
+    await expect(page.getByText('No transactions to change')).toBeVisible();
+
+    await page
+      .getByRole('combobox', { name: 'From category' })
+      .selectOption(category);
+    await action.selectOption('delete');
+    // The sample data has purchases of its own in this category.
+    await page
+      .getByRole('combobox', { name: 'From account' })
+      .selectOption({ label: 'Origin' });
+    await page.getByRole('button', { name: 'Select all (2)' }).click();
+    await page.getByRole('button', { name: 'Delete (2)' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete' })
+      .click();
+    await expect(page.getByText('No transactions to change')).toBeVisible();
   });
 
   test('opens the expense chart from the home screen', async () => {

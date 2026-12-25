@@ -9,20 +9,9 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '@myfinances/components/button';
 import {
   ColorPicker,
-  DEFAULT_COLOR_SET,
+  LEGACY_CHART_COLORS,
 } from '@myfinances/components/color-picker';
-import {
-  SvgAdd,
-  SvgBolt,
-  SvgCoffee,
-  SvgGift,
-  SvgHeart,
-  SvgHome,
-  SvgPiggyBank,
-  SvgShoppingCart,
-  SvgTrash,
-  SvgWallet,
-} from '@myfinances/components/icons/v1';
+import { SvgAdd, SvgTrash } from '@myfinances/components/icons/v1';
 import { styles } from '@myfinances/components/styles';
 import { Text } from '@myfinances/components/text';
 import { theme } from '@myfinances/components/theme';
@@ -43,6 +32,10 @@ import {
   useUpdateCategoryGroupMutation,
 } from '#budget';
 import { MODAL_Z_INDEX } from '#components/common/Modal';
+import {
+  getCategoryIcon,
+  getCategoryIcons,
+} from '#components/mobile/categories/categoryIcons';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { FieldLabel, InputField } from '#components/mobile/MobileForms';
 import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
@@ -55,23 +48,6 @@ import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useTags } from '#hooks/useTags';
 import { useUndo } from '#hooks/useUndo';
 import { useDeleteTagMutation } from '#tags';
-
-type CategoryIcon = {
-  id: string;
-  label: string;
-  Icon: typeof SvgWallet;
-};
-
-const categoryIcons: CategoryIcon[] = [
-  { id: 'wallet', label: 'Wallet', Icon: SvgWallet },
-  { id: 'home', label: 'House', Icon: SvgHome },
-  { id: 'shopping-cart', label: 'Shopping', Icon: SvgShoppingCart },
-  { id: 'coffee', label: 'Food', Icon: SvgCoffee },
-  { id: 'heart', label: 'Health', Icon: SvgHeart },
-  { id: 'bolt', label: 'Utilities', Icon: SvgBolt },
-  { id: 'piggy-bank', label: 'Savings', Icon: SvgPiggyBank },
-  { id: 'gift', label: 'Gifts', Icon: SvgGift },
-];
 
 type CategoryEditor =
   | { type: 'group'; group?: CategoryGroupEntity }
@@ -446,9 +422,7 @@ function CategoryIconView({
   icon?: string | null;
   color: string;
 }) {
-  const Icon =
-    categoryIcons.find(categoryIcon => categoryIcon.id === icon)?.Icon ??
-    categoryIcons[0].Icon;
+  const Icon = getCategoryIcon(icon);
 
   return (
     <View
@@ -482,9 +456,9 @@ function CategoryEditorSheet({
   const isSubcategory = editor.type === 'subcategory';
   const [name, setName] = useState(isSubcategory ? '' : (group?.name ?? ''));
   const [color, setColor] = useState(
-    getCategoryColor(group?.color) ?? DEFAULT_COLOR_SET[0],
+    getCategoryColor(group?.color) ?? LEGACY_CHART_COLORS[0],
   );
-  const [icon, setIcon] = useState(group?.icon ?? categoryIcons[0].id);
+  const [icon, setIcon] = useState(group?.icon ?? 'wallet');
   const title = isSubcategory
     ? t('Add subcategory')
     : group
@@ -566,6 +540,9 @@ function CategoryEditorSheet({
                   <Trans>Color</Trans>
                 </Text>
                 <ColorPicker
+                  recentLabel={t('Recentes')}
+                  saveLabel={t('Save')}
+                  cancelLabel={t('Cancel')}
                   colorLabel={t('Category color')}
                   value={color}
                   onChange={nextColor => setColor(nextColor.toString('hex'))}
@@ -600,19 +577,23 @@ function CategoryEditorSheet({
                 </Text>
                 <View
                   style={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(6, 42px)',
+                    justifyContent: 'space-between',
                     gap: spacing.sm,
+                    // Scrolls by itself, so Save stays in reach.
+                    maxHeight: 200,
+                    overflowY: 'auto',
                   }}
                 >
-                  {categoryIcons.map(option => {
+                  {getCategoryIcons(t).map(option => {
                     const Icon = option.Icon;
                     const selected = icon === option.id;
                     return (
                       <Button
                         key={option.id}
                         variant="bare"
-                        aria-label={t(option.label)}
+                        aria-label={option.label}
                         aria-pressed={selected}
                         onPress={() => setIcon(option.id)}
                         style={{
@@ -698,5 +679,5 @@ function getCategoryColor(value?: string | null) {
     'chartQual8',
     'chartQual9',
   ].indexOf(value ?? '');
-  return DEFAULT_COLOR_SET[legacyIndex] ?? DEFAULT_COLOR_SET[0];
+  return LEGACY_CHART_COLORS[legacyIndex] ?? LEGACY_CHART_COLORS[0];
 }

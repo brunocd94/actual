@@ -12,6 +12,7 @@ import { send, sendCatch } from '@myfinances/core/platform/client/connection';
 import * as monthUtils from '@myfinances/core/shared/months';
 import { q } from '@myfinances/core/shared/query';
 import { getScheduledAmount } from '@myfinances/core/shared/schedules';
+import { integerToCurrencyWithDecimal } from '@myfinances/core/shared/util';
 import type {
   RuleConditionEntity,
   ScheduleEntity,
@@ -23,6 +24,7 @@ import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
 import { useFormat } from '#hooks/useFormat';
+import { useMoneyInput } from '#hooks/useMoneyInput';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { useUndo } from '#hooks/useUndo';
@@ -66,9 +68,12 @@ export function FixedEntryForm({
   const [name, setName] = useState(schedule?.name ?? '');
   const [amount, setAmount] = useState(
     schedule
-      ? format.forEdit(Math.abs(getScheduledAmount(schedule._amount)))
+      ? integerToCurrencyWithDecimal(
+          Math.abs(getScheduledAmount(schedule._amount)),
+        )
       : '',
   );
+  const amountInput = useMoneyInput(amount, setAmount);
   const [accountId, setAccountId] = useState(
     schedule?._account ?? initialAccountId,
   );
@@ -298,9 +303,7 @@ export function FixedEntryForm({
       <Field label={t('Valor')}>
         <Input
           aria-label={t('Valor')}
-          inputMode="decimal"
-          value={amount}
-          onChange={event => setAmount(event.currentTarget.value)}
+          {...amountInput}
           style={mobileFieldStyle}
         />
       </Field>

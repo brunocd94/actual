@@ -14,10 +14,18 @@ export function getTransactionTypeQuery(
 ): ObjectExpression {
   if (type === 'transfer') return { transfer_id: { $ne: null } };
   if (type === 'income') {
-    return { transfer_id: null, amount: { $gt: 0 } };
+    return {
+      transfer_id: null,
+      starting_balance_flag: false,
+      amount: { $gt: 0 },
+    };
   }
   if (type === 'expense') {
-    return { transfer_id: null, amount: { $lt: 0 } };
+    return {
+      transfer_id: null,
+      starting_balance_flag: false,
+      amount: { $lt: 0 },
+    };
   }
   return {};
 }
@@ -28,7 +36,7 @@ export function matchesTransactionType(
   isTransfer = !!transaction.transfer_id,
 ) {
   if (type === 'transfer') return isTransfer;
-  if (type === 'income') return !isTransfer && transaction.amount > 0;
-  if (type === 'expense') return !isTransfer && transaction.amount < 0;
-  return true;
+  if (!type) return true;
+  if (isTransfer || transaction.starting_balance_flag) return false;
+  return type === 'income' ? transaction.amount > 0 : transaction.amount < 0;
 }

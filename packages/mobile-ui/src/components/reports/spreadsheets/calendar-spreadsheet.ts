@@ -104,7 +104,7 @@ export function calendarSpreadsheet(
     try {
       incomeData = await aqlQuery(
         makeRootQuery().filter({
-          $and: { amount: { $gt: 0 } },
+          $and: { amount: { $gt: 0 }, starting_balance_flag: false },
         }),
       );
     } catch (error) {

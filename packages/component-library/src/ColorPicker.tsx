@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
 import {
   ColorPicker as AriaColorPicker,
@@ -7,6 +8,8 @@ import {
   ColorSwatchPickerItem,
   Dialog,
   DialogTrigger,
+  Modal,
+  ModalOverlay,
   parseColor,
 } from 'react-aria-components';
 import type {
@@ -16,8 +19,13 @@ import type {
 
 import { css } from '@emotion/css';
 
+import { Button } from './Button';
 import { Input } from './Input';
-import { Popover } from './Popover';
+import { styles } from './styles';
+
+function isColor(value: unknown): value is string {
+  return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
+}
 
 function ColorSwatch(props: ColorSwatchProps) {
   return (
@@ -35,7 +43,60 @@ function ColorSwatch(props: ColorSwatchProps) {
   );
 }
 
+// Five per row, always in this order: one family of colors in each row.
 export const DEFAULT_COLOR_SET = [
+  // reds and pinks
+  '#7F1D1D',
+  '#D32F2F',
+  '#FF5252',
+  '#E91E63',
+  '#F8BBD0',
+  // oranges and brown
+  '#5D4037',
+  '#BF360C',
+  '#F4511E',
+  '#FF9800',
+  '#FFCC80',
+  // yellows
+  '#A66300',
+  '#F57F17',
+  '#FFB300',
+  '#FFEB3B',
+  '#FFF9C4',
+  // greens
+  '#1B5E20',
+  '#43A047',
+  '#7CB342',
+  '#C6FF00',
+  '#A5D6A7',
+  // teals and cyans
+  '#004D40',
+  '#00897B',
+  '#00BCD4',
+  '#64FFDA',
+  '#B2EBF2',
+  // blues
+  '#1A237E',
+  '#1565C0',
+  '#2979FF',
+  '#29B6F6',
+  '#BBDEFB',
+  // purples and magenta
+  '#4A148C',
+  '#690CB0',
+  '#AB47BC',
+  '#FF4DFF',
+  '#B39DDB',
+  // neutrals
+  '#000000',
+  '#455A64',
+  '#757575',
+  '#BDBDBD',
+  '#FFFFFF',
+];
+
+// Categories saved before colors were stored as hex keep a position in this list.
+export const LEGACY_CHART_COLORS = [
   '#690CB0',
   '#D32F2F',
   '#C2185B',
@@ -45,38 +106,34 @@ export const DEFAULT_COLOR_SET = [
   '#1976D2',
   '#0288D1',
   '#0097A7',
-  '#00796B',
-  '#388E3C',
-  '#689F38',
-  '#AFB42B',
-  '#FBC02D',
-  '#FFA000',
-  '#F57C00',
-  '#E64A19',
-  '#5D4037',
-  '#616161',
-  '#455A64',
-  '#FF6666', //red
-  '#FF99FF', //magenta
-  '#C39DDF', //purple
-  '#6666FF', //blue
-  '#B2FFFF', //cyan
-  '#99cb99', //green
-  '#FFFF7F', //yellow
-  '#FFAB66', //orange
-  '#D4B89C', //brown
-  '#BFBFBF', //gray
-  '#FFAEAE', //colors repeat from above with a lighter tint
-  '#FFCCFF',
-  '#E4D4FF', //this is now purple125
-  '#B0B0FF',
-  '#D8FFFF',
-  '#CFE5CF',
-  '#FFFFB2',
-  '#FFD5B3',
-  '#E4D3C3',
-  '#DADADA',
 ];
+
+const RECENT_COLORS_KEY = 'myfinances-recent-colors';
+const RECENT_COLORS_LIMIT = 10;
+
+function getRecentColors(): string[] {
+  try {
+    const saved: unknown = JSON.parse(
+      window.localStorage.getItem(RECENT_COLORS_KEY) ?? '[]',
+    );
+    return Array.isArray(saved) ? saved.filter(isColor) : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberColor(color: string) {
+  const value = color.toUpperCase();
+  window.localStorage.setItem(
+    RECENT_COLORS_KEY,
+    JSON.stringify(
+      [value, ...getRecentColors().filter(item => item !== value)].slice(
+        0,
+        RECENT_COLORS_LIMIT,
+      ),
+    ),
+  );
+}
 
 type ColorSwatchPickerProps = {
   columns?: number;
@@ -144,13 +201,41 @@ function ColorSwatchPicker({
 
   return pickers;
 }
-const isColor = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
+
+// Two rows of five that keep their place before they are filled.
+function RecentSwatches({ colors }: { colors: string[] }) {
+  return [0, 5].map(start => {
+    const row = colors.slice(start, start + 5);
+    return (
+      <div key={start} style={{ display: 'flex', gap: 8 }}>
+        {row.length > 0 && <ColorSwatchPicker colorset={row} />}
+        {Array.from({ length: 5 - row.length }, (_, index) => (
+          <div
+            key={index}
+            aria-hidden="true"
+            style={{
+              width: 32,
+              height: 32,
+              boxSizing: 'border-box',
+              borderRadius: 4,
+              border: '1px dashed currentColor',
+              opacity: 0.3,
+            }}
+          />
+        ))}
+      </div>
+    );
+  });
+}
 
 type ColorPickerProps = {
   children?: ReactNode;
   columns?: number;
   colorset?: string[];
   colorLabel: string;
+  recentLabel: string;
+  saveLabel: string;
+  cancelLabel: string;
 } & AriaColorPickerProps;
 
 export function ColorPicker({
@@ -158,8 +243,29 @@ export function ColorPicker({
   columns,
   colorset,
   colorLabel,
+  recentLabel,
+  saveLabel,
+  cancelLabel,
+  value,
+  defaultValue = '#690CB0',
+  onChange,
   ...props
 }: ColorPickerProps) {
+  const current = () => {
+    const color = value ?? defaultValue;
+    return typeof color === 'string' ? parseColor(color) : color;
+  };
+  const [isOpen, setIsOpen] = useState(false);
+  // What is being tried in the menu; only saving hands it to the caller.
+  const [draft, setDraft] = useState(current);
+  // Read when the picker opens, so the swatches don't move under the finger.
+  const [recentColors, setRecentColors] = useState<string[]>([]);
+  const save = () => {
+    rememberColor(draft.toString('hex'));
+    onChange?.(draft);
+    setIsOpen(false);
+  };
+
   const onInput = (value: string) => {
     if (!isColor(value)) {
       return;
@@ -167,39 +273,93 @@ export function ColorPicker({
 
     const color = parseColor(value);
     if (color) {
-      props.onChange?.(color);
+      setDraft(color);
     }
   };
 
   return (
-    <AriaColorPicker defaultValue={props.defaultValue ?? '#690CB0'} {...props}>
-      <DialogTrigger>
+    <AriaColorPicker {...props} value={draft} onChange={setDraft}>
+      <DialogTrigger
+        isOpen={isOpen}
+        onOpenChange={nextIsOpen => {
+          if (nextIsOpen) {
+            setDraft(current());
+            setRecentColors(getRecentColors());
+          }
+          setIsOpen(nextIsOpen);
+        }}
+      >
         {children}
-        <Popover>
-          <Dialog
-            style={{
-              outline: 'none',
-              padding: '15px',
+        {/* Centered: ten rows don't fit beside a button in mid-screen. */}
+        <ModalOverlay
+          isDismissable
+          className={css({
+            position: 'fixed',
+            inset: 0,
+            zIndex: 3000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            // oxlint-disable-next-line myfinances/no-color-literals
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          })}
+        >
+          <Modal
+            className={css({
+              ...styles.tooltip,
               display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              minWidth: '192px',
-              maxHeight: 'inherit',
-              boxSizing: 'border-box',
-              overflow: 'auto',
-            }}
+              maxHeight: '90vh',
+              padding: 0,
+              userSelect: 'none',
+            })}
           >
-            <ColorSwatchPicker columns={columns} colorset={colorset} />
-            <ColorField
+            <Dialog
               aria-label={colorLabel}
-              onInput={({ target: { value } }: ChangeEvent<HTMLInputElement>) =>
-                onInput(value)
-              }
+              style={{
+                outline: 'none',
+                padding: '15px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                minWidth: '192px',
+                maxHeight: 'inherit',
+                boxSizing: 'border-box',
+                overflow: 'auto',
+              }}
             >
-              <Input placeholder="#RRGGBB" style={{ width: '100px' }} />
-            </ColorField>
-          </Dialog>
-        </Popover>
+              <ColorSwatchPicker columns={columns} colorset={colorset} />
+              {!colorset && (
+                <>
+                  <span style={{ fontSize: 12 }}>{recentLabel}</span>
+                  <RecentSwatches colors={recentColors} />
+                </>
+              )}
+              <ColorField
+                aria-label={colorLabel}
+                onInput={({
+                  target: { value },
+                }: ChangeEvent<HTMLInputElement>) => onInput(value)}
+              >
+                <Input placeholder="#RRGGBB" style={{ width: '100px' }} />
+              </ColorField>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <Button
+                  style={{ flex: 1, minHeight: 40 }}
+                  onPress={() => setIsOpen(false)}
+                >
+                  {cancelLabel}
+                </Button>
+                <Button
+                  variant="primary"
+                  style={{ flex: 1, minHeight: 40 }}
+                  onPress={save}
+                >
+                  {saveLabel}
+                </Button>
+              </div>
+            </Dialog>
+          </Modal>
+        </ModalOverlay>
       </DialogTrigger>
     </AriaColorPicker>
   );

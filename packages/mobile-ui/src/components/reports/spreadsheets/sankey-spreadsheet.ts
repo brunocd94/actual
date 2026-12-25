@@ -673,7 +673,7 @@ async function fetchCategoryData(
                   { date: { $lte: monthUtils.lastDayOfMonth(end) } },
                 ],
               })
-              .filter({ category: category.id })
+              .filter({ category: category.id, starting_balance_flag: false })
               .groupBy([
                 { $id: '$category' },
                 { $id: '$account' },

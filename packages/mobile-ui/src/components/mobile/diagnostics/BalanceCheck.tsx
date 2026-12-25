@@ -16,6 +16,7 @@ import { mobileFieldStyle } from '#components/mobile/MobileForms';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
+import { useMoneyInput } from '#hooks/useMoneyInput';
 import { useNavigate } from '#hooks/useNavigate';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
@@ -38,6 +39,7 @@ export function BalanceCheck({
   const dateFormat = useDateFormat() || 'MM/dd/yyyy';
   const [accountId, setAccountId] = useState('');
   const [bankValue, setBankValue] = useState('');
+  const bankInput = useMoneyInput(bankValue, setBankValue);
 
   const account = accounts.find(item => item.id === accountId);
   const balance = balances.get(accountId) ?? 0;
@@ -80,10 +82,7 @@ export function BalanceCheck({
           </Text>
           <Input
             aria-label={t('Saldo no banco')}
-            placeholder={t('Saldo no banco')}
-            inputMode="decimal"
-            value={bankValue}
-            onChangeValue={setBankValue}
+            {...bankInput}
             style={mobileFieldStyle}
           />
         </>

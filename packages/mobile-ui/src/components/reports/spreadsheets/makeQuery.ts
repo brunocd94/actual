@@ -27,7 +27,9 @@ export function makeQuery(
     })
     //Show assets or debts
     .filter(
-      name === 'assets' ? { amount: { $gt: 0 } } : { amount: { $lt: 0 } },
+      name === 'assets'
+        ? { amount: { $gt: 0 }, starting_balance_flag: false }
+        : { amount: { $lt: 0 } },
     );
 
   const groupByFields: Array<ObjectExpression | string> = [

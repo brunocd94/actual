@@ -24,6 +24,7 @@
     "./icons/v2": "./src/icons/v2/index.ts",
     "./icons/AnimatedLoading": "./src/icons/AnimatedLoading.tsx",
     "./icons/Loading": "./src/icons/Loading.tsx",
+    "./icons/FlaticonIcon": "./src/icons/FlaticonIcon.tsx",
     "./aligned-text": "./src/AlignedText.tsx",
     "./block": "./src/Block.tsx",
     "./button": "./src/Button.tsx",

@@ -99,7 +99,7 @@ export function TagColorModal({
                 minWidth: 0,
                 border: 0,
                 display: 'grid',
-                gridTemplateColumns: `repeat(auto-fill, minmax(${SWATCH_SIZE}px, 1fr))`,
+                gridTemplateColumns: `repeat(5, minmax(${SWATCH_SIZE}px, 1fr))`,
                 gap: spacing.sm,
                 padding: spacing.lg,
                 borderTop: `1px solid ${theme.tooltipBorder}`,

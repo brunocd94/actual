@@ -193,4 +193,42 @@ describe('credit cards app', () => {
       app.handlers['credit-card-invoices-get']({ asOf: '2017-02-30' }),
     ).rejects.toThrow('Invalid invoice date');
   });
+
+  it('adjusts the invoice with the difference, in both directions', async () => {
+    const bankAccountId = await accountsApp.handlers['account-create']({
+      name: 'Banco',
+    });
+    const cardId = await app.handlers['credit-card-create']({
+      name: 'Cartão',
+      accountId: bankAccountId,
+      limitAmount: 100000,
+      closingDay: 28,
+      dueDay: 5,
+    });
+    const getInvoice = async () => {
+      const invoices = await app.handlers['credit-card-invoices-get']();
+      return invoices[invoices.length - 1];
+    };
+    const { closing_date: closingDate } = await getInvoice();
+    const adjust = (amount: number) =>
+      app.handlers['credit-card-invoice-adjust']({
+        cardId,
+        closingDate,
+        amount,
+      });
+
+    await adjust(10054);
+    expect(await adjust(10060)).toBe(6);
+    expect((await getInvoice()).remaining_amount).toBe(10060);
+    expect(await adjust(10000)).toBe(-60);
+    expect((await getInvoice()).remaining_amount).toBe(10000);
+
+    const rows = await db.all<{ amount: number; name: string }>(
+      `SELECT t.amount, c.name FROM v_transactions t
+       JOIN categories c ON c.id = t.category
+       WHERE t.notes = 'Ajuste' ORDER BY t.sort_order`,
+    );
+    expect(rows.map(row => row.amount)).toEqual([-10054, -6, 60]);
+    expect(rows.every(row => row.name === 'Ajuste')).toBe(true);
+  });
 });

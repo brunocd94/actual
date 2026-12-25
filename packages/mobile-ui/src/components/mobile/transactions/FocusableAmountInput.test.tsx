@@ -45,7 +45,10 @@ describe('FocusableAmountInput', () => {
 
     // Empty so typed digits aren't appended to a "0".
     expect(screen.getByTestId<HTMLInputElement>('amount-input').value).toBe('');
-    expect(screen.getByTestId('amount-input-text').textContent).toBe('0.00');
+    // The zero is cleared while the field waits for typing.
+    expect(screen.getByTestId('amount-input-text').textContent?.trim()).toBe(
+      '',
+    );
   });
 
   it('treats a pasted number as an amount in a currency with decimals', () => {

@@ -41,11 +41,14 @@ import {
   ModalTitle,
 } from '#components/common/Modal';
 import { Checkbox } from '#components/forms';
+import { InstitutionLogo } from '#components/mobile/accounts/InstitutionLogo';
+import { InstitutionPicker } from '#components/mobile/accounts/InstitutionPicker';
 import { FieldLabel, mobileFieldStyle } from '#components/mobile/MobileForms';
 import { validateAccountName } from '#components/util/accountValidation';
 import { useAccountGroups } from '#hooks/useAccountGroups';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
+import { useMoneyInput } from '#hooks/useMoneyInput';
 import { useNavigate } from '#hooks/useNavigate';
 import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useSyncServerStatus } from '#hooks/useSyncServerStatus';
@@ -53,7 +56,12 @@ import { closeModal } from '#modals/modalsSlice';
 import type { Modal as ModalType } from '#modals/modalsSlice';
 import { saveSyncedPrefs } from '#prefs/prefsSlice';
 import { useDispatch, useSelector } from '#redux';
+import { getDefaultAccountColor } from '#util/accountColor';
+import { isShownOnHome } from '#util/accountHome';
+import { INSTITUTIONS, OTHER_INSTITUTION_ID } from '#util/institutions';
 
+// Kept out of the budget: their movements aren't everyday income or expense.
+const OFF_BUDGET_TYPES = ['investments', 'benefits'];
 const PENDING_GROUP_ID = 'pending-new-group';
 const borderlessInputClassName = css({
   border: '0 !important',
@@ -63,6 +71,13 @@ const borderlessInputClassName = css({
     boxShadow: 'none !important',
   },
 });
+
+const checkRowStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  minHeight: 52,
+  gap: spacing.md,
+};
 
 type CreateLocalAccountModalProps = NonNullable<
   Extract<ModalType, { name: 'add-local-account' }>['options']
@@ -79,6 +94,17 @@ export function CreateLocalAccountModal({
   const savedAccountColor = useSelector(state =>
     accountId ? state.prefs.synced[`account-color-${accountId}`] : undefined,
   );
+  const savedInstitution = useSelector(state =>
+    accountId
+      ? state.prefs.synced[`account-institution-${accountId}`]
+      : undefined,
+  );
+  const savedHome = useSelector(state =>
+    accountId ? state.prefs.synced[`account-home-${accountId}`] : undefined,
+  );
+  const savedType = useSelector(state =>
+    accountId ? state.prefs.synced[`account-type-${accountId}`] : undefined,
+  );
   const isUsingServer = useSyncServerStatus() !== 'no-server';
   const isAccountGroupsEnabled = useFeatureFlag('newSidebarUI');
   const { data: accounts = [] } = useAccounts();
@@ -87,14 +113,19 @@ export function CreateLocalAccountModal({
   const [name, setName] = useState('');
   const [offbudget, setOffbudget] = useState(initialOffBudget);
   const [includeInTotal, setIncludeInTotal] = useState(true);
-  const [balance, setBalance] = useState('0');
+  const [showOnHome, setShowOnHome] = useState(true);
+  const [balance, setBalance] = useState('');
   const { isNarrowWidth } = useResponsive();
+  const balanceInput = useMoneyInput(balance, setBalance);
   const [accountGroupId, setAccountGroupId] = useState(
     initialAccountGroupId ?? null,
   );
   const [newGroupName, setNewGroupName] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [accountColor, setAccountColor] = useState('#8B5CF6');
+  const [accountType, setAccountType] = useState('checking');
+  const [institution, setInstitution] = useState('');
+  const [showInstitutions, setShowInstitutions] = useState(false);
   useEffect(() => {
     if (!accountId) return;
     const account = accounts.find(item => item.id === accountId);
@@ -102,9 +133,21 @@ export function CreateLocalAccountModal({
     setName(account.name);
     setDescription(account.name);
     setOffbudget(account.offbudget === 1);
+    setAccountType(
+      savedType ?? (account.offbudget === 1 ? 'investments' : 'checking'),
+    );
     setIncludeInTotal(account.include_in_total !== 0);
-    setAccountColor(savedAccountColor ?? '#8B5CF6');
-  }, [accountId, accounts, savedAccountColor]);
+    setAccountColor(savedAccountColor ?? getDefaultAccountColor(account.name));
+    setInstitution(savedInstitution ?? '');
+    setShowOnHome(isShownOnHome(account, savedHome));
+  }, [
+    accountId,
+    accounts,
+    savedAccountColor,
+    savedInstitution,
+    savedHome,
+    savedType,
+  ]);
   const groupOptions =
     newGroupName == null
       ? groups
@@ -112,11 +155,10 @@ export function CreateLocalAccountModal({
 
   const [nameError, setNameError] = useState(null);
   const [balanceError, setBalanceError] = useState(false);
-  const [accountType, setAccountType] = useState('checking');
-  const [includeInHome] = useState(true);
   const [showAccountTypes, setShowAccountTypes] = useState(false);
 
-  const validateBalance = balance => !isNaN(parseFloat(balance));
+  // An empty field is a zero balance.
+  const validateBalance = balance => !balance || balance !== '-';
 
   const validateAndSetName = (name: string) => {
     const nameError = validateAccountName(name, '', accounts);
@@ -132,9 +174,16 @@ export function CreateLocalAccountModal({
   const updateAccount = useUpdateAccountMutation();
   const { showSuccess, showError } = useQuickStatus();
 
-  async function saveAccountColor(id: string) {
+  async function saveAccountLook(id: string) {
     await dispatch(
-      saveSyncedPrefs({ prefs: { [`account-color-${id}`]: accountColor } }),
+      saveSyncedPrefs({
+        prefs: {
+          [`account-color-${id}`]: accountColor,
+          [`account-institution-${id}`]: institution,
+          [`account-home-${id}`]: String(showOnHome),
+          [`account-type-${id}`]: accountType,
+        },
+      }),
     ).unwrap();
   }
 
@@ -142,26 +191,40 @@ export function CreateLocalAccountModal({
     event.preventDefault();
 
     const accountName = description.trim() || name.trim();
-    const nameError = validateAccountName(accountName, '', accounts);
+    // An account being edited may keep its own name.
+    const nameError = validateAccountName(
+      accountName,
+      accountId ?? '',
+      accounts,
+    );
+    setNameError(nameError || null);
 
     const balanceError = !validateBalance(balance);
     setBalanceError(balanceError);
 
     if (!nameError && !balanceError) {
       if (accountId) {
+        // The type moves the account in or out of the budget only when it is
+        // changed here.
+        const previousType =
+          savedType ?? (offbudget ? 'investments' : 'checking');
+        const isOffBudget =
+          accountType === previousType
+            ? offbudget
+            : OFF_BUDGET_TYPES.includes(accountType);
         updateAccount.mutate(
           {
             account: {
               id: accountId,
               name: accountName,
               include_in_total: includeInTotal ? 1 : 0,
-              offbudget: offbudget ? 1 : 0,
+              offbudget: isOffBudget ? 1 : 0,
             },
           },
           {
             onSuccess: async () => {
               try {
-                await saveAccountColor(accountId);
+                await saveAccountLook(accountId);
                 showSuccess(t('Conta atualizada com sucesso'));
               } catch {
                 showError(t('Não foi possível salvar a cor da conta'));
@@ -178,11 +241,8 @@ export function CreateLocalAccountModal({
       createAccount.mutate(
         {
           name: accountName,
-          balance: includeInHome ? toRelaxedNumber(balance) : 0,
-          offBudget:
-            accountType === 'investments' || accountType === 'benefits'
-              ? true
-              : offbudget,
+          balance: toRelaxedNumber(balance || '0'),
+          offBudget: OFF_BUDGET_TYPES.includes(accountType) || offbudget,
           includeInTotal,
           accountGroupId:
             isAccountGroupsEnabled && accountGroupId !== PENDING_GROUP_ID
@@ -201,7 +261,7 @@ export function CreateLocalAccountModal({
               });
             }
             try {
-              await saveAccountColor(id);
+              await saveAccountLook(id);
               showSuccess(t('Conta criada com sucesso'));
             } catch {
               showError(t('Não foi possível salvar a cor da conta'));
@@ -283,14 +343,11 @@ export function CreateLocalAccountModal({
                       padding: '8px 12px',
                     }}
                   >
-                    <Text style={{ fontSize: 30, fontWeight: 700 }}>R$</Text>
                     <Input
                       name="balance"
                       aria-label={t('Saldo atual da conta')}
-                      inputMode="decimal"
-                      value={balance}
+                      {...balanceInput}
                       className={borderlessInputClassName}
-                      onChangeValue={setBalance}
                       onUpdate={value => {
                         const nextBalance = value.trim();
                         setBalance(nextBalance);
@@ -339,31 +396,60 @@ export function CreateLocalAccountModal({
                     }}
                   />
                 </View>
+                {nameError && (
+                  <FormError style={{ color: theme.errorText }}>
+                    {nameError}
+                  </FormError>
+                )}
               </View>
 
-              {!accountId && (
-                <View>
-                  <FieldLabel
-                    title={t('Tipo da conta')}
-                    flush
-                    style={{ padding: 0 }}
-                  />
-                  <Button
-                    variant="bare"
-                    onPress={() => setShowAccountTypes(true)}
-                    style={{
-                      ...mobileFieldStyle,
-                      justifyContent: 'flex-start',
-                      gap: spacing.md,
-                    }}
-                  >
-                    <Text style={{ flex: 1, textAlign: 'left' }}>
-                      {selectedAccountType.label}
-                    </Text>
-                    <Text style={{ color: theme.pageTextSubdued }}>›</Text>
-                  </Button>
-                </View>
-              )}
+              <View>
+                <FieldLabel
+                  title={t('Tipo da conta')}
+                  flush
+                  style={{ padding: 0 }}
+                />
+                <Button
+                  variant="bare"
+                  onPress={() => setShowAccountTypes(true)}
+                  style={{
+                    ...mobileFieldStyle,
+                    justifyContent: 'flex-start',
+                    gap: spacing.md,
+                  }}
+                >
+                  <Text style={{ flex: 1, textAlign: 'left' }}>
+                    {selectedAccountType.label}
+                  </Text>
+                  <Text style={{ color: theme.pageTextSubdued }}>›</Text>
+                </Button>
+              </View>
+
+              <View>
+                <FieldLabel
+                  title={t('Institution')}
+                  flush
+                  style={{ padding: 0 }}
+                />
+                <Button
+                  variant="bare"
+                  onPress={() => setShowInstitutions(true)}
+                  style={{
+                    ...mobileFieldStyle,
+                    justifyContent: 'flex-start',
+                    gap: spacing.md,
+                  }}
+                >
+                  {institution && <InstitutionLogo id={institution} />}
+                  <Text style={{ flex: 1, textAlign: 'left' }}>
+                    {institution === OTHER_INSTITUTION_ID
+                      ? t('Outros')
+                      : (INSTITUTIONS.find(item => item.id === institution)
+                          ?.name ?? t('Selecionar instituição'))}
+                  </Text>
+                  <Text style={{ color: theme.pageTextSubdued }}>›</Text>
+                </Button>
+              </View>
 
               <View>
                 <FieldLabel
@@ -379,6 +465,9 @@ export function CreateLocalAccountModal({
                   }}
                 >
                   <ColorPicker
+                    recentLabel={t('Recentes')}
+                    saveLabel={t('Save')}
+                    cancelLabel={t('Cancel')}
                     colorLabel={t('Código hexadecimal da cor')}
                     value={accountColor}
                     onChange={nextColor =>
@@ -408,24 +497,50 @@ export function CreateLocalAccountModal({
                 </View>
               </View>
 
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  minHeight: 62,
-                  gap: spacing.md,
-                }}
-              >
-                <Text style={{ flex: 1 }}>
-                  <Trans>Aparecer no total</Trans>
-                </Text>
-                <Checkbox
-                  id="include-in-total"
-                  checked={includeInTotal}
-                  onChange={() => setIncludeInTotal(!includeInTotal)}
-                />
+              <View>
+                <label style={checkRowStyle}>
+                  <Text style={{ flex: 1 }}>
+                    <Trans>Aparecer na tela inicial</Trans>
+                  </Text>
+                  <Checkbox
+                    id="show-on-home"
+                    checked={showOnHome}
+                    onChange={() => {
+                      // What is on the home screen counts in its total.
+                      if (!showOnHome) setIncludeInTotal(true);
+                      setShowOnHome(!showOnHome);
+                    }}
+                  />
+                </label>
+                <label
+                  style={{
+                    ...checkRowStyle,
+                    ...(showOnHome && { opacity: 0.5 }),
+                  }}
+                >
+                  <Text style={{ flex: 1 }}>
+                    <Trans>Aparecer no total</Trans>
+                  </Text>
+                  <Checkbox
+                    id="include-in-total"
+                    checked={includeInTotal}
+                    disabled={showOnHome}
+                    onChange={() => setIncludeInTotal(!includeInTotal)}
+                  />
+                </label>
               </View>
             </View>
+
+            {showInstitutions && (
+              <InstitutionPicker
+                selected={institution}
+                onSelect={id => {
+                  setInstitution(id);
+                  setShowInstitutions(false);
+                }}
+                onClose={() => setShowInstitutions(false)}
+              />
+            )}
 
             {showAccountTypes && (
               <View

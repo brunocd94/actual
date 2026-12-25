@@ -33,12 +33,21 @@ it('filters income and expenses without including transfers', () => {
     ),
   ).toBe(true);
   expect(matchesTransactionType(transaction, 'transfer')).toBe(false);
+  // An initial balance is neither income nor expense.
+  expect(
+    matchesTransactionType(
+      { ...transaction, starting_balance_flag: true },
+      'income',
+    ),
+  ).toBe(false);
   expect(getTransactionTypeQuery('income')).toEqual({
     transfer_id: null,
+    starting_balance_flag: false,
     amount: { $gt: 0 },
   });
   expect(getTransactionTypeQuery('expense')).toEqual({
     transfer_id: null,
+    starting_balance_flag: false,
     amount: { $lt: 0 },
   });
   expect(getTransactionTypeQuery('transfer')).toEqual({

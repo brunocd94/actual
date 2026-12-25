@@ -13,6 +13,7 @@ import { Button } from '@myfinances/components/button';
 import { SvgAdd, SvgSubtract } from '@myfinances/components/icons/v1';
 import { baseInputStyle, Input } from '@myfinances/components/input';
 import { styles } from '@myfinances/components/styles';
+import { Text } from '@myfinances/components/text';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 import { amountToInteger, integerToAmount } from '@myfinances/core/shared/util';
@@ -20,6 +21,7 @@ import type { IntegerAmount } from '@myfinances/core/shared/util';
 
 import { useFormat } from '#hooks/useFormat';
 import { useMergedRefs } from '#hooks/useMergedRefs';
+import { keepCaretAtEnd, MONEY_PREFIX } from '#hooks/useMoneyInput';
 
 type AmountInputProps = {
   id?: string;
@@ -59,7 +61,7 @@ export function AmountInput({
   inputClassName,
   focused,
   disabled = false,
-  autoDecimals = false,
+  autoDecimals = true,
 }: AmountInputProps) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -70,22 +72,18 @@ export function AmountInput({
 
   const [isFocused, setIsFocused] = useState(focused ?? false);
 
+  // Without the currency symbol: the field draws it beside the input.
   const getDisplayValue = useCallback(
-    (value: number, isEditing: boolean) => {
-      const absoluteValue = Math.abs(value || 0);
-      return isEditing
-        ? format.forEdit(absoluteValue)
-        : format(absoluteValue, 'financial');
-    },
+    (value: number) => format.forEdit(Math.abs(value || 0)),
     [format],
   );
 
-  const [value, setValue] = useState(getDisplayValue(initialValue, false));
+  const [value, setValue] = useState(getDisplayValue(initialValue));
   // The exact amount the text shows until the user types. The text can be
   // rounded (hidden decimals), so parsing it would lose a stored fraction
   const exactAmount = useRef<IntegerAmount | null>(initialValue);
   useEffect(() => {
-    setValue(getDisplayValue(initialValue, isFocused));
+    setValue(getDisplayValue(initialValue));
     exactAmount.current = initialValue;
   }, [initialValue, isFocused, getDisplayValue]);
 
@@ -170,7 +168,7 @@ export function AmountInput({
         setSymbol('-');
       }
     }
-    setValue(format(Math.abs(amount), 'financial'));
+    setValue(getDisplayValue(amount));
   }
 
   function onInputAmountBlur(e) {
@@ -211,10 +209,15 @@ export function AmountInput({
         )}
       </Button>
 
+      <Text style={{ alignSelf: 'center', paddingRight: 4 }}>
+        {MONEY_PREFIX}
+      </Text>
+
       <Input
         id={id}
         ref={mergedRef}
         inputMode="decimal"
+        onSelect={keepCaretAtEnd}
         value={value}
         disabled={disabled}
         style={{ ...inputStyle, ...styles.tnum }}
@@ -233,7 +236,8 @@ export function AmountInput({
         )}
         onFocus={e => {
           setIsFocused(true);
-          setValue(format.forEdit(Math.abs(initialValue ?? 0)));
+          // A zero is not left in the way of what is about to be typed.
+          setValue(initialValue ? format.forEdit(Math.abs(initialValue)) : '');
           setTimeout(() => innerRef.current?.select(), 0);
           onFocus?.(e);
         }}

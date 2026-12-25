@@ -1,12 +1,5 @@
-import { forwardRef, useCallback, useMemo, useRef } from 'react';
-import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
-import type { DragItem } from 'react-aria';
-import {
-  DropIndicator,
-  ListBox,
-  ListBoxItem,
-  useDragAndDrop,
-} from 'react-aria-components';
+import { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router';
 
@@ -30,6 +23,7 @@ import { useMoveAccountMutation, useSyncAndDownloadMutation } from '#accounts';
 import { isAccountFailedSync } from '#accounts/syncStatus';
 import { makeAmountFullStyle } from '#components/budget/util';
 import { FinancialText } from '#components/FinancialText';
+import { AccountBadge } from '#components/mobile/accounts/AccountBadge';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import {
   MOBILE_NAV_HEIGHT,
@@ -46,6 +40,7 @@ import { useAccountBalances } from '#hooks/useAccountBalances';
 import { useAccountBalanceSummary } from '#hooks/useAccountBalanceSummary';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
+import { moveItem, useHoldToReorder } from '#hooks/useHoldToReorder';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSyncedPref } from '#hooks/useSyncedPref';
@@ -56,23 +51,6 @@ import * as bindings from '#spreadsheet/bindings';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 
 const ROW_HEIGHT = 44;
-
-const ACCOUNT_COLORS = [
-  '#26a69a',
-  '#8859ce',
-  '#2196f3',
-  '#66bb6a',
-  '#febb05',
-  '#ef5350',
-];
-
-function getAccountDotColor(name: string) {
-  let hash = 0;
-  for (let index = 0; index < name.length; index++) {
-    hash = (hash * 31 + name.charCodeAt(index)) >>> 0;
-  }
-  return ACCOUNT_COLORS[hash % ACCOUNT_COLORS.length];
-}
 
 // Virtual account id for the all-accounts transaction list (/accounts/all)
 export const ALL_ACCOUNTS_ID = 'all';
@@ -147,9 +125,9 @@ function AccountHeader<SheetFieldName extends SheetFields<'account'>>({
   );
 }
 
-type AccountListItemProps = ComponentPropsWithoutRef<
-  typeof ListBoxItem<AccountEntity>
-> & {
+type AccountListItemProps = {
+  value: AccountEntity;
+  rowProps: ReturnType<ReturnType<typeof useHoldToReorder>['getRowProps']>;
   isUpdated: boolean;
   isConnected: boolean;
   isPending: boolean;
@@ -172,154 +150,141 @@ function AccountListItem({
   pendingByAccount,
   onSelect,
   onEdit,
-  ...props
+  value: account,
+  rowProps,
 }: AccountListItemProps) {
-  const { value: account } = props;
   const { t } = useTranslation();
   const format = useFormat();
   const swipeRef = useRef<SwipeHandle>(null);
-  if (!account) {
-    return null;
-  }
 
   return (
-    <ListBoxItem
-      textValue={account.name}
+    <div
+      role="listitem"
       className={css({
+        position: 'relative',
+        touchAction: 'pan-y',
+        backgroundColor: theme.tableBackground,
         borderBottom: `1px solid ${theme.tableBorder}`,
         '&:last-child': {
           borderBottom: 'none',
         },
       })}
-      {...props}
+      {...rowProps}
     >
-      {itemProps => (
-        <SwipeToEdit
-          label={t('Edit')}
-          editLabel={t('Edit account')}
-          releaseLabel={t('Solte para editar')}
-          ref={swipeRef}
-          onEdit={() => onEdit(account)}
+      <SwipeToEdit
+        label={t('Edit')}
+        editLabel={t('Edit account')}
+        releaseLabel={t('Solte para editar')}
+        ref={swipeRef}
+        onEdit={() => onEdit(account)}
+      >
+        <Button
+          style={{
+            height: ROW_HEIGHT,
+            width: '100%',
+            minWidth: 0,
+            backgroundColor: theme.tableBackground,
+            border: 'none',
+            borderRadius: 0,
+            paddingLeft: 12,
+            paddingRight: 12,
+          }}
+          data-testid="account-list-item"
+          onPress={() => {
+            if (swipeRef.current?.consumeSwipe()) {
+              return;
+            }
+            onSelect(account);
+          }}
         >
-          <Button
-            {...itemProps}
+          <View
             style={{
-              height: ROW_HEIGHT,
-              width: '100%',
-              minWidth: 0,
-              backgroundColor: theme.tableBackground,
-              border: 'none',
-              borderRadius: 0,
-              paddingLeft: 12,
-              paddingRight: 12,
-            }}
-            data-testid="account-list-item"
-            onPress={() => {
-              if (swipeRef.current?.consumeSwipe()) {
-                return;
-              }
-              onSelect(account);
+              flex: 1,
+              alignItems: 'center',
+              flexDirection: 'row',
             }}
           >
-            <View
+            <AccountBadge account={account} />
+            <TextOneLine
               style={{
-                flex: 1,
-                alignItems: 'center',
-                flexDirection: 'row',
+                ...styles.text,
+                fontSize: 15,
+                fontWeight: 600,
+                color: isUpdated ? theme.mobileAccountText : theme.pillText,
               }}
+              data-testid="account-name"
             >
+              {account.name}
+            </TextOneLine>
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <CellValue binding={getBalanceQuery(account.id)} type="financial">
+              {props =>
+                props.value == null ? (
+                  <Trans>Loading...</Trans>
+                ) : (
+                  <CellValueText<'balance', `selected-balance-${string}`>
+                    {...props}
+                    formatter={value => formatAccountAmount(value, format)}
+                    style={{
+                      fontSize: 15,
+                      ...makeAmountFullStyle(props.value, {
+                        positiveColor: theme.numberPositive,
+                        negativeColor: theme.numberNegative,
+                        zeroColor: theme.numberNeutral,
+                      }),
+                    }}
+                    data-testid="account-balance"
+                  />
+                )
+              }
+            </CellValue>
+            {pendingByAccount == null ? (
+              <Text style={{ fontSize: 11, color: theme.pageTextSubdued }}>
+                <Trans>Loading...</Trans>
+              </Text>
+            ) : (
               <View
                 style={{
-                  backgroundColor: getAccountDotColor(account.name),
-                  marginRight: '6px',
-                  width: 16,
-                  flexShrink: 0,
-                  height: 16,
-                  borderRadius: 16,
-                  opacity: 1,
+                  flexDirection: 'row',
+                  gap: 4,
+                  alignItems: 'center',
                 }}
-              />
-              <TextOneLine
-                style={{
-                  ...styles.text,
-                  fontSize: 15,
-                  fontWeight: 600,
-                  color: isUpdated ? theme.mobileAccountText : theme.pillText,
-                }}
-                data-testid="account-name"
               >
-                {account.name}
-              </TextOneLine>
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <CellValue binding={getBalanceQuery(account.id)} type="financial">
-                {props =>
-                  props.value == null ? (
-                    <Trans>Loading...</Trans>
-                  ) : (
-                    <CellValueText<'balance', `selected-balance-${string}`>
-                      {...props}
-                      formatter={value => formatAccountAmount(value, format)}
-                      style={{
-                        fontSize: 15,
-                        ...makeAmountFullStyle(props.value, {
-                          positiveColor: theme.numberPositive,
-                          negativeColor: theme.numberNegative,
-                          zeroColor: theme.numberNeutral,
-                        }),
-                      }}
-                      data-testid="account-balance"
-                    />
-                  )
-                }
-              </CellValue>
-              {pendingByAccount == null ? (
                 <Text style={{ fontSize: 11, color: theme.pageTextSubdued }}>
-                  <Trans>Loading...</Trans>
+                  <Trans>Projected</Trans>:
                 </Text>
-              ) : (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    gap: 4,
-                    alignItems: 'center',
-                  }}
+                <CellValue
+                  binding={getProjectedBalanceQuery(account.id)}
+                  type="financial"
                 >
-                  <Text style={{ fontSize: 11, color: theme.pageTextSubdued }}>
-                    <Trans>Projected</Trans>:
-                  </Text>
-                  <CellValue
-                    binding={getProjectedBalanceQuery(account.id)}
-                    type="financial"
-                  >
-                    {props =>
-                      props.value == null ? (
-                        <Trans>Loading...</Trans>
-                      ) : (
-                        <CellValueText<'balance', `selected-balance-${string}`>
-                          {...props}
-                          formatter={value =>
-                            formatAccountAmount(
-                              value - (pendingByAccount.get(account.id) ?? 0),
-                              format,
-                            )
-                          }
-                          style={{
-                            fontSize: 11,
-                            color: theme.pageTextSubdued,
-                          }}
-                          data-testid="account-projected-balance"
-                        />
-                      )
-                    }
-                  </CellValue>
-                </View>
-              )}
-            </View>
-          </Button>
-        </SwipeToEdit>
-      )}
-    </ListBoxItem>
+                  {props =>
+                    props.value == null ? (
+                      <Trans>Loading...</Trans>
+                    ) : (
+                      <CellValueText<'balance', `selected-balance-${string}`>
+                        {...props}
+                        formatter={value =>
+                          formatAccountAmount(
+                            value - (pendingByAccount.get(account.id) ?? 0),
+                            format,
+                          )
+                        }
+                        style={{
+                          fontSize: 11,
+                          color: theme.pageTextSubdued,
+                        }}
+                        data-testid="account-projected-balance"
+                      />
+                    )
+                  }
+                </CellValue>
+              </View>
+            )}
+          </View>
+        </Button>
+      </SwipeToEdit>
+    </div>
   );
 }
 
@@ -587,102 +552,55 @@ const AccountList = forwardRef<HTMLDivElement, AccountListProps>(
 
     const moveAccount = useMoveAccountMutation();
 
-    const { dragAndDropHooks } = useDragAndDrop({
-      getItems: keys =>
-        [...keys].map(
-          key =>
-            ({
-              'text/plain': key as AccountEntity['id'],
-            }) as DragItem,
-        ),
-      renderDropIndicator: target => {
-        return (
-          <DropIndicator
-            target={target}
-            className={css({
-              '&[data-drop-target]': {
-                height: 4,
-                backgroundColor: theme.tableBorderSeparator,
-                opacity: 1,
-                borderRadius: 4,
-              },
-            })}
-          />
-        );
+    // Shows the new order at once, until the saved one arrives.
+    const savedIds = accounts.map(account => account.id);
+    const [moved, setMoved] = useState<{ from: string; ids: string[] } | null>(
+      null,
+    );
+    const ids = moved?.from === savedIds.join() ? moved.ids : savedIds;
+    const shown = ids.flatMap(
+      id => accounts.find(account => account.id === id) ?? [],
+    );
+
+    const { listRef, getRowProps, consumeDrag } = useHoldToReorder(
+      ids,
+      (from, to) => {
+        const next = moveItem(ids, from, to);
+        setMoved({ from: savedIds.join(), ids: next });
+        moveAccount.mutate({ id: ids[from], targetId: next[to + 1] ?? null });
       },
-      onReorder: e => {
-        const [key] = e.keys;
-        const accountIdToMove = key as AccountEntity['id'];
-        const targetAccountId = e.target.key as AccountEntity['id'];
+    );
 
-        if (e.target.dropPosition === 'before') {
-          moveAccount.mutate({
-            id: accountIdToMove,
-            targetId: targetAccountId,
-          });
-        } else if (e.target.dropPosition === 'after') {
-          const targetAccountIndex = accounts.findIndex(
-            account => account.id === e.target.key,
-          );
-          if (targetAccountIndex === -1) {
-            throw new Error(
-              `Internal error: account with ID ${targetAccountId} not found.`,
-            );
-          }
-
-          const nextToTargetAccount = accounts[targetAccountIndex + 1];
-
-          moveAccount.mutate({
-            id: accountIdToMove,
-            // Due to the way `moveAccount` works, we use the account next to the
-            // actual target account here because `moveAccount` always shoves the
-            // account *before* the target account.
-            // On the other hand, using `null` as `targetId`moves the account
-            // to the end of the list.
-            targetId: nextToTargetAccount?.id || null,
-          });
-        }
-      },
-    });
     return (
-      <ListBox
-        aria-label={ariaLabel}
-        items={accounts}
-        dependencies={[
-          syncingAccountIds,
-          updatedAccounts,
-          getBalanceBinding,
-          getAccountProjectedBalance,
-          pendingByAccount,
-        ]}
-        dragAndDropHooks={dragAndDropHooks}
-        ref={ref}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          margin: '0',
-          border: 'none',
-          borderRadius: 0,
-          overflow: 'hidden',
-        }}
-      >
-        {account => (
-          <AccountListItem
-            key={account.id}
-            id={account.id}
-            value={account}
-            isUpdated={updatedAccounts && updatedAccounts.includes(account.id)}
-            isConnected={!!account.bank}
-            isPending={syncingAccountIds.includes(account.id)}
-            isFailed={isAccountFailedSync(account)}
-            getBalanceQuery={getBalanceBinding}
-            getProjectedBalanceQuery={getAccountProjectedBalance}
-            pendingByAccount={pendingByAccount}
-            onSelect={onOpenAccount}
-            onEdit={onEditAccount}
-          />
-        )}
-      </ListBox>
+      <div ref={listRef}>
+        <div
+          role="list"
+          aria-label={ariaLabel}
+          ref={ref}
+          style={{ display: 'flex', flexDirection: 'column' }}
+        >
+          {shown.map((account, index) => (
+            <AccountListItem
+              key={account.id}
+              value={account}
+              rowProps={getRowProps(account.id, index)}
+              isUpdated={
+                updatedAccounts && updatedAccounts.includes(account.id)
+              }
+              isConnected={!!account.bank}
+              isPending={syncingAccountIds.includes(account.id)}
+              isFailed={isAccountFailedSync(account)}
+              getBalanceQuery={getBalanceBinding}
+              getProjectedBalanceQuery={getAccountProjectedBalance}
+              pendingByAccount={pendingByAccount}
+              onSelect={account => {
+                if (!consumeDrag()) onOpenAccount(account);
+              }}
+              onEdit={onEditAccount}
+            />
+          ))}
+        </div>
+      </div>
     );
   },
 );

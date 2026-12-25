@@ -25,6 +25,9 @@ export type SyncedPrefs = Partial<
     | 'defaultCurrencyCode'
     | `show-account-${string}-net-worth-chart`
     | `account-color-${string}`
+    | `account-institution-${string}`
+    | `account-home-${string}`
+    | `account-type-${string}`
     | `side-nav.show-balance-history-${string}`
     // @deprecated: superseded by `transaction-table-columns-${string}`; only
     // read as a fallback for budgets that never used the column manager

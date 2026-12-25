@@ -238,12 +238,20 @@ function MonthlyTransactionsContent() {
       const [income, expenses] = await Promise.all([
         aqlQuery(
           historyQuery
-            .filter({ is_parent: false, amount: { $gt: 0 } })
+            .filter({
+              is_parent: false,
+              starting_balance_flag: false,
+              amount: { $gt: 0 },
+            })
             .calculate({ $sum: '$amount' }),
         ),
         aqlQuery(
           historyQuery
-            .filter({ is_parent: false, amount: { $lt: 0 } })
+            .filter({
+              is_parent: false,
+              starting_balance_flag: false,
+              amount: { $lt: 0 },
+            })
             .calculate({ $sum: '$amount' }),
         ),
       ]);
@@ -373,16 +381,20 @@ function MonthlyTransactionsContent() {
   const visibleTransactions = transactions.filter(
     transaction => !transaction.is_parent,
   );
-  const incomeCleared = visibleTransactions
+  // An initial balance is where the account starts, not income or expense.
+  const movements = visibleTransactions.filter(
+    transaction => !transaction.starting_balance_flag,
+  );
+  const incomeCleared = movements
     .filter(transaction => transaction.amount > 0 && transaction.cleared)
     .reduce((sum, transaction) => sum + transaction.amount, 0);
-  const incomeUncleared = visibleTransactions
+  const incomeUncleared = movements
     .filter(transaction => transaction.amount > 0 && !transaction.cleared)
     .reduce((sum, transaction) => sum + transaction.amount, 0);
-  const expenseCleared = visibleTransactions
+  const expenseCleared = movements
     .filter(transaction => transaction.amount < 0 && transaction.cleared)
     .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
-  const expenseUncleared = visibleTransactions
+  const expenseUncleared = movements
     .filter(transaction => transaction.amount < 0 && !transaction.cleared)
     .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
   const historyInvoicesAndPreviews = visibleTransactions.filter(

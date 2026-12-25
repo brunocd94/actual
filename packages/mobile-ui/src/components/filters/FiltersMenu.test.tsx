@@ -45,7 +45,8 @@ describe('FilterEditor amount sign', () => {
     const { onSave } = renderEditor();
 
     await user.clear(screen.getByRole('textbox'));
-    await user.type(screen.getByRole('textbox'), '150');
+    // Typed from the cents up: this is 150.00.
+    await user.type(screen.getByRole('textbox'), '15000');
     await user.click(screen.getByRole('button', { name: 'Apply' }));
 
     expect(onSave).toHaveBeenCalledWith(
