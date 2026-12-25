@@ -494,6 +494,81 @@ function MonthlyTransactionsContent() {
   }
   if (allMonths && history.error) throw history.error;
 
+  function renderPending(transaction: TransactionEntity) {
+    const isLate = transaction.date < today;
+    const isDueToday = transaction.date === today;
+    const tone = isLate
+      ? theme.errorText
+      : isDueToday
+        ? theme.warningText
+        : theme.pageTextSubdued;
+    return (
+      <Button
+        variant="bare"
+        onPress={() => onOpenTransaction(transaction)}
+        style={{
+          minHeight: 40,
+          flexShrink: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          padding: '3px 10px',
+          textAlign: 'left',
+          border: `1px solid ${isLate || isDueToday ? tone : theme.tableBorder}`,
+          borderLeftWidth: 4,
+          borderRadius: 8,
+          backgroundColor: isLate
+            ? theme.errorBackground
+            : theme.tableRowHeaderBackground,
+        }}
+      >
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <CardMarker accountIds={[transaction.account]} />
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {schedules.find(item => item.id === transaction.schedule)?.name ||
+                stripInstallmentMetadata(transaction.notes ?? '') ||
+                payees.find(item => item.id === transaction.payee)?.name ||
+                t('Scheduled transaction')}
+            </Text>
+          </View>
+          <Text style={{ color: tone, fontSize: 10, fontWeight: 700 }}>
+            {monthUtils.format(transaction.date, dateFormat)} ·{' '}
+            {isLate ? (
+              <Trans>Vencido</Trans>
+            ) : isDueToday ? (
+              <Trans>Vence hoje</Trans>
+            ) : isPreviewId(transaction.id) ? (
+              <Trans>Projetado</Trans>
+            ) : (
+              <Trans>Não efetivado</Trans>
+            )}
+          </Text>
+        </View>
+        <Text
+          style={{
+            color:
+              transaction.amount >= 0
+                ? theme.numberPositive
+                : theme.numberNegative,
+            fontWeight: 700,
+          }}
+        >
+          {formatAccountAmount(transaction.amount, format)}
+        </Text>
+      </Button>
+    );
+  }
+
   return (
     <TransactionListWithBalances
       isLoading={
@@ -606,103 +681,17 @@ function MonthlyTransactionsContent() {
               </PrivacyFilter>
             </View>
           </View>
-          {pending.length > 0 && (
-            <View
-              data-testid="monthly-pending"
-              style={{
-                width: '100%',
-                gap: 3,
-                marginBottom: 8,
-              }}
-            >
-              <Text style={{ fontSize: 17, fontWeight: 700 }}>
-                <Trans>Pendentes</Trans>
-              </Text>
-              {pending.map(transaction => {
-                const isLate = transaction.date < today;
-                const isDueToday = transaction.date === today;
-                const tone = isLate
-                  ? theme.errorText
-                  : isDueToday
-                    ? theme.warningText
-                    : theme.pageTextSubdued;
-                return (
-                  <Button
-                    key={transaction.id}
-                    variant="bare"
-                    onPress={() => onOpenTransaction(transaction)}
-                    style={{
-                      minHeight: 40,
-                      flexShrink: 0,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 8,
-                      padding: '3px 10px',
-                      textAlign: 'left',
-                      border: `1px solid ${isLate || isDueToday ? tone : theme.tableBorder}`,
-                      borderLeftWidth: 4,
-                      borderRadius: 8,
-                      backgroundColor: isLate
-                        ? theme.errorBackground
-                        : theme.tableRowHeaderBackground,
-                    }}
-                  >
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <View
-                        style={{ flexDirection: 'row', alignItems: 'center' }}
-                      >
-                        <CardMarker accountIds={[transaction.account]} />
-                        <Text
-                          style={{
-                            fontSize: 13,
-                            fontWeight: 700,
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {schedules.find(
-                            item => item.id === transaction.schedule,
-                          )?.name ||
-                            stripInstallmentMetadata(transaction.notes ?? '') ||
-                            payees.find(item => item.id === transaction.payee)
-                              ?.name ||
-                            t('Scheduled transaction')}
-                        </Text>
-                      </View>
-                      <Text
-                        style={{ color: tone, fontSize: 10, fontWeight: 700 }}
-                      >
-                        {monthUtils.format(transaction.date, dateFormat)} ·{' '}
-                        {isLate ? (
-                          <Trans>Vencido</Trans>
-                        ) : isDueToday ? (
-                          <Trans>Vence hoje</Trans>
-                        ) : isPreviewId(transaction.id) ? (
-                          <Trans>Projetado</Trans>
-                        ) : (
-                          <Trans>Não efetivado</Trans>
-                        )}
-                      </Text>
-                    </View>
-                    <Text
-                      style={{
-                        color:
-                          transaction.amount >= 0
-                            ? theme.numberPositive
-                            : theme.numberNegative,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {formatAccountAmount(transaction.amount, format)}
-                    </Text>
-                  </Button>
-                );
-              })}
-            </View>
-          )}
         </View>
+      }
+      topSection={
+        pending.length > 0
+          ? {
+              title: <Trans>Pendentes</Trans>,
+              testId: 'monthly-pending',
+              transactions: pending,
+              renderItem: renderPending,
+            }
+          : undefined
       }
       searchPlaceholder={t('Search All Accounts')}
       searchAtTop

@@ -207,7 +207,10 @@ export function FixedEntryForm({
       return setError(t('Não foi possível salvar o lançamento'));
     }
 
-    showUndoNotification({ message: t('Lançamento fixo salvo') });
+    showUndoNotification({
+      message: t('Lançamento fixo salvo'),
+      timeout: 3000,
+    });
     goToList();
   }
 

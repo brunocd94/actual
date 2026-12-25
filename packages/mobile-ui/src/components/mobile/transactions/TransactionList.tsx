@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   Collection,
   Header,
@@ -100,6 +100,15 @@ type TransactionListProps = {
   emptyTitle?: string;
   emptyDescription?: string;
   onClearEmptyFilters?: () => void;
+  topSection?: TopSection;
+};
+
+// Rows that come before the dates, drawn by whoever lists them.
+export type TopSection = {
+  title: ReactNode;
+  testId: string;
+  transactions: readonly TransactionEntity[];
+  renderItem: (transaction: TransactionEntity) => ReactNode;
 };
 
 export function TransactionList({
@@ -119,6 +128,7 @@ export function TransactionList({
   emptyTitle,
   emptyDescription,
   onClearEmptyFilters,
+  topSection,
 }: TransactionListProps) {
   const locale = useLocale();
   const { t } = useTranslation();
@@ -234,6 +244,7 @@ export function TransactionList({
               onToggleTransactionCleared,
               invoiceNames,
               showAccountName,
+              topSection,
               t,
             ]}
             renderEmptyState={() =>
@@ -273,55 +284,94 @@ export function TransactionList({
                 </View>
               )
             }
-            items={sections}
+            items={
+              topSection
+                ? [{ id: 'top', date: '', transactions: [] }, ...sections]
+                : sections
+            }
           >
-            {section => (
-              <ListBoxSection>
-                <Header
-                  style={{
-                    ...styles.smallText,
-                    fontSize: 11,
-                    backgroundColor: theme.pageBackground,
-                    color: theme.tableHeaderText,
-                    display: 'flex',
-                    justifyContent: 'center',
-                    paddingBottom: 2,
-                    paddingTop: 4,
-                    fontWeight: 700,
-                    position: 'sticky',
-                    top: '0',
-                    width: '100%',
-                    zIndex: 10,
-                  }}
-                >
-                  {monthUtils.format(section.date, 'EEEE, d', locale)}
-                </Header>
-                <Collection
-                  items={section.transactions.filter(
-                    t => !isPreviewId(t.id) || !t.is_child,
-                  )}
-                >
-                  {transaction => (
-                    <ListBoxItem textValue={transaction.id} value={transaction}>
-                      {itemProps => (
-                        <TransactionListItem
-                          {...itemProps}
-                          showRunningBalance={showRunningBalances}
-                          runningBalance={runningBalances?.get(transaction.id)}
-                          transaction={transaction}
-                          isReconciling={isReconciling}
-                          onPress={trans => onTransactionPress(trans)}
-                          onLongPress={trans => onTransactionPress(trans, true)}
-                          onToggleCleared={onToggleTransactionCleared}
-                          invoiceName={invoiceNames?.get(transaction.id)}
-                          showAccountName={showAccountName}
-                        />
-                      )}
-                    </ListBoxItem>
-                  )}
-                </Collection>
-              </ListBoxSection>
-            )}
+            {section =>
+              topSection && section.id === 'top' ? (
+                <ListBoxSection data-testid={topSection.testId}>
+                  <Header
+                    style={{
+                      padding: '0 10px 4px',
+                      fontSize: 17,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {topSection.title}
+                  </Header>
+                  <Collection
+                    items={topSection.transactions.map(transaction => ({
+                      id: `top:${transaction.id}`,
+                      transaction,
+                    }))}
+                  >
+                    {item => (
+                      <ListBoxItem textValue={item.id} value={item}>
+                        <View style={{ padding: '0 10px 3px' }}>
+                          {topSection.renderItem(item.transaction)}
+                        </View>
+                      </ListBoxItem>
+                    )}
+                  </Collection>
+                </ListBoxSection>
+              ) : (
+                <ListBoxSection>
+                  <Header
+                    style={{
+                      ...styles.smallText,
+                      fontSize: 11,
+                      backgroundColor: theme.pageBackground,
+                      color: theme.tableHeaderText,
+                      display: 'flex',
+                      justifyContent: 'center',
+                      paddingBottom: 2,
+                      paddingTop: 4,
+                      fontWeight: 700,
+                      position: 'sticky',
+                      top: '0',
+                      width: '100%',
+                      zIndex: 10,
+                    }}
+                  >
+                    {monthUtils.format(section.date, 'EEEE, d', locale)}
+                  </Header>
+                  <Collection
+                    items={section.transactions.filter(
+                      t => !isPreviewId(t.id) || !t.is_child,
+                    )}
+                  >
+                    {transaction => (
+                      <ListBoxItem
+                        textValue={transaction.id}
+                        value={transaction}
+                      >
+                        {itemProps => (
+                          <TransactionListItem
+                            {...itemProps}
+                            showRunningBalance={showRunningBalances}
+                            runningBalance={runningBalances?.get(
+                              transaction.id,
+                            )}
+                            transaction={transaction}
+                            isReconciling={isReconciling}
+                            onPress={trans => onTransactionPress(trans)}
+                            onLongPress={trans =>
+                              onTransactionPress(trans, true)
+                            }
+                            onToggleCleared={onToggleTransactionCleared}
+                            invoiceName={invoiceNames?.get(transaction.id)}
+                            showAccountName={showAccountName}
+                          />
+                        )}
+                      </ListBoxItem>
+                    )}
+                  </Collection>
+                </ListBoxSection>
+              )
+            }
           </ListBox>
         </Virtualizer>
       </View>

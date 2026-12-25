@@ -25,7 +25,10 @@ export function useConfirmFixedEntry() {
         today: schedule.next_date > monthUtils.currentDay(),
         confirm: true,
       });
-      showUndoNotification({ message: t('Lançamento efetivado') });
+      showUndoNotification({
+        message: t('Lançamento efetivado'),
+        timeout: 3000,
+      });
     } catch (error) {
       console.error('Unable to confirm fixed entry:', error);
       dispatch(

@@ -149,11 +149,13 @@ export function FixedEntriesList({
               key={schedule.id}
               data-testid="fixed-entry"
               style={{
+                flexDirection: 'row',
+                alignItems: 'center',
                 gap: 8,
-                padding: 12,
+                padding: '6px 10px',
                 borderWidth: 1,
                 borderColor: theme.settingsCardBorder,
-                borderRadius: 12,
+                borderRadius: 10,
                 backgroundColor: theme.settingsCardBackground,
               }}
             >
@@ -161,36 +163,20 @@ export function FixedEntriesList({
                 variant="bare"
                 onPress={() => void navigate(`/fixed/${schedule.id}`)}
                 style={{
-                  width: '100%',
-                  padding: '0 2px',
-                  justifyContent: 'space-between',
+                  flex: 1,
+                  minWidth: 0,
+                  padding: '0 0 0 6px',
+                  justifyContent: 'flex-start',
                   textAlign: 'left',
-                  gap: 8,
                 }}
               >
-                <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={{ fontWeight: 700 }}>{getTitle(schedule)}</Text>
-                  <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
+                  <Text style={{ color: theme.pageTextSubdued, fontSize: 11 }}>
                     {[getAccountLabel(schedule), getCategoryName(schedule)]
                       .filter(Boolean)
                       .join(' · ')}
                   </Text>
-                  <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
-                    <FrequencyLabel schedule={schedule} /> ·{' '}
-                    {schedule.next_date
-                      ? monthUtils.format(schedule.next_date, dateFormat)
-                      : ''}
-                  </Text>
-                </View>
-                <View style={{ alignItems: 'flex-end', gap: 3 }}>
-                  <PrivacyFilter>
-                    <FinancialText style={{ fontWeight: 700 }}>
-                      {formatAccountAmount(
-                        Math.abs(getScheduledAmount(schedule._amount)),
-                        format,
-                      )}
-                    </FinancialText>
-                  </PrivacyFilter>
                   <Text
                     style={{
                       fontSize: 11,
@@ -200,23 +186,36 @@ export function FixedEntriesList({
                           : theme.pageTextSubdued,
                     }}
                   >
-                    <StatusLabel status={status} />
+                    <FrequencyLabel schedule={schedule} /> ·{' '}
+                    {schedule.next_date
+                      ? monthUtils.format(schedule.next_date, dateFormat)
+                      : ''}{' '}
+                    · <StatusLabel status={status} />
                   </Text>
                 </View>
               </Button>
-              <Button
-                variant="normal"
-                isDisabled={isConfirming || status === 'paid'}
-                onPress={() => void confirm(schedule)}
-                style={{
-                  alignSelf: 'flex-end',
-                  minHeight: 32,
-                  padding: '2px 14px',
-                  fontSize: 12,
-                }}
-              >
-                <Trans>Efetivar</Trans>
-              </Button>
+              <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                <PrivacyFilter>
+                  <FinancialText style={{ fontWeight: 700 }}>
+                    {formatAccountAmount(
+                      Math.abs(getScheduledAmount(schedule._amount)),
+                      format,
+                    )}
+                  </FinancialText>
+                </PrivacyFilter>
+                <Button
+                  variant="normal"
+                  isDisabled={isConfirming || status === 'paid'}
+                  onPress={() => void confirm(schedule)}
+                  style={{
+                    minHeight: 28,
+                    padding: '2px 12px',
+                    fontSize: 12,
+                  }}
+                >
+                  <Trans>Efetivar</Trans>
+                </Button>
+              </View>
             </View>
           );
         })

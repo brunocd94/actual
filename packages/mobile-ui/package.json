@@ -63,6 +63,7 @@
     "#components/mobile/utils": "./src/components/mobile/utils.ts",
     "#components/modals/BudgetAutomationsModal/migrateTemplatesToAutomations": "./src/components/modals/BudgetAutomationsModal/migrateTemplatesToAutomations.ts",
     "#components/mobile/budget/planning/useForecast": "./src/components/mobile/budget/planning/useForecast.ts",
+    "#components/mobile/budget/planning/usePlanningData": "./src/components/mobile/budget/planning/usePlanningData.ts",
     "#components/mobile/transactions/invoiceMonth": "./src/components/mobile/transactions/invoiceMonth.ts",
     "#components/mobile/budget/planning/useMonthTotals": "./src/components/mobile/budget/planning/useMonthTotals.ts",
     "#components/mobile/insights/helpers": "./src/components/mobile/insights/helpers.ts",

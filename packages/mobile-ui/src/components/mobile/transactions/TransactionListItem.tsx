@@ -254,7 +254,7 @@ export function TransactionListItem({
               flex: 1,
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: isReconciling ? '0 0 0 4px' : '0 4px',
+              padding: isReconciling ? '0 0 0 8px' : '0 4px 0 8px',
             }}
           >
             <View style={{ flex: 1 }}>

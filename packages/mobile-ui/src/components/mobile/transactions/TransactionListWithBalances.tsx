@@ -18,6 +18,7 @@ import { useSheetValue } from '#hooks/useSheetValue';
 import type { Binding, SheetFields, SheetNames } from '#spreadsheet';
 
 import { TransactionList } from './TransactionList';
+import type { TopSection } from './TransactionList';
 import { TransactionSearchInput } from './TransactionSearchInput';
 
 type TransactionListWithBalancesProps = {
@@ -60,6 +61,7 @@ type TransactionListWithBalancesProps = {
   emptyTitle?: string;
   emptyDescription?: string;
   onClearEmptyFilters?: () => void;
+  topSection?: TopSection;
 };
 
 export function TransactionListWithBalances({
@@ -90,6 +92,7 @@ export function TransactionListWithBalances({
   emptyTitle,
   emptyDescription,
   onClearEmptyFilters,
+  topSection,
 }: TransactionListWithBalancesProps) {
   const selectableTransactions = useMemo(
     () =>
@@ -175,6 +178,7 @@ export function TransactionListWithBalances({
             emptyTitle={emptyTitle}
             emptyDescription={emptyDescription}
             onClearEmptyFilters={onClearEmptyFilters}
+            topSection={topSection}
           />
         </PullToRefresh>
       </SelectedProvider>

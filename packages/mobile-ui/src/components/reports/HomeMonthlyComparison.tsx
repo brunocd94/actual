@@ -10,6 +10,7 @@ import { useLocale } from '#hooks/useLocale';
 
 import { Amount } from './home/Amount';
 import { HomeCard } from './home/HomeCard';
+import { useMonthProjections } from './useMonthProjections';
 
 const CHART_HEIGHT = 90;
 const DELTA_HEIGHT = 18;
@@ -19,9 +20,20 @@ export function HomeMonthlyComparison({ month }: { month: string }) {
   const locale = useLocale();
   const months = [2, 1, 0].map(offset => monthUtils.subMonths(month, offset));
   const { data: totals = [] } = useMonthTotals(months);
+  const projections = useMonthProjections(months);
+  const columns = totals.map(total => ({
+    ...total,
+    expected: projections[months.indexOf(total.month)] ?? {
+      income: 0,
+      expenses: 0,
+    },
+  }));
   const max = Math.max(
     1,
-    ...totals.flatMap(total => [total.income, total.spent]),
+    ...columns.flatMap(column => [
+      column.income + column.expected.income,
+      column.spent + column.expected.expenses,
+    ]),
   );
 
   return (
@@ -44,9 +56,12 @@ export function HomeMonthlyComparison({ month }: { month: string }) {
         <Legend color={theme.reportsNumberNegative}>
           <Trans>Despesas</Trans>
         </Legend>
+        <Legend color={theme.pageTextSubdued} isProjected>
+          <Trans>Projetado</Trans>
+        </Legend>
       </View>
       <View style={{ flexDirection: 'row', gap: 4 }}>
-        {totals.map(total => (
+        {columns.map(total => (
           <View
             key={total.month}
             data-testid="home-comparison-month"
@@ -70,10 +85,12 @@ export function HomeMonthlyComparison({ month }: { month: string }) {
               >
                 <Bar
                   height={total.income / max}
+                  projected={total.expected.income / max}
                   color={theme.reportsNumberPositive}
                 />
                 <Bar
                   height={total.spent / max}
+                  projected={total.expected.expenses / max}
                   color={theme.reportsNumberNegative}
                 />
               </View>
@@ -85,10 +102,22 @@ export function HomeMonthlyComparison({ month }: { month: string }) {
               value={total.income}
               style={{ fontSize: 11, color: theme.reportsNumberPositive }}
             />
+            {total.expected.income > 0 && (
+              <ProjectedAmount
+                value={total.expected.income}
+                color={theme.reportsNumberPositive}
+              />
+            )}
             <Amount
               value={total.spent}
               style={{ fontSize: 11, color: theme.reportsNumberNegative }}
             />
+            {total.expected.expenses > 0 && (
+              <ProjectedAmount
+                value={total.expected.expenses}
+                color={theme.reportsNumberNegative}
+              />
+            )}
           </View>
         ))}
       </View>
@@ -115,28 +144,80 @@ function Delta({ value }: { value: number }) {
   );
 }
 
-function Bar({ height, color }: { height: number; color: string }) {
+// Expected money, on top of what was confirmed.
+function ProjectedAmount({ value, color }: { value: number; color: string }) {
   return (
     <View
+      data-testid="home-comparison-projected"
       style={{
-        width: 24,
-        height: Math.max(2, Math.round(height * CHART_HEIGHT)),
-        borderRadius: '4px 4px 0 0',
-        backgroundColor: color,
+        border: `1px dotted ${color}`,
+        borderRadius: 4,
+        padding: '0 4px',
       }}
-    />
+    >
+      <Amount value={value} style={{ fontSize: 10, color }} />
+    </View>
   );
 }
 
-function Legend({ color, children }: { color: string; children: ReactNode }) {
+function getProjectedStyle(color: string) {
+  return {
+    border: `2px dotted ${color}`,
+    backgroundColor: `color-mix(in srgb, ${color} 25%, transparent)`,
+    boxSizing: 'border-box' as const,
+  };
+}
+
+function Bar({
+  height,
+  projected,
+  color,
+}: {
+  height: number;
+  projected: number;
+  color: string;
+}) {
+  return (
+    <View style={{ width: 24, gap: 1 }}>
+      {projected > 0 && (
+        <View
+          style={{
+            ...getProjectedStyle(color),
+            height: Math.max(6, Math.round(projected * CHART_HEIGHT)),
+            borderRadius: '4px 4px 0 0',
+          }}
+        />
+      )}
+      <View
+        style={{
+          height: Math.max(2, Math.round(height * CHART_HEIGHT)),
+          borderRadius: projected > 0 ? 0 : '4px 4px 0 0',
+          backgroundColor: color,
+        }}
+      />
+    </View>
+  );
+}
+
+function Legend({
+  color,
+  isProjected = false,
+  children,
+}: {
+  color: string;
+  isProjected?: boolean;
+  children: ReactNode;
+}) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <View
         style={{
-          width: 8,
-          height: 8,
-          borderRadius: 8,
-          backgroundColor: color,
+          width: 10,
+          height: 10,
+          borderRadius: 3,
+          ...(isProjected
+            ? getProjectedStyle(color)
+            : { backgroundColor: color }),
         }}
       />
       {children}

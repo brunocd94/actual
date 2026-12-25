@@ -455,7 +455,8 @@ function AllAccountList({
       }
       padding={0}
     >
-      <View style={{ paddingTop: 10 }}>
+      {/* Without flexShrink the list squeezes the month out of sight. */}
+      <View style={{ flexShrink: 0, paddingTop: 10 }}>
         <MobileMonthPicker month={month} onChange={onChangeMonth} />
       </View>
       {accounts.length === 0 ? (
