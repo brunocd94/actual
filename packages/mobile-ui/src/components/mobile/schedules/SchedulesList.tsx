@@ -9,7 +9,7 @@ import type { ScheduleStatusType } from '@myfinances/core/shared/schedules';
 import type { ScheduleEntity } from '@myfinances/core/types/models';
 
 import { ActionableGridListItem } from '#components/mobile/ActionableGridListItem';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 
 import { SchedulesListItem } from './SchedulesListItem';
 
@@ -99,7 +99,7 @@ export function SchedulesList({
           aria-busy={isLoading || undefined}
           items={listItems}
           style={{
-            paddingBottom: MOBILE_NAV_HEIGHT,
+            paddingBottom: mobileNavClearance(),
           }}
         >
           {item =>

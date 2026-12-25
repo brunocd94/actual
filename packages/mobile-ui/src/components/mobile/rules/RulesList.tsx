@@ -7,7 +7,7 @@ import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 import type { RuleEntity } from '@myfinances/core/types/models';
 
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 
 import { RulesListItem } from './RulesListItem';
 
@@ -78,7 +78,7 @@ export function RulesList({
           aria-busy={isLoading || undefined}
           items={rules}
           style={{
-            paddingBottom: MOBILE_NAV_HEIGHT,
+            paddingBottom: mobileNavClearance(),
           }}
         >
           {rule => (

@@ -13,7 +13,7 @@ import type {
 } from '@myfinances/core/types/models';
 
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useCreditCardInvoices, useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
@@ -152,7 +152,7 @@ export function DiagnosticsPage() {
           flexShrink: 0,
           gap: 12,
           padding: 12,
-          paddingBottom: MOBILE_NAV_HEIGHT + 12,
+          paddingBottom: mobileNavClearance(12),
         }}
       >
         {isLoading ? (

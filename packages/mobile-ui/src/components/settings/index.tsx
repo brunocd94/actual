@@ -12,7 +12,7 @@ import { isElectron } from '@myfinances/core/shared/environment';
 
 import appVersion from '#app-version';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useServerURL } from '#components/ServerContext';
 import { useAppLockStatus } from '#hooks/useAppLockStatus';
@@ -25,6 +25,7 @@ import { ApiKeys } from './ApiKeys';
 import { AppLockSettings } from './AppLockSettings';
 import { AuthSettings } from './AuthSettings';
 import { Backups } from './Backups';
+import { ClearData } from './ClearData';
 import { EncryptionSettings } from './Encryption';
 import { ExportBudget } from './Export';
 import { GoogleDriveBackupSettings } from './GoogleDriveBackup';
@@ -70,7 +71,7 @@ function SettingsSections({ title, children }: SettingsSectionsProps) {
           maxWidth: 640,
           width: '100%',
           gap: spacing.xl,
-          paddingBottom: MOBILE_NAV_HEIGHT,
+          paddingBottom: mobileNavClearance(),
         }}
       >
         {children}
@@ -98,7 +99,7 @@ export function SettingsIndex() {
           marginTop: 10,
           flexShrink: 0,
           gap: 30,
-          paddingBottom: MOBILE_NAV_HEIGHT,
+          paddingBottom: mobileNavClearance(),
         }}
       >
         <SettingsNav />
@@ -135,6 +136,7 @@ export function GeneralSettings() {
       <SettingsGroup title={t('Data')}>
         {isElectron() && <Backups />}
         <ExportBudget />
+        <ClearData />
       </SettingsGroup>
     </SettingsSections>
   );

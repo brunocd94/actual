@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   backupBudgetToGoogleDrive,
+  deleteGoogleDriveBackups,
   getGoogleAccount,
   getLastGoogleDriveBackupAt,
   restoreGoogleDriveBackup,
@@ -265,5 +266,59 @@ describe('backupBudgetToGoogleDrive', () => {
     await signInWithGoogle();
 
     expect(getGoogleAccount()?.picture).toBe('https://example.com/avatar.png');
+  });
+});
+
+describe('deleteGoogleDriveBackups', () => {
+  it('deletes only the app backups and disconnects the account', async () => {
+    vi.resetAllMocks();
+    const stored = new Map([
+      [
+        'myfinances-google-account',
+        JSON.stringify({ id: 'google-user', email: 'a@b.com', name: 'User' }),
+      ],
+    ]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => stored.set(key, value),
+      removeItem: (key: string) => stored.delete(key),
+    });
+    authorizeDrive.mockResolvedValue({ accessToken: 'token' });
+
+    const deleted: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: URL | string, init?: RequestInit) => {
+        const url = new URL(String(input));
+        if (init?.method === 'DELETE') {
+          deleted.push(url.pathname.split('/').pop() ?? '');
+          return new Response(null, { status: 204 });
+        }
+        const query = url.searchParams.get('q') ?? '';
+        if (query.startsWith("name = 'My Finances Backups'")) {
+          return Response.json({ files: [{ id: 'folder', name: 'folder' }] });
+        }
+        if (query.startsWith("'folder' in parents")) {
+          return Response.json({
+            files: [
+              {
+                id: 'backup',
+                name: 'backup.zip',
+                appProperties: { actualBudgetId: 'actual-complete-backup' },
+              },
+              { id: 'mine', name: 'my-own-file.pdf' },
+            ],
+          });
+        }
+        return Response.json({ files: [] });
+      }),
+    );
+
+    await deleteGoogleDriveBackups();
+
+    // The folder stays because it still holds a file of the user's.
+    expect(deleted).toEqual(['backup']);
+    expect(getGoogleAccount()).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

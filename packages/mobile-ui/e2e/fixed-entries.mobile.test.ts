@@ -14,6 +14,12 @@ test.describe('Mobile Fixed Entries', () => {
     accountId = await page.evaluate(() =>
       window.$send('account-create', { name: 'Fixed checking' }),
     );
+    await page.evaluate(async () => {
+      const groupId = await window.$send('category-group-create', {
+        name: 'Housing group',
+      });
+      await window.$send('category-create', { name: 'Housing', groupId });
+    });
     await page.goto('/fixed');
   });
 
@@ -28,6 +34,9 @@ test.describe('Mobile Fixed Entries', () => {
     await page
       .getByRole('combobox', { name: 'Account or card' })
       .selectOption(accountId);
+    await page
+      .getByRole('combobox', { name: 'Category' })
+      .selectOption({ index: 1 });
     await page.getByRole('button', { name: 'Save' }).click();
 
     const entry = page.getByTestId('fixed-entry').filter({
@@ -65,6 +74,9 @@ test.describe('Mobile Fixed Entries', () => {
     await page
       .getByRole('combobox', { name: 'Account or card' })
       .selectOption(accountId);
+    await page
+      .getByRole('combobox', { name: 'Category' })
+      .selectOption({ index: 1 });
     await page.getByRole('button', { name: 'Save' }).click();
 
     await expect(page).toHaveURL(/\/fixed\?tab=income$/);

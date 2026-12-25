@@ -45,7 +45,7 @@ import {
 import { MODAL_Z_INDEX } from '#components/common/Modal';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { FieldLabel, InputField } from '#components/mobile/MobileForms';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { TagsList } from '#components/mobile/tags/TagsList';
 import { getTagTransactionsLocationState } from '#components/mobile/tags/utils';
 import { MobilePageHeader, Page } from '#components/Page';
@@ -212,7 +212,7 @@ export function MobileCategoriesPage() {
           flex: 1,
           minHeight: 0,
           overflowY: 'auto',
-          padding: `${spacing.md}px ${spacing.md}px ${MOBILE_NAV_HEIGHT}px`,
+          padding: `${spacing.md}px ${spacing.md}px ${mobileNavClearance()}`,
         }}
       >
         <View

@@ -10,7 +10,7 @@ import type {
   GroupedBankSyncAccounts,
   SyncProviders,
 } from '#components/banksync/bankSyncUtils';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 
 import { BankSyncAccountsListItem } from './BankSyncAccountsListItem';
 
@@ -55,7 +55,7 @@ export function BankSyncAccountsList({
 
   return (
     <div
-      style={{ flex: 1, overflow: 'auto', paddingBottom: MOBILE_NAV_HEIGHT }}
+      style={{ flex: 1, overflow: 'auto', paddingBottom: mobileNavClearance() }}
     >
       {groupedAccountEntries.map(([provider, accounts]) => (
         <div key={provider}>

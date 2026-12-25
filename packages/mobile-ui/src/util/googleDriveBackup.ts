@@ -26,6 +26,7 @@ type DriveFile = {
   id: string;
   name: string;
   modifiedTime?: string;
+  appProperties?: Record<string, string>;
 };
 
 const GoogleAuth = registerPlugin<GoogleAuthPlugin>('GoogleAuth');
@@ -308,6 +309,67 @@ export async function restoreGoogleDriveBackup(): Promise<{
   }
 }
 
+export function disconnectGoogleAccount() {
+  localStorage.removeItem(googleAccountStorageKey);
+  dispatchGoogleDriveBackupUpdated();
+}
+
+// Permanently deletes the backups this app made, then disconnects the account
+// so that the automatic backup does not upload them again.
+export async function deleteGoogleDriveBackups(): Promise<void> {
+  if (backupOperationInProgress) {
+    throw new Error('A backup operation is already in progress.');
+  }
+  backupOperationInProgress = true;
+  try {
+    const account = getGoogleAccount() ?? (await signInWithGoogle());
+    const { accessToken } = await GoogleAuth.authorizeDrive({
+      email: account.email,
+    });
+    for (const name of [backupsFolderName, legacyBackupsFolderName]) {
+      const folders = await listDriveFiles(
+        accessToken,
+        `name = '${escapeDriveQuery(name)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
+      );
+      for (const folder of folders) {
+        const files = await listDriveFiles(
+          accessToken,
+          `'${escapeDriveQuery(folder.id)}' in parents`,
+        );
+        // Anything the user put in the folder themselves stays there.
+        const backups = files.filter(
+          file => file.appProperties?.actualBudgetId,
+        );
+        for (const backup of backups) {
+          await deleteDriveFile(accessToken, backup.id);
+        }
+        if (backups.length === files.length) {
+          await deleteDriveFile(accessToken, folder.id);
+        }
+      }
+    }
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('myfinances-google-backup:')) {
+        localStorage.removeItem(key);
+      }
+    }
+    disconnectGoogleAccount();
+  } finally {
+    backupOperationInProgress = false;
+  }
+}
+
+async function deleteDriveFile(accessToken: string, fileId: string) {
+  const response = await fetch(`${driveApiUrl}/${encodeURIComponent(fileId)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  // Already gone is as good as deleted.
+  if (!response.ok && response.status !== 404) {
+    throw new Error(`Google Drive delete failed (${response.status}).`);
+  }
+}
+
 function saveGoogleDriveBackupTimestamp(
   accountId: string,
   budgetId: string,
@@ -434,7 +496,10 @@ async function listDriveFiles(
   const url = new URL(driveApiUrl);
   url.searchParams.set('q', query);
   url.searchParams.set('spaces', 'drive');
-  url.searchParams.set('fields', 'nextPageToken,files(id,name,modifiedTime)');
+  url.searchParams.set(
+    'fields',
+    'nextPageToken,files(id,name,modifiedTime,appProperties)',
+  );
   url.searchParams.set('orderBy', 'modifiedTime desc');
   url.searchParams.set('pageSize', '100');
 

@@ -18,7 +18,7 @@ import type {
 } from '@myfinances/core/types/models';
 
 import { FieldLabel, mobileFieldStyle } from '#components/mobile/MobileForms';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
@@ -135,6 +135,12 @@ export function FixedEntryForm({
             .find(category => category.id === categoryId)?.name ?? ''));
     const value = Math.abs(format.fromEdit(amount) ?? 0);
 
+    const isOffBudget = accounts.some(
+      account => account.id === accountId && account.offbudget,
+    );
+    if (type !== 'transfer' && !categoryId && !isOffBudget) {
+      return setError(t('Escolha uma categoria'));
+    }
     if (!description) {
       return setError(t('Informe a descrição'));
     }
@@ -252,7 +258,7 @@ export function FixedEntryForm({
   }
 
   return (
-    <View style={{ gap: 12, padding: 12, paddingBottom: MOBILE_NAV_HEIGHT }}>
+    <View style={{ gap: 12, padding: 12, paddingBottom: mobileNavClearance() }}>
       {!schedule && (
         <Field label={t('Tipo')}>
           <select
@@ -356,7 +362,7 @@ export function FixedEntryForm({
             style={mobileFieldStyle}
           >
             <option value="">
-              <Trans>Sem categoria</Trans>
+              <Trans>Escolha uma categoria</Trans>
             </option>
             {groups.map(group => (
               <optgroup key={group.id} label={group.name}>

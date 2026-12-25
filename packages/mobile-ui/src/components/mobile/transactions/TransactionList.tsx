@@ -41,7 +41,7 @@ import type {
 } from '@myfinances/core/types/models';
 
 import { FloatingActionBar } from '#components/mobile/FloatingActionBar';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategoriesById } from '#hooks/useCategories';
 import { useFormat } from '#hooks/useFormat';
@@ -193,7 +193,7 @@ export function TransactionList({
       style={{
         flex: 1,
         ...(hasMobileNavigation && {
-          paddingBottom: `calc(${MOBILE_NAV_HEIGHT}px + 16px + env(safe-area-inset-bottom))`,
+          paddingBottom: mobileNavClearance(16),
         }),
       }}
     >

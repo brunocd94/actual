@@ -13,7 +13,7 @@ import { t } from 'i18next';
 
 import { FinancialText } from '#components/FinancialText';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useCreditCardInvoices, useCreditCards } from '#credit-cards';
@@ -244,7 +244,7 @@ export function ExpenseChartPage() {
           flexShrink: 0,
           gap: 12,
           padding: 12,
-          paddingBottom: MOBILE_NAV_HEIGHT + 12,
+          paddingBottom: mobileNavClearance(12),
         }}
       >
         <View

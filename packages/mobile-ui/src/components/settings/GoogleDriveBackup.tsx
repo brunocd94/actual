@@ -52,7 +52,9 @@ export function GoogleDriveBackupSettings() {
       showSuccess(t('Conta Google conectada com sucesso'));
     } catch (signInError) {
       console.error('Google sign-in failed:', signInError);
-      setError(t('Could not connect to Google.'));
+      // Google's own reason tells a setup problem apart from a network one.
+      const reason = signInError instanceof Error ? signInError.message : '';
+      setError(`${t('Could not connect to Google.')} ${reason}`.trim());
       showQuickError(t('Não foi possível conectar ao Google'));
     } finally {
       setIsSigningIn(false);

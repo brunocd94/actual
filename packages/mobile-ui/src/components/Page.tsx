@@ -98,7 +98,10 @@ export function MobilePageHeader({
     >
       <View
         style={{
-          flexBasis: '25%',
+          // Equal sides keep the title centred; neither shrinks below its
+          // buttons, so a wide title never covers them.
+          flex: '1 1 0',
+          minWidth: 'max-content',
           justifyContent: 'flex-start',
           flexDirection: 'row',
         }}
@@ -111,7 +114,8 @@ export function MobilePageHeader({
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
-          flexBasis: '50%',
+          flex: '0 1 auto',
+          minWidth: 0,
           fontSize: 17,
           fontWeight: 500,
           overflowY: 'auto',
@@ -124,7 +128,10 @@ export function MobilePageHeader({
       </h1>
       <View
         style={{
-          flexBasis: '25%',
+          // Equal sides keep the title centred; neither shrinks below its
+          // buttons, so a wide title never covers them.
+          flex: '1 1 0',
+          minWidth: 'max-content',
           justifyContent: 'flex-end',
           flexDirection: 'row',
         }}

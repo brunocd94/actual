@@ -74,7 +74,7 @@ export function HomeSettingsButton() {
       variant="bare"
       aria-label={t('Settings')}
       onPress={() => void navigate('/settings')}
-      style={{ width: 44, height: 44, marginRight: 8, borderRadius: '50%' }}
+      style={{ width: 44, height: 44, borderRadius: '50%' }}
     >
       <SvgCog width={24} height={24} />
     </Button>

@@ -7,7 +7,7 @@ import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 import type { TagEntity } from '@myfinances/core/types/models';
 
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 
 import { TagsListItem } from './TagsListItem';
 
@@ -81,7 +81,7 @@ export function TagsList({
           items={tags}
           style={{
             flex: 1,
-            paddingBottom: MOBILE_NAV_HEIGHT,
+            paddingBottom: mobileNavClearance(),
             overflow: 'auto',
           }}
           dependencies={[onTagPress, onTagDelete, onTagViewTransactions]}

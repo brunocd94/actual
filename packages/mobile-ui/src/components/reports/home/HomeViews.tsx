@@ -7,7 +7,7 @@ import { SvgMenu } from '@myfinances/components/icons/v1';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 
 import {
@@ -57,7 +57,7 @@ export function HomeViews({ views }: { views: HomeViewDefinition[] }) {
       style={{
         flexShrink: 0,
         gap: 8,
-        paddingBottom: MOBILE_NAV_HEIGHT + 16,
+        paddingBottom: mobileNavClearance(16),
       }}
     >
       {byId(layout.visible).map((view, index) => (

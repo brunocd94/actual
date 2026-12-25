@@ -61,7 +61,7 @@ test.describe('Mobile Transactions', () => {
     await expect(page).toHaveURL(/\/accounts$/);
   });
 
-  test('mobile expenses show one amount and require a description', async () => {
+  test('mobile expenses show one amount and require a category', async () => {
     const account = await page.evaluate(async () => {
       const id = await window.$send('account-create', {
         name: 'Expense checking',
@@ -95,17 +95,16 @@ test.describe('Mobile Transactions', () => {
     await page
       .getByRole('button', { name: /Adicionar despesa|Add expense/i })
       .click();
-    await expect(form.getByRole('alert')).toHaveText(
-      /Enter a description or choose a subcategory/,
-    );
+    // Without a category nothing is saved.
+    await expect(form.getByRole('alert')).toHaveText(/Choose a category/);
     await description.fill('Mercado');
-    await expect(form.getByRole('alert')).toHaveCount(0);
     await form.getByTestId('category-field').click();
     await expect(page.getByText('Grupo simples')).toBeVisible();
     await page.getByRole('button', { name: 'Mercado simples' }).click();
     await expect(form.getByTestId('category-field')).toContainText(
       'Mercado simples',
     );
+    await expect(form.getByRole('alert')).toHaveCount(0);
 
     // Saving with a blank description copies the subcategory name.
     await description.fill('');

@@ -12,7 +12,7 @@ import type { TransactionEntity } from '@myfinances/core/types/models';
 
 import { FinancialText } from '#components/FinancialText';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { stripInstallmentMetadata } from '#components/mobile/transactions/installments';
 import { MobilePageHeader, Page } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
@@ -141,7 +141,7 @@ export function MoveTransactionsPage() {
           flexShrink: 0,
           gap: 12,
           padding: 12,
-          paddingBottom: MOBILE_NAV_HEIGHT + 12,
+          paddingBottom: mobileNavClearance(12),
         }}
       >
         <View

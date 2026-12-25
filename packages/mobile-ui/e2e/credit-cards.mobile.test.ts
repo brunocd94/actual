@@ -11,6 +11,12 @@ test.describe('Mobile Credit Cards', () => {
     await page.setViewportSize({ width: 350, height: 600 });
     await page.goto('/');
     await new ConfigurationPage(page).createTestFile();
+    await page.evaluate(async () => {
+      const groupId = await window.$send('category-group-create', {
+        name: 'Electronics group',
+      });
+      await window.$send('category-create', { name: 'Electronics', groupId });
+    });
     await page.goto('/cards');
     await page.getByRole('heading', { name: 'Credit cards' }).waitFor();
   });
@@ -76,6 +82,8 @@ test.describe('Mobile Credit Cards', () => {
       .getByRole('combobox', { name: 'Installments' })
       .selectOption('3');
     await page.getByRole('textbox', { name: 'Description' }).fill('Laptop');
+    await page.getByTestId('category-field').click();
+    await page.getByRole('button', { name: 'Electronics' }).click();
     await page.getByRole('button', { name: 'Add card expense' }).click();
 
     await expect
@@ -118,6 +126,8 @@ test.describe('Mobile Credit Cards', () => {
       .getByRole('combobox', { name: 'Installments' })
       .selectOption('3');
     await page.getByRole('textbox', { name: 'Description' }).fill('Laptop');
+    await page.getByTestId('category-field').click();
+    await page.getByRole('button', { name: 'Electronics' }).click();
     await page.getByRole('button', { name: 'Add card expense' }).click();
 
     await expect

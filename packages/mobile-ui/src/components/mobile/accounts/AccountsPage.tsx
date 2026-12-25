@@ -31,7 +31,10 @@ import { isAccountFailedSync } from '#accounts/syncStatus';
 import { makeAmountFullStyle } from '#components/budget/util';
 import { FinancialText } from '#components/FinancialText';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import {
+  MOBILE_NAV_HEIGHT,
+  mobileNavClearance,
+} from '#components/mobile/MobileNavTabs';
 import { PullToRefresh } from '#components/mobile/PullToRefresh';
 import { SwipeToEdit } from '#components/mobile/SwipeToEdit';
 import type { SwipeHandle } from '#components/mobile/SwipeToEdit';
@@ -483,7 +486,7 @@ function AllAccountList({
         <PullToRefresh onRefresh={onSync}>
           <View
             aria-label={t('Account list')}
-            style={{ paddingBottom: MOBILE_NAV_HEIGHT }}
+            style={{ paddingBottom: mobileNavClearance() }}
           >
             <View
               data-testid="accounts-summary"

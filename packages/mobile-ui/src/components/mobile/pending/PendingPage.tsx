@@ -17,7 +17,7 @@ import type {
 } from '@myfinances/core/types/models';
 
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { CardMarker } from '#components/mobile/transactions/CardMarker';
 import { stripInstallmentMetadata } from '#components/mobile/transactions/installments';
 import { MobilePageHeader, Page } from '#components/Page';
@@ -183,7 +183,7 @@ export function PendingPage() {
           flex: 1,
           gap: 12,
           padding: '12px',
-          paddingBottom: MOBILE_NAV_HEIGHT,
+          paddingBottom: mobileNavClearance(),
         }}
       >
         {isLoading || invoicesPending ? (

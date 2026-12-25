@@ -834,6 +834,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const tagRef = useRef<HTMLInputElement | null>(null);
     const [installments, setInstallments] = useState(1);
     const [descriptionError, setDescriptionError] = useState(false);
+    const [categoryError, setCategoryError] = useState(false);
     const [searchParams] = useSearchParams();
     // New entries are cleared unless dated ahead, until the link or the user
     // says otherwise.
@@ -960,7 +961,30 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
         ? t('Transferência entre contas')
         : '';
 
+    // Every income and expense needs a category. Transfers and accounts outside
+    // the budget can't have one.
+    const isMissingCategory = unserializedTransactions.some(
+      item =>
+        !item.is_parent &&
+        !item.category &&
+        !isTransfer &&
+        !getTransferAccount(item) &&
+        !accountsById?.[item.account]?.offbudget,
+    );
+
     const onSaveInner = useCallback(async () => {
+      if (isMissingCategory) {
+        setCategoryError(true);
+        dispatch(
+          addNotification({
+            notification: {
+              type: 'error',
+              message: t('Escolha uma categoria'),
+            },
+          }),
+        );
+        return;
+      }
       if (
         !transferDescription &&
         !(noteRef.current?.value ?? initialDescription).trim() &&
@@ -1230,6 +1254,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       categories,
       transaction.category,
       transferDescription,
+      isMissingCategory,
       partialChoice,
       clearedChoice,
       isNotFutureDated,
@@ -1970,6 +1995,14 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 onPress={() => onEditFieldInner(transaction.id, 'category')}
                 data-testid="category-field"
               />
+              {categoryError && isMissingCategory && (
+                <Text
+                  role="alert"
+                  style={{ color: theme.errorText, margin: '4px 8px' }}
+                >
+                  <Trans>Escolha uma categoria</Trans>
+                </Text>
+              )}
             </View>
           )}
 

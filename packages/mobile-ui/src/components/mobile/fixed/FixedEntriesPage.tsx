@@ -5,7 +5,7 @@ import { Button } from '@myfinances/components/button';
 import { View } from '@myfinances/components/view';
 
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
-import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { mobileNavClearance } from '#components/mobile/MobileNavTabs';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useNavigate } from '#hooks/useNavigate';
 import type { FixedEntryType } from '#util/fixedEntries';
@@ -40,7 +40,7 @@ export function FixedEntriesPage() {
           flexShrink: 0,
           gap: 12,
           padding: 12,
-          paddingBottom: MOBILE_NAV_HEIGHT + 12,
+          paddingBottom: mobileNavClearance(12),
         }}
       >
         <View style={{ flexDirection: 'row', flexShrink: 0, gap: 6 }}>

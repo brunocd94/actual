@@ -40,7 +40,7 @@ export function HomeMonthPicker({
 
   const previous = monthUtils.subMonths(month, 1);
   const next = monthUtils.addMonths(month, 1);
-  const arrowStyle = { width: 36, height: 36, flexShrink: 0 };
+  const arrowStyle = { width: 28, height: 36, padding: 0, flexShrink: 0 };
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -60,8 +60,10 @@ export function HomeMonthPicker({
         aria-expanded={isOpen}
         onPress={() => setIsOpen(!isOpen)}
         style={{
-          gap: 6,
-          fontSize: 17,
+          gap: 4,
+          padding: '0 4px',
+          // Shrinks on narrow phones so both arrows stay on screen.
+          fontSize: 'clamp(12px, calc(7.5vw - 12px), 16px)',
           fontWeight: 700,
           textTransform: isUnfiltered ? 'none' : 'capitalize',
           whiteSpace: 'nowrap',

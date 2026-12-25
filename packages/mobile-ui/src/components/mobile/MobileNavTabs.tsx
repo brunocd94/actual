@@ -30,11 +30,23 @@ import {
 const NAV_BAR_HEIGHT = 56;
 const ACTION_BUTTON_SIZE = 56;
 const ACTION_MARGIN = 16;
+// How far above the navigation bar the floating button rests.
+const ACTION_GAP = 8;
+// The button only moves after being held still this long.
+const HOLD_TO_MOVE_MS = 2000;
+// A finger resting on the screen still drifts a few pixels.
+const HOLD_TOLERANCE = 8;
 const NOTIFICATION_GAP = 15;
 
 export const MOBILE_NAV_HEIGHT = NAV_BAR_HEIGHT;
 export const MOBILE_ACTION_INSET =
   NAV_BAR_HEIGHT + ACTION_BUTTON_SIZE + ACTION_MARGIN;
+
+// Bottom padding that clears the bar, which grows by the Android system
+// navigation area.
+export function mobileNavClearance(extra = 0) {
+  return `calc(${NAV_BAR_HEIGHT + extra}px + env(safe-area-inset-bottom))`;
+}
 
 export function MobileNavTabs() {
   const { t } = useTranslation();
@@ -71,11 +83,21 @@ export function MobileNavTabs() {
       return null;
     }
   });
+  const navRef = useRef<HTMLDivElement>(null);
+  const [navHeight, setNavHeight] = useState(NAV_BAR_HEIGHT);
   const dragOffset = useRef({ x: 0, y: 0 });
   const dragStartPointer = useRef({ x: 0, y: 0 });
-  const isDragging = useRef(false);
-  const hasDraggedFab = useRef(false);
+  const isPressing = useRef(false);
+  const holdTimer = useRef<number>(undefined);
+  const [isMovingFab, setIsMovingFab] = useState(false);
+  const canMoveFab = useRef(false);
   const suppressFabPress = useRef(false);
+  useEffect(() => {
+    setNavHeight(navRef.current?.offsetHeight || NAV_BAR_HEIGHT);
+  }, [isNarrowWidth]);
+
+  useEffect(() => () => window.clearTimeout(holdTimer.current), []);
+
   useEffect(() => {
     setIsQuickActionsOpen(false);
   }, [pathname]);
@@ -118,6 +140,14 @@ export function MobileNavTabs() {
     { name: t('Planejamento'), path: '/budget', Icon: AppFlagIcon },
   ];
 
+  // The router only knows the link's own address: the home screen lives under
+  // /reports, and a single account is still part of Accounts.
+  const sectionPath = pathname.startsWith('/reports')
+    ? '/home'
+    : /^\/accounts\/(?!all(\/|$))/.test(pathname)
+      ? '/accounts'
+      : null;
+
   const quickActions = [
     {
       label: t('Transferência'),
@@ -144,22 +174,20 @@ export function MobileNavTabs() {
     (typeof window === 'undefined'
       ? ACTION_MARGIN
       : window.innerWidth - ACTION_MARGIN - ACTION_BUTTON_SIZE);
-  const fabTop =
-    fabPosition?.top ??
-    (typeof window === 'undefined'
+  // Also applied to a saved position, so the button never covers the bar.
+  const lowestFabTop =
+    typeof window === 'undefined'
       ? ACTION_MARGIN
-      : window.innerHeight -
-        NAV_BAR_HEIGHT -
-        ACTION_MARGIN -
-        ACTION_BUTTON_SIZE);
+      : window.innerHeight - navHeight - ACTION_GAP - ACTION_BUTTON_SIZE;
+  const fabTop = Math.min(fabPosition?.top ?? lowestFabTop, lowestFabTop);
   const quickMenuLeft = fabLeft + ACTION_BUTTON_SIZE / 2 - 40;
   const quickMenuTop = Math.max(64, fabTop - quickActions.length * 76);
 
   const handleFabPointerDown = (
     event: ReactPointerEvent<HTMLButtonElement>,
   ) => {
-    isDragging.current = true;
-    hasDraggedFab.current = false;
+    isPressing.current = true;
+    canMoveFab.current = false;
     suppressFabPress.current = false;
     dragStartPointer.current = {
       x: event.clientX,
@@ -172,21 +200,32 @@ export function MobileNavTabs() {
     if (typeof event.currentTarget.setPointerCapture === 'function') {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
+    window.clearTimeout(holdTimer.current);
+    holdTimer.current = window.setTimeout(() => {
+      canMoveFab.current = true;
+      suppressFabPress.current = true;
+      setIsQuickActionsOpen(false);
+      setIsMovingFab(true);
+    }, HOLD_TO_MOVE_MS);
   };
 
   const handleFabPointerMove = (
     event: ReactPointerEvent<HTMLButtonElement>,
   ) => {
-    if (!isDragging.current) {
+    if (!isPressing.current) {
       return;
     }
 
-    if (
-      Math.abs(event.clientX - dragStartPointer.current.x) > 4 ||
-      Math.abs(event.clientY - dragStartPointer.current.y) > 4
-    ) {
-      hasDraggedFab.current = true;
-      suppressFabPress.current = true;
+    if (!canMoveFab.current) {
+      // Sliding off before the hold ends is neither a tap nor a move.
+      if (
+        Math.abs(event.clientX - dragStartPointer.current.x) > HOLD_TOLERANCE ||
+        Math.abs(event.clientY - dragStartPointer.current.y) > HOLD_TOLERANCE
+      ) {
+        window.clearTimeout(holdTimer.current);
+        suppressFabPress.current = true;
+      }
+      return;
     }
 
     const left = Math.min(
@@ -194,29 +233,33 @@ export function MobileNavTabs() {
       Math.max(ACTION_MARGIN, event.clientX - dragOffset.current.x),
     );
     const top = Math.min(
-      window.innerHeight - NAV_BAR_HEIGHT - ACTION_MARGIN - ACTION_BUTTON_SIZE,
+      lowestFabTop,
       Math.max(ACTION_MARGIN, event.clientY - dragOffset.current.y),
     );
     setFabPosition({ left, top });
   };
 
   const handleFabPointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!isDragging.current) {
+    if (!isPressing.current) {
       return;
     }
-    isDragging.current = false;
-    suppressFabPress.current = hasDraggedFab.current;
+    isPressing.current = false;
+    canMoveFab.current = false;
+    window.clearTimeout(holdTimer.current);
+    setIsMovingFab(false);
     if (typeof event.currentTarget.releasePointerCapture === 'function') {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
+    // The press event of this same touch can still arrive after this one.
     window.setTimeout(() => {
       suppressFabPress.current = false;
-    }, 0);
+    }, 100);
   };
 
   return (
     <>
       <View
+        ref={navRef}
         role="navigation"
         aria-label={t('Main navigation')}
         style={{
@@ -248,9 +291,10 @@ export function MobileNavTabs() {
               gap: 2,
               display: 'flex',
               flexDirection: 'column',
-              color: isActive
-                ? theme.mobileNavItemSelected
-                : theme.mobileNavItem,
+              color:
+                isActive || path === sectionPath
+                  ? theme.mobileNavItemSelected
+                  : theme.mobileNavItem,
               fontFamily: 'inherit',
               fontSize: 12,
               textDecoration: 'none',
@@ -258,8 +302,28 @@ export function MobileNavTabs() {
               userSelect: 'none',
             })}
           >
-            <Icon size={24} />
-            {name}
+            {({ isActive: isLinkActive }) => {
+              const isActive = isLinkActive || path === sectionPath;
+              return (
+                <>
+                  {/* A soft pill marks the current page. */}
+                  <View
+                    style={{
+                      padding: '3px 14px',
+                      borderRadius: 14,
+                      backgroundColor: isActive
+                        ? `color-mix(in srgb, ${theme.mobileNavItemSelected} 20%, transparent)`
+                        : 'transparent',
+                    }}
+                  >
+                    <Icon size={22} />
+                  </View>
+                  <Text style={{ fontWeight: isActive ? 700 : 400 }}>
+                    {name}
+                  </Text>
+                </>
+              );
+            }}
           </NavLink>
         ))}
       </View>
@@ -377,10 +441,18 @@ export function MobileNavTabs() {
           borderRadius: '50%',
           border: 'none',
           touchAction: 'none',
+          // Holding must not select text or open the system menu.
+          userSelect: 'none',
+          WebkitTouchCallout: 'none',
           backgroundColor: theme.accent,
           color: theme.buttonPrimaryText,
           boxShadow: styles.shadowLarge.boxShadow,
-          transform: isQuickActionsOpen ? 'rotate(45deg)' : undefined,
+          // Grows once it can be moved.
+          transform: isMovingFab
+            ? 'scale(1.2)'
+            : isQuickActionsOpen
+              ? 'rotate(45deg)'
+              : undefined,
           ...((!isNarrowWidth || isFabHidden) && { display: 'none' }),
         }}
       >
