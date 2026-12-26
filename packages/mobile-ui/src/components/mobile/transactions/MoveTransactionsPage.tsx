@@ -36,6 +36,7 @@ import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { useQuery } from '#hooks/useQuery';
 import { useQuickStatus } from '#hooks/useQuickStatus';
+import { useSelectedMonth } from '#hooks/useSelectedMonth';
 import { useTags } from '#hooks/useTags';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
@@ -60,7 +61,7 @@ export function MoveTransactionsPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { showSuccess, showError } = useQuickStatus();
-  const [month, setMonth] = useState(monthUtils.currentMonth());
+  const [month, setMonth] = useSelectedMonth();
   const [allMonths, setAllMonths] = useState(false);
   const [action, setAction] = useState<BatchAction>('account');
   const [sourceAccountId, setSourceAccountId] = useState('');
@@ -267,9 +268,7 @@ export function MoveTransactionsPage() {
             <Button
               variant="bare"
               aria-label={t('Previous month')}
-              onPress={() =>
-                setMonth(current => monthUtils.subMonths(current, 1))
-              }
+              onPress={() => setMonth(monthUtils.subMonths(month, 1))}
               style={{ padding: '4px 10px' }}
             >
               ‹
@@ -280,9 +279,7 @@ export function MoveTransactionsPage() {
             <Button
               variant="bare"
               aria-label={t('Next month')}
-              onPress={() =>
-                setMonth(current => monthUtils.addMonths(current, 1))
-              }
+              onPress={() => setMonth(monthUtils.addMonths(month, 1))}
               style={{ padding: '4px 10px' }}
             >
               ›

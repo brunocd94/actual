@@ -20,8 +20,10 @@ import { useMatch } from 'react-router';
 
 import { Button } from '@myfinances/components/button';
 import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
-import { SvgDelete } from '@myfinances/components/icons/v0';
-import { SvgDotsHorizontalTriple } from '@myfinances/components/icons/v1';
+import {
+  SvgClose,
+  SvgDotsHorizontalTriple,
+} from '@myfinances/components/icons/v1';
 import { Menu } from '@myfinances/components/menu';
 import type { MenuItem, MenuItemObject } from '@myfinances/components/menu';
 import { Popover } from '@myfinances/components/popover';
@@ -95,6 +97,8 @@ type TransactionListProps = {
   isReconciling?: boolean;
   onToggleTransactionCleared?: (transaction: TransactionEntity) => void;
   invoiceNames?: ReadonlyMap<string, string>;
+  // A date to list a transaction under, in place of its own.
+  shownDates?: ReadonlyMap<string, string>;
   onOpenInvoice?: (id: string) => void;
   showAccountName?: boolean;
   emptyTitle?: string;
@@ -123,6 +127,7 @@ export function TransactionList({
   isReconciling = false,
   onToggleTransactionCleared,
   invoiceNames,
+  shownDates,
   onOpenInvoice,
   showAccountName = false,
   emptyTitle,
@@ -141,13 +146,14 @@ export function TransactionList({
       transactions: TransactionEntity[];
     }[] = [];
     transactions.forEach(transaction => {
+      const date = shownDates?.get(transaction.id) ?? transaction.date;
       if (
         sections.length === 0 ||
-        transaction.date !== sections[sections.length - 1].date
+        date !== sections[sections.length - 1].date
       ) {
         sections.push({
-          id: `${isPreviewId(transaction.id) ? 'preview/' : ''}${transaction.date}`,
-          date: transaction.date,
+          id: `${isPreviewId(transaction.id) ? 'preview/' : ''}${date}`,
+          date,
           transactions: [],
         });
       }
@@ -155,7 +161,7 @@ export function TransactionList({
       sections[sections.length - 1].transactions.push(transaction);
     });
     return sections;
-  }, [transactions]);
+  }, [transactions, shownDates]);
 
   const dispatchSelected = useSelectedDispatch();
   const selectedTransactions = useSelectedItems();
@@ -341,7 +347,7 @@ export function TransactionList({
                       monthUtils.getYear(section.date) ===
                         monthUtils.getYear(monthUtils.currentDay())
                         ? 'EEEE, d MMM'
-                        : 'EEEE, d MMM yyyy',
+                        : 'EEEE, d MMM yy',
                       locale,
                     )}
                   </Header>
@@ -581,7 +587,7 @@ function SelectedTransactionsFloatingActionBar({
               }
             }}
           >
-            <SvgDelete width={10} height={10} />
+            <SvgClose width={10} height={10} />
           </Button>
           <Text style={styles.mediumText}>
             {selectedTransactions.size}{' '}

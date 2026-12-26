@@ -85,15 +85,18 @@ export function OptionList({ groups, selected, onSelect }: OptionListProps) {
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: spacing.sm,
-                padding: `${spacing.sm}px ${spacing.sm}px 2px`,
+                marginTop: spacing.sm,
+                padding: spacing.sm,
+                borderRadius: 8,
+                backgroundColor: `color-mix(in srgb, ${theme.buttonPrimaryBackground} 14%, transparent)`,
               }}
             >
               {group.icon}
               <Text
                 style={{
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: 700,
-                  color: theme.pageTextSubdued,
+                  color: theme.pageText,
                 }}
               >
                 {group.label}
@@ -118,8 +121,8 @@ export function OptionList({ groups, selected, onSelect }: OptionListProps) {
                   textAlign: 'left',
                   borderBottom: `1px solid ${theme.tableBorder}`,
                   borderRadius: 0,
-                  // Sets the options of a marked group apart from its name.
-                  ...(group.icon && { paddingLeft: 26 }),
+                  // Sets the options of a group apart from its name.
+                  ...(group.label && { marginLeft: 28 }),
                 }}
               >
                 {option.icon}

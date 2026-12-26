@@ -60,7 +60,38 @@ test.describe('Mobile Expense Chart', () => {
     await page?.close();
   });
 
-  test('matches the home total by due date and switches to purchase date', async () => {
+  test('shows income by category, adding up to the home total', async () => {
+    await page.goto('/home');
+    const income = page.getByTestId('home-income');
+    await income
+      .getByRole('button', { name: 'See income by category' })
+      .click();
+    await expect(page).toHaveURL(/type=income$/);
+    // The home has a chart of its own, still on screen until this one opens.
+    await expect(
+      page.getByRole('heading', { name: 'Income by category' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('expense-chart-total')).toHaveCount(1);
+    const total = await page.getByTestId('expense-chart-total').innerText();
+
+    await page.goto('/home');
+    await expect(page.getByTestId('home-income')).toContainText(total);
+  });
+
+  test('opens the charts from the category tables of the planning', async () => {
+    await page.goto('/budget?view=evolution');
+    const income = page.getByTestId('evolution-income');
+    await income.getByRole('button', { name: 'See chart' }).click();
+    await expect(page).toHaveURL(/type=income$/);
+
+    await page.goBack();
+    const expense = page.getByTestId('evolution-expense');
+    await expense.getByRole('button', { name: 'See chart' }).click();
+    await expect(page).toHaveURL(/type=expense$/);
+    await expect(page.getByTestId('expense-chart-total')).toBeVisible();
+  });
+
+  test('matches the home total, counting cards by due date', async () => {
     await page.goto('/home');
     await page.getByRole('button', { name: 'See by category' }).click();
 
@@ -77,11 +108,10 @@ test.describe('Mobile Expense Chart', () => {
     await group.click();
     await expect(december).toBeVisible();
     await expect(january).toHaveCount(0);
-
-    await page.getByRole('button', { name: 'Purchase date' }).click();
-    await group.click();
-    await expect(january).toBeVisible();
-    await expect(december).toHaveCount(0);
+    // There is no other way to date the expenses.
+    await expect(
+      page.getByRole('button', { name: 'Purchase date' }),
+    ).toHaveCount(0);
 
     await page.goto('/home');
     await expect(page.getByTestId('home-expense')).toContainText(dueTotal);

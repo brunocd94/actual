@@ -63,6 +63,7 @@ import { useMoneyInput } from '#hooks/useMoneyInput';
 import { useNavigate } from '#hooks/useNavigate';
 import { useQuickStatus } from '#hooks/useQuickStatus';
 import { useSchedules } from '#hooks/useSchedules';
+import { useSelectedMonth } from '#hooks/useSelectedMonth';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
 import { getFixedSchedules } from '#util/fixedEntries';
@@ -98,9 +99,7 @@ export function MobileCreditCardsPage() {
   // Set when arriving from the invoice totals of the home screen.
   const [searchParams] = useSearchParams();
   const linkedMonth = searchParams.get('month');
-  const [selectedMonth, setSelectedMonth] = useState(
-    () => linkedMonth ?? monthUtils.currentMonth(),
-  );
+  const [selectedMonth, setSelectedMonth] = useSelectedMonth();
   const { mutateAsync: saveCreditCard, isPending: isSaving } =
     useSaveCreditCardMutation();
   const { mutateAsync: deleteCreditCard } = useDeleteCreditCardMutation();

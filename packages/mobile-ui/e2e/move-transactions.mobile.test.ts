@@ -120,7 +120,7 @@ test.describe('Mobile Move Transactions', () => {
   test('opens the expense chart from the home screen', async () => {
     await page.goto('/home');
     await page.getByRole('button', { name: 'See by category' }).click();
-    await expect(page).toHaveURL(/\/expense-chart\?month=\d{4}-\d{2}$/);
+    await expect(page).toHaveURL(/\/expense-chart$/);
     await expect(
       page.getByRole('heading', { name: 'Expenses by category' }),
     ).toBeVisible();

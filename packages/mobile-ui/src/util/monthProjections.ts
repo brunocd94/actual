@@ -1,6 +1,10 @@
 import * as monthUtils from '@myfinances/core/shared/months';
+import { getScheduledAmount } from '@myfinances/core/shared/schedules';
+import type { ScheduleStatuses } from '@myfinances/core/shared/schedules';
 
-import { buildForecast } from './planning';
+import { getPurchaseInvoiceDates } from '#components/mobile/transactions/installments';
+
+import { buildForecast, getPendingOccurrences } from './planning';
 import type { PlanningTransaction } from './planning';
 
 type Money = Pick<
@@ -69,4 +73,117 @@ export function getMonthProjections({
       expenses: found ? Math.abs(found.outflow) : 0,
     };
   });
+}
+
+// The income or expenses of the fixed entries of a month not posted yet, by
+// category. On a card they count when the invoice falls due.
+export function getFixedCategoryEntries({
+  type,
+  month,
+  today,
+  accounts,
+  cards,
+  schedules,
+  ...data
+}: Omit<Money, 'invoices'> & {
+  type: 'income' | 'expense';
+  month: string;
+  today: string;
+  statuses?: Parameters<typeof buildForecast>[0]['statuses'];
+}) {
+  const currentMonth = monthUtils.getMonth(today);
+  const ahead = monthUtils.differenceInCalendarMonths(month, currentMonth);
+  const forecast = buildForecast({
+    ...data,
+    cards,
+    schedules,
+    today,
+    monthCount: Math.max(0, ahead) + 1,
+    balance: 0,
+    accounts: accounts
+      .filter(account => !account.offbudget)
+      .map(account => ({ ...account, include_in_total: 1 as const })),
+    futureTransactions: [],
+    invoices: [],
+  });
+  const byId = new Map(schedules.map(schedule => [schedule.id, schedule]));
+
+  return forecast.flatMap(found =>
+    found.items.flatMap(item => {
+      const schedule = byId.get(item.id.split(':')[0]);
+      if (!schedule || found.month !== month) {
+        return [];
+      }
+      if (type === 'income' ? item.amount <= 0 : item.amount >= 0) {
+        return [];
+      }
+      const category = schedule._actions?.find(
+        action => action.op === 'set' && action.field === 'category',
+      )?.value;
+
+      return {
+        amount: item.amount,
+        category: typeof category === 'string' ? category : null,
+      };
+    }),
+  );
+}
+
+// What the fixed entries not posted yet will add to or take from each account
+// by the end of a month. A fixed entry on a card weighs on the account that
+// pays it, when the invoice falls due.
+export function getFixedBalanceByAccount({
+  month,
+  today,
+  schedules,
+  statuses,
+  cards,
+  payees,
+}: Pick<Money, 'schedules' | 'cards' | 'payees'> & {
+  month: string;
+  today: string;
+  statuses?: ScheduleStatuses;
+}) {
+  const changes = new Map<string, number>();
+  // A month already over has nothing left to happen.
+  if (month < monthUtils.getMonth(today)) {
+    return changes;
+  }
+  const monthEnd = monthUtils.lastDayOfMonth(month);
+  const end = `${monthUtils.addMonths(month, 1)}-01`;
+  const add = (account: string, amount: number) =>
+    changes.set(account, (changes.get(account) ?? 0) + amount);
+
+  for (const { schedule, date } of getPendingOccurrences(
+    schedules,
+    end,
+    statuses,
+  )) {
+    const amount = getScheduledAmount(schedule._amount);
+    const card = cards.find(c => c.card_account_id === schedule._account);
+    if (card) {
+      const { dueDate } = getPurchaseInvoiceDates(
+        date,
+        card.closing_day,
+        card.due_day,
+      );
+      if (card.account_id && !card.tombstone && dueDate <= monthEnd) {
+        add(card.account_id, amount);
+      }
+      continue;
+    }
+    const destination = payees.find(
+      payee => payee.id === schedule._payee,
+    )?.transfer_acct;
+    // Paying a card is already counted through its invoices.
+    const isCardPayment = cards.some(c => c.card_account_id === destination);
+    if (date <= monthEnd && !isCardPayment) {
+      add(schedule._account, amount);
+      if (destination) {
+        add(destination, -amount);
+      }
+    }
+  }
+
+  return changes;
 }

@@ -4,6 +4,7 @@ import { closeBudget } from '#budgetfiles/budgetfilesSlice';
 import type { AppDispatch } from '#redux/store';
 
 import { disconnectCloudAccount } from './cloudSync';
+import { replaceScheduledReminders } from './reminderDevice';
 
 // Removes every budget and preference kept on this device and starts over.
 export async function clearLocalData(dispatch: AppDispatch) {
@@ -20,6 +21,7 @@ export async function clearLocalData(dispatch: AppDispatch) {
     }
   }
 
+  await replaceScheduledReminders([]);
   localStorage.clear();
   window.location.assign('/');
 }

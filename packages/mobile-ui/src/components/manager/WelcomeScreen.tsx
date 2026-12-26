@@ -1,11 +1,6 @@
-import React from 'react';
 import { Trans } from 'react-i18next';
 
-import { css, keyframes } from '@emotion/css';
 import { Button } from '@myfinances/components/button';
-import { useResponsive } from '@myfinances/components/hooks/useResponsive';
-import { SvgWallet } from '@myfinances/components/icons/v1';
-import { Paragraph } from '@myfinances/components/paragraph';
 import { styles } from '@myfinances/components/styles';
 import { Text } from '@myfinances/components/text';
 import { theme } from '@myfinances/components/theme';
@@ -13,155 +8,64 @@ import { View } from '@myfinances/components/view';
 import * as Platform from '@myfinances/core/shared/platform';
 
 import { createBudget } from '#budgetfiles/budgetfilesSlice';
-import { useReducedMotion } from '#hooks/useReducedMotion';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
 
 import { CloudRestore } from './CloudRestore';
 
-const fadeInUp = keyframes({
-  from: { opacity: 0, transform: 'translateY(12px)' },
-  to: { opacity: 1, transform: 'translateY(0)' },
-});
-
-function entrance(delay: number) {
-  return css({
-    animationName: fadeInUp,
-    animationDuration: '500ms',
-    animationTimingFunction: 'ease-out',
-    animationFillMode: 'backwards',
-    animationDelay: `${delay}ms`,
-  });
-}
-
 export function WelcomeScreen() {
   const dispatch = useDispatch();
-  const { isNarrowWidth } = useResponsive();
-  const isReducedMotion = useReducedMotion();
-
-  const entranceClass = (delay: number) =>
-    isReducedMotion ? undefined : entrance(delay);
-
-  const buttonStyle = {
-    fontSize: 15,
-    padding: '12px 15px',
-    flexShrink: 0,
-    ...(isNarrowWidth && { minHeight: styles.mobileMinHeight }),
-  };
+  const canSignIn = Platform.isNativeMobileApp && Platform.isAndroid;
 
   return (
     <View
       style={{
         alignItems: 'center',
-        gap: isNarrowWidth ? 25 : 12,
+        gap: 28,
         width: '100%',
-        maxWidth: 480,
-        fontSize: 15,
+        maxWidth: 400,
         maxHeight: '100%',
         overflowY: 'auto',
+        fontSize: 15,
         paddingTop: 20,
         paddingBottom: 'calc(20px + env(safe-area-inset-bottom))',
       }}
     >
-      <View
-        className={entranceClass(0)}
-        style={{ alignItems: 'center', gap: 10, flexShrink: 0 }}
-      >
-        <SvgWallet
-          width={45}
-          height={45}
-          style={{ color: theme.pageTextPositive }}
+      <View style={{ alignItems: 'center', gap: 12, flexShrink: 0 }}>
+        <img
+          src="/android-chrome-192x192.png"
+          alt=""
+          width={96}
+          height={96}
+          style={{ borderRadius: 22 }}
         />
         <Text style={{ ...styles.veryLargeText, textAlign: 'center' }}>
-          <Trans>Welcome to MyFinances</Trans>
+          MyFinances
         </Text>
-        <Text
-          style={{
-            color: theme.pageTextLight,
-            textAlign: 'center',
-            fontStyle: 'italic',
-          }}
-        >
-          <Trans>A clearer view of your money</Trans>
+        <Text style={{ color: theme.pageTextLight, textAlign: 'center' }}>
+          <Trans>Your money, clear and kept on your phone.</Trans>
         </Text>
       </View>
 
-      <View
-        className={entranceClass(150)}
-        style={{ alignItems: 'center', flexShrink: 0 }}
-      >
-        <Paragraph
-          style={{ textAlign: 'center', maxWidth: 400, marginBottom: 0 }}
-        >
-          {Platform.isNativeMobileApp && Platform.isAndroid ? (
-            <Trans>
-              MyFinances helps you understand where your money goes. Your budget
-              stays on this device, with a backup in Google Drive or OneDrive if
-              you sign in.
-            </Trans>
-          ) : (
-            <Trans>
-              Plan your spending, track bills, and understand where your money
-              goes. Your information stays on this device.
-            </Trans>
-          )}
-        </Paragraph>
-      </View>
-
-      <View
-        className={entranceClass(300)}
-        style={{
-          width: '100%',
-          maxWidth: 400,
-          gap: 10,
-          flexShrink: 0,
-          marginTop: 10,
-        }}
-      >
-        {Platform.isNativeMobileApp && Platform.isAndroid && <CloudRestore />}
+      <View style={{ width: '100%', gap: 10, flexShrink: 0 }}>
+        {canSignIn && <CloudRestore />}
         <Button
           variant="primary"
-          autoFocus={!isNarrowWidth}
-          style={buttonStyle}
+          style={{ minHeight: styles.mobileMinHeight, flexShrink: 0 }}
           onPress={() => dispatch(createBudget({}))}
         >
           <Trans>Set up my finances</Trans>
         </Button>
-      </View>
-
-      <View
-        className={entranceClass(450)}
-        style={{
-          alignItems: 'center',
-          gap: isNarrowWidth ? 12 : 5,
-          flexShrink: 0,
-          marginTop: 10,
-        }}
-      >
-        <Text style={{ color: theme.pageTextLight }}>
-          <Trans>Already have a budget file?</Trans>
-        </Text>
         <Button
           variant="bare"
-          style={{ color: theme.pageTextLink }}
+          style={{
+            minHeight: styles.mobileMinHeight,
+            color: theme.pageTextLink,
+          }}
           onPress={() => dispatch(pushModal({ modal: { name: 'import' } }))}
         >
           <Trans>Import my budget</Trans>
         </Button>
-        <Paragraph
-          style={{
-            color: theme.pageTextLight,
-            fontSize: 13,
-            textAlign: 'center',
-            maxWidth: 400,
-            marginTop: 10,
-            marginBottom: 0,
-          }}
-        >
-          <Trans>
-            Start simple. You can adjust your budget whenever you need.
-          </Trans>
-        </Paragraph>
       </View>
     </View>
   );

@@ -18,6 +18,7 @@ import {
 import {
   name as budgetfilesSliceName,
   reducer as budgetfilesSliceReducer,
+  importBudget,
 } from '#budgetfiles/budgetfilesSlice';
 import {
   name as contextMenuSliceName,
@@ -62,6 +63,10 @@ notifyOnRejectedActionsMiddleware.startListening({
   matcher: isRejected,
   effect: (action, { dispatch }) => {
     console.error(action.error);
+    // The import screens explain their own failures.
+    if (action.type === importBudget.rejected.type) {
+      return;
+    }
     dispatch(
       addNotification({
         notification: {

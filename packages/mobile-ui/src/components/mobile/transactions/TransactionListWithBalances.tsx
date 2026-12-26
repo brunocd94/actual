@@ -52,10 +52,10 @@ type TransactionListWithBalancesProps = {
   filtered?: boolean;
   showBalance?: boolean;
   headerContent?: ReactNode;
-  // Shows the search first, followed by `belowSearch`.
-  searchAtTop?: boolean;
+  // Goes right under the search; `headerContent` goes above it.
   belowSearch?: ReactNode;
   invoiceNames?: ReadonlyMap<string, string>;
+  shownDates?: ReadonlyMap<string, string>;
   onOpenInvoice?: (id: string) => void;
   showAccountName?: boolean;
   emptyTitle?: string;
@@ -84,9 +84,9 @@ export function TransactionListWithBalances({
   filtered = false,
   showBalance = true,
   headerContent,
-  searchAtTop = false,
   belowSearch,
   invoiceNames,
+  shownDates,
   onOpenInvoice,
   showAccountName = false,
   emptyTitle,
@@ -113,7 +113,7 @@ export function TransactionListWithBalances({
         <View
           style={{
             flexShrink: 0,
-            marginTop: searchAtTop ? 0 : 10,
+            marginTop: headerContent ? 0 : 10,
           }}
         >
           {showBalance && (
@@ -147,10 +147,9 @@ export function TransactionListWithBalances({
               )}
             </View>
           )}
-          {searchAtTop && search}
-          {belowSearch}
           {headerContent}
-          {!searchAtTop && search}
+          {search}
+          {belowSearch}
         </View>
         <PullToRefresh
           isPullable={!isLoading && !!onRefresh}
@@ -173,6 +172,7 @@ export function TransactionListWithBalances({
             isReconciling={isReconciling}
             onToggleTransactionCleared={onToggleTransactionCleared}
             invoiceNames={invoiceNames}
+            shownDates={shownDates}
             onOpenInvoice={onOpenInvoice}
             showAccountName={showAccountName}
             emptyTitle={emptyTitle}

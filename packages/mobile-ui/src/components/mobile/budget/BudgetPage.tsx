@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
-import * as monthUtils from '@myfinances/core/shared/months';
+import { View } from '@myfinances/components/view';
 import { useQuery } from '@tanstack/react-query';
 
 import { budgetBoundsQueries } from '#budget';
@@ -9,7 +9,7 @@ import { clampMonth } from '#components/budget/MonthsContext';
 import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import { MobileMonthPicker } from '#components/mobile/MobileMonthPicker';
 import { MobilePageHeader, Page } from '#components/Page';
-import { useLocalPref } from '#hooks/useLocalPref';
+import { useSelectedMonth } from '#hooks/useSelectedMonth';
 
 import { EvolutionView } from './planning/EvolutionView';
 import { ForecastView } from './planning/ForecastView';
@@ -22,9 +22,7 @@ export function BudgetPage() {
   const viewParam = searchParams.get('view');
   const view = isPlanningView(viewParam) ? viewParam : 'timeline';
 
-  const currMonth = monthUtils.currentMonth();
-  const [startMonth = currMonth, setStartMonthPref] =
-    useLocalPref('budget.startMonth');
+  const [startMonth, setStartMonthPref] = useSelectedMonth();
   const { data: bounds } = useQuery(budgetBoundsQueries.bounds());
   const monthBounds = bounds ?? { start: startMonth, end: startMonth };
   // Reopening another budget can leave the selected month out of range.
@@ -40,21 +38,22 @@ export function BudgetPage() {
         />
       }
     >
-      <PlanningTabs
-        view={view}
-        onChange={next => setSearchParams({ view: next }, { replace: true })}
-      />
+      {/* The month stays on top, as in the accounts and cards tabs. */}
       {view === 'timeline' && (
-        <>
+        <View style={{ flexShrink: 0, padding: '10px 10px 0' }}>
           <MobileMonthPicker
             month={month}
             minDate={monthBounds.start}
             maxDate={monthBounds.end}
             onChange={setStartMonthPref}
           />
-          <TimelineView month={month} />
-        </>
+        </View>
       )}
+      <PlanningTabs
+        view={view}
+        onChange={next => setSearchParams({ view: next }, { replace: true })}
+      />
+      {view === 'timeline' && <TimelineView month={month} />}
       {view === 'forecast' && <ForecastView />}
       {view === 'evolution' && <EvolutionView />}
     </Page>

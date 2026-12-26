@@ -30,15 +30,22 @@ export function HomeCard({
         backgroundColor: theme.settingsCardBackground,
       }}
     >
+      {/* A tinted band up to the edges, so the title stands apart. */}
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 8,
+          margin: '-12px -12px 2px',
+          padding: '8px 12px',
+          minHeight: 40,
+          borderRadius: '9px 9px 0 0',
+          borderBottom: `1px solid ${theme.settingsCardBorder}`,
+          backgroundColor: `color-mix(in srgb, ${theme.buttonPrimaryBackground} 14%, transparent)`,
         }}
       >
-        <View style={{ fontWeight: 700 }}>{title}</View>
+        <View style={{ fontWeight: 700, fontSize: 14 }}>{title}</View>
         {onAction && (
           <Button
             variant="bare"

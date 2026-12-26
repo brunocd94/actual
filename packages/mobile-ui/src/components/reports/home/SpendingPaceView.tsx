@@ -11,43 +11,45 @@ import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
 
 import { Amount } from './Amount';
 import { HomeCard } from './HomeCard';
-import { getSpendingPace } from './spendingPace';
+import { getSpendingPace, PACE_MONTHS } from './spendingPace';
 
-// This month's spending against last month's, up to the same day.
+// This month's spending against the two before it, up to the same day.
 export function SpendingPaceView() {
   const { t } = useTranslation();
   const locale = useLocale();
   const today = monthUtils.currentDay();
-  const month = monthUtils.getMonth(today);
-  const previous = monthUtils.subMonths(month, 1);
+  const first = monthUtils.subMonths(
+    monthUtils.getMonth(today),
+    PACE_MONTHS - 1,
+  );
   const { data: expenses } = useQuery<{ date: string; amount: number }>(
     () =>
       q('transactions')
         .filter({
-          $and: [
-            { date: { $gte: `${previous}-01` } },
-            { date: { $lte: today } },
-          ],
+          $and: [{ date: { $gte: `${first}-01` } }, { date: { $lte: today } }],
           amount: { $lt: 0 },
           'account.offbudget': false,
           'payee.transfer_acct': null,
           ...COUNTED_IN_TOTALS,
         })
         .select(['date', 'amount']),
-    [previous, today],
+    [first, today],
   );
-  const pace = getSpendingPace(expenses ?? [], today);
-  const rows = [
-    { month, amount: pace.current },
-    { month: previous, amount: pace.previous },
-  ];
-  const largest = Math.max(pace.current, pace.previous, 1);
-  const difference = pace.current - pace.previous;
+  const rows = getSpendingPace(expenses ?? [], today);
+  const [current, ...previous] = rows;
+  const largest = Math.max(1, ...rows.map(row => row.amount));
+  // Months without spending would pull the average down.
+  const spent = previous.filter(row => row.amount > 0);
+  const average =
+    spent.reduce((sum, row) => sum + row.amount, 0) / (spent.length || 1);
+  const difference = current.amount - average;
 
   return (
     <HomeCard testId="home-pace" title={<Trans>Ritmo de gastos</Trans>}>
       <View style={{ fontSize: 12, color: theme.pageTextSubdued }}>
-        {t('Até o dia {{day}} de cada mês', { day: Number(today.slice(8)) })}
+        {t('Gastos até o dia {{day}} de cada mês.', {
+          day: Number(today.slice(8)),
+        })}
       </View>
       {rows.map((row, index) => (
         <View key={row.month} style={{ gap: 2 }}>
@@ -60,15 +62,25 @@ export function SpendingPaceView() {
           <View
             aria-hidden="true"
             style={{
-              height: 6,
-              width: `${(row.amount / largest) * 100}%`,
-              borderRadius: 6,
-              backgroundColor: index === 0 ? theme.accent : theme.tableBorder,
+              height: 8,
+              borderRadius: 8,
+              overflow: 'hidden',
+              backgroundColor: theme.tableBorder,
             }}
-          />
+          >
+            <View
+              style={{
+                height: '100%',
+                width: `${(row.amount / largest) * 100}%`,
+                backgroundColor: theme.reportsNumberNegative,
+                // This month stands out from the ones before.
+                opacity: index === 0 ? 1 : 0.5,
+              }}
+            />
+          </View>
         </View>
       ))}
-      {pace.previous > 0 && (
+      {average > 0 && (
         <View
           style={{
             fontSize: 12,
@@ -80,11 +92,11 @@ export function SpendingPaceView() {
           }}
         >
           {difference > 0
-            ? t('{{percent}}% acima do mês anterior', {
-                percent: Math.round((difference / pace.previous) * 100),
+            ? t('{{percent}}% acima da média dos meses anteriores', {
+                percent: Math.round((difference / average) * 100),
               })
-            : t('{{percent}}% abaixo do mês anterior', {
-                percent: Math.round((-difference / pace.previous) * 100),
+            : t('{{percent}}% abaixo da média dos meses anteriores', {
+                percent: Math.round((-difference / average) * 100),
               })}
         </View>
       )}

@@ -9,7 +9,7 @@ O app precisa de um ID de aplicativo registrado na Microsoft. Sem ele, o botão
    organizacional e contas pessoais da Microsoft**.
 3. Em **Autenticação > Adicionar uma plataforma > Aplicativos móveis e de
    desktop**, informe o URI de redirecionamento personalizado
-   `org.myfinances://microsoft-auth`.
+   `org.myfinances://auth`.
 4. Em **Permissões de API > Microsoft Graph > Delegadas**, adicione
    `User.Read`, `Files.ReadWrite.AppFolder` e `offline_access`.
 5. Copie o **ID do aplicativo (cliente)** para `microsoft_client_id` em

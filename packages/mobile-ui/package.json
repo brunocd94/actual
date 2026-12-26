@@ -75,6 +75,8 @@
     "#components/mobile/transactions/monthlyInvoiceGroups": "./src/components/mobile/transactions/monthlyInvoiceGroups.ts",
     "#components/mobile/transactions/useOpenMobileTransaction": "./src/components/mobile/transactions/useOpenMobileTransaction.ts",
     "#components/reports/spreadsheets/*": "./src/components/reports/spreadsheets/*.ts",
+    "#components/mobile/reports/expenseSlices": "./src/components/mobile/reports/expenseSlices.ts",
+    "#components/reports/useHomeTotals": "./src/components/reports/useHomeTotals.ts",
     "#components/reports/useMonthProjections": "./src/components/reports/useMonthProjections.ts",
     "#components/schedules/schedule-edit-utils": "./src/components/schedules/schedule-edit-utils.ts",
     "#components/select/getFirstDayOfWeek": "./src/components/select/getFirstDayOfWeek.ts",
@@ -133,6 +135,7 @@
     "typecheck": "tsgo -b && tsc-strict"
   },
   "dependencies": {
+    "@capacitor/local-notifications": "^8",
     "@flaticon/flaticon-uicons": "^3.3.1",
     "@fontsource-variable/roboto": "^5.3.0"
   },
@@ -178,6 +181,7 @@
     "date-fns": "^4.4.0",
     "downshift": "9.4.0",
     "es-toolkit": "^1.52.0",
+    "fflate": "^0.8.3",
     "fzf": "^0.5.2",
     "hyperformula": "^3.5.0",
     "i18next": "^27.2.11",

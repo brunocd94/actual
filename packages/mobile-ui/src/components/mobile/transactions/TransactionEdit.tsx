@@ -122,6 +122,7 @@ import { aqlQuery } from '#queries/aqlQuery';
 import { useDispatch, useSelector } from '#redux';
 import { setLastTransaction } from '#transactions/transactionsSlice';
 import { getErrorNotification } from '#util/errorNotification';
+import { formatAccountAmount } from '#util/formatAccountAmount';
 import { getStatusLabel } from '#util/schedule';
 import {
   calculateFutureTransactionInfo,
@@ -831,6 +832,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
     const { t } = useTranslation();
     const { showSuccess } = useQuickStatus();
     const navigate = useNavigate();
+    const format = useFormat();
     const locale = useLocale();
     const dispatch = useDispatch();
     const [showHiddenCategories] = useLocalPref('budget.showHiddenCategories');
@@ -2064,7 +2066,7 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 style={{
                   margin: `10px ${styles.mobileEditingPadding}px 0`,
                   padding: '0 12px',
-                  minHeight: 58,
+                  minHeight: styles.mobileMinHeight,
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -2091,16 +2093,28 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                     onChange={count =>
                       setInstallments(Number.parseInt(count, 10))
                     }
-                    style={{ minHeight: 58 }}
                     groups={[
                       {
                         options: Array.from(
                           { length: 24 },
                           (_, index) => index + 2,
-                        ).map(count => ({
-                          value: String(count),
-                          label: t('{{count}} parcelas', { count }),
-                        })),
+                        ).map(count => {
+                          // Rounded: the cents left over go on the last one.
+                          const share = Math.round(
+                            amountToInteger(
+                              Math.abs(Number(transaction.amount) || 0),
+                            ) / count,
+                          );
+                          return {
+                            value: String(count),
+                            label: share
+                              ? t('{{number}} parcelas de {{value}}', {
+                                  number: count,
+                                  value: formatAccountAmount(share, format),
+                                })
+                              : t('{{count}} parcelas', { count }),
+                          };
+                        }),
                       },
                     ]}
                   />

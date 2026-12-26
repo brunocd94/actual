@@ -15,28 +15,13 @@ import { ImportProgress } from '#components/modals/manager/ImportProgress';
 import { useNavigate } from '#hooks/useNavigate';
 import { useDispatch } from '#redux';
 
+import { getImportError } from './getImportError';
+
 export function ImportYNAB5Modal() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [error, setError] = useState<string | null>(null);
-
-  function getErrorMessage(error: string): string {
-    switch (error) {
-      case 'parse-error':
-        return t(
-          'Unable to parse file. Please select a JSON file exported from nYNAB.',
-        );
-      case 'not-ynab5':
-        return t(
-          'This file is not valid. Please select a JSON file exported from nYNAB.',
-        );
-      default:
-        return t(
-          'An unknown error occurred while importing. Please report this as a new issue on GitHub.',
-        );
-    }
-  }
 
   const [importing, setImporting] = useState(false);
 
@@ -49,10 +34,12 @@ export function ImportYNAB5Modal() {
       setImporting(true);
       setError(null);
       try {
-        await dispatch(importBudget({ filepath: res[0], type: 'ynab5' }));
+        await dispatch(
+          importBudget({ filepath: res[0], type: 'ynab5' }),
+        ).unwrap();
         void navigate('/budget');
       } catch (err) {
-        setError(err.message);
+        setError(getImportError(err));
       } finally {
         setImporting(false);
       }
@@ -75,8 +62,15 @@ export function ImportYNAB5Modal() {
           />
           <View style={{ ...styles.smallText, lineHeight: 1.5, marginTop: 20 }}>
             {error && (
-              <Block style={{ color: theme.errorText, marginBottom: 15 }}>
-                {getErrorMessage(error)}
+              <Block
+                role="alert"
+                style={{
+                  color: theme.errorText,
+                  marginBottom: 15,
+                  whiteSpace: 'pre-line',
+                }}
+              >
+                {error}
               </Block>
             )}
 
@@ -88,17 +82,8 @@ export function ImportYNAB5Modal() {
             >
               <Paragraph>
                 <Trans>
-                  for instructions on how to migrate your data from YNAB. You
-                  need to export your data as JSON, and that page explains how
-                  to do that.
-                </Trans>
-              </Paragraph>
-              <Paragraph>
-                <Trans>
-                  Once you have exported your data, select the file and My
-                  Finances will import it. Budgets may not match up exactly
-                  because things work slightly differently, but you should be
-                  able to fix up any problems.
+                  Export your nYNAB data as a JSON file and select it here. Some
+                  budget values may differ, because the apps work differently.
                 </Trans>
               </Paragraph>
               {!importing && (

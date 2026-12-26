@@ -12,16 +12,16 @@ import { Amount } from './home/Amount';
 import { HomeCard } from './home/HomeCard';
 import { useMonthProjections } from './useMonthProjections';
 
-const CHART_HEIGHT = 90;
-const DELTA_HEIGHT = 18;
+// The room kept after the longest bar for its value.
+const LABEL_WIDTH = 96;
 
-// Income and expenses side by side for the last three months.
+// Income and expenses of the last three months, confirmed and not.
 export function HomeMonthlyComparison({ month }: { month: string }) {
   const locale = useLocale();
   const months = [2, 1, 0].map(offset => monthUtils.subMonths(month, offset));
   const { data: totals = [] } = useMonthTotals(months);
   const projections = useMonthProjections(months);
-  const columns = totals.map(total => {
+  const rows = totals.map(total => {
     const projection = projections[months.indexOf(total.month)];
     return {
       ...total,
@@ -33,9 +33,11 @@ export function HomeMonthlyComparison({ month }: { month: string }) {
   });
   const max = Math.max(
     1,
-    ...columns.flatMap(column => [
-      column.income + column.expected.income,
-      column.spent + column.expected.expenses,
+    ...rows.flatMap(row => [
+      row.income,
+      row.expected.income,
+      row.spent,
+      row.expected.expenses,
     ]),
   );
 
@@ -63,79 +65,84 @@ export function HomeMonthlyComparison({ month }: { month: string }) {
           <Trans>Não efetivada</Trans>
         </Legend>
       </View>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
-        {columns.map(total => (
+      {rows.map(row => {
+        const confirmed = row.income - row.spent;
+        const hasExpected =
+          row.expected.income > 0 || row.expected.expenses > 0;
+
+        return (
           <View
-            key={total.month}
+            key={row.month}
             data-testid="home-comparison-month"
-            style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 2 }}
+            style={{
+              gap: 3,
+              paddingTop: 8,
+              borderTop: `1px solid ${theme.settingsCardBorder}`,
+            }}
           >
-            <View
-              style={{
-                height: CHART_HEIGHT + DELTA_HEIGHT,
-                justifyContent: 'flex-end',
-                alignItems: 'center',
-                gap: 2,
-              }}
-            >
-              <Delta value={total.income - total.spent} />
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'flex-end',
-                  gap: 4,
-                }}
-              >
-                <Bar
-                  height={total.income / max}
-                  projected={total.expected.income / max}
-                  color={theme.reportsNumberPositive}
-                />
-                <Bar
-                  height={total.spent / max}
-                  projected={total.expected.expenses / max}
-                  color={theme.reportsNumberNegative}
-                />
-              </View>
-            </View>
             <View style={{ fontSize: 12, fontWeight: 700 }}>
-              {monthUtils.format(total.month, 'MMM', locale)}
+              {monthUtils.format(row.month, 'MMM/yy', locale)}
             </View>
-            <Amount
-              value={total.income}
-              style={{ fontSize: 11, color: theme.reportsNumberPositive }}
+            <Bar
+              value={row.income}
+              max={max}
+              color={theme.reportsNumberPositive}
             />
-            {total.expected.income > 0 && (
-              <ProjectedAmount
-                value={total.expected.income}
+            {row.expected.income > 0 && (
+              <Bar
+                value={row.expected.income}
+                max={max}
                 color={theme.reportsNumberPositive}
+                isProjected
               />
             )}
-            <Amount
-              value={total.spent}
-              style={{ fontSize: 11, color: theme.reportsNumberNegative }}
+            <Bar
+              value={row.spent}
+              max={max}
+              color={theme.reportsNumberNegative}
             />
-            {total.expected.expenses > 0 && (
-              <ProjectedAmount
-                value={total.expected.expenses}
+            {row.expected.expenses > 0 && (
+              <Bar
+                value={row.expected.expenses}
+                max={max}
                 color={theme.reportsNumberNegative}
+                isProjected
+              />
+            )}
+            <Difference
+              label={<Trans>Diferença só das efetivadas</Trans>}
+              value={confirmed}
+            />
+            {hasExpected && (
+              <Difference
+                label={<Trans>Diferença com as não efetivadas</Trans>}
+                value={confirmed + row.expected.income - row.expected.expenses}
               />
             )}
           </View>
-        ))}
-      </View>
+        );
+      })}
     </HomeCard>
   );
 }
 
-// Income minus expenses of the month, above its bars.
-function Delta({ value }: { value: number }) {
+// Income minus expenses of the month.
+function Difference({ label, value }: { label: ReactNode; value: number }) {
   return (
-    <View data-testid="home-comparison-delta">
+    <View
+      data-testid="home-comparison-delta"
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 8,
+        fontSize: 12,
+        color: theme.pageTextSubdued,
+      }}
+    >
+      <View>{label}</View>
       <Amount
         value={value}
         style={{
-          fontSize: 11,
           fontWeight: 700,
           color:
             value < 0
@@ -143,22 +150,6 @@ function Delta({ value }: { value: number }) {
               : theme.reportsNumberPositive,
         }}
       />
-    </View>
-  );
-}
-
-// Expected money, on top of what was confirmed.
-function ProjectedAmount({ value, color }: { value: number; color: string }) {
-  return (
-    <View
-      data-testid="home-comparison-projected"
-      style={{
-        border: `1px dotted ${color}`,
-        borderRadius: 4,
-        padding: '0 4px',
-      }}
-    >
-      <Amount value={value} style={{ fontSize: 10, color }} />
     </View>
   );
 }
@@ -171,33 +162,36 @@ function getProjectedStyle(color: string) {
   };
 }
 
+// A horizontal bar with its value written at the end.
 function Bar({
-  height,
-  projected,
+  value,
+  max,
   color,
+  isProjected = false,
 }: {
-  height: number;
-  projected: number;
+  value: number;
+  max: number;
   color: string;
+  isProjected?: boolean;
 }) {
   return (
-    <View style={{ width: 24, gap: 1 }}>
-      {projected > 0 && (
-        <View
-          style={{
-            ...getProjectedStyle(color),
-            height: Math.max(6, Math.round(projected * CHART_HEIGHT)),
-            borderRadius: '4px 4px 0 0',
-          }}
-        />
-      )}
+    <View
+      data-testid={isProjected ? 'home-comparison-projected' : undefined}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+    >
       <View
+        aria-hidden="true"
         style={{
-          height: Math.max(2, Math.round(height * CHART_HEIGHT)),
-          borderRadius: projected > 0 ? 0 : '4px 4px 0 0',
-          backgroundColor: color,
+          width: `calc((100% - ${LABEL_WIDTH}px) * ${value / max})`,
+          minWidth: isProjected ? 8 : 2,
+          height: 12,
+          borderRadius: '0 4px 4px 0',
+          ...(isProjected
+            ? getProjectedStyle(color)
+            : { backgroundColor: color }),
         }}
       />
+      <Amount value={value} style={{ fontSize: 11, color }} />
     </View>
   );
 }

@@ -3,12 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 import * as monthUtils from '@myfinances/core/shared/months';
 import { q } from '@myfinances/core/shared/query';
 
+import { usePlanningData } from '#components/mobile/budget/planning/usePlanningData';
 import { useCreditCardInvoices, useCreditCards } from '#credit-cards';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
 import { usePayees } from '#hooks/usePayees';
 import { aqlQuery } from '#queries/aqlQuery';
 import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
+import { getFixedCategoryEntries } from '#util/monthProjections';
 
 import {
   buildCardEntriesByDueDate,
@@ -17,26 +19,22 @@ import {
 import type { CardPurchase } from './expenseByCategory';
 import { getExpenseSlices } from './expenseSlices';
 
-export type ExpenseDateBasis = 'due' | 'purchase';
-
-// The expenses of a month by category, card purchases counted when their
-// invoice falls due or on the day of the purchase.
-export function useExpenseByCategory(
-  month: string,
-  dateBasis: ExpenseDateBasis,
-) {
+// The expenses and the income of a month by category, cleared or not, as in the
+// home totals. Card purchases are counted when their invoice falls due.
+export function useCategorySlices(month: string) {
   const [data, setData] = useState<{
     month: string;
     expenses: CardPurchase[];
     payments: number;
     purchases: CardPurchase[];
   } | null>(null);
-  const { data: categoriesData } = useCategories();
+  const { data: categoriesData, isPending: categoriesPending } =
+    useCategories();
   const categories = useMemo(
     () => categoriesData?.list ?? [],
     [categoriesData?.list],
   );
-  const { data: payees = [] } = usePayees();
+  const { data: payees = [], isPending: payeesPending } = usePayees();
   const transferPayeeIds = useMemo(
     () =>
       new Set(
@@ -77,7 +75,8 @@ export function useExpenseByCategory(
             $and: inMonth,
             account: { $oneof: moneyAccounts },
             'account.offbudget': false,
-            ...COUNTED_IN_TOTALS,
+            hide_from_totals: false,
+            starting_balance_flag: false,
           })
           .select('*'),
       ),
@@ -131,57 +130,72 @@ export function useExpenseByCategory(
     cardsPending,
   ]);
 
-  const isLoading = data?.month !== month || invoicesPending || previousPending;
-  const totals = useMemo(() => {
-    if (isLoading) {
-      return [];
-    }
-    // As on the home screen, a card counts when its payment account does.
-    const countedCards = new Map(
-      cards.flatMap(card => {
-        const paying = accounts.find(item => item.id === card.account_id);
-        return card.card_account_id && paying && !paying.offbudget
-          ? [[card.id, card.card_account_id] as const]
-          : [];
-      }),
-    );
-    const countedAccounts = new Set(countedCards.values());
-    const cardEntries =
-      dateBasis === 'due'
-        ? buildCardEntriesByDueDate({
-            cardAccountIds: countedCards,
-            invoices: invoices ?? [],
-            previousInvoices: previousInvoices ?? [],
-            purchases: data.purchases,
-            payments: data.payments,
-            monthEnd,
-          })
-        : data.purchases.filter(
-            purchase =>
-              purchase.date >= monthStart &&
-              countedAccounts.has(purchase.account),
-          );
-    return groupExpenseByCategory(
-      [...data.expenses, ...cardEntries],
-      categories,
-      transferPayeeIds,
-    );
-  }, [
-    isLoading,
-    data,
-    dateBasis,
-    accounts,
-    cards,
-    invoices,
-    previousInvoices,
-    categories,
-    transferPayeeIds,
-    monthStart,
+  const planning = usePlanningData(month);
+  // Without the payees, transfers would pass for income and expenses.
+  const isLoading =
+    data?.month !== month ||
+    payeesPending ||
+    categoriesPending ||
+    invoicesPending ||
+    previousPending ||
+    planning.isLoading;
+  if (isLoading) {
+    return { isLoading, expense: [], income: [] };
+  }
+
+  // Fixed entries still to be posted, as in the home totals.
+  const getFixedEntries = (type: 'income' | 'expense') =>
+    getFixedCategoryEntries({
+      ...planning,
+      type,
+      month,
+      today: monthUtils.currentDay(),
+    });
+  // As on the home screen, a card counts when its payment account does.
+  const countedCards = new Map(
+    cards.flatMap(card => {
+      const paying = accounts.find(item => item.id === card.account_id);
+      return card.card_account_id && paying && !paying.offbudget
+        ? [[card.id, card.card_account_id] as const]
+        : [];
+    }),
+  );
+  const cardEntries = buildCardEntriesByDueDate({
+    cardAccountIds: countedCards,
+    invoices: invoices ?? [],
+    previousInvoices: previousInvoices ?? [],
+    purchases: data.purchases,
+    payments: data.payments,
     monthEnd,
-  ]);
+  });
+  const expense = [
+    ...data.expenses,
+    ...cardEntries,
+    ...getFixedEntries('expense'),
+  ];
+  // The grouping adds up what leaves, so income is turned around for it.
+  const income = [...data.expenses, ...getFixedEntries('income')].map(
+    entry => ({ ...entry, amount: -entry.amount }),
+  );
 
   return {
     isLoading,
-    slices: getExpenseSlices(totals, categoriesData?.grouped ?? []),
+    expense: getExpenseSlices(
+      groupExpenseByCategory(expense, categories, transferPayeeIds),
+      categoriesData?.grouped ?? [],
+    ),
+    // Income sits in a single group, so each of its categories is a slice.
+    income: getExpenseSlices(
+      groupExpenseByCategory(income, categories, transferPayeeIds),
+      categories.map(category => ({ ...category, categories: [category] })),
+    ),
   };
+}
+
+export function useExpenseByCategory(
+  month: string,
+  type: 'income' | 'expense' = 'expense',
+) {
+  const { isLoading, expense, income } = useCategorySlices(month);
+  return { isLoading, slices: type === 'income' ? income : expense };
 }

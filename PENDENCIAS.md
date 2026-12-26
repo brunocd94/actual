@@ -2,6 +2,12 @@
 
 Atualizado em 25/12/2026.
 
+## Emulador
+
+Este PC tem o emulador "MyFinances" (Android 16). Para abrir: `& "$env:ANDROID_HOME\emulator\emulator.exe" -avd MyFinances`. Para instalar o app: `& "$env:ANDROID_HOME\platform-tools\adb.exe" install -r packages\mobile-client\android\app\build\outputs\apk\beta\app-beta.apk`.
+
+- A barra de status e a barra de navegação aparecem brancas sobre o tema escuro (visto no emulador). Falta corrigir.
+
 ## Testar no celular
 
 Só dá para conferir no aparelho, com os dados reais. Fazer backup antes.

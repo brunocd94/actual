@@ -1,46 +1,44 @@
 import type { ReactNode } from 'react';
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@myfinances/components/button';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 import * as monthUtils from '@myfinances/core/shared/months';
-import { q } from '@myfinances/core/shared/query';
 
 import { FinancialText } from '#components/FinancialText';
 import { AccountBadge } from '#components/mobile/accounts/AccountBadge';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useCreditCardInvoices, useCreditCards } from '#credit-cards';
 import { useAccountBalances } from '#hooks/useAccountBalances';
-import { useAccountBalanceSummary } from '#hooks/useAccountBalanceSummary';
 import { useAccounts } from '#hooks/useAccounts';
 import { useFormat } from '#hooks/useFormat';
 import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
-import { useSheetValue } from '#hooks/useSheetValue';
+import { useSelectedMonth } from '#hooks/useSelectedMonth';
 import { useSelector } from '#redux';
 import { isShownOnHome } from '#util/accountHome';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 import { getDueInvoicePath } from '#util/invoicePath';
-import {
-  getCountedCardIds,
-  getDueInvoiceAmount,
-  getExcludedInvoiceAmount,
-} from '#util/monthExpenses';
 
 import { getCurrentDueMonth, getInvoiceColumns } from './homeInvoiceColumns';
 import { HomeInvoiceSection } from './HomeInvoiceSection';
+import { useHomeTotals } from './useHomeTotals';
 
 export function HomeSummary({ month }: { month: string }) {
+  const { t } = useTranslation();
+  const [, setSelectedMonth] = useSelectedMonth();
   const format = useFormat();
   const locale = useLocale();
   const navigate = useNavigate();
-  const { cleared: accountBalance } = useAccountBalanceSummary(month);
-  const { data: accounts = [], isPending: accountsPending } = useAccounts();
-  const { data: cards = [], isPending: cardsPending } = useCreditCards();
-  const endOfMonth = monthUtils.lastDayOfMonth(month);
-  const { data: invoices = [], isPending: invoicesPending } =
-    useCreditCardInvoices(endOfMonth);
+  const {
+    isLoading,
+    balance: accountBalance,
+    income,
+    expenses,
+  } = useHomeTotals(month);
+  const { data: accounts = [] } = useAccounts();
+  const { data: cards = [] } = useCreditCards();
   // Looks ahead far enough to include installments of later months.
   const { data: laterInvoices = [] } = useCreditCardInvoices(
     monthUtils.lastDayOfMonth(monthUtils.addMonths(month, 3)),
@@ -58,108 +56,6 @@ export function HomeSummary({ month }: { month: string }) {
       account.closed === 0 &&
       !cardAccountIds.includes(account.id) &&
       isShownOnHome(account, prefs[`account-home-${account.id}`]),
-  );
-  const query = q('transactions').filter({
-    $and: [
-      { date: { $gte: monthUtils.firstDayOfMonth(month) } },
-      { date: { $lte: endOfMonth } },
-    ],
-    account: { $oneof: accountIds },
-    'account.offbudget': false,
-    'payee.transfer_acct': null,
-    starting_balance_flag: false,
-    hide_from_totals: false,
-  });
-  const paymentQuery = q('transactions')
-    .filter({
-      $and: [
-        { date: { $gte: monthUtils.firstDayOfMonth(month) } },
-        { date: { $lte: endOfMonth } },
-      ],
-      account: { $oneof: accountIds },
-      'account.offbudget': false,
-      'payee.transfer_acct': { $oneof: cardAccountIds },
-      amount: { $lt: 0 },
-    })
-    .options({ splits: 'none' });
-
-  const incomeCleared = useSheetValue<
-    'balance',
-    'selected-balance-home-income-cleared'
-  >({
-    name: 'selected-balance-home-income-cleared',
-    query: query
-      .filter({ cleared: true, amount: { $gt: 0 } })
-      .calculate({ $sum: '$amount' }),
-  });
-  const incomeUncleared = useSheetValue<
-    'balance',
-    'selected-balance-home-income-uncleared'
-  >({
-    name: 'selected-balance-home-income-uncleared',
-    query: query
-      .filter({ cleared: false, amount: { $gt: 0 } })
-      .calculate({ $sum: '$amount' }),
-  });
-  const expenseCleared = useSheetValue<
-    'balance',
-    'selected-balance-home-expense-cleared'
-  >({
-    name: 'selected-balance-home-expense-cleared',
-    query: query
-      .filter({ cleared: true, amount: { $lt: 0 } })
-      .calculate({ $sum: '$amount' }),
-  });
-  const expenseUncleared = useSheetValue<
-    'balance',
-    'selected-balance-home-expense-uncleared'
-  >({
-    name: 'selected-balance-home-expense-uncleared',
-    query: query
-      .filter({ cleared: false, amount: { $lt: 0 } })
-      .calculate({ $sum: '$amount' }),
-  });
-  const paymentsCleared = useSheetValue<
-    'balance',
-    'selected-balance-home-card-payments-cleared'
-  >({
-    name: 'selected-balance-home-card-payments-cleared',
-    query: paymentQuery
-      .filter({ cleared: true })
-      .calculate({ $sum: '$amount' }),
-  });
-  const paymentsUncleared = useSheetValue<
-    'balance',
-    'selected-balance-home-card-payments-uncleared'
-  >({
-    name: 'selected-balance-home-card-payments-uncleared',
-    query: paymentQuery
-      .filter({ cleared: false })
-      .calculate({ $sum: '$amount' }),
-  });
-  const countedCardIds = getCountedCardIds(cards, accounts);
-  const pendingInvoices =
-    getDueInvoiceAmount(invoices, countedCardIds, month) +
-    getDueInvoiceAmount(
-      invoices,
-      countedCardIds,
-      month,
-      undefined,
-      'projected_amount',
-    ) -
-    // Already among the payments still to confirm.
-    getDueInvoiceAmount(
-      invoices,
-      countedCardIds,
-      month,
-      undefined,
-      'scheduled_amount',
-    );
-  // Card purchases left out of totals, taken first from what is still to pay.
-  const excluded = getExcludedInvoiceAmount(invoices, countedCardIds, month);
-  const excludedPending = Math.min(
-    excluded,
-    getDueInvoiceAmount(invoices, countedCardIds, month),
   );
   const invoiceColumns = getInvoiceColumns(
     laterInvoices,
@@ -179,6 +75,8 @@ export function HomeSummary({ month }: { month: string }) {
         ),
     );
     const only = due.length ? due : cards.filter(card => !card.tombstone);
+    // The screen opened shows the month of the invoice.
+    setSelectedMonth(dueMonth);
     void navigate(
       only.length === 1
         ? getDueInvoicePath(only[0], dueMonth, laterInvoices)
@@ -190,19 +88,6 @@ export function HomeSummary({ month }: { month: string }) {
     month: monthUtils.format(column.month, 'MMM/yy', locale),
     onPress: () => openInvoices(column.month),
   });
-  const isLoading =
-    [
-      incomeCleared,
-      incomeUncleared,
-      expenseCleared,
-      expenseUncleared,
-      paymentsCleared,
-      paymentsUncleared,
-    ].some(value => value == null) ||
-    accountsPending ||
-    cardsPending ||
-    invoicesPending;
-
   return (
     <View
       data-testid="home-summary"
@@ -254,28 +139,28 @@ export function HomeSummary({ month }: { month: string }) {
             <SummaryColumn
               label={<Trans>Income</Trans>}
               direction="income"
-              cleared={incomeCleared ?? 0}
-              uncleared={incomeUncleared ?? 0}
+              cleared={income.cleared}
+              uncleared={income.uncleared}
+              footer={
+                <Button
+                  variant="bare"
+                  aria-label={t('Ver receitas por categoria')}
+                  onPress={() => void navigate('/expense-chart?type=income')}
+                  style={{ fontSize: 12, color: theme.pageTextLink }}
+                >
+                  <Trans>Ver por categoria</Trans>
+                </Button>
+              }
             />
             <SummaryColumn
               label={<Trans>Expenses</Trans>}
               direction="expense"
-              cleared={
-                Math.abs(expenseCleared ?? 0) +
-                Math.max(
-                  0,
-                  Math.abs(paymentsCleared ?? 0) - (excluded - excludedPending),
-                )
-              }
-              uncleared={
-                Math.abs((expenseUncleared ?? 0) + (paymentsUncleared ?? 0)) +
-                pendingInvoices -
-                excludedPending
-              }
+              cleared={expenses.cleared}
+              uncleared={expenses.uncleared}
               footer={
                 <Button
                   variant="bare"
-                  onPress={() => void navigate(`/expense-chart?month=${month}`)}
+                  onPress={() => void navigate('/expense-chart')}
                   style={{ fontSize: 12, color: theme.pageTextLink }}
                 >
                   <Trans>Ver por categoria</Trans>

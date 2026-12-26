@@ -8,7 +8,7 @@ import { css } from '@emotion/css';
 import { Button, ButtonWithLoading } from '@myfinances/components/button';
 import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
-import { SvgDelete } from '@myfinances/components/icons/v0';
+import { SvgClose } from '@myfinances/components/icons/v1';
 import { SpaceBetween } from '@myfinances/components/space-between';
 import { styles } from '@myfinances/components/styles';
 import { Text } from '@myfinances/components/text';
@@ -260,7 +260,7 @@ function Notification({
           }}
           onPress={onRemove}
         >
-          <SvgDelete style={{ width: 10, height: 10 }} />
+          <SvgClose style={{ width: 10, height: 10 }} />
         </Button>
 
         {/* Content and action button layout */}

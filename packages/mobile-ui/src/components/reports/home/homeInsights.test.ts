@@ -1,19 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getFreeToSpend, getInstallmentsByMonth } from './homeInsights';
-
-describe('getFreeToSpend', () => {
-  it('takes away what is still to leave, ignoring what is to come in', () => {
-    expect(
-      getFreeToSpend(1000, [
-        { kind: 'invoice', amount: -300 },
-        { kind: 'fixed', amount: -100 },
-        { kind: 'transaction', amount: -50 },
-        { kind: 'fixed', amount: 2000 },
-      ]),
-    ).toEqual({ invoices: 300, others: 150, free: 550 });
-  });
-});
+import { getInstallmentsByMonth } from './homeInsights';
 
 describe('getInstallmentsByMonth', () => {
   it('adds up the installments of later invoices', () => {

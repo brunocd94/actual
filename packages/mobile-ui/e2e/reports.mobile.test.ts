@@ -376,7 +376,7 @@ test.describe('Mobile Reports', () => {
 
     await expect(views).toHaveCount(7);
     await page.getByRole('button', { name: 'Move view down' }).first().click();
-    await expect(views.nth(1)).toContainText('Free until the end of the month');
+    await expect(views.nth(1)).toContainText('Forecast balance at month end');
 
     await page
       .getByRole('button', { name: 'Remove Monthly comparison' })

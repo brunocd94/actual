@@ -43,6 +43,7 @@ import { useFormat } from '#hooks/useFormat';
 import { useHoldToReorder } from '#hooks/useHoldToReorder';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
+import { useSelectedMonth } from '#hooks/useSelectedMonth';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { pushModal, replaceModal } from '#modals/modalsSlice';
 import { useDispatch, useSelector } from '#redux';
@@ -373,7 +374,8 @@ function AllAccountList({
 }: AllAccountListProps) {
   const { t } = useTranslation();
   const format = useFormat();
-  const { cleared, pendingByAccount } = useAccountBalanceSummary(month);
+  const { cleared, projected, pendingByAccount } =
+    useAccountBalanceSummary(month);
   const activeAccounts = accounts.filter(account => account.closed === 0);
   const closedAccounts = accounts.filter(account => account.closed === 1);
   const accountBalances = useAccountBalances(
@@ -490,6 +492,24 @@ function AllAccountList({
                     {formatAccountAmount(cleared, format)}
                   </FinancialText>
                 </PrivacyFilter>
+              )}
+              {projected != null && (
+                <View
+                  data-testid="accounts-projected"
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                    color: theme.pageTextSubdued,
+                  }}
+                >
+                  <Trans>Saldo projetado no fim do mês</Trans>
+                  <PrivacyFilter>
+                    <FinancialText style={{ fontWeight: 700 }}>
+                      {formatAccountAmount(projected, format)}
+                    </FinancialText>
+                  </PrivacyFilter>
+                </View>
               )}
             </View>
             <AccountList
@@ -626,8 +646,7 @@ export function AccountsPage() {
   const [_numberFormat] = useSyncedPref('numberFormat');
   const numberFormat = _numberFormat || 'comma-dot';
   const [hideFraction] = useSyncedPref('hideFraction');
-  const [balanceMonth, setBalanceMonth] = useLocalPref('ui.balanceMonth');
-  const month = balanceMonth ?? monthUtils.currentMonth();
+  const [month, setBalanceMonth] = useSelectedMonth();
 
   const navigate = useNavigate();
 

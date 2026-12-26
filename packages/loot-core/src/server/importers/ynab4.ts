@@ -461,11 +461,11 @@ export async function doImport(data: YNAB4.YFull) {
 export function getBudgetName(filepath) {
   let unixFilepath = filepath.replace(/\\/g, '/');
 
-  if (!/\.zip/.test(unixFilepath)) {
+  if (!/\.zip/i.test(unixFilepath)) {
     return null;
   }
 
-  unixFilepath = unixFilepath.replace(/\.zip$/, '').replace(/.ynab4$/, '');
+  unixFilepath = unixFilepath.replace(/\.zip$/i, '').replace(/.ynab4$/, '');
 
   // Most budgets are named like "Budget~51938D82.ynab4" but sometimes
   // they are only "Budget.ynab4". We only want to grab the name
@@ -489,12 +489,11 @@ function getFile(entries: string[], path: string) {
 }
 
 function join(...paths: string[]): string {
-  return paths.slice(1).reduce(
-    (full, path) => {
-      return full + '/' + path.replace(/^\//, '');
-    },
-    paths[0].replace(/\/$/, ''),
-  );
+  // An empty part, such as a missing root folder, adds no slash.
+  return paths
+    .map(path => path.replace(/^\/|\/$/g, ''))
+    .filter(Boolean)
+    .join('/');
 }
 
 export function parseFile(buffer: Buffer): YNAB4.YFull {

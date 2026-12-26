@@ -1,4 +1,4 @@
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
@@ -20,10 +20,11 @@ type Installment = {
   invoice_month: string | null;
 };
 
-const MONTHS_SHOWN = 6;
+const MONTHS_SHOWN = 4;
 
 // How much of the coming invoices installments already take.
 export function InstallmentsView() {
+  const { t } = useTranslation();
   const locale = useLocale();
   const month = monthUtils.currentMonth();
   const { data: cards = [] } = useCreditCards();
@@ -44,6 +45,21 @@ export function InstallmentsView() {
     month,
   );
 
+  // The later months are added up in one row, so the rows match the total.
+  const rows = months.slice(0, MONTHS_SHOWN).map(item => ({
+    key: item.month,
+    label: monthUtils.format(item.month, 'MMM/yy', locale),
+    amount: item.amount,
+  }));
+  const later = months.slice(MONTHS_SHOWN);
+  if (later.length > 0) {
+    rows.push({
+      key: 'later',
+      label: t('Próximas'),
+      amount: later.reduce((sum, item) => sum + item.amount, 0),
+    });
+  }
+
   return (
     <HomeCard
       testId="home-installments"
@@ -55,17 +71,17 @@ export function InstallmentsView() {
         </View>
       ) : (
         <>
-          {months.slice(0, MONTHS_SHOWN).map(item => (
+          {rows.map(row => (
             <View
-              key={item.month}
+              key={row.key}
               style={{
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 gap: 8,
               }}
             >
-              <View>{monthUtils.format(item.month, 'MMM/yy', locale)}</View>
-              <Amount value={item.amount} style={{ fontWeight: 700 }} />
+              <View>{row.label}</View>
+              <Amount value={row.amount} style={{ fontWeight: 700 }} />
             </View>
           ))}
           <View

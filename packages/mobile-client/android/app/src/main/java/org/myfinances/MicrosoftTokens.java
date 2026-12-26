@@ -25,7 +25,7 @@ import org.json.JSONObject;
  */
 final class MicrosoftTokens {
 
-    static final String REDIRECT_URI = "org.myfinances://microsoft-auth";
+    static final String REDIRECT_URI = "org.myfinances://auth";
     static final String SCOPES = "offline_access User.Read Files.ReadWrite.AppFolder";
     static final String AUTHORITY = "https://login.microsoftonline.com/common/oauth2/v2.0/";
 

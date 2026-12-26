@@ -6,6 +6,7 @@ import {
   SvgCloud,
   SvgCog,
   SvgFolder,
+  SvgNotifications,
   SvgSearch,
   SvgSwap,
 } from '@myfinances/components/icons/v1';
@@ -70,6 +71,11 @@ export function SettingsNav() {
         title={t('Cloud backup')}
         Icon={SvgCloud}
         to="/settings/google-drive"
+      />
+      <SettingsNavLink
+        title={t('Notificações')}
+        Icon={SvgNotifications}
+        to="/settings/notifications"
       />
       <SettingsNavLink
         title={t('Lançamentos fixos')}

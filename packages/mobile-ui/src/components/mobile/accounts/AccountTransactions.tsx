@@ -5,16 +5,15 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
-import { theme } from '@myfinances/components/theme';
-import * as monthUtils from '@myfinances/core/shared/months';
 import type { Query } from '@myfinances/core/shared/query';
 import { isPreviewId } from '@myfinances/core/shared/transactions';
 import type { IntegerAmount } from '@myfinances/core/shared/util';
 import type {
   AccountEntity,
+  CreditCardEntity,
   TransactionEntity,
 } from '@myfinances/core/types/models';
 
@@ -24,7 +23,6 @@ import {
 } from '#accounts';
 import { markAccountRead } from '#accounts/accountsSlice';
 import * as reconciliation from '#accounts/reconciliation';
-import { FinancialText } from '#components/FinancialText';
 import { ReconcilingBanner } from '#components/mobile/accounts/ReconcilingBanner';
 import { TransactionListWithBalances } from '#components/mobile/transactions/TransactionListWithBalances';
 import { useOpenMobileTransaction } from '#components/mobile/transactions/useOpenMobileTransaction';
@@ -32,8 +30,6 @@ import { useAccountPreviewTransactions } from '#hooks/useAccountPreviewTransacti
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
-import { useFormat } from '#hooks/useFormat';
-import { useLocale } from '#hooks/useLocale';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { getSchedulesQuery } from '#hooks/useSchedules';
@@ -49,8 +45,8 @@ import { pushModal } from '#modals/modalsSlice';
 import * as queries from '#queries';
 import { useDispatch } from '#redux';
 import * as bindings from '#spreadsheet/bindings';
-import { formatAccountAmount } from '#util/formatAccountAmount';
 
+import { CardInvoiceMonth } from './CardInvoiceMonth';
 import { getCategoryFilterValues } from './categoryFilterUtils';
 import {
   getTransactionTypeFilter,
@@ -58,13 +54,15 @@ import {
   matchesTransactionType,
 } from './transactionTypeFilter';
 import { useProjectedInvoices } from './useProjectedInvoices';
+import { usePurchaseDates } from './usePurchaseDates';
 
 export function AccountTransactions({
   account,
-  isCreditCard = false,
+  card,
 }: {
   readonly account: AccountEntity;
-  readonly isCreditCard?: boolean;
+  // Set for the account that holds a card's purchases.
+  readonly card?: CreditCardEntity;
 }) {
   const schedulesQuery = useMemo(
     () => getSchedulesQuery(account.id),
@@ -73,26 +71,23 @@ export function AccountTransactions({
 
   return (
     <SchedulesProvider query={schedulesQuery}>
-      <TransactionListWithPreviews
-        account={account}
-        isCreditCard={isCreditCard}
-      />
+      <TransactionListWithPreviews account={account} card={card} />
     </SchedulesProvider>
   );
 }
 
 function TransactionListWithPreviews({
   account,
-  isCreditCard,
+  card,
 }: {
   readonly account: AccountEntity;
-  readonly isCreditCard: boolean;
+  readonly card?: CreditCardEntity;
 }) {
+  const isCreditCard = !!card;
   const { t } = useTranslation();
   const dateFormat = useDateFormat() || 'MM/dd/yyyy';
   const dispatch = useDispatch();
   const onOpenTransaction = useOpenMobileTransaction();
-  const locale = useLocale();
   const { data: payees = [] } = usePayees();
   const { data: categoryData } = useCategories();
 
@@ -105,10 +100,6 @@ function TransactionListWithPreviews({
   const [searchParams, setSearchParams] = useSearchParams();
   const invoiceStart = isCreditCard ? searchParams.get('invoiceStart') : null;
   const invoiceEnd = isCreditCard ? searchParams.get('invoiceEnd') : null;
-  const invoiceDue = isCreditCard ? searchParams.get('invoiceDue') : null;
-  // What a partial payment of the last invoice left for this one.
-  const invoiceCarried = Number(searchParams.get('invoiceCarried') ?? 0);
-  const format = useFormat();
   const categoryFilter = searchParams.getAll('category').join(',');
   const groupFilter = searchParams.getAll('categoryGroup').join(',');
   const typeFilter = getTransactionTypeFilter(searchParams.get('type'));
@@ -128,6 +119,8 @@ function TransactionListWithPreviews({
     : parsedReconcileAmount;
   const isReconciling = reconcileAmount != null;
 
+  const searchTextRef = useRef('');
+
   const baseTransactionsQuery = useCallback(() => {
     let query = queries
       .transactions(account.id)
@@ -145,7 +138,8 @@ function TransactionListWithPreviews({
         query = query.filter({ 'payee.transfer_acct': null });
       }
       // The purchases of an invoice: by date, or because it was chosen.
-      if (invoiceStart && invoiceEnd) {
+      // A search looks through the whole history of the card.
+      if (invoiceStart && invoiceEnd && !searchTextRef.current) {
         query = query.filter({
           $or: [
             {
@@ -182,8 +176,6 @@ function TransactionListWithPreviews({
     resetQuery: () => setTransactionsQuery(baseTransactionsQuery()),
     dateFormat,
   });
-
-  const searchTextRef = useRef('');
 
   const onSearch = useCallback(
     (searchText: string) => {
@@ -375,6 +367,10 @@ function TransactionListWithPreviews({
       : previewTransactionsToDisplay.concat(
           transactions.filter(t => !t.is_child),
         );
+  const purchaseDates = usePurchaseDates(
+    account.id,
+    isCreditCard ? transactionsToDisplay : [],
+  );
   // Invoices still to pay stand among the entries, on their due dates. They
   // have no category and are expenses, so they leave narrower lists alone.
   const showProjected =
@@ -388,8 +384,13 @@ function TransactionListWithPreviews({
   if (showProjected) {
     transactionsToDisplay.push(...projected.rows);
   }
+  // A card lists its purchases by the day they were made.
+  const shownDateOf = (item: { id: string; date: string }) =>
+    purchaseDates.get(item.id) ?? item.date;
   if (isCreditCard || showProjected) {
-    transactionsToDisplay.sort((a, b) => b.date.localeCompare(a.date));
+    transactionsToDisplay.sort((a, b) =>
+      shownDateOf(b).localeCompare(shownDateOf(a)),
+    );
   }
 
   if (isCreditCard && previewError) {
@@ -431,29 +432,14 @@ function TransactionListWithPreviews({
         onToggleTransactionCleared={onToggleTransactionCleared}
         showBalance={!isCreditCard}
         invoiceNames={showProjected ? projected.names : undefined}
+        shownDates={isCreditCard ? purchaseDates : undefined}
         onOpenInvoice={id => {
           const path = projected.getPath(id);
           if (path) {
             void navigate(path);
           }
         }}
-        headerContent={
-          invoiceDue ? (
-            <div style={{ textAlign: 'center', padding: 8 }}>
-              {t('Invoice due {{date}}', {
-                date: monthUtils.format(invoiceDue, 'MMMM dd, yyyy', locale),
-              })}
-              {invoiceCarried > 0 && (
-                <div style={{ color: theme.warningText, fontSize: 12 }}>
-                  <Trans>Inclui da fatura anterior:</Trans>{' '}
-                  <FinancialText>
-                    {formatAccountAmount(invoiceCarried, format)}
-                  </FinancialText>
-                </div>
-              )}
-            </div>
-          ) : undefined
-        }
+        headerContent={card ? <CardInvoiceMonth card={card} /> : undefined}
       />
     </>
   );

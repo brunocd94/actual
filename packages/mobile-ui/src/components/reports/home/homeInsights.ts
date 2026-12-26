@@ -1,24 +1,5 @@
 import { isInInvoice } from '@myfinances/core/shared/credit-cards';
 
-// What the balance has left once everything still to leave this month is paid.
-export function getFreeToSpend(
-  balance: number,
-  items: ReadonlyArray<{ kind: string; amount: number }>,
-) {
-  let invoices = 0;
-  let others = 0;
-  for (const item of items) {
-    if (item.amount < 0) {
-      if (item.kind === 'invoice') {
-        invoices -= item.amount;
-      } else {
-        others -= item.amount;
-      }
-    }
-  }
-  return { invoices, others, free: balance - invoices - others };
-}
-
 // The installments of invoices due after `month`, added up by due month.
 export function getInstallmentsByMonth(
   installments: ReadonlyArray<{

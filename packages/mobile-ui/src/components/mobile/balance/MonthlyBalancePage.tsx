@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -18,8 +18,8 @@ import { PrivacyFilter } from '#components/PrivacyFilter';
 import { HomeMonthPicker } from '#components/reports/HomeMonthPicker';
 import { useFormat } from '#hooks/useFormat';
 import type { UseFormatResult } from '#hooks/useFormat';
-import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
+import { useSelectedMonth } from '#hooks/useSelectedMonth';
 import { useSheetValue } from '#hooks/useSheetValue';
 import { COUNTED_IN_TOTALS } from '#util/countedTransactions';
 import { formatAccountAmount } from '#util/formatAccountAmount';
@@ -62,13 +62,7 @@ export function MonthlyBalancePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const format = useFormat();
-  const [balanceMonth, setBalanceMonth] = useLocalPref('ui.balanceMonth');
-  const [month, setMonth] = useState(balanceMonth ?? monthUtils.currentMonth());
-
-  const onChangeMonth = (nextMonth: string) => {
-    setMonth(nextMonth);
-    setBalanceMonth(nextMonth);
-  };
+  const [month, onChangeMonth] = useSelectedMonth();
 
   const monthQuery = useMemo(() => makeMonthQuery(month), [month]);
   // Income and expenses follow the same rule as the home screen.

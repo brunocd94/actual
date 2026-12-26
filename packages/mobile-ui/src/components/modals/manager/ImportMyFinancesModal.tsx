@@ -14,41 +14,14 @@ import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { useNavigate } from '#hooks/useNavigate';
 import { useDispatch } from '#redux';
 
+import { getImportError } from './getImportError';
+
 export function ImportMyFinancesModal() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
-
-  function getErrorMessage(error: string): string {
-    switch (error) {
-      case 'parse-error':
-        return t(
-          'Unable to parse file. Please select a JSON file exported from nYNAB.',
-        );
-      case 'not-ynab5':
-        return t(
-          'This file is not valid. Please select a JSON file exported from nYNAB.',
-        );
-      case 'not-zip-file':
-        return t(
-          'This file is not valid. Please select an unencrypted archive of MyFinances data.',
-        );
-      case 'invalid-zip-file':
-        return t('This archive is not a valid MyFinances export file.');
-      case 'invalid-metadata-file':
-        return t('The metadata file in the given archive is corrupted.');
-      case 'zip-too-large':
-        return t(
-          'This file is too large to import, sorry! Visit https://github.com/brunocd94/actual/issues for support.',
-        );
-      default:
-        return t(
-          'An unknown error occurred while importing. Please report this as a new issue on GitHub.',
-        );
-    }
-  }
 
   async function onImport() {
     const res = await window.MyFinances.openFileDialog({
@@ -59,10 +32,12 @@ export function ImportMyFinancesModal() {
       setImporting(true);
       setError(null);
       try {
-        await dispatch(importBudget({ filepath: res[0], type: 'myfinances' }));
+        await dispatch(
+          importBudget({ filepath: res[0], type: 'myfinances' }),
+        ).unwrap();
         void navigate('/budget');
       } catch (err) {
-        setError(err.message);
+        setError(getImportError(err));
       } finally {
         setImporting(false);
       }
@@ -79,8 +54,15 @@ export function ImportMyFinancesModal() {
           />
           <View style={{ ...styles.smallText, lineHeight: 1.5, marginTop: 20 }}>
             {error && (
-              <Block style={{ color: theme.errorText, marginBottom: 15 }}>
-                {getErrorMessage(error)}
+              <Block
+                role="alert"
+                style={{
+                  color: theme.errorText,
+                  marginBottom: 15,
+                  whiteSpace: 'pre-line',
+                }}
+              >
+                {error}
               </Block>
             )}
 

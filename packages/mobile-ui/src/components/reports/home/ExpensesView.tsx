@@ -12,14 +12,14 @@ import { HomeCard } from './HomeCard';
 // Where the money of the month went, by the invoice due date.
 export function ExpensesView({ month }: { month: string }) {
   const navigate = useNavigate();
-  const { isLoading, slices } = useExpenseByCategory(month, 'due');
+  const { isLoading, slices } = useExpenseByCategory(month);
 
   return (
     <HomeCard
       testId="home-expenses"
       title={<Trans>Despesas por categoria</Trans>}
       actionLabel={<Trans>Ver detalhes</Trans>}
-      onAction={() => void navigate(`/expense-chart?month=${month}`)}
+      onAction={() => void navigate('/expense-chart')}
     >
       {isLoading ? (
         <View style={{ color: theme.pageTextSubdued }}>

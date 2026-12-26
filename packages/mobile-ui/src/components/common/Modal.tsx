@@ -18,7 +18,7 @@ import { Button } from '@myfinances/components/button';
 import { useResponsive } from '@myfinances/components/hooks/useResponsive';
 import { AnimatedLoading } from '@myfinances/components/icons/AnimatedLoading';
 import { SvgLogo } from '@myfinances/components/icons/logo';
-import { SvgDelete } from '@myfinances/components/icons/v0';
+import { SvgClose } from '@myfinances/components/icons/v1';
 import { Input } from '@myfinances/components/input';
 import { styles } from '@myfinances/components/styles';
 import { Text } from '@myfinances/components/text';
@@ -679,7 +679,7 @@ export function ModalCloseButton({ onPress, style }: ModalCloseButtonProps) {
       style={{ padding: '10px 10px' }}
       aria-label={t('Close')}
     >
-      <SvgDelete width={10} style={style} />
+      <SvgClose width={10} style={style} />
     </Button>
   );
 }

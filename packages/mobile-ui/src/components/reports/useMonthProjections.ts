@@ -37,3 +37,20 @@ export function useMonthProjections(months: string[]) {
     unconfirmed: unconfirmed.data ?? [],
   });
 }
+
+// Only the fixed entries of a month that were not posted yet. Once posted they
+// are transactions, counted like any other.
+export function useFixedProjection(month: string) {
+  const { isLoading, ...data } = usePlanningData(month);
+  const [projection] = isLoading
+    ? []
+    : getMonthProjections({
+        ...data,
+        invoices: [],
+        unconfirmed: [],
+        months: [month],
+        today: monthUtils.currentDay(),
+      });
+
+  return projection;
+}

@@ -30,6 +30,8 @@ import { CloudBackupSettings } from './CloudBackup';
 import { EncryptionSettings } from './Encryption';
 import { ExportBudget } from './Export';
 import { LanguageSettings } from './LanguageSettings';
+import { ReminderHistory } from './ReminderHistory';
+import { ReminderSettings } from './ReminderSettings';
 import { SettingsBackButton } from './SettingsBackButton';
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsNav } from './SettingsNav';
@@ -138,6 +140,17 @@ export function GeneralSettings() {
         <ExportBudget />
         <ClearData />
       </SettingsGroup>
+    </SettingsSections>
+  );
+}
+
+export function NotificationsSettingsPage() {
+  const { t } = useTranslation();
+
+  return (
+    <SettingsSections title={t('Notificações')}>
+      <ReminderSettings />
+      <ReminderHistory />
     </SettingsSections>
   );
 }

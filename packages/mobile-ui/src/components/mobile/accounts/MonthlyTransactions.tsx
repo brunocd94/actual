@@ -34,12 +34,12 @@ import {
 import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
-import { useLocalPref } from '#hooks/useLocalPref';
 import { useNavigate } from '#hooks/useNavigate';
 import { useOpenPending } from '#hooks/useOpenPending';
 import { usePayees } from '#hooks/usePayees';
 import { usePreviewTransactions } from '#hooks/usePreviewTransactions';
 import { getSchedulesQuery } from '#hooks/useSchedules';
+import { useSelectedMonth } from '#hooks/useSelectedMonth';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { useTransactions } from '#hooks/useTransactions';
 import * as queries from '#queries';
@@ -74,8 +74,10 @@ function MonthlyTransactionsContent() {
   const categoryFilter = params.getAll('category').join(',');
   const groupFilter = params.getAll('categoryGroup').join(',');
   const typeFilter = getTransactionTypeFilter(params.get('type'));
-  const [balanceMonth, setBalanceMonth] = useLocalPref('ui.balanceMonth');
-  const [allMonths, setAllMonths] = useState(false);
+  const [month, setBalanceMonth] = useSelectedMonth();
+  const [isAllMonthsChosen, setAllMonths] = useState(false);
+  // A search looks through the whole history, not only the month shown.
+  const allMonths = isAllMonthsChosen || !!search.trim();
   const historyKey = JSON.stringify([
     allMonths,
     accountFilter,
@@ -86,7 +88,6 @@ function MonthlyTransactionsContent() {
   ]);
   const [pagination, setPagination] = useState({ key: historyKey, limit: 50 });
   const historyLimit = pagination.key === historyKey ? pagination.limit : 50;
-  const month = balanceMonth ?? monthUtils.currentMonth();
   const format = useFormat();
   const firstDay = monthUtils.firstDayOfMonth(month);
   const lastDay = monthUtils.lastDayOfMonth(month);
@@ -406,13 +407,17 @@ function MonthlyTransactionsContent() {
   const visibleTransactions = transactions.filter(
     transaction => !transaction.is_parent,
   );
-  // An initial balance is where the account starts, not income or expense. A
-  // fixed entry only counts once it is confirmed.
-  const movements = visibleTransactions.filter(
+  // Fixed entries still to be posted count as not cleared.
+  const fixedPreviews = filteredPreviews.filter(
+    transaction => !transaction.is_parent,
+  );
+  // An initial balance is where the account starts, not income or expense.
+  const movements = [
+    ...visibleTransactions.filter(transaction => !isPreviewId(transaction.id)),
+    ...fixedPreviews,
+  ].filter(
     transaction =>
-      !transaction.starting_balance_flag &&
-      !transaction.hide_from_totals &&
-      !isPreviewId(transaction.id),
+      !transaction.starting_balance_flag && !transaction.hide_from_totals,
   );
   const incomeCleared = movements
     .filter(transaction => transaction.amount > 0 && transaction.cleared)
@@ -426,11 +431,14 @@ function MonthlyTransactionsContent() {
   const expenseUncleared = movements
     .filter(transaction => transaction.amount < 0 && !transaction.cleared)
     .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
-  const historyInvoicesAndPreviews = visibleTransactions.filter(
-    transaction =>
-      invoiceNames.has(transaction.id) ||
-      expectedCharges.some(charge => charge.id === transaction.id),
-  );
+  const historyInvoicesAndPreviews = [
+    ...visibleTransactions.filter(
+      transaction =>
+        invoiceNames.has(transaction.id) ||
+        expectedCharges.some(charge => charge.id === transaction.id),
+    ),
+    ...fixedPreviews,
+  ];
   const totalIncome = allMonths
     ? (historyTotals.data?.income ?? 0) +
       historyInvoicesAndPreviews
@@ -601,7 +609,8 @@ function MonthlyTransactionsContent() {
       headerContent={
         <View
           data-testid="monthly-transaction-filters"
-          style={{ alignItems: 'center', gap: 8, padding: '0 10px' }}
+          // The month sits where the accounts and cards screens have it.
+          style={{ alignItems: 'center', padding: '10px 10px 8px' }}
         >
           <View data-vrt-mask="true">
             <MobileMonthPicker
@@ -614,13 +623,66 @@ function MonthlyTransactionsContent() {
               }}
             />
           </View>
+        </View>
+      }
+      topSection={
+        pending.length > 0
+          ? {
+              title: <Trans>Pendentes</Trans>,
+              testId: 'monthly-pending',
+              transactions: pending,
+              renderItem: renderPending,
+            }
+          : undefined
+      }
+      searchPlaceholder={t('Search All Accounts')}
+      belowSearch={
+        <>
+          <View
+            data-testid="transaction-type-filter"
+            style={{ flexDirection: 'row', gap: 4, padding: '0 10px 4px' }}
+          >
+            {(
+              [
+                { value: null, label: t('All') },
+                { value: 'income', label: t('Income') },
+                { value: 'expense', label: t('Expenses') },
+                { value: 'transfer', label: t('Transferências') },
+              ] as const
+            ).map(option => (
+              <Button
+                key={option.value ?? 'all'}
+                variant={option.value === typeFilter ? 'primary' : 'normal'}
+                aria-pressed={option.value === typeFilter}
+                onPress={() =>
+                  setParams(
+                    previous => {
+                      if (option.value) previous.set('type', option.value);
+                      else previous.delete('type');
+                      return previous;
+                    },
+                    { replace: true },
+                  )
+                }
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  height: 32,
+                  padding: '0 2px',
+                  borderRadius: 16,
+                  fontSize: 12,
+                }}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </View>
           <View
             data-testid="monthly-transaction-summary"
             style={{
-              width: '100%',
               flexDirection: 'row',
               gap: 6,
-              paddingBottom: 4,
+              padding: '4px 10px',
             }}
           >
             <View
@@ -690,60 +752,7 @@ function MonthlyTransactionsContent() {
               </PrivacyFilter>
             </View>
           </View>
-        </View>
-      }
-      topSection={
-        pending.length > 0
-          ? {
-              title: <Trans>Pendentes</Trans>,
-              testId: 'monthly-pending',
-              transactions: pending,
-              renderItem: renderPending,
-            }
-          : undefined
-      }
-      searchPlaceholder={t('Search All Accounts')}
-      searchAtTop
-      belowSearch={
-        <View
-          data-testid="transaction-type-filter"
-          style={{ flexDirection: 'row', gap: 4, padding: '0 10px 4px' }}
-        >
-          {(
-            [
-              { value: null, label: t('All') },
-              { value: 'income', label: t('Income') },
-              { value: 'expense', label: t('Expenses') },
-              { value: 'transfer', label: t('Transferências') },
-            ] as const
-          ).map(option => (
-            <Button
-              key={option.value ?? 'all'}
-              variant={option.value === typeFilter ? 'primary' : 'normal'}
-              aria-pressed={option.value === typeFilter}
-              onPress={() =>
-                setParams(
-                  previous => {
-                    if (option.value) previous.set('type', option.value);
-                    else previous.delete('type');
-                    return previous;
-                  },
-                  { replace: true },
-                )
-              }
-              style={{
-                flex: 1,
-                minWidth: 0,
-                height: 32,
-                padding: '0 2px',
-                borderRadius: 16,
-                fontSize: 12,
-              }}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </View>
+        </>
       }
       onSearch={setSearch}
       isLoadingMore={allMonths && history.isFetchingNextPage}

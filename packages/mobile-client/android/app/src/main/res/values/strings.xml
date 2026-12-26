@@ -6,5 +6,5 @@
     <string name="custom_url_scheme">org.myfinances</string>
     <!-- Application (client) ID of the app registered at Microsoft. Empty hides
          the OneDrive option. See docs/MICROSOFT_ONEDRIVE_SETUP.md. -->
-    <string name="microsoft_client_id" translatable="false"></string>
+    <string name="microsoft_client_id" translatable="false">da9ff0b5-1b2e-41e0-8ed1-770eb59a03e8</string>
 </resources>

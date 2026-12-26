@@ -86,15 +86,18 @@ vi.mock('#hooks/useTransactions', async () => {
 vi.mock('#components/mobile/transactions/TransactionListWithBalances', () => ({
   TransactionListWithBalances: ({
     headerContent,
+    belowSearch,
     transactions,
     onLoadMore,
   }: {
     headerContent: ReactNode;
+    belowSearch: ReactNode;
     transactions: unknown[];
     onLoadMore: () => void;
   }) => (
     <>
       {headerContent}
+      {belowSearch}
       <output data-testid="count">{transactions.length}</output>
       <button onClick={onLoadMore}>Load more</button>
     </>

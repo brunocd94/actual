@@ -1,5 +1,6 @@
 import { Trans } from 'react-i18next';
 
+import { styles } from '@myfinances/components/styles';
 import { theme } from '@myfinances/components/theme';
 import { View } from '@myfinances/components/view';
 
@@ -41,16 +42,7 @@ export function CreditCardsView() {
         const color = card.color || getDefaultAccountColor(card.name);
         const used = usedLimits[card.id] ?? 0;
         return (
-          <View
-            key={card.id}
-            data-testid="home-credit-card"
-            style={{
-              gap: 4,
-              paddingLeft: 8,
-              borderLeft: `4px solid ${color}`,
-              borderRadius: 4,
-            }}
-          >
+          <View key={card.id} data-testid="home-credit-card" style={{ gap: 4 }}>
             <View
               style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
             >
@@ -81,8 +73,8 @@ export function CreditCardsView() {
                 <View
                   aria-hidden="true"
                   style={{
-                    height: 6,
-                    borderRadius: 6,
+                    height: 10,
+                    borderRadius: 10,
                     overflow: 'hidden',
                     backgroundColor: theme.tableBorder,
                   }}
@@ -97,21 +89,16 @@ export function CreditCardsView() {
                 </View>
                 <View
                   style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    gap: 8,
+                    alignItems: 'flex-end',
                     fontSize: 11,
                     color: theme.pageTextSubdued,
+                    ...styles.tnum,
                   }}
                 >
-                  <View style={{ flexDirection: 'row', gap: 4 }}>
-                    <Trans>Usado</Trans>
-                    <Amount value={used} />
-                  </View>
-                  <View style={{ flexDirection: 'row', gap: 4 }}>
-                    <Trans>Disponível</Trans>
-                    <Amount value={Math.max(card.limit_amount - used, 0)} />
-                  </View>
+                  <Trans>
+                    {{ percent: Math.round((used / card.limit_amount) * 100) }}%
+                    do limite usado
+                  </Trans>
                 </View>
               </>
             )}

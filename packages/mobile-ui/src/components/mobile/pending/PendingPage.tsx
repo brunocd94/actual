@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 
 import { Button } from '@myfinances/components/button';
 import { styles } from '@myfinances/components/styles';
@@ -30,8 +31,12 @@ import { useOpenPending } from '#hooks/useOpenPending';
 import { usePayees } from '#hooks/usePayees';
 import { useQuery } from '#hooks/useQuery';
 import { useSchedules } from '#hooks/useSchedules';
+import { getUnclearedToReview } from '#util/dueItems';
 import { formatAccountAmount } from '#util/formatAccountAmount';
 import { getDueInvoicePath } from '#util/invoicePath';
+import { getNextClosingDate } from '#util/reminders';
+
+import { ClosingSection } from './ClosingSection';
 
 export type PendingSchedule = {
   schedule: ScheduleEntity;
@@ -46,8 +51,9 @@ export function getPendingSchedules(
   schedules: readonly ScheduleEntity[],
   statuses: Map<string, ScheduleStatusType>,
   today: string,
+  days = DAYS_AHEAD,
 ): PendingSchedule[] {
-  const limit = monthUtils.addDays(today, DAYS_AHEAD);
+  const limit = monthUtils.addDays(today, days);
   return schedules
     .filter(schedule => {
       const status = statuses.get(schedule.id);
@@ -71,8 +77,9 @@ export function getPendingSchedules(
 export function getPendingInvoices(
   invoices: readonly CreditCardInvoice[],
   today: string,
+  days = DAYS_AHEAD,
 ): CreditCardInvoice[] {
-  const limit = monthUtils.addDays(today, DAYS_AHEAD);
+  const limit = monthUtils.addDays(today, days);
   return invoices
     .filter(
       invoice => invoice.remaining_amount > 0 && invoice.due_date <= limit,
@@ -90,29 +97,6 @@ type UnclearedTransaction = {
   payee_name: string | null;
 };
 
-// A card charge waits here to be confirmed; a transfer between two listed
-// accounts, such as an invoice payment, shows only once.
-export function getUnclearedToReview<
-  T extends Pick<UnclearedTransaction, 'id' | 'account' | 'transfer_id'>,
->(transactions: readonly T[], cardAccountIds: readonly string[]) {
-  // The card side of a transfer is the same money as the paying side.
-  const listed = transactions.filter(
-    transaction =>
-      !transaction.transfer_id || !cardAccountIds.includes(transaction.account),
-  );
-  const ids = new Set(listed.map(transaction => transaction.id));
-  const shown = new Set<string>();
-  return listed.filter(transaction => {
-    if (transaction.transfer_id && ids.has(transaction.transfer_id)) {
-      if (shown.has(transaction.transfer_id)) {
-        return false;
-      }
-    }
-    shown.add(transaction.id);
-    return true;
-  });
-}
-
 export function PendingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -126,6 +110,10 @@ export function PendingPage() {
   const { data: payees = [] } = usePayees();
   const { data: cards = [] } = useCreditCards();
   const today = monthUtils.currentDay();
+  // The weekly summary asks for a longer window.
+  const [searchParams] = useSearchParams();
+  const days = Number(searchParams.get('days')) || DAYS_AHEAD;
+  const limit = monthUtils.addDays(today, days);
   const { data: invoices = [], isPending: invoicesPending } =
     useCreditCardInvoices(
       monthUtils.lastDayOfMonth(monthUtils.addMonths(today, 2)),
@@ -135,7 +123,7 @@ export function PendingPage() {
       q('transactions')
         .filter({
           cleared: false,
-          date: { $lte: today },
+          date: { $lte: limit },
           'account.closed': false,
           starting_balance_flag: false,
         })
@@ -150,15 +138,30 @@ export function PendingPage() {
           'transfer_id',
           { payee_name: 'payee.name' },
         ]),
-    [today],
+    [limit],
   );
 
-  const pendingSchedules = getPendingSchedules(schedules, statuses, today);
-  const pendingInvoices = getPendingInvoices(invoices, today);
-  const toReview = getUnclearedToReview(
-    uncleared ?? [],
-    cards.flatMap(card => (card.card_account_id ? [card.card_account_id] : [])),
+  const pendingSchedules = getPendingSchedules(
+    schedules,
+    statuses,
+    today,
+    days,
   );
+  const pendingInvoices = getPendingInvoices(invoices, today, days);
+  const cardAccountIds = cards.flatMap(card =>
+    card.card_account_id ? [card.card_account_id] : [],
+  );
+  // A card charge ahead of its date is due with its invoice.
+  const toReview = getUnclearedToReview(uncleared ?? [], cardAccountIds).filter(
+    item => item.date <= today || !cardAccountIds.includes(item.account),
+  );
+  const closings = cards.flatMap(card => {
+    if (card.tombstone) {
+      return [];
+    }
+    const date = getNextClosingDate(card.closing_day, today);
+    return date <= limit ? [{ card, date }] : [];
+  });
 
   function openSchedule(schedule: ScheduleEntity) {
     openPending({
@@ -210,9 +213,11 @@ export function PendingPage() {
               onOpen={openSchedule}
             />
             <PendingSection
-              title={t('Vencem nos próximos 5 dias')}
+              title={t('Vencem nos próximos {{number}} dias', { number: days })}
               items={dueSoon}
-              emptyMessage={t('Nada vence nos próximos 5 dias')}
+              emptyMessage={t('Nada vence nos próximos {{number}} dias', {
+                number: days,
+              })}
               tone="warning"
               accounts={accounts}
               payees={payees}
@@ -234,6 +239,7 @@ export function PendingPage() {
                 }
               }}
             />
+            <ClosingSection closings={closings} />
             <PendingInvoiceSection
               invoices={pendingInvoices}
               cards={cards}
@@ -488,6 +494,12 @@ function UnclearedSection({
               <Text style={{ color: theme.pageTextSubdued, fontSize: 12 }}>
                 {monthUtils.format(transaction.date, 'dd/MM/yyyy')} ·{' '}
                 {accounts.find(item => item.id === transaction.account)?.name}
+                {transaction.date < monthUtils.currentDay() && (
+                  <Text style={{ color: theme.errorText, fontWeight: 700 }}>
+                    {' · '}
+                    <Trans>Vencida</Trans>
+                  </Text>
+                )}
               </Text>
             </View>
             <Text
@@ -585,7 +597,8 @@ function PendingInvoiceSection({
                 variant="bare"
                 onPress={() => onOpen(invoice, card)}
                 style={{
-                  padding: 0,
+                  // The button clips what passes its edge, first letters included.
+                  padding: '0 2px',
                   textAlign: 'left',
                   justifyContent: 'space-between',
                   gap: 8,

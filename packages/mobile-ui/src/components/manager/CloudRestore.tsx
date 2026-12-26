@@ -98,14 +98,9 @@ export function CloudRestore() {
           </Button>
         </>
       ) : (
-        <>
-          <Text style={{ color: theme.pageTextLight, textAlign: 'center' }}>
-            <Trans>Choose where to keep your backup</Trans>
-          </Text>
-          <CloudSignInButtons
-            onSignedIn={async () => setHasBackup(await hasCloudBackup())}
-          />
-        </>
+        <CloudSignInButtons
+          onSignedIn={async () => setHasBackup(await hasCloudBackup())}
+        />
       )}
       {error && (
         <Text

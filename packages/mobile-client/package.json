@@ -23,6 +23,7 @@
     "@capacitor/filesystem": "^8.1.5",
     "@capacitor/geolocation": "^8.2.5",
     "@capacitor/haptics": "^8.0.2",
+    "@capacitor/local-notifications": "^8",
     "@capacitor/share": "^8.0.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@myfinances/mobile-ui": "workspace:*"

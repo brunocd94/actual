@@ -5,11 +5,9 @@ import type {
 } from '@myfinances/core/types/models';
 import { describe, expect, it } from 'vitest';
 
-import {
-  getPendingInvoices,
-  getPendingSchedules,
-  getUnclearedToReview,
-} from './PendingPage';
+import { getUnclearedToReview } from '#util/dueItems';
+
+import { getPendingInvoices, getPendingSchedules } from './PendingPage';
 
 describe('PendingPage', () => {
   it('returns late schedules and those due in the next 5 days', () => {

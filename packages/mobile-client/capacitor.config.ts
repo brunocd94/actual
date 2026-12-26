@@ -6,6 +6,12 @@ const baseConfig: CapacitorConfig = {
   // Staged from the web build by `bin/stage-www.mjs` (run by the sync
   // scripts), which leaves out files the native apps do not need.
   webDir: 'www',
+  plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_stat_reminder',
+      iconColor: '#9146E8',
+    },
+  },
   android: {
     buildOptions: {
       keystorePath: process.env.ANDROID_KEYSTORE_PATH,

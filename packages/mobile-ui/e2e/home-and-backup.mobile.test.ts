@@ -218,6 +218,164 @@ test.describe('Mobile cleared status', () => {
   });
 });
 
+test.describe('Mobile fixed entry totals', () => {
+  test('counts a fixed entry not posted yet on the home and transactions', async ({
+    browser,
+  }) => {
+    // Reads the home and the transactions twice.
+    test.slow();
+    const page = await browser.newPage({
+      viewport: { width: 360, height: 740 },
+    });
+    await createFixedEntry(page);
+    // The last amount written in a piece of the screen, in cents.
+    const cents = (text: string) => {
+      const amount = text.match(/-?R\$\s*[\d.]+,\d{2}/g)?.at(-1) ?? '';
+      return Number(amount.replace(/[^\d-]/g, ''));
+    };
+    async function readTotals() {
+      await page.goto('/home');
+      const forecast = page.getByTestId('home-free-to-spend');
+      await expect(forecast).toContainText('R$');
+      const rows = (await forecast.innerText()).match(/-?R\$\s*[\d.]+,\d{2}/g);
+      const [expected, balance, income, expenses] = (rows ?? []).map(cents);
+      // The forecast adds up, from the same numbers as the header.
+      expect(expected).toBe(balance + income + expenses);
+      await page.goto('/accounts/all');
+      const summary = page.getByTestId('monthly-transaction-summary');
+      await expect(summary).toContainText('R$');
+      // The fixed entries are listed after the transactions.
+      await page.waitForTimeout(1000);
+      return {
+        home: -expenses,
+        transactions: cents(await summary.innerText()),
+      };
+    }
+
+    const withEntry = await readTotals();
+    await page.goto('/fixed');
+    await page
+      .getByTestId('fixed-entry')
+      .filter({ hasText: 'E2E stream' })
+      .click();
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete' })
+      .click();
+    const without = await readTotals();
+
+    expect(withEntry.home - without.home).toBe(3990);
+    expect(withEntry.transactions - without.transactions).toBe(3990);
+    await page.close();
+  });
+});
+
+test.describe('Mobile projected balance', () => {
+  test('carries fixed entries into the months ahead', async ({ browser }) => {
+    const page = await browser.newPage({
+      viewport: { width: 360, height: 740 },
+    });
+    await createFixedEntry(page);
+    await page.goto('/accounts');
+    const account = page
+      .getByTestId('account-list-item')
+      .filter({ hasText: 'Fixed checking' })
+      .getByTestId('account-projected-balance');
+    // Due today, not confirmed yet.
+    await expect(account).toContainText('39,90');
+    // A month later it is owed twice.
+    await page.getByRole('button', { name: 'Next month' }).click();
+    await expect(account).toContainText('79,80');
+    await expect(page.getByTestId('accounts-projected')).toBeVisible();
+    await page.close();
+  });
+});
+
+test.describe('Mobile due dates', () => {
+  test('highlights what is late and carries it into the next month', async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({
+      viewport: { width: 360, height: 740 },
+    });
+    await openTestBudget(page);
+    await page.evaluate(async () => {
+      const account = await window.$send('account-create', {
+        name: 'Late checking',
+      });
+      const payee = await window.$send('payee-create', { name: 'Old bill' });
+      await window.$send('transactions-batch-update', {
+        added: [
+          {
+            id: crypto.randomUUID(),
+            account,
+            payee,
+            date: '2016-12-20',
+            amount: -4321,
+            cleared: false,
+          },
+        ],
+      });
+    });
+    await page.goto('/home');
+    await expect(page.getByTestId('home-due-late')).toContainText('Old bill');
+    // The bill is from before the month shown, so it is carried over.
+    const carried = page.getByTestId('home-forecast-carried');
+    await expect(carried).toContainText('Earlier months and transfers');
+    await page.getByRole('button', { name: 'Next month' }).click();
+    await expect(carried).toContainText('Open from earlier months');
+    await page.close();
+  });
+});
+
+test.describe('Mobile forecast shortcut', () => {
+  test('opens the forecast tab of the planning screen', async ({ browser }) => {
+    const page = await browser.newPage({
+      viewport: { width: 360, height: 740 },
+    });
+    await openTestBudget(page);
+    await page.goto('/home');
+    await page.getByRole('button', { name: 'View forecast' }).click();
+    await expect(page).toHaveURL(/\/budget\?view=forecast$/);
+    await page.close();
+  });
+});
+
+test.describe('Mobile search', () => {
+  test('finds a transaction of another month', async ({ browser }) => {
+    const page = await browser.newPage({
+      viewport: { width: 360, height: 740 },
+    });
+    await openTestBudget(page);
+    await page.evaluate(async () => {
+      const account = await window.$send('account-create', {
+        name: 'Old checking',
+      });
+      const payee = await window.$send('payee-create', {
+        name: 'Long ago shop',
+      });
+      await window.$send('transactions-batch-update', {
+        added: [
+          {
+            id: crypto.randomUUID(),
+            account,
+            payee,
+            date: '2015-03-10',
+            amount: -1234,
+            cleared: true,
+          },
+        ],
+      });
+    });
+    await page.goto('/accounts/all');
+    await expect(page.getByText('Long ago shop')).toHaveCount(0);
+    await page.getByPlaceholder(/^Search/).fill('Long ago');
+    await expect(page.getByText('Long ago shop')).toBeVisible();
+    await page.close();
+  });
+});
+
 test.describe('Mobile cloud backup account', () => {
   let page: Page;
 

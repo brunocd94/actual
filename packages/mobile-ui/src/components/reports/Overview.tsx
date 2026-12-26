@@ -3,15 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
 import { View } from '@myfinances/components/view';
-import * as monthUtils from '@myfinances/core/shared/months';
 import type { DashboardPageEntity } from '@myfinances/core/types/models';
 
 import { MobilePageHeader, Page } from '#components/Page';
 import { useDashboardPageWidgets } from '#hooks/useDashboardPages';
-import { useLocalPref } from '#hooks/useLocalPref';
+import { useSelectedMonth } from '#hooks/useSelectedMonth';
 
 import { BalanceTrendView } from './home/BalanceTrendView';
 import { CreditCardsView } from './home/CreditCardsView';
+import { DueView } from './home/DueView';
 import { ExpensesView } from './home/ExpensesView';
 import { FreeToSpendView } from './home/FreeToSpendView';
 import { HomeViews } from './home/HomeViews';
@@ -38,8 +38,7 @@ type OverviewProps = {
 export function Overview({ dashboard }: OverviewProps) {
   const { t } = useTranslation();
   const [refreshCount, setRefreshCount] = useState(0);
-  const [balanceMonth, setSelectedMonth] = useLocalPref('ui.balanceMonth');
-  const selectedMonth = balanceMonth ?? monthUtils.currentMonth();
+  const [selectedMonth, setSelectedMonth] = useSelectedMonth();
 
   const { data: dashboardWidgets = [], isPending: isWidgetsLoading } =
     useDashboardPageWidgets(dashboard.id);
@@ -65,10 +64,12 @@ export function Overview({ dashboard }: OverviewProps) {
   const views: HomeViewDefinition[] = [
     {
       id: 'free-to-spend',
-      name: t('Livre até o fim do mês'),
-      description: t('O saldo sem as faturas e despesas que ainda vão vencer.'),
+      name: t('Previsão de saldo ao final do mês'),
+      description: t('O saldo com o que ainda falta entrar e sair no mês.'),
       isDefault: true,
-      render: () => <FreeToSpendView />,
+      render: () => (
+        <FreeToSpendView key={selectedMonth} month={selectedMonth} />
+      ),
     },
     {
       id: 'cards',
@@ -86,7 +87,7 @@ export function Overview({ dashboard }: OverviewProps) {
     },
     {
       id: 'subscriptions',
-      name: t('Assinaturas e fixas'),
+      name: t('Lançamentos fixos'),
       description: t('Os lançamentos fixos do mês e o que já foi efetivado.'),
       isDefault: true,
       render: () => (
@@ -96,7 +97,7 @@ export function Overview({ dashboard }: OverviewProps) {
     {
       id: 'pace',
       name: t('Ritmo de gastos'),
-      description: t('Este mês contra o anterior, até o mesmo dia.'),
+      description: t('Os últimos 3 meses, até o mesmo dia.'),
       isDefault: true,
       render: () => <SpendingPaceView />,
     },
@@ -157,6 +158,8 @@ export function Overview({ dashboard }: OverviewProps) {
         {/* Drawn again after a refresh, so every number is read once more. */}
         <View key={refreshCount} style={{ flexShrink: 0, gap: 4, padding: 10 }}>
           <HomeSummary key={selectedMonth} month={selectedMonth} />
+          {/* Kept in place: what is late must not be arranged out of sight. */}
+          <DueView />
           <HomeViews views={views} />
         </View>
       </HomeRefresh>

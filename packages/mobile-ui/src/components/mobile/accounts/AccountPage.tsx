@@ -26,6 +26,7 @@ import {
   pushModal,
 } from '#modals/modalsSlice';
 import { useDispatch, useSelector } from '#redux';
+import { getDefaultAccountColor } from '#util/accountColor';
 
 import { AccountTransactions } from './AccountTransactions';
 import { AdjustBalance } from './AdjustBalance';
@@ -34,6 +35,20 @@ import { MonthlyTransactions } from './MonthlyTransactions';
 import { OffBudgetAccountTransactions } from './OffBudgetAccountTransactions';
 import { OnBudgetAccountTransactions } from './OnBudgetAccountTransactions';
 import { TransactionFilter } from './TransactionFilter';
+
+// The header takes the card's color, with text that can be read on it.
+function getCardHeaderStyle(color: string) {
+  const [red, green, blue] = [1, 3, 5].map(start =>
+    parseInt(color.slice(start, start + 2), 16),
+  );
+  const isLight = red * 0.299 + green * 0.587 + blue * 0.114 > 160;
+  return {
+    backgroundColor: color,
+    // The background is the user's own color, the same in any theme.
+    // oxlint-disable-next-line myfinances/no-color-literals
+    '& *': { color: isLight ? 'black' : 'white' },
+  };
+}
 
 export function AccountPage() {
   const { t } = useTranslation();
@@ -78,14 +93,17 @@ export function AccountPage() {
     <Page
       header={
         <MobilePageHeader
-          style={{
-            backgroundColor:
-              account && card
-                ? theme.info
-                : account
-                  ? theme.accent
-                  : theme.mobileHeaderBackground,
-          }}
+          style={
+            account && card
+              ? getCardHeaderStyle(
+                  card.color || getDefaultAccountColor(card.name),
+                )
+              : {
+                  backgroundColor: account
+                    ? theme.accent
+                    : theme.mobileHeaderBackground,
+                }
+          }
           title={
             account && card ? (
               card.name
@@ -123,7 +141,7 @@ export function AccountPage() {
           <>
             {/* A card is adjusted by its invoice, on the cards screen. */}
             {!card && <AdjustBalance accountId={account.id} />}
-            <AccountTransactions account={account} isCreditCard={!!card} />
+            <AccountTransactions account={account} card={card} />
           </>
         ) : accountIdParam === 'onbudget' ? (
           <OnBudgetAccountTransactions />

@@ -95,7 +95,42 @@ export type MetadataPrefs = Partial<{
 /**
  * Local preferences applicable to a single device. Stored in local storage.
  */
+export type ReminderCategory =
+  | 'bills'
+  | 'invoices'
+  | 'closing'
+  | 'limit'
+  | 'overdue'
+  | 'income';
+
+export type ReminderSettings = {
+  enabled: boolean;
+  frequency: 'daily' | 'weekly';
+  // 'HH:mm'
+  time: string;
+  // 0 is Sunday. Used by the weekly summary.
+  weekday: number;
+  categories: Record<ReminderCategory, boolean>;
+};
+
+export type Reminder = {
+  key: string;
+  at: number;
+  title: string;
+  body: string;
+  path: string;
+};
+
+export type ReminderState = {
+  scheduled: Reminder[];
+  history: Reminder[];
+  // When each card over its limit was, or will be, warned about.
+  limitAt: Record<string, number>;
+};
+
 export type LocalPrefs = Partial<{
+  'ui.reminderSettings': ReminderSettings;
+  'ui.reminders': ReminderState;
   'ui.showClosedAccounts': boolean;
   'ui.balanceMonth': string;
   'ui.creditCardOrder': string[];

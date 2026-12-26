@@ -17,8 +17,10 @@ import type { ExpenseSlice } from './expenseSlices';
 // The ring and the list below it, sharing what is selected.
 export function ExpenseBreakdown({
   slices,
+  isIncome = false,
 }: {
   slices: readonly ExpenseSlice[];
+  isIncome?: boolean;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -39,7 +41,13 @@ export function ExpenseBreakdown({
         onSelect={toggle}
       >
         <Text style={{ fontSize: 12, color: theme.pageTextSubdued }}>
-          {selected ? selected.name : <Trans>Total em despesas</Trans>}
+          {selected ? (
+            selected.name
+          ) : isIncome ? (
+            <Trans>Total em receitas</Trans>
+          ) : (
+            <Trans>Total em despesas</Trans>
+          )}
         </Text>
         <PrivacyFilter>
           <FinancialText

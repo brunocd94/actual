@@ -11,6 +11,7 @@ import { sync } from '#app/appSlice';
 import { ConfirmFixedEntryRoute } from '#components/mobile/fixed/ConfirmFixedEntryRoute';
 import { useAutomaticBankSync } from '#hooks/useAutomaticBankSync';
 import { useMetaThemeColor } from '#hooks/useMetaThemeColor';
+import { useReminderSync } from '#hooks/useReminderSync';
 import { ScrollProvider } from '#hooks/useScrollListener';
 import { addNotification } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
@@ -39,6 +40,7 @@ import { NarrowAlternate } from './responsive';
 import {
   CloudBackupSettingsPage,
   GeneralSettings,
+  NotificationsSettingsPage,
   Settings,
   SettingsIndex,
 } from './settings';
@@ -64,6 +66,7 @@ export function FinancesApp() {
   const { t } = useTranslation();
 
   useAutomaticBankSync();
+  useReminderSync();
 
   const init = useEffectEvent(() => {
     // Wait a little bit to make sure the sync button will get the
@@ -235,6 +238,10 @@ export function FinancesApp() {
                   <Route path="/settings" element={<Settings />}>
                     <Route index element={<SettingsIndex />} />
                     <Route path="general" element={<GeneralSettings />} />
+                    <Route
+                      path="notifications"
+                      element={<NotificationsSettingsPage />}
+                    />
                     <Route
                       path="google-drive"
                       element={<CloudBackupSettingsPage />}
